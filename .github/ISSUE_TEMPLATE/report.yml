@@ -1,0 +1,27 @@
+name: "Frage oder Fehler / Question or bug"
+description: "Öffentlich sichtbar / Publicly visible"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issues sind öffentlich.** Bitte keine echten Befunde, Messwerte, Namen, Fotos oder Screenshots mit eigenen Daten einstellen. Nicht öffentlich geht es über das [Formular](https://cryptpad.fr/form/#/2/form/view/pAFzFaCUOJTYHcCwZbym0ecpfMVgnX9UfKpLdZWIJmc/).
+
+        **Issues are public.** Please do not post real lab reports, measured values, names, photos or screenshots with your own data. To write to us without publishing it, use the [form](https://cryptpad.fr/form/#/2/form/view/pAFzFaCUOJTYHcCwZbym0ecpfMVgnX9UfKpLdZWIJmc/).
+  - type: textarea
+    id: description
+    attributes:
+      label: "Beschreibung / Description"
+      description: "Bei Fehlern: Was ist passiert, was hast du erwartet? / For bugs: what happened, what did you expect?"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "App-Version / App version"
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: "Datenschutz / Privacy"
+      options:
+        - label: "Mein Text und meine Bilder enthalten keine echten Gesundheitsdaten oder Namen. / My text and images contain no real health data or names."
+          required: true
