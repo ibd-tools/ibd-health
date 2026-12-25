@@ -1,7 +1,30 @@
+<div align="center">
+
+<img src="docs/icon.svg" width="112" height="112" alt="">
+
 # IBD Health
 
 Android app that brings lab results, a bowel movement diary and body data together and shows how they change over time.
+
+[![CI](https://github.com/ibd-tools/ibd-health/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ibd-tools/ibd-health/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ibd-tools/ibd-health?label=release)](https://github.com/ibd-tools/ibd-health/releases/latest)
+[![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
+[![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)](#requirements)
+
+</div>
+
 Everything is processed on the device: no network permission, no Google Play Services, no tracking.
+
+## Screenshots
+
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_labs.png" width="24%" alt="List of lab values with trends">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_calprotectin.png" width="24%" alt="Calprotectin over time with reference range, flare and therapy periods">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_medications.png" width="24%" alt="Medications with rhythm and next dose">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_lab_matrix.png" width="24%" alt="Lab matrix: values by date, coloured by reference range">
+</p>
+
+All values shown are invented.
 
 ## Features
 
@@ -17,12 +40,14 @@ Everything is processed on the device: no network permission, no Google Play Ser
 - Deleted items can be restored for 30 days.
 - User interface in English and German.
 
-Requires Android 14 or newer. Lab results need a Health Connect version that supports medical records.
-
 **IBD Health is not a medical device and does not replace medical advice.** Statistics and markings can be wrong or incomplete;
 text recognition makes mistakes. Do not base decisions about diagnosis or therapy on the app.
 
 See [PRIVACY.md](PRIVACY.md).
+
+## Requirements
+
+Android 14 or newer on a 64-bit ARM device (arm64). Lab results need a Health Connect version that supports medical records.
 
 ## Building
 

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="18 18 72 72" role="img" aria-label="IBD Health">
+  <!-- Same shapes as app/src/main/res/drawable/ic_launcher_*.xml, cropped to the visible area of the adaptive icon -->
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108">
+      <stop offset="0" stop-color="#00796B"/>
+      <stop offset="1" stop-color="#004D40"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="url(#bg)"/>
+  <path fill="#81C784" fill-opacity="0.333" d="M24,44H84V64H24Z"/>
+  <path stroke="#A5D6A7" stroke-width="1.6" d="M24,44H84M24,64H84"/>
+  <path fill="none" stroke="#FFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M28,68L40,54L52,60L64,37L80,50"/>
+  <g fill="#FFF">
+    <circle cx="28" cy="68" r="3.6"/>
+    <circle cx="40" cy="54" r="3.6"/>
+    <circle cx="52" cy="60" r="3.6"/>
+    <circle cx="80" cy="50" r="3.6"/>
+  </g>
+  <circle cx="64" cy="37" r="5" fill="#FF8A80" stroke="#FFF" stroke-width="1.6"/>
+</svg>
