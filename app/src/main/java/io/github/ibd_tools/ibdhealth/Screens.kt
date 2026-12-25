@@ -870,7 +870,7 @@ fun TherapyLegend(therapies: List<Therapy>, range: DateRange) {
                 Box(Modifier.size(10.dp).background(therapyColor(t.name), CircleShape))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    "${listOfNotNull(t.dosage.ifBlank { t.name }, t.form?.let { stringResource(it.label) }).joinToString(" · ")} (${t.start.format(DATE_SHORT)}–${t.end?.format(DATE_SHORT) ?: stringResource(R.string.screens_therapy_ongoing)})",
+                    "${listOfNotNull(t.label, t.form?.let { stringResource(it.label) }).joinToString(" · ")} (${t.start.format(DATE_SHORT)}–${t.end?.format(DATE_SHORT) ?: stringResource(R.string.screens_therapy_ongoing)})",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

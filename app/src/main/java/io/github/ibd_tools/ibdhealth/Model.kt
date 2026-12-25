@@ -76,7 +76,10 @@ data class Therapy(
     val dosage: String,
     val longTerm: Boolean? = null,   // set by the user (false = acute); null = judge by the name
     val form: Route? = null,
-)
+) {
+    /** Name and dosage. The dosage text from Health Connect often names the medication itself or is just its name. */
+    val label: String get() = dosage.trim().let { if (it.contains(name.trim(), ignoreCase = true)) it else "$name $it".trim() }
+}
 
 data class LabData(
     val series: List<LabSeries>,
