@@ -1,6 +1,7 @@
 package io.github.ibd_tools.ibdhealth
 
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
@@ -45,6 +46,10 @@ internal fun periodTitle(s: PeriodStat, p: StoolPeriod): String {
     }
 }
 
+/** Space below the plot for dates, recorded days and the title; grows with the font size. */
+private fun axisSpace(showDays: Boolean, fontScale: Float) = (if (showDays) 48.dp else 36.dp) * fontScale.coerceAtLeast(1f)
+private val STOOL_PLOT = 174.dp
+
 /** Axis titles: y at the top left above the numbers, x centred at the bottom. */
 private fun DrawScope.drawAxisTitles(tm: androidx.compose.ui.text.TextMeasurer, yTitle: String?, xTitle: String, style: TextStyle) {
     if (yTitle != null) drawText(tm.measure(yTitle, style), topLeft = Offset(2.dp.toPx(), 1.dp.toPx()))
@@ -58,17 +63,20 @@ private fun DrawScope.drawXAxis(
     left: Float, w: Float, y: Float, style: TextStyle, showDays: Boolean, ax: StoolXAxis, dayFmt: DateTimeFormatter,
 ) {
     val n = stats.size
-    val step = if (n > 8 && period == StoolPeriod.DAY) 2 else 1
-    for (i in 0 until n) {
+    // From the newest backwards, leaving out what would touch the label to its right (the current week or month is narrower)
+    var dateLimit = Float.MAX_VALUE; var daysLimit = Float.MAX_VALUE
+    val gap = 4.dp.toPx()
+    for (i in n - 1 downTo 0) {
         val x = ax.x(i, left, w)
-        if (i % step == 0 || i == n - 1) {
-            val l = tm.measure(periodLabel(stats[i], period, dayFmt), style)
-            drawText(l, topLeft = Offset(x - l.size.width / 2f, y))
-        }
-        if (showDays) {
-            val l2 = tm.measure("${stats[i].recordedDays}/${stats[i].totalDays}", style)
-            drawText(l2, topLeft = Offset(x - l2.size.width / 2f, y + 12.dp.toPx()))
-        }
+        val l = tm.measure(periodLabel(stats[i], period, dayFmt), style)
+        if (x + l.size.width / 2f + gap > dateLimit) continue
+        dateLimit = x - l.size.width / 2f
+        drawText(l, topLeft = Offset(dateLimit, y))
+        if (!showDays) continue
+        val l2 = tm.measure("${stats[i].recordedDays}/${stats[i].totalDays}", style)
+        if (x + l2.size.width / 2f + gap > daysLimit) continue
+        daysLimit = x - l2.size.width / 2f
+        drawText(l2, topLeft = Offset(daysLimit, y + 12.dp.toPx() * fontScale.coerceAtLeast(1f)))
     }
 }
 
@@ -154,9 +162,9 @@ internal fun BristolChart(stats: List<PeriodStat>, period: StoolPeriod, threshol
     val dayFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month_padded)
     val xTitle = stringResource(periodAxisName(period))
     val yTitle = stringResource(R.string.stool_charts_bristol_axis)
-    Canvas(modifier.fillMaxWidth().height(if (showDays) 222.dp else 208.dp).stoolMarkTaps(marks, stats, ax, 22.dp) { it - (if (showDays) 48.dp else 36.dp).toPx() }) {
+    Canvas(modifier.fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 22.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
         val left = 22.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
-        val top = 18.dp.toPx(); val bottom = size.height - (if (showDays) 48.dp.toPx() else 36.dp.toPx()); val h = bottom - top
+        val top = 18.dp.toPx(); val bottom = size.height - axisSpace(showDays, fontScale).toPx(); val h = bottom - top
         fun py(v: Double) = top + h - ((v - 1.0) / 6.0).toFloat() * h
         for (b in 1..7) {
             val y = py(b.toDouble())
@@ -220,9 +228,9 @@ internal fun CountChart(stats: List<PeriodStat>, period: StoolPeriod, modifier: 
     val dayFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month_padded)
     val xTitle = stringResource(periodAxisName(period))
     val yTitle = stringResource(if (period == StoolPeriod.DAY) R.string.stool_charts_per_day else R.string.stool_charts_per_recorded_day)
-    Canvas(modifier.fillMaxWidth().height(if (showDays) 222.dp else 208.dp).stoolMarkTaps(marks, stats, ax, 28.dp) { it - (if (showDays) 48.dp else 36.dp).toPx() }) {
+    Canvas(modifier.fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 28.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
         val left = 28.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
-        val top = 18.dp.toPx(); val bottom = size.height - (if (showDays) 48.dp.toPx() else 36.dp.toPx()); val h = bottom - top
+        val top = 18.dp.toPx(); val bottom = size.height - axisSpace(showDays, fontScale).toPx(); val h = bottom - top
         for (t in ticks) {
             val y = top + h - (t / hi).toFloat() * h
             drawLine(grid, Offset(left, y), Offset(right, y), strokeWidth = 1.dp.toPx())
@@ -258,9 +266,8 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
     val rowH = 24.dp
     val showDays = period != StoolPeriod.DAY
     val ax = StoolXAxis(stats, period, rememberToday().value)
-    val axisH = if (showDays) 34.dp else 22.dp
     val symColor = cs.tertiary; val bloodColor = cs.error; val mucusColor = cs.secondary; val freeColor = cs.primary
-    Canvas(modifier.fillMaxWidth().height(rowH * rows.size + axisH + 22.dp).stoolMarkTaps(marks, stats, ax, 92.dp) { 4.dp.toPx() + rowH.toPx() * rows.size }) {
+    Canvas(modifier.fillMaxWidth().height(rowH * rows.size + 8.dp + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 92.dp) { 4.dp.toPx() + rowH.toPx() * rows.size }) {
         val left = 92.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
         val rh = rowH.toPx(); val top = 4.dp.toPx()
         val n = stats.size

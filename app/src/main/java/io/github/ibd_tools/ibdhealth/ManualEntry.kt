@@ -17,10 +17,10 @@ object ManualEntry {
 
     private fun num(d: Double): String = BigDecimal.valueOf(d).stripTrailingZeros().toPlainString()
 
-    /** Reference the way the import prints it and ParamMatcher.parseRef reads it: "a - b", "bis x", "> x" (decimal point). */
+    /** Reference for the input field, the same in every language and readable by ParamMatcher.parseRef: "a - b", "≤ x", "> x" (decimal point). */
     fun refString(p: LabPoint): String = when {
         p.refLow != null && p.refHigh != null -> "${num(p.refLow)} - ${num(p.refHigh)}"
-        p.refHigh != null -> "bis ${num(p.refHigh)}"
+        p.refHigh != null -> "≤ ${num(p.refHigh)}"
         p.refLow != null -> "> ${num(p.refLow)}"
         else -> ""
     }
@@ -39,8 +39,12 @@ object ManualEntry {
         return if (Regex("^([<>]=?)?\\s*\\d*,\\d+$").matches(w)) w.replace(',', '.') else w
     }
 
+    /** Stored form of an upper limit stays "bis x": it is part of the CSV and of the identity that detects duplicate reports. */
+    private fun storedRef(referenz: String): String =
+        referenz.trim().replace(Regex("""^(?:≤|up to\b)\s*(?=\d)""", RegexOption.IGNORE_CASE), "bis ")
+
     fun buildRow(ziel: String, wert: String, einheit: String, referenz: String, lab: String, dateDdMmYyyy: String): BefundRow {
-        val w = normalizeWert(wert); val ref = referenz.trim()
+        val w = normalizeWert(wert); val ref = storedRef(referenz)
         return BefundRow(
             seite = 0, name = ziel, wert = w, flag = BefundParser.expectedFlag(w, ref) ?: "",
             referenz = ref, einheit = einheit.trim(), ziel = ziel,

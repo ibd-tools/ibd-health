@@ -21,7 +21,7 @@
     <string name="value_edit_edit_title">Wert bearbeiten</string>
     <string name="value_edit_value_label">Wert</string>
     <string name="value_edit_unit_label">Einheit</string>
-    <string name="value_edit_ref_label">Referenz (z. B. 3 - 5, bis 5)</string>
+    <string name="value_edit_ref_label">Referenz (z. B. 3 - 5, ≤ 5)</string>
     <string name="value_edit_date_label">Datum (TT.MM.JJJJ)</string>
     <string name="value_edit_save">Speichern</string>
     <string name="value_edit_delete_title">Wert löschen?</string>

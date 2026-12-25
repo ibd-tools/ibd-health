@@ -136,7 +136,7 @@ fun TimeHeatmapContent(
         val withRef = { ss: List<LabSeries> -> ss.filter { s -> s.numeric && s.points.any { it.hasRef } && s.points.size >= 2 } }
         val pk = packages.filter { it.id != "routine" }.map { it.displayTitle(ctx) to withRef(Presets.resolve(it, data.series)) }
         val cs = data.series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
-            .map { c -> c to withRef(data.series.filter { c in it.categories }) }
+            .map { c -> categoryLabel(ctx, c) to withRef(data.series.filter { c in it.categories }) }
         (pk + cs).filter { it.second.size >= 2 }
     }
     var gi by rememberSaveable { mutableStateOf(groups.indexOfFirst { it.first == inflammationTitle }.coerceAtLeast(0)) }

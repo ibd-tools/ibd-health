@@ -112,3 +112,10 @@ fun pickerOpener(picker: @Composable (close: () -> Unit) -> Unit): () -> Unit {
     if (open) picker { open = false }
     return { if (host != null) host.picker = picker else open = true }
 }
+
+/** Inside a dialog that fills the screen: not dimming what is behind it, otherwise the system bars turn grey or their icons white on white. */
+@Composable
+fun NoDim() {
+    val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+    androidx.compose.runtime.SideEffect { window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
+}

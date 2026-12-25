@@ -98,6 +98,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -499,7 +503,7 @@ private fun ListScreen(
                     selected = emptyList()
                 }) { Text(stringResource(R.string.screens_show_together)) }
             } else if (data.series.isNotEmpty()) {   // the empty list has its own button
-                ExtendedFloatingActionButton(onClick = onImport, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.screens_import_report)) })
+                ExtendedFloatingActionButton(onClick = onImport, icon = { Icon(Icons.Filled.Add, stringResource(R.string.screens_import_report)) }, text = { Text(stringResource(R.string.screens_import_report)) })
             }
         },
     ) { pad ->
@@ -559,7 +563,7 @@ private fun ListScreen(
                         label = { Text(stringResource(R.string.screens_filter_abnormal)) })
                 }
                 items(cats) { c ->
-                    FilterChip(filter == c, { filter = if (filter == c) null else c }, label = { Text(c) })
+                    FilterChip(filter == c, { filter = if (filter == c) null else c }, label = { Text(categoryLabel(LocalContext.current, c)) })
                 }
             }
             if (data.series.isEmpty()) {
@@ -664,7 +668,7 @@ private fun ListScreen(
                     if (inCat.isEmpty()) continue
                     stickyHeader(key = "h|$c") {
                         Text(
-                            c,
+                            categoryLabel(LocalContext.current, c),
                             Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
@@ -756,7 +760,7 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onLo
         supportingContent = {
             Text(
                 listOfNotNull(
-                    s.unit.ifEmpty { null },
+                    s.shownUnit.ifEmpty { null },
                     ref?.let { refText(it) },
                     latest.date.format(DATE_SHORT),
                 ).joinToString(" · "),
@@ -801,7 +805,9 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onLo
                         }
                     ind?.let { i ->
                         val t = indicatorText(i)
-                        if (t.isNotEmpty()) Text(t, style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                        // Very large changes ("+1895% +27.1σ") take a second line instead of losing the σ
+                        if (t.isNotEmpty()) Text(t, style = MaterialTheme.typography.labelMedium, maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End,
                             fontWeight = if (big) androidx.compose.ui.text.font.FontWeight.Bold else null, color = col)
                         val m = medianText(i)
                         if (m.isNotEmpty()) Text(m, Modifier.wrapContentWidth(Alignment.End, unbounded = roomy), style = MaterialTheme.typography.labelSmall,
@@ -833,9 +839,28 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
                 )
             }
         }
+        // The slider also moves its thumb when a swipe that starts on it turns out to scroll the page: ignore those
+        val scrolling = remember { booleanArrayOf(false) }
         RangeSlider(
+            // The thumbs start at the screen edge: without the exclusion, dragging them triggers the back gesture
+            modifier = Modifier.systemGestureExclusion().pointerInput(Unit) {
+                awaitEachGesture {
+                    scrolling[0] = false
+                    try {
+                        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        var decided = false
+                        do {
+                            val e = awaitPointerEvent(PointerEventPass.Initial)
+                            val d = (e.changes.firstOrNull { it.id == down.id } ?: break).position - down.position
+                            if (!decided && maxOf(abs(d.x), abs(d.y)) > viewConfiguration.touchSlop) { decided = true; scrolling[0] = abs(d.y) > abs(d.x) }
+                        } while (e.changes.any { it.pressed })
+                        awaitPointerEvent(PointerEventPass.Final)   // the slider has handled the same event by then
+                    } finally { scrolling[0] = false }
+                }
+            },
             value = range.start.toEpochDay().toFloat()..range.end.toEpochDay().toFloat(),
-            onValueChange = { v ->
+            onValueChange = change@{ v ->
+                if (scrolling[0]) return@change
                 var s = v.start.toLong()
                 var e = v.endInclusive.toLong()
                 if (e - s < DateRange.MIN_DAYS) {
@@ -888,7 +913,7 @@ private fun RefLegend(s: LabSeries) {
             Spacer(Modifier.width(6.dp))
         }
         Text(
-            if (r != null) stringResource(R.string.screens_ref_legend, refText(r), s.unit, r.date.format(DATE_SHORT))
+            if (r != null) stringResource(R.string.screens_ref_legend, refText(r), s.shownUnit, r.date.format(DATE_SHORT))
             else stringResource(R.string.screens_ref_legend_none),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -911,15 +936,16 @@ fun DetailScreen(
     var addValue by remember { mutableStateOf(false) }
     if (addValue) AddValueHost(s, allSeries.ifEmpty { listOf(s) }, onRefresh) { addValue = false }
     val spanCtx0 = androidx.compose.ui.platform.LocalContext.current
-    val full = remember(s.key) { rangeFor(listOf(s), Span.ALL) }
-    var range by remember(s.key) { mutableStateOf(LabSpanPref.initial(spanCtx0, listOf(s), full)) }
+    val full = remember(s) { rangeFor(listOf(s), Span.ALL) }
+    // Also follows full: a new value outside the old range must show up at once
+    var range by remember(s.key, full) { mutableStateOf(LabSpanPref.initial(spanCtx0, listOf(s), full)) }
     val doseDays = rememberDoseDays(s, therapies)
     Scaffold(topBar = {
         TopAppBar(
             title = {
                 Column {
                     Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(listOfNotNull(s.unit.ifEmpty { null }, s.loinc?.let { "LOINC $it" }).joinToString(" · "),
+                    Text(listOfNotNull(s.shownUnit.ifEmpty { null }, s.loinc?.let { "LOINC $it" }).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -963,7 +989,7 @@ fun DetailScreen(
                         ListItem(
                             modifier = Modifier.clickable { selectedPoint = p },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            headlineContent = { ValuePill(p, s.unit) },
+                            headlineContent = { ValuePill(p, s.shownUnit) },
                             supportingContent = if (p.hasRef || doseDays.isNotEmpty()) ({ Column {
                                 if (p.hasRef) Text(stringResource(R.string.screens_reference, refText(p)))
                                 SinceDoseText(p.date, doseDays)
@@ -1006,7 +1032,7 @@ private fun MultiScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(displayName(s), style = MaterialTheme.typography.titleSmall)
-                            Text(listOfNotNull(s.unit.ifEmpty { null }, s.latestRef?.let { stringResource(R.string.screens_reference_short, refText(it)) })
+                            Text(listOfNotNull(s.shownUnit.ifEmpty { null }, s.latestRef?.let { stringResource(R.string.screens_reference_short, refText(it)) })
                                 .joinToString(" · "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1070,9 +1096,9 @@ private fun PackagesScreen(
             item { SectionHeader(stringResource(R.string.screens_section_categories)) }
             items(cats) { (c, s) ->
                 ListItem(
-                    headlineContent = { Text(c) },
+                    headlineContent = { Text(categoryLabel(ctx, c)) },
                     trailingContent = { Text("${s.size}") },
-                    modifier = Modifier.clickable { onOpen(c, s.map { it.key }) },
+                    modifier = Modifier.clickable { onOpen(categoryLabel(ctx, c), s.map { it.key }) },
                 )
             }
         }

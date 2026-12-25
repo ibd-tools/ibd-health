@@ -72,7 +72,7 @@ fun entryLabel(context: Context, entry: String, series: List<LabSeries>, package
     if (!entry.startsWith("@")) return entry
     val ref = entry.drop(1)
     packages.firstOrNull { it.id == ref }?.let { return context.getString(R.string.package_editor_package_label, it.displayTitle(context)) }
-    series.flatMap { it.categories }.distinct().firstOrNull { Presets.slug(it) == ref }?.let { return context.getString(R.string.package_editor_category_label, it) }
+    series.flatMap { it.categories }.distinct().firstOrNull { Presets.slug(it) == ref }?.let { return context.getString(R.string.package_editor_category_label, categoryLabel(context, it)) }
     return entry
 }
 
@@ -85,10 +85,10 @@ fun pickItems(context: Context, series: List<LabSeries>, packages: List<Preset>,
             context.getString(R.string.package_editor_package_ref)))
     }
     val cats = series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
-    for (c in cats) out.add(PickItem("@" + Presets.slug(c), context.getString(R.string.package_editor_category_label, c),
+    for (c in cats) out.add(PickItem("@" + Presets.slug(c), context.getString(R.string.package_editor_category_label, categoryLabel(context, c)),
         context.getString(R.string.package_editor_category_ref)))
     for (s in series.filter { it.numeric }.sortedBy { it.name.lowercase() }) {
-        out.add(PickItem(s.name, s.name, s.categories.joinToString(", ")))
+        out.add(PickItem(s.name, s.name, s.categories.joinToString(", ") { categoryLabel(context, it) }))
     }
     return out
 }

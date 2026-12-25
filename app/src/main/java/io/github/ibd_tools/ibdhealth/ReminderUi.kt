@@ -171,7 +171,7 @@ fun ReminderScreen(onTherapies: () -> Unit, onBack: () -> Unit) {
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { SnackbarHost(snack) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = { edit = Reminder(UUID.randomUUID().toString(), "", LocalDate.now().plusDays(1), Reminder.DEFAULT_TIME) },
-            icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.reminder_add)) }) },
+            icon = { Icon(Icons.Filled.Add, stringResource(R.string.reminder_add)) }, text = { Text(stringResource(R.string.reminder_add)) }) },
     ) { pad ->
         val doses = Reminders.dues(ctx, now.toLocalDate()).filter { it.dose && !(it.daily && !it.at.isAfter(now)) }.groupBy { it.id }.map { (_, l) -> l.minBy { it.at } }.sortedBy { it.at }
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

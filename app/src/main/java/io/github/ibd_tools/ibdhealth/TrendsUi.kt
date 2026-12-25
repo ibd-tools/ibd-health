@@ -467,7 +467,7 @@ private fun InsightsContent(
                                     Column(Modifier.padding(12.dp)) {
                                         Text(stringResource(R.string.trends_week_title, stringResource(m.labelRes), w.format(LocalContext.current.dateFormatter(R.string.time_chart_day_month))), style = MaterialTheme.typography.titleSmall)
                                         val base = if (m.isLab) Math.exp(c.median) else c.median
-                                        Text(pluralStringResource(R.plurals.trends_week_value, c.nBase, fmtNum(c.value, m.decimals), resOr(m.unitRes, m.unit), fmtNum(base, m.decimals), c.nBase, String.format(Locale.getDefault(), "%+.1f", c.z)))
+                                        Text(pluralStringResource(R.plurals.trends_week_value, c.nBase, fmtNum(c.value, m.decimals), resOr(m.unitRes, m.unit), fmtNum(base, m.decimals), c.nBase, signedNum(c.z, 1)))
                                         TextButton({
                                             endDay = (w.toEpochDay() + 3.5 + span / 2).coerceAtMost(latest)
                                             jump(m.name)
@@ -624,8 +624,8 @@ private fun StatusCard(model: TrendModel) {
                         val arrow = if (kotlin.math.abs(st.z) < 0.3) "→" else if (st.z > 0) "↑" else "↓"
                         Text(
                             "${fmtNum(st.recent, m.decimals)} ${resOr(m.unitRes, m.unit)}  $arrow " +
-                                (st.deltaPct?.let { String.format(Locale.getDefault(), "%+.0f %%", it) } ?: "") +
-                                "  z ${String.format(Locale.getDefault(), "%+.1f", st.z)}",
+                                (st.deltaPct?.let { signedNum(it, 0) + " %" } ?: "") +
+                                "  z ${signedNum(st.z, 1)}",
                             fontSize = 12.sp, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -639,9 +639,9 @@ private fun StatusCard(model: TrendModel) {
                     val st = c.stat; val last = c.last
                     if (st != null) {
                         val arrow = if (kotlin.math.abs(st.z) < 0.3) "→" else if (st.z > 0) "↑" else "↓"
-                        Text("${fmtNum(st.recent, c.decimals)} ${c.unit}  $arrow  z ${String.format(Locale.getDefault(), "%+.1f", st.z)}", fontSize = 12.sp, color = col)
+                        Text("${fmtNum(st.recent, c.decimals)} ${prettyUnit(c.unit)}  $arrow  z ${signedNum(st.z, 1)}", fontSize = 12.sp, color = col)
                     } else if (last != null) {
-                        Text("${fmtNum(last.value, c.decimals)} ${c.unit} · ${last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}", fontSize = 12.sp, color = col)
+                        Text("${fmtNum(last.value, c.decimals)} ${prettyUnit(c.unit)} · ${last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}", fontSize = 12.sp, color = col)
                     } else Text(stringResource(R.string.trends_too_little_data), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -744,7 +744,7 @@ private fun AddTrackDialog(existing: List<CustomDef>, body: BodyData?, onClose: 
                         items(labs, key = { it.key }) { s ->
                             val d = CustomDef("lab", s.key, s.name, s.unit, log, dir)
                             TextButton({ onAdd(d) }, enabled = d.id !in have) {
-                                Text(s.name + (if (s.unit.isNotBlank()) " (${s.unit})" else "") + (if (d.id in have) " ✓" else ""), modifier = Modifier.fillMaxWidth())
+                                Text(s.name + (if (s.unit.isNotBlank()) " (${s.shownUnit})" else "") + (if (d.id in have) " ✓" else ""), modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }

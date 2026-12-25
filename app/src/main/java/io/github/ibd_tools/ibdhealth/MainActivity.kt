@@ -112,6 +112,9 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION") super.startActivityForResult(intent, requestCode, options)
     }
 
+    /** The theme can change while the app is open (configChanges): the system bars have to follow. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) { super.onConfigurationChanged(newConfig); enableEdgeToEdge() }
+
     override fun onDestroy() { cover.hide(); super.onDestroy() }
 
     override fun onCreate(savedInstanceState: Bundle?) {

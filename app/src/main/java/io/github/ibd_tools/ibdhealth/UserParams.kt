@@ -214,7 +214,7 @@ fun suggestLoinc(name: String, unit: String, loincCsv: String): List<String> {
 
 // ---- Category suggestions ---------------------------------------------------------------------------------------
 
-private fun splitCats(c: String): List<String> = c.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+private fun splitCats(c: String): List<String> = c.split(';').map { it.trim() }.filter { it.isNotEmpty() && it != NO_CATEGORY }
 
 /** All categories of the series (semicolon-separated multiple categories split), sorted, without duplicates (for the selection). */
 fun allCategories(series: List<LabSeries>): List<String> =
@@ -309,7 +309,7 @@ fun NewParamDialog(
     val catSuggestions = remember(name, unit, code, series) {
         if (name.isBlank()) emptyList() else suggestCategories(name, unit, code.takeIf { loincValid(it) }, series, 3)
     }
-    val allCats = remember(categories, series) { (categories + allCategories(series)).filter { it.isNotBlank() }.distinct().sorted() }
+    val allCats = remember(categories, series) { (categories + allCategories(series)).filter { it.isNotBlank() && it != NO_CATEGORY }.distinct().sorted() }
     val canCreate = name.isNotBlank() && norm.isNotEmpty() && !dup && (code.isEmpty() || !checked || valid)
     AlertDialog(
         onDismissRequest = onDismiss,

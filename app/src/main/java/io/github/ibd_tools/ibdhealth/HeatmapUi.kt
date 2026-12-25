@@ -108,7 +108,7 @@ fun HeatmapContent(
     val groups = remember(data, minN, packages) {
         val pk = packages.filter { it.id != "routine" }.map { it.displayTitle(ctx) to Presets.resolve(it, data.series) }
         val cs = data.series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
-            .map { c -> c to data.series.filter { c in it.categories && it.numeric } }
+            .map { c -> categoryLabel(ctx, c) to data.series.filter { c in it.categories && it.numeric } }
         // Only groups with an informative matrix: enough computationally independent pairs with data
         (pk + cs).map { (t, ss) -> t to independent(ss, minN) }.filter { (_, ss) -> meaningful(ss) }
     }

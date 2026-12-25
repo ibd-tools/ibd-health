@@ -605,7 +605,7 @@ private fun InfluenceSummary(points: List<BodyEnergyTimelinePoint>) {
             for ((i, v) in sums) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("■ ${influenceLabel(i)}", color = influenceColor(i), style = MaterialTheme.typography.bodyMedium)
-                    Text(String.format(Locale.getDefault(), "%+.0f", v), style = MaterialTheme.typography.bodyMedium)
+                    Text(signedNum(v.toDouble(), 0), style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }

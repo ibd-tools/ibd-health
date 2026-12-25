@@ -198,7 +198,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     Scaffold(
         topBar = { RootTopBar(stringResource(R.string.doc_title), onSettings) },
         snackbarHost = { SnackbarHost(snack) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy) adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.doc_add)) }) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy) adding = true }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.doc_add)) }, text = { Text(stringResource(R.string.doc_add)) }) },
     ) { pad ->
         val all = DocRepo.entries
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

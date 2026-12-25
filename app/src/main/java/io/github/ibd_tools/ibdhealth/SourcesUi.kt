@@ -80,6 +80,7 @@ fun SourcesLink(modifier: Modifier = Modifier) =
 private fun SourcesDialog(onClose: () -> Unit) {
     val browser = LocalUriHandler.current
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false)) {
+        NoDim()
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

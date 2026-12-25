@@ -46,6 +46,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalContext
 
+/** With sign, and with a real minus instead of a hyphen. */
+internal fun signedNum(x: Double, dec: Int): String = String.format(Locale.getDefault(), "%+.${dec}f", x).replace('-', '−')
 internal fun fmtNum(x: Double, dec: Int): String = String.format(Locale.getDefault(), "%.${dec}f", x)
 
 // ---- History: stacked tracks with a shared time axis ----

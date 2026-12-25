@@ -48,7 +48,11 @@ class ImportLogException(val parts: List<UiText>) : IllegalStateException("impor
 /** Parts of the displayed title of a batch; [lab] is blank if unknown. */
 data class LogTitle(val time: String, val lab: String, val date: String, val count: Int) {
     fun text(res: Resources): String = res.getQuantityString(R.plurals.import_log_core_title, count,
-        time, lab.ifBlank { res.getString(R.string.import_log_core_lab_unknown) }, date, count)
+        shown(time), lab.ifBlank { res.getString(R.string.import_log_core_lab_unknown) }, shown(date), count)
+
+    /** The date at the start in the format of the app language, the rest (time) as it is. */
+    private fun shown(s: String): String =
+        AddValueHelp.parse(s.take(10))?.let { it.format(DATE_LONG) + s.drop(10).replaceFirst(" ", ", ") } ?: s
 }
 
 /** Minimal file access so the core is testable without Android. write must be atomic (tmp + rename). */

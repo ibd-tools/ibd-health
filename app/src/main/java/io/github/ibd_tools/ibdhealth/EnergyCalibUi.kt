@@ -61,7 +61,6 @@ fun EnergyCalibSettings() {
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { saveAll() } }
     val fm = androidx.compose.ui.platform.LocalFocusManager.current
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.energy_calib_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.energy_calib_intro),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         val num = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Done)

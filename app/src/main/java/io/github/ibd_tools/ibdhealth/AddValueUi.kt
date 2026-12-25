@@ -134,13 +134,14 @@ fun AddValueDialog(
     val ziel = param
     val paramOk = series != null || AddValueHelp.isKnown(param, allNames)
     val err = if (!paramOk) stringResource(R.string.add_value_error_choose_param) else ManualEntry.validate(wert, date)?.let { stringResource(it) }
-    val flag = if (wert.isBlank()) "" else ManualEntry.buildRow(ziel, wert, unit, ref, lab, date).flag
-    val flagText = when (flag) { "+" -> stringResource(R.string.add_value_flag_high); "-", "−" -> stringResource(R.string.add_value_flag_low); else -> if (wert.isBlank()) "" else stringResource(R.string.add_value_flag_normal) }
+    val flag = if (err != null) "" else ManualEntry.buildRow(ziel, wert, unit, ref, lab, date).flag
+    val flagText = when (flag) { "+" -> stringResource(R.string.add_value_flag_high); "-", "−" -> stringResource(R.string.add_value_flag_low); else -> if (err != null) "" else stringResource(R.string.add_value_flag_normal) }
     val errColor = MaterialTheme.colorScheme.error
 
     // One dialog at a time: a picker or a sub-form takes the place of this one, the entered values stay
     if (!showPicker && !showNewLab && !showNewParam) AlertDialog(
         onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = wert.isBlank()),   // a tap beside it must not lose the input
         title = { Text(stringResource(R.string.add_value_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -272,7 +273,7 @@ fun AddValueHost(
     var paramsChanged by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<NewValue?>(null) }
     var busy by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<Pair<Boolean, String>?>(null) }   // saved?, what went wrong
     val labStore = remember { LabStore(ctx) }
     val labs = labStore.allNames(allSeries.flatMap { s -> s.points.mapNotNull { it.lab } })
     val names = (matcher.zielNames + allSeries.map { it.name }).distinct().sorted()
@@ -282,38 +283,31 @@ fun AddValueHost(
     fun doSave(v: NewValue, hc: Boolean, hcNote: String?) {
         scope.launch { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {   // leaving the screen must not stop halfway
             busy = true
-            val sb = StringBuilder()
+            val problems = ArrayList<String>()
+            var saved = false
             try {
                 val res = ImportSaver(ctx).save(tree, hc, matcher, seriesByName, v.lab, v.dateDdMmYyyy, listOf(v.row))
-                if (tree == null) sb.append(ctx.getString(R.string.add_value_no_sync_folder)).append('\n')
-                else sb.append("CSV: befunde/${res.csvName}\n")
-                res.phoneExportName?.let { sb.append(ctx.getString(R.string.add_value_laptop_sync, LocalLabReportExport.DIRECTORY, it)).append('\n') }
-                res.phoneExportError?.let {
-                    sb.append(ctx.getString(R.string.add_value_laptop_sync_failed, it)).append('\n')
-                }
-                when (val local = res.localDatabase) {
-                    is LocalLabDatabase.SaveResult.Stored -> {
-                        sb.append(ctx.resources.getQuantityString(R.plurals.add_value_db_stored, local.rowCount, local.rowCount)).append('\n')
-                        if (local.retainedEarlierReport) sb.append(ctx.getString(R.string.add_value_earlier_report_kept)).append('\n')
-                    }
-                    is LocalLabDatabase.SaveResult.AlreadyStored ->
-                        sb.append(ctx.resources.getQuantityString(R.plurals.add_value_db_already_stored, local.rowCount, local.rowCount)).append('\n')
+                saved = true
+                res.phoneExportError?.let { problems += ctx.getString(R.string.add_value_laptop_sync_failed, it) }
+                (res.localDatabase as? LocalLabDatabase.SaveResult.AlreadyStored)?.let {
+                    problems += ctx.resources.getQuantityString(R.plurals.add_value_db_already_stored, it.rowCount, it.rowCount)
                 }
                 if (paramsChanged && tree != null) {
-                    try { writeNewParamCsv(ctx, tree, UserParamStore(ctx).all()); sb.append(ctx.getString(R.string.add_value_new_params_written)).append('\n') }
-                    catch (e: Exception) { sb.append(ctx.getString(R.string.add_value_new_params_failed, "${e.message}")).append('\n') }
-                } else if (paramsChanged) sb.append(ctx.getString(R.string.add_value_new_params_app_only)).append('\n')
-                if (hc) {
-                    sb.append(ctx.getString(R.string.add_value_hc_written, res.hcWritten)).append('\n')
-                    res.hcSkipped.forEach { sb.append(ctx.getString(R.string.add_value_hc_skipped, it)).append('\n') }
-                    res.hcFailed.forEach { sb.append(ctx.getString(R.string.add_value_hc_failed, it)).append('\n') }
-                } else sb.append(hcNote ?: ctx.getString(R.string.add_value_hc_not_written)).append('\n')
+                    try { writeNewParamCsv(ctx, tree, UserParamStore(ctx).all()) }
+                    catch (e: Exception) { problems += ctx.getString(R.string.add_value_new_params_failed, "${e.message}") }
+                }
+                res.hcSkipped.forEach { problems += ctx.getString(R.string.add_value_hc_skipped, it) }
+                res.hcFailed.forEach { problems += ctx.getString(R.string.add_value_hc_failed, it) }
+                hcNote?.let { problems += it }
             } catch (e: Exception) {
-                sb.append(ctx.getString(R.string.add_value_save_failed, "${e.message}"))
+                problems += ctx.getString(R.string.add_value_save_failed, "${e.message}")
             }
             busy = false
-            pending = null
-            result = sb.toString().trim()
+            // The new value is visible in the list right away: a dialog only if there is something to know
+            if (problems.isEmpty()) {
+                android.widget.Toast.makeText(ctx, R.string.add_value_saved_title, android.widget.Toast.LENGTH_SHORT).show()
+                onClose()
+            } else { result = saved to problems.joinToString("\n"); pending = null }
             onRefresh()
         } }
     }
@@ -330,7 +324,7 @@ fun AddValueHost(
 
     fun submit(v: NewValue) {
         pending = v
-        if (!writeHc) { doSave(v, false, ctx.getString(R.string.add_value_hc_disabled)); return }
+        if (!writeHc) { doSave(v, false, null); return }
         scope.launch {
             val w = HealthWriter(ctx)
             val avail = try { w.available() } catch (e: Exception) { false }
@@ -340,11 +334,12 @@ fun AddValueHost(
         }
     }
 
-    if (result != null) {
+    val shown = result
+    if (shown != null) {
         AlertDialog(
             onDismissRequest = { result = null; onClose() },
-            title = { Text(stringResource(R.string.add_value_saved_title)) },
-            text = { Text(result.orEmpty()) },
+            title = { Text(stringResource(if (shown.first) R.string.add_value_saved_title else R.string.add_value_not_saved_title)) },
+            text = { Text(shown.second) },
             confirmButton = { TextButton({ result = null; onClose() }) { Text(stringResource(R.string.add_value_ok)) } },
         )
     } else if (busy || pending != null) {

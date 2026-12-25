@@ -225,4 +225,15 @@ class BodyStatsTest {
         val x = { d: LocalDate -> d.dayOfMonth * 10f }
         assertEquals("a", m.reportAt(18f, 20f, x)?.id); assertEquals("b", m.reportAt(45f, 20f, x)?.id); assertEquals(null, m.reportAt(90f, 20f, x))
     }
+
+    @Test fun fullReadOnceAWeek() {
+        val day = LocalDate.of(2026, 3, 10)
+        assertFalse(BodyCache.fullReadDue(day, day)); assertFalse(BodyCache.fullReadDue(day.minusDays(6), day))
+        assertTrue(BodyCache.fullReadDue(day.minusDays(7), day)); assertTrue(BodyCache.fullReadDue(day.plusDays(1), day))
+        val json = BodyCache.toJson(BodyCached(BodyData(), day, setOf("a"), 0, day))
+        assertEquals(day, BodyCache.fromJson(json)!!.fullOn)
+        // A file from version 1.0 has no such day: still readable, and everything is read once
+        val old = org.json.JSONObject(json).apply { remove("fullOn") }.toString()
+        assertTrue(BodyCache.fullReadDue(BodyCache.fromJson(old)!!.fullOn, day))
+    }
 }

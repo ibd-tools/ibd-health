@@ -163,6 +163,8 @@ class LockActivity : ComponentActivity() {
         super.onResume()
         if (AppLock.passable(this)) finish() else if (askNow) ask()
     }
+    /** The theme can change while the app is open (configChanges): the system bars have to follow. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) { super.onConfigurationChanged(newConfig); enableEdgeToEdge() }
     override fun onStop() { super.onStop(); askNow = true }
     override fun onDestroy() { cancel?.cancel(); super.onDestroy() }
 

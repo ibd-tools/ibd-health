@@ -1,0 +1,7 @@
+• Changed or deleted lab values show up at once, also in chart and statistics
+• Range slider: no more accidental changes while scrolling, thumbs at the screen edge can be dragged
+• Entered values are kept when you tap beside the window
+• Fewer steps after saving a value, date picker when editing
+• English: remaining German texts translated
+• Tabs readable with large font and on narrow phones
+• Older body data that appears in Health Connect later is now picked up

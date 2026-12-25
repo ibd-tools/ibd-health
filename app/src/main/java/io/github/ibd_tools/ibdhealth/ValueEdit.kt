@@ -2,6 +2,7 @@ package io.github.ibd_tools.ibdhealth
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,10 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import io.github.ibd_tools.ibdhealth.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,12 +57,14 @@ fun PointActionHost(
     var pendingAction by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
     val own = point.own && point.hcRef != null
     val summary = stringResource(R.string.value_edit_summary,
-        "${displayName(series)}: ${point.display} ${series.unit}".trim(), ValueEdit.dateText(point))
+        "${displayName(series)}: ${point.display} ${series.shownUnit}".trim(), point.date.format(DATE_LONG))
 
     suspend fun finish(text: String, ok: Boolean) {
         // Reload on close: deleting the last value removes the page that shows this message
         message = text; changed = ok; mode = Mode.RESULT
     }
+
+    fun closeResult() { onClose(); if (changed) onRefresh() }
 
     suspend fun runDelete() {
         mode = Mode.BUSY
@@ -145,8 +150,9 @@ fun PointActionHost(
             },
             dismissButton = { TextButton(onClose) { Text(stringResource(R.string.value_edit_cancel)) } },
         )
-        Mode.EDIT -> AlertDialog(
+        Mode.EDIT -> PickerSwap { AlertDialog(
             onDismissRequest = onClose,
+            properties = DialogProperties(dismissOnClickOutside = false),
             title = { Text(stringResource(R.string.value_edit_edit_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -157,14 +163,19 @@ fun PointActionHost(
                         label = { Text(stringResource(R.string.value_edit_unit_label)) }, singleLine = true)
                     OutlinedTextField(ref, { ref = it; error = null }, Modifier.fillMaxWidth().padding(top = 8.dp),
                         label = { Text(stringResource(R.string.value_edit_ref_label)) }, singleLine = true)
-                    OutlinedTextField(date, { date = it; error = null }, Modifier.fillMaxWidth().padding(top = 8.dp),
-                        label = { Text(stringResource(R.string.value_edit_date_label)) }, singleLine = true)
+                    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(date, { date = it; error = null }, Modifier.weight(1f),
+                            label = { Text(stringResource(R.string.value_edit_date_label)) }, singleLine = true)
+                        TextButton(pickerOpener { close -> DatePick(AddValueHelp.parse(date) ?: point.date, close) { date = AddValueHelp.format(it); error = null } }) {
+                            Text(stringResource(R.string.add_value_pick_date))
+                        }
+                    }
                     error?.let { Text(it, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error) }
                 }
             },
             confirmButton = { TextButton({ withWrite { runEdit() } }) { Text(stringResource(R.string.value_edit_save)) } },
             dismissButton = { TextButton(onClose) { Text(stringResource(R.string.value_edit_cancel)) } },
-        )
+        ) }
         Mode.CONFIRM_DELETE -> AlertDialog(
             onDismissRequest = onClose,
             title = { Text(stringResource(R.string.value_edit_delete_title)) },
@@ -174,10 +185,10 @@ fun PointActionHost(
         )
         Mode.BUSY -> AlertDialog(onDismissRequest = {}, title = { Text(stringResource(R.string.value_edit_busy_title)) }, text = { Text(stringResource(R.string.value_edit_busy_message)) }, confirmButton = {})
         Mode.RESULT -> AlertDialog(
-            onDismissRequest = onClose,
+            onDismissRequest = ::closeResult,
             title = { Text(stringResource(R.string.value_edit_single_title)) },
             text = { Text(message) },
-            confirmButton = { TextButton(onClose) { Text(stringResource(R.string.value_edit_ok)) } },
+            confirmButton = { TextButton(::closeResult) { Text(stringResource(R.string.value_edit_ok)) } },
         )
     }
 }

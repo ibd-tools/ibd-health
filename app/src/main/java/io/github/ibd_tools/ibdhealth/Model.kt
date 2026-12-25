@@ -8,7 +8,9 @@ import java.time.LocalDate
 const val LOINC = "http://loinc.org"
 const val OBS_CATEGORY = "http://terminology.hl7.org/CodeSystem/observation-category"
 const val LOCAL_CATEGORY = FlavorIds.FHIR_BASE + "CodeSystem/kategorie"
+/** Stands for "none"; internal key, also in saved packages. Shown with [categoryLabel]. */
 const val NO_CATEGORY = "Ohne Kategorie"
+fun categoryLabel(ctx: android.content.Context, c: String): String = if (c == NO_CATEGORY) ctx.getString(R.string.no_category) else c
 
 /** A measured value. Censored values ("<0.6") have value = limit and comparator = "<". */
 data class LabPoint(
@@ -59,6 +61,15 @@ data class LabSeries(
     /** Most recent point with a reference range — fallback for points without their own. */
     val latestRef: LabPoint? get() = points.lastOrNull { it.hasRef }
 }
+
+private val POWER_OF_TEN = Regex("""10\*(\d+)""")
+private val MICRO = Regex("""(?<![A-Za-z])u(?=(?:g|l|L|mol|kat|U|IU|m)(?![A-Za-z]))""")
+
+/** Unit as printed on a report: "10*9/L" → "×10⁹/L", "ug/L" → "µg/L". For display only, never for keys, matching or storage. */
+fun prettyUnit(u: String): String = u
+    .replace(POWER_OF_TEN) { m -> "×10" + m.groupValues[1].map { "⁰¹²³⁴⁵⁶⁷⁸⁹"[it - '0'] }.joinToString("") }
+    .replace(MICRO, "µ")
+val LabSeries.shownUnit: String get() = prettyUnit(unit)
 
 /** Display name of a series: never empty and never just the category. The logic keeps working with [LabSeries.name]. */
 fun displayName(s: LabSeries): String {

@@ -105,7 +105,7 @@ fun FlareScreen() {
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { adding = true },
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                icon = { Icon(Icons.Filled.Add, stringResource(R.string.flare_add)) },
                 text = { Text(stringResource(R.string.flare_add)) },
             )
         },

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -16,6 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,7 +69,12 @@ fun TabsHost(
                         selected = t == tab,
                         onClick = { onTab(t) },
                         icon = {},
-                        label = { Text(stringResource(t.labelRes)) },
+                        // One line on narrow screens and with a large font: shrink instead of breaking inside the word
+                        label = {
+                            Text(stringResource(t.labelRes), maxLines = 1, softWrap = false, letterSpacing = 0.sp,
+                                autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { 9.dp.toSp() },
+                                    maxFontSize = MaterialTheme.typography.labelMedium.fontSize))
+                        },
                         alwaysShowLabel = true,
                     )
                 }

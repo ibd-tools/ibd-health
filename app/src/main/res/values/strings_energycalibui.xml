@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="energy_calib_title">Body Energy</string>
     <string name="energy_calib_intro">Body Energy is an estimate, not a measurement. Empty fields = automatic.</string>
     <string name="energy_calib_birth_year">Birth year</string>
     <string name="energy_calib_birth_year_range">1900 to %1$s</string>

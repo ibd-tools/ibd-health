@@ -14,7 +14,7 @@ class ManualEntryTest {
 
     @Test fun refFormats() {
         assertEquals("1.5 - 10", ManualEntry.refString(pt("2024-01-01", null, 1.5, 10.0)))
-        assertEquals("bis 5", ManualEntry.refString(pt("2024-01-01", null, null, 5.0)))
+        assertEquals("≤ 5", ManualEntry.refString(pt("2024-01-01", null, null, 5.0)))
         assertEquals("> 8", ManualEntry.refString(pt("2024-01-01", null, 8.0, null)))
         assertEquals("", ManualEntry.refString(pt("2024-01-01", null, null, null)))
         for (p in listOf(pt("2024-01-01", null, 1.5, 10.0), pt("2024-01-01", null, null, 5.0), pt("2024-01-01", null, 8.0, null)))
@@ -24,8 +24,8 @@ class ManualEntryTest {
     @Test fun prefillPrefersSameLab() {
         val s = series(pt("2023-01-01", "Labor A", 1.0, 2.0), pt("2024-01-01", "Labor B", null, 9.0), pt("2024-06-01", "Labor B", null, null))
         assertEquals(ManualEntry.Prefill("mg/dl", "1 - 2", "Labor A"), ManualEntry.prefill(s, "labor a (Berlin)"))
-        assertEquals(ManualEntry.Prefill("mg/dl", "bis 9", "Labor B"), ManualEntry.prefill(s, "Labor B"))
-        assertEquals(ManualEntry.Prefill("mg/dl", "bis 9", "Labor B"), ManualEntry.prefill(s, "Anderes"))
+        assertEquals(ManualEntry.Prefill("mg/dl", "≤ 9", "Labor B"), ManualEntry.prefill(s, "Labor B"))
+        assertEquals(ManualEntry.Prefill("mg/dl", "≤ 9", "Labor B"), ManualEntry.prefill(s, "Anderes"))
         assertEquals(ManualEntry.Prefill("", "", null), ManualEntry.prefill(null, "x"))
         assertEquals(ManualEntry.Prefill("mg/dl", "", null), ManualEntry.prefill(series(pt("2024-01-01", null, null, null)), "x"))
     }
@@ -78,5 +78,13 @@ class ManualEntryTest {
             line.split(",").take(10),
         )
         assertTrue(line.substringAfterLast(",").matches(Regex("[0-9a-f]{64}")))
+    }
+
+    /** Shown as "≤ x", stored as before: otherwise a value entered with an older version would no longer count as the same. */
+    @Test fun upperLimitIsStoredAsBefore() {
+        for (typed in listOf("≤ 5", "≤5", "up to 5", "bis 5"))
+            assertEquals("bis 5", ManualEntry.buildRow("T", "7", "", typed, "L", "05.03.2024").referenz)
+        assertEquals("+", ManualEntry.buildRow("T", "7", "", "≤ 5", "L", "05.03.2024").flag)
+        assertEquals("1 - 10", ManualEntry.buildRow("T", "7", "", "1 - 10", "L", "05.03.2024").referenz)
     }
 }

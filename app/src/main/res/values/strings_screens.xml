@@ -66,4 +66,5 @@
         <item quantity="one">%1$d entry not readable</item>
         <item quantity="other">%1$d entries not readable</item>
     </plurals>
+    <string name="no_category">No category</string>
 </resources>

@@ -36,7 +36,7 @@ fun WelcomeDialog(onDone: () -> Unit) = PickerSwap {
                     Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
                 }
                 TextButton(pickerOpener { close ->
-                    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { RationaleScreen(close) }
+                    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) { NoDim(); RationaleScreen(close) }
                 }) { Text(stringResource(R.string.welcome_privacy)) }
             }
         },

@@ -12,23 +12,26 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.time.LocalDate
 
-/** Cache of the body daily values: in memory (tab switch) and as JSON in filesDir (restart). */
-class BodyCached(val data: BodyData, val loadedTo: LocalDate, val perms: Set<String>, val refreshedAtMs: Long)
+/** Cache of the body daily values: in memory (tab switch) and as JSON in filesDir (restart). [fullOn] = day on which everything was last read. */
+class BodyCached(val data: BodyData, val loadedTo: LocalDate, val perms: Set<String>, val refreshedAtMs: Long, val fullOn: LocalDate = LocalDate.EPOCH)
 
 object BodyCache {
     private const val FILE = "body_cache.json"
     private const val FRESH_MS = 5 * 60_000L
     private const val OVERLAP_DAYS = 3L
     private const val RECENT_DAYS = 35L
+    private const val FULL_EVERY_DAYS = 7L
     @Volatile private var mem: BodyCached? = null
     private val lock = Mutex()
+    /** The weekly full read is running; the stored values are up to date meanwhile. */
+    @Volatile private var fullRead = false
 
     // ---- (De-)serialisation, pure, so that it is testable ----
 
     fun toJson(c: BodyCached): String {
         fun arr(l: List<DayVal>) = JSONArray().also { a -> l.forEach { a.put(JSONArray().put(it.date.toEpochDay()).put(it.v)) } }
         val o = JSONObject()
-        o.put("v", 4).put("loadedTo", c.loadedTo.toEpochDay()).put("perms", JSONArray(c.perms.sorted()))
+        o.put("v", 4).put("loadedTo", c.loadedTo.toEpochDay()).put("perms", JSONArray(c.perms.sorted())).put("fullOn", c.fullOn.toEpochDay())
         val d = c.data
         o.put("hrMean", arr(d.hrMean)).put("hrMin", arr(d.hrMin)).put("hrMax", arr(d.hrMax)).put("rhr", arr(d.rhr))
             .put("hrv", arr(d.hrv)).put("spo2", arr(d.spo2)).put("steps", arr(d.steps))
@@ -65,8 +68,12 @@ object BodyCache {
                 rhrSd = arr("rhrSd"), hrvSd = arr("hrvSd"), spo2Sd = arr("spo2Sd"), hrvNightSd = arr("hrvNightSd"),
                 hrSd = arr("hrSd"), weight = arr("weight")),
             LocalDate.ofEpochDay(o.getLong("loadedTo")), (0 until p.length()).map { p.getString(it) }.toSet(), refreshedAtMs,
+            LocalDate.ofEpochDay(o.optLong("fullOn", 0)),   // missing in files up to version 1.0: read everything once
         )
     }.getOrNull()
+
+    /** Older values can appear in Health Connect later (source allowed later, import); a date in the future comes from a changed clock. */
+    fun fullReadDue(fullOn: LocalDate, today: LocalDate): Boolean = fullOn > today || fullOn.plusDays(FULL_EVERY_DAYS) <= today
 
     // ---- Memory/file ----
 
@@ -121,10 +128,13 @@ object BodyCache {
      * re-read only from the last loaded day (3 days overlap). Runs under a mutex (body and trends
      * call in parallel; the second waits and then uses the fresh cache). If a type fails, nothing is
      * cached, so that it is read again next time. New permissions (e.g. history) → full load,
-     * because [load] returns no cache when the permissions differ.
+     * because [load] returns no cache when the permissions differ. Once a week everything is read again
+     * afterwards; callers in the meantime get the stored values instead of waiting.
      */
-    suspend fun refresh(ctx: Context, repo: BodyRepo, granted: Set<String>, onState: (BodyState.Ready) -> Unit) =
+    suspend fun refresh(ctx: Context, repo: BodyRepo, granted: Set<String>, onState: (BodyState.Ready) -> Unit) {
+        if (fullRead) memory(granted)?.let { onState(BodyState.Ready(it.data, BodyRepo.wanted(ctx) - granted)); return }
         lock.withLock { refreshLocked(ctx, repo, granted, onState) }
+    }
 
     private fun BodyData.hasEnergyInputs(): Boolean = hrMean.isNotEmpty() || sleep.isNotEmpty()
 
@@ -148,19 +158,33 @@ object BodyCache {
             val r = repo.fetch(from, today, granted)
             val ms = SystemClock.elapsedRealtime() - t0
             val merged = trimBody(mergeBody(cached.data, r.data, from), oldest)
-            if (r.failed.isEmpty()) store(ctx, BodyCached(merged, today, perms, SystemClock.elapsedRealtime()))
+            if (r.failed.isEmpty()) store(ctx, BodyCached(merged, today, perms, SystemClock.elapsedRealtime(), cached.fullOn))
             if (merged.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, merged, perms)
             Log.i("BodyLoad", "incremental from $from: $ms ms failed=${r.failed}")
             onState(BodyState.Ready(merged, missing, problem(r.failed)))
+            if (r.failed.isEmpty() && fullReadDue(cached.fullOn, today)) {
+                fullRead = true
+                try { readFull(ctx, repo, granted, missing, perms, today, oldest, onState, quiet = true) } finally { fullRead = false }
+            }
             return
         }
+        readFull(ctx, repo, granted, missing, perms, today, oldest, onState, quiet = false)
+    }
+
+    /** Reads the whole period and stores it. [quiet] = values are already on screen: report only the complete result, nothing on failure. */
+    private suspend fun readFull(
+        ctx: Context, repo: BodyRepo, granted: Set<String>, missing: Set<String>, perms: Set<String>,
+        today: LocalDate, oldest: LocalDate, onState: (BodyState.Ready) -> Unit, quiet: Boolean,
+    ) {
         val t0 = SystemClock.elapsedRealtime()
         val recentFrom = today.minusDays(RECENT_DAYS)
         val recent = repo.fetch(recentFrom, today, granted)
         val ms1 = SystemClock.elapsedRealtime() - t0
         Log.i("BodyLoad", "recent ${RECENT_DAYS}d: $ms1 ms failed=${recent.failed}")
-        if (recent.data.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, recent.data, perms)
-        onState(BodyState.Ready(recent.data, missing, refreshing = true))
+        if (!quiet) {
+            if (recent.data.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, recent.data, perms)
+            onState(BodyState.Ready(recent.data, missing, refreshing = true))
+        }
         val t1 = SystemClock.elapsedRealtime()
         // Older period in half-year chunks, newest first; after each chunk the state appears immediately.
         var acc = recent.data
@@ -172,12 +196,13 @@ object BodyCache {
             failed = failed + part.failed
             acc = mergeBody(part.data, acc, hi.plusDays(1))
             Log.i("BodyLoad", "chunk $lo..$hi failed=${part.failed}")
-            onState(BodyState.Ready(trimBody(acc, oldest), missing, refreshing = hi > oldest && lo > oldest))
+            if (!quiet) onState(BodyState.Ready(trimBody(acc, oldest), missing, refreshing = hi > oldest && lo > oldest))
             hi = lo.minusDays(1)
         }
         Log.i("BodyLoad", "older: ${SystemClock.elapsedRealtime() - t1} ms failed=$failed")
         val full = trimBody(acc, oldest)
-        if (failed.isEmpty()) store(ctx, BodyCached(full, today, perms, SystemClock.elapsedRealtime()))
+        if (failed.isEmpty()) store(ctx, BodyCached(full, today, perms, SystemClock.elapsedRealtime(), today))
+        else if (quiet) return
         if (full.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, full, perms)
         onState(BodyState.Ready(full, missing, problem(failed)))
     }

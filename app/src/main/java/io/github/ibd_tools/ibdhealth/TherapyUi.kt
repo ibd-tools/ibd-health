@@ -102,7 +102,7 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
         topBar = { if (onBack != null) TopAppBar(title = { Text(stringResource(R.string.therapy_title)) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { Column { JustGivenBar(given, ::say); SnackbarHost(snack) } },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = { edit = new() }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.therapy_add)) }) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { edit = new() }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.therapy_add)) }, text = { Text(stringResource(R.string.therapy_add)) }) },
     ) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (meds.isEmpty()) item { Text(stringResource(R.string.therapy_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }

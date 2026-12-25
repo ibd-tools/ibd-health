@@ -39,7 +39,7 @@ class Signal(
 class FlagLab(val label: String, val unit: String, val wantHigh: Boolean, val samples: List<LabSample>)
 
 private fun num(x: Double, dec: Int) = String.format(Locale.getDefault(), "%.${dec}f", x)
-private fun sgn(x: Double) = String.format(Locale.getDefault(), "%+.1f", x)
+private fun sgn(x: Double) = signedNum(x, 1)
 /** Short day.month, ordered by the resource (args: day, month). */
 internal fun signalDate(d: LocalDate) = UiText(R.string.trends_signals_day_month, d.dayOfMonth, d.monthValue)
 
@@ -93,7 +93,7 @@ fun computeSignals(
         if ((o.wantHigh && last.high) || (!o.wantHigh && last.low))
             out += Signal("lab:${o.label}", null,
                 UiText(if (o.wantHigh) R.string.trends_signals_lab_above else R.string.trends_signals_lab_below,
-                    o.label, shown(last, 1), o.unit, signalDate(last.date)), last.date)
+                    o.label, shown(last, 1), prettyUnit(o.unit), signalDate(last.date)), last.date)
     }
 
     // Wearable and BM: 7-day mean against baseline, with hysteresis over the last months

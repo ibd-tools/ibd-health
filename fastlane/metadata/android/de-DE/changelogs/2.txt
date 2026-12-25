@@ -1,0 +1,7 @@
+• Geänderte oder gelöschte Laborwerte erscheinen sofort, auch in Diagramm und Statistik
+• Zeitraum-Regler: verstellt sich nicht mehr beim Scrollen, Griffe am Bildschirmrand lassen sich ziehen
+• Eingaben bleiben erhalten, wenn man neben das Fenster tippt
+• Weniger Schritte nach dem Speichern, Datumswähler beim Bearbeiten
+• Englisch: restliche deutsche Texte übersetzt
+• Reiter auch mit großer Schrift und auf schmalen Handys lesbar
+• Später in Health Connect ergänzte Körperdaten werden nachgelesen
