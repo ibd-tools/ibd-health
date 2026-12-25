@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_title">Report a lab form</string>
+    <string name="layout_intro">This is the layout of your lab report without its content. Names, dates, all numbers, results and markings are replaced. Headings, units and the names of lab values the app knows stay visible. The app sends nothing; you copy the text and paste it into the form yourself.</string>
+    <string name="layout_hidden">Unknown words</string>
+    <string name="layout_hidden_hint">They are replaced in the text. Tap only what is a lab value, a unit or a heading, never names of people, practices or places. Tests that reveal a medication, an infection or a gene are listed here too.</string>
+    <string name="layout_preview">Lines of the report</string>
+    <string name="layout_preview_hint">Even the name of a test can say something about you; tap a line to leave it out.</string>
+    <string name="layout_copy">Copy text</string>
+    <string name="layout_copy_part">Copy part %1$d of %2$d</string>
+    <string name="layout_open">Report not read correctly?</string>
+    <string name="feedback_open">Open form</string>
+    <string name="feedback_title">Questions and bug reports</string>
+    <string name="layout_next">Continue to check</string>
+    <string name="layout_check">Please check: exactly this text will be copied</string>
+    <string name="layout_check_hint">Is anything personal left? You can change or shorten the text here.</string>
+</resources>

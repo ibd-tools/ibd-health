@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Steckbrief</string>
+    <string name="profile_hint">Alle Felder sind freiwillig. Schreib auf, was du zur Hand haben willst, zum Beispiel für eine neue Praxis oder auf Reisen.</string>
+    <string name="profile_as_of">Stand: %1$s</string>
+    <string name="profile_never">Noch nichts erfasst.</string>
+    <string name="profile_not_recorded">nicht erfasst</string>
+    <string name="profile_diagnosis">Diagnose, seit wann</string>
+    <string name="profile_extent">Befall</string>
+    <string name="profile_surgeries">Operationen</string>
+    <string name="profile_outside_gut">Beschwerden außerhalb des Darms</string>
+    <string name="profile_allergies">Allergien und Unverträglichkeiten</string>
+    <string name="profile_vaccinations">Impfungen (mit Datum)</string>
+    <string name="profile_discard_title">Änderungen verwerfen?</string>
+    <string name="profile_pdf_option">Steckbrief (sensible Daten)</string>
+</resources>

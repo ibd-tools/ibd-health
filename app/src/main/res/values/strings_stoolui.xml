@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_ui_bm">Bowel movements</string>
+    <string name="stool_ui_notif_hint">For the widget\'s quick confirmation: allow notifications</string>
+    <string name="stool_ui_allow">Allow</string>
+    <string name="stool_ui_no_folder_title">No sync folder selected: data is only on the phone</string>
+    <string name="stool_ui_no_folder_text">Choose a folder; ibd/stuhlgang.csv is then created there as a backup.</string>
+    <string name="stool_ui_quick_hint">Save Bristol type now: 1 very hard · 4 normal · 7 liquid</string>
+    <string name="stool_ui_saved_at">Bristol %1$d saved at %2$s</string>
+    <string name="stool_ui_with_blood">with blood</string>
+    <string name="stool_ui_with_mucus">with mucus</string>
+    <string name="stool_ui_add_blood">+ Blood</string>
+    <string name="stool_ui_add_mucus">+ Mucus</string>
+    <string name="stool_ui_undo">Undo</string>
+    <string name="stool_ui_deleted">Deleted</string>
+    <string name="stool_ui_more">Add with details</string>
+    <string name="stool_ui_symptoms">Symptoms</string>
+    <string name="stool_ui_days_note">Only days with an entry or a matching day mark count; any other day is “not recorded”, not zero. Number below the axis: recorded days/days in the period.</string>
+    <string name="stool_ui_no_entries_period">No entries in this period yet</string>
+    <string name="stool_ui_consistency_title">Consistency (Bristol, mean ± SD as band)</string>
+    <string name="stool_ui_consistency_sub">Dashed: threshold ≥ %1$d · dots: individual measurements</string>
+    <string name="stool_ui_per_day_title">Bowel movements per recorded day</string>
+    <string name="stool_ui_per_day_sub">Solid line (blue): all, dashed line (red): of which Bristol ≥ %1$d</string>
+    <string name="stool_ui_band_note">(mean ± SD as band)</string>
+    <string name="stool_ui_numbers">Numbers</string>
+    <string name="stool_ui_not_recorded">not recorded</string>
+    <string name="stool_ui_mean_bristol">Ø Bristol %1$s</string>
+    <string name="stool_ui_bm_per_day">%1$s bowel movements/day</string>
+    <string name="stool_ui_high_per_day">%1$s ≥ %2$d/day</string>
+    <string name="stool_ui_dots_title">Blood, mucus and symptoms</string>
+    <string name="stool_ui_dots_sub">Dot size = highest intensity in the period</string>
+    <string name="stool_ui_no_symptoms">No symptoms in this period.</string>
+    <string name="stool_ui_recent_entries">Recent entries</string>
+    <string name="stool_ui_no_entries">No entries yet.</string>
+    <string name="stool_ui_tap_hint">Tap = edit, long press = delete</string>
+    <string name="stool_ui_bristol_value">Bristol %1$d</string>
+    <string name="stool_ui_blood">Blood</string>
+    <string name="stool_ui_mucus">Mucus</string>
+    <string name="stool_ui_intensity_value">Intensity %1$d</string>
+    <string name="stool_ui_cancel">Cancel</string>
+    <string name="stool_ui_record_bm">Record bowel movement</string>
+    <string name="stool_ui_edit_bm">Edit bowel movement</string>
+    <string name="stool_ui_bristol_type">Bristol type</string>
+    <string name="stool_ui_note">Note</string>
+    <string name="stool_ui_save">Save</string>
+    <string name="stool_ui_delete">Delete</string>
+    <string name="stool_ui_level_1">1 mild</string>
+    <string name="stool_ui_level_2">2 moderate</string>
+    <string name="stool_ui_level_3">3 severe</string>
+    <string name="stool_ui_intensity">Intensity</string>
+    <plurals name="stool_ui_blood_days">
+        <item quantity="one">Blood on %1$d day</item>
+        <item quantity="other">Blood on %1$d days</item>
+    </plurals>
+    <plurals name="stool_ui_mucus_days">
+        <item quantity="one">Mucus on %1$d day</item>
+        <item quantity="other">Mucus on %1$d days</item>
+    </plurals>
+    <string name="stool_ui_section_record">Record</string>
+    <string name="stool_ui_section_course">History</string>
+    <string name="symptom_pain">Abdominal pain</string>
+    <string name="symptom_bloating">Bloating</string>
+    <string name="symptom_urge">Urgency</string>
+    <string name="symptom_nausea">Nausea</string>
+    <string name="symptom_fatigue">Fatigue</string>
+    <string name="symptom_joints">Joint pain</string>
+    <string name="symptom_fever">Fever</string>
+    <string name="bristol_help_link">Explain scale</string>
+    <string name="bristol_help_title">Bristol scale</string>
+    <string name="bristol_type_1">Single hard pellets</string>
+    <string name="bristol_type_2">In one piece, but hard and knobbly</string>
+    <string name="bristol_type_3">Long, with a cracked surface</string>
+    <string name="bristol_type_4">Long, even and soft</string>
+    <string name="bristol_type_5">Soft single pieces with a clear border</string>
+    <string name="bristol_type_6">Mushy, with frayed borders</string>
+    <string name="bristol_type_7">All liquid, nothing solid</string>
+    <string name="bristol_help_note">1–2 is hard, 3–5 formed, 6–7 mushy to liquid. The form is related to how long the stool took to pass through the bowel: the harder, the longer. Drawings and descriptions are the app’s own. Scale:</string>
+</resources>

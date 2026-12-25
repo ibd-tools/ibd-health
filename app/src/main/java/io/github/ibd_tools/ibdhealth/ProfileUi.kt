@@ -1,0 +1,113 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package io.github.ibd_tools.ibdhealth
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/** The profile: one page of voluntary free-text fields. */
+@Composable
+fun ProfileScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
+    val saved = Profile.list.entries(ctx).firstOrNull { it.id == Profile.ID }
+    var input by remember { mutableStateOf(saved?.values.orEmpty()) }
+    var discard by remember { mutableStateOf(false) }
+    val changed = Profile.of(input, LocalDate.EPOCH).values != saved?.values.orEmpty()
+    fun leave() { if (changed) discard = true else onBack() }
+    BackHandler { leave() }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.profile_title)) },
+            navigationIcon = { IconButton({ leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
+        snackbarHost = { SnackbarHost(snack) },
+    ) { pad ->
+        Column(Modifier.fillMaxSize().padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.profile_hint), style = MaterialTheme.typography.bodyMedium)
+            Text(if (saved == null) stringResource(R.string.profile_never) else stringResource(R.string.profile_as_of, DATE_LONG.format(saved.asOf)))
+            Profile.list.core(ctx).loadError?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
+            for (f in ProfileField.entries) OutlinedTextField(input[f].orEmpty(), { input = input + (f to it) }, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(f.label)) })
+            Button({
+                val new = Profile.of(input, LocalDate.now())
+                // Emptying every field is a deletion: the old content can be brought back like any other entry
+                val failed = if (new.values.isEmpty()) Profile.list.delete(ctx, Profile.ID) else Profile.list.put(ctx, new)
+                if (failed == null) onBack() else scope.launch { snack.showSnackbar(failed.resolveNested(ctx)) }
+            }, enabled = changed) { Text(stringResource(R.string.flare_save)) }
+        }
+    }
+    if (discard) AlertDialog({ discard = false }, title = { Text(stringResource(R.string.profile_discard_title)) },
+        confirmButton = { TextButton(onBack) { Text(stringResource(R.string.doc_discard)) } },
+        dismissButton = { TextButton({ discard = false }) { Text(stringResource(R.string.flare_back)) } })
+}
+
+/** Which of the own notes go into the PDF summary. The profile is especially sensitive and therefore off at first. */
+class NotesChoice {
+    var questions by mutableStateOf(true)
+    var profile by mutableStateOf(false)
+}
+
+/** The lines as they will be printed; empty = nothing recorded. */
+fun questionLines(ctx: Context): List<String> = Question.open(Question.list.entries(ctx)).map { "• " + it.text }
+
+fun profileLines(ctx: Context): List<String> {
+    val p = Profile.list.entries(ctx).firstOrNull { it.id == Profile.ID }?.takeIf { it.values.isNotEmpty() } ?: return emptyList()
+    return listOf(ctx.getString(R.string.profile_as_of, DATE_LONG.format(p.asOf))) +
+        p.lines(ctx.getString(R.string.profile_not_recorded)) { ctx.getString(it.label) }
+}
+
+/** Choice in the summary dialog, showing exactly what would be printed. */
+@Composable
+fun NotesOptions(choice: NotesChoice) {
+    val ctx = LocalContext.current
+    @Composable fun option(label: String, lines: List<String>, on: Boolean, set: (Boolean) -> Unit) {
+        if (lines.isEmpty()) return
+        Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Checkbox, onValueChange = set), verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(on, null, Modifier.padding(12.dp)); Text(label)
+        }
+        if (on) Column(Modifier.padding(start = 16.dp, bottom = 8.dp)) { for (l in lines) Text(l, style = MaterialTheme.typography.bodySmall) }
+    }
+    val questions = questionLines(ctx)
+    option(stringResource(R.string.questions_pdf_option, questions.size), questions, choice.questions) { choice.questions = it }
+    option(stringResource(R.string.profile_pdf_option), profileLines(ctx), choice.profile) { choice.profile = it }
+}

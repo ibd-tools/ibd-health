@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presets_title_uebersicht">Übersicht</string>
+    <string name="presets_title_entzuendung_erweitert">Entzündung erweitert</string>
+    <string name="presets_title_rotes_blutbild">Rotes Blutbild</string>
+    <string name="presets_title_eisen">Eisen</string>
+    <string name="presets_title_vitamine_mineralien">Vitamine &amp; Mineralien</string>
+    <string name="presets_title_leberfunktion">Leberfunktion</string>
+    <string name="presets_title_niere_elektrolyte">Niere &amp; Elektrolyte</string>
+    <string name="presets_title_tdm_verlauf">TDM-Verlauf</string>
+    <string name="presets_title_eiweiss">Eiweiß</string>
+    <string name="presets_title_stoffwechsel">Stoffwechsel</string>
+    <string name="presets_title_routine">Routinekontrolle</string>
+</resources>

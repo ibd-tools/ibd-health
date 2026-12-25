@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_log_core_note">Health Connect: only %1$d of %2$d values deleted.</string>
+    <string name="import_log_core_note_skipped">Health Connect: only %1$d of %2$d values deleted (%3$d from another source skipped).</string>
+    <string name="import_log_core_lab_unknown">Unknown lab</string>
+    <string name="import_log_core_not_readable">Log not readable: %1$s</string>
+    <string name="import_log_core_partly_damaged">Log partly damaged: unreadable entries: %1$d.</string>
+    <string name="import_log_core_damaged">Log (importe.json) damaged: %1$s</string>
+    <string name="import_log_core_backup_failed">Backup failed, log remains unchanged: %1$s</string>
+    <string name="import_log_core_unchanged">Log remains unchanged.</string>
+    <plurals name="import_log_core_title">
+        <item quantity="one">%1$s · %2$s · collected %3$s · %4$d value</item>
+        <item quantity="other">%1$s · %2$s · collected %3$s · %4$d values</item>
+    </plurals>
+</resources>

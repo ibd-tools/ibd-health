@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_widget_channel">Stool quick confirmation</string>
+    <string name="stool_widget_add_blood">+ Blood</string>
+    <string name="stool_widget_add_mucus">+ Mucus</string>
+    <string name="stool_widget_undo">Undo</string>
+    <string name="stool_widget_not_saved">Not saved: %1$s</string>
+</resources>

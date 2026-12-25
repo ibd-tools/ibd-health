@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="value_edit_summary">%1$s on %2$s</string>
+    <string name="value_edit_deleted">Value deleted.</string>
+    <string name="value_edit_not_deleted">Value not deleted: %1$s It does not belong to the app\'s own Health Connect source.</string>
+    <string name="value_edit_delete_failed">Delete failed: %1$s</string>
+    <string name="value_edit_save_failed">Save failed: %1$s</string>
+    <string name="value_edit_saved">Value saved.</string>
+    <string name="value_edit_old_removed">The old value was removed.</string>
+    <string name="value_edit_old_not_removed_note">The old value could not be removed (%1$s)</string>
+    <string name="value_edit_old_not_removed_error">The old value could not be removed: %1$s</string>
+    <string name="value_edit_csv_unchanged">The original report (CSV in the sync folder, copy in the app and in backups) stays unchanged.</string>
+    <string name="value_edit_permission_missing">Health Connect write permission is missing.</string>
+    <string name="value_edit_unavailable">Health Connect (Medical Records) is not available here.</string>
+    <string name="value_edit_single_title">Single value</string>
+    <string name="value_edit_foreign_source">This value comes from another source and can only be hidden</string>
+    <string name="value_edit_edit">Edit</string>
+    <string name="value_edit_delete">Delete</string>
+    <string name="value_edit_hide">Hide</string>
+    <string name="value_edit_cancel">Cancel</string>
+    <string name="value_edit_edit_title">Edit value</string>
+    <string name="value_edit_value_label">Value</string>
+    <string name="value_edit_unit_label">Unit</string>
+    <string name="value_edit_ref_label">Reference (e.g. 3 - 5, bis 5)</string>
+    <string name="value_edit_date_label">Date (DD.MM.YYYY)</string>
+    <string name="value_edit_save">Save</string>
+    <string name="value_edit_delete_title">Delete value?</string>
+    <string name="value_edit_delete_message">%1$s\n\nThe value will be deleted from Health Connect.</string>
+    <string name="value_edit_busy_title">Please wait …</string>
+    <string name="value_edit_busy_message">Updating Health Connect.</string>
+    <string name="value_edit_ok">OK</string>
+    <string name="value_edit_elsewhere">The same value still exists in another Health Connect source and stays visible. It can be hidden here.</string>
+</resources>

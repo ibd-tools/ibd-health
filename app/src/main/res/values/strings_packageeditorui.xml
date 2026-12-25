@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="package_editor_ref_not_found">Reference not found</string>
+    <string name="package_editor_hidden">hidden</string>
+    <string name="package_editor_not_in_data">not in the data</string>
+    <string name="package_editor_package_label">Package: %1$s</string>
+    <string name="package_editor_category_label">Category: %1$s</string>
+    <string name="package_editor_package_ref">Reference to a package</string>
+    <string name="package_editor_category_ref">Reference to a category</string>
+    <string name="package_editor_new_title">New package</string>
+    <string name="package_editor_edit_title">Edit package</string>
+    <string name="package_editor_back">Back</string>
+    <string name="package_editor_save">Save</string>
+    <string name="package_editor_title_label">Title</string>
+    <string name="package_editor_params_header">Parameters (%1$d)</string>
+    <string name="package_editor_empty">No parameters yet.</string>
+    <string name="package_editor_note_kept">%1$s (stays in the package)</string>
+    <string name="package_editor_remove">Remove</string>
+    <string name="package_editor_add_param">Add parameter</string>
+    <string name="package_editor_restore_default">Restore default</string>
+    <string name="package_editor_delete">Delete package</string>
+    <string name="package_editor_delete_default">Delete default package</string>
+    <string name="package_editor_search">Search</string>
+    <string name="package_editor_already_included">"%1$s  (included)"</string>
+    <string name="package_editor_done">Done</string>
+</resources>

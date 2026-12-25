@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="repeat_days">Tage</string>
+    <string name="repeat_weeks">Wochen</string>
+    <string name="repeat_months">Monate</string>
+    <string name="repeat_years">Jahre</string>
+    <string name="repeat_none">nicht eingetragen</string>
+    <string name="repeat_label">Wiederholen alle … (freiwillig)</string>
+    <string name="repeat_hint">Ganze Zahl von 1 bis 999.</string>
+    <string name="reminder_title">Erinnerungen</string>
+    <string name="reminder_manage">Erinnerungen verwalten</string>
+    <string name="reminder_public">Erinnerung</string>
+    <string name="reminder_add">Erinnerung eintragen</string>
+    <string name="reminder_edit">Erinnerung bearbeiten</string>
+    <string name="reminder_hint">Erinnerungen können etwas später kommen als eingestellt.</string>
+    <string name="reminder_empty">Noch keine Erinnerungen.</string>
+    <string name="reminder_name">Titel</string>
+    <string name="reminder_date">Datum</string>
+    <string name="reminder_time">Uhrzeit</string>
+    <string name="reminder_overdue">Überfällig seit %1$s</string>
+    <string name="reminder_last_done">Zuletzt erledigt: %1$s</string>
+    <string name="reminder_done">Erledigt</string>
+    <string name="reminder_next">Erledigt. Nächster Termin: %1$s</string>
+    <string name="reminder_deleted">Erinnerung gelöscht</string>
+    <string name="reminder_notify_off">Benachrichtigungen sind aus. Erinnerungen erscheinen dann nur hier in der App.</string>
+    <string name="reminder_notify_allow">Erlauben</string>
+    <string name="reminder_notify_settings">Einstellungen öffnen</string>
+    <plurals name="repeat_every_days">
+        <item quantity="one">jeden Tag</item>
+        <item quantity="other">alle %d Tage</item>
+    </plurals>
+    <plurals name="repeat_every_weeks">
+        <item quantity="one">jede Woche</item>
+        <item quantity="other">alle %d Wochen</item>
+    </plurals>
+    <plurals name="repeat_every_months">
+        <item quantity="one">jeden Monat</item>
+        <item quantity="other">alle %d Monate</item>
+    </plurals>
+    <plurals name="repeat_every_years">
+        <item quantity="one">jedes Jahr</item>
+        <item quantity="other">alle %d Jahre</item>
+    </plurals>
+    <plurals name="reminder_overdue_count">
+        <item quantity="one">%d überfällig</item>
+        <item quantity="other">%d überfällig</item>
+    </plurals>
+</resources>

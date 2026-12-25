@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tab_title">Start tab</string>
+    <string name="start_tab_description">This tab opens when the app starts and is where “Back” leads.</string>
+</resources>

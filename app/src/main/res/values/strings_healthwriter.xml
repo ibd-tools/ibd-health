@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_writer_collision">%1$s: collision, a different value of the same parameter on the same day (other lab); not written</string>
+    <string name="health_writer_check_failed">Existing values could not be checked, so nothing was written: %1$s</string>
+    <string name="health_writer_no_own_source">no own Health Connect data source known</string>
+    <string name="health_writer_changed">%1$s: another value is already stored for this day (%2$s); new value %3$s not written</string>
+</resources>

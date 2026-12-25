@@ -1,0 +1,34 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Test and build
+        run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease
+      - name: No network permission in the APK
+        run: |
+          AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
+          "$AAPT" dump permissions app/build/outputs/apk/release/app-release-unsigned.apk > perms.txt
+          test -s perms.txt
+          if grep -E "INTERNET|ACCESS_NETWORK_STATE" perms.txt; then echo "Network permission found"; exit 1; fi
+      - name: No proprietary dependencies
+        run: |
+          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
+          test -s deps.txt
+          if grep -E "com\.google\.(android\.gms|mlkit|firebase)" deps.txt; then echo "Proprietary dependency found"; exit 1; fi

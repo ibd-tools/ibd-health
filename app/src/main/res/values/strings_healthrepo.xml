@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_repo_sources_unreadable">not readable: %1$s</string>
+    <string name="health_repo_diagnostics">Permissions: %1$s\nRead: %2$s, %3$s\nData sources:\n%4$s</string>
+    <string name="health_repo_no_sources">(none)</string>
+    <plurals name="health_repo_lab_results">
+        <item quantity="one">%1$d lab result</item>
+        <item quantity="other">%1$d lab results</item>
+    </plurals>
+    <plurals name="health_repo_medications">
+        <item quantity="one">%1$d medication</item>
+        <item quantity="other">%1$d medications</item>
+    </plurals>
+</resources>

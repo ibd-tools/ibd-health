@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_notification_saved">Stool %1$d saved</string>
+    <string name="stool_notification_saved_blood">Stool %1$d with blood saved</string>
+    <string name="stool_notification_saved_mucus">Stool %1$d with mucus saved</string>
+    <string name="stool_notification_saved_blood_mucus">Stool %1$d with blood and mucus saved</string>
+    <string name="stool_notification_detail">at %1$s</string>
+    <string name="stool_notification_line">%1$s · %2$s</string>
+    <string name="stool_notification_cooldown">Please wait a moment</string>
+    <string name="stool_notification_button">Stool Bristol %1$d</string>
+    <string name="stool_notification_public">Entry saved</string>
+</resources>

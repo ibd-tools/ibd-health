@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_chart_empty">No values in this period</string>
+    <string name="time_chart_day_month">M/d</string>
+    <string name="time_chart_day_month_padded">MM/dd</string>
+    <string name="time_chart_date_full">MM/dd/yyyy</string>
+    <string name="time_chart_date_short_year">M/d/yy</string>
+    <string name="time_chart_weekday_date">EEEE, MMMM d</string>
+    <string name="time_chart_date_time">MM/dd HH:mm</string>
+</resources>

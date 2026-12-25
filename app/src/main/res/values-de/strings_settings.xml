@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_log_unreadable_fallback">Protokoll nicht lesbar</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_back">Zurück</string>
+    <string name="settings_section_display">Anzeige und Statistik</string>
+    <string name="settings_section_bm">Stuhl und Symptome</string>
+    <string name="settings_section_energy">Body Energy</string>
+    <string name="settings_section_experiments">Experimente</string>
+    <string name="settings_section_lab_data">Labor-Daten</string>
+    <string name="settings_ignore_lab_changes_title">Laborwechsel in der Statistik ignorieren</string>
+    <string name="settings_ignore_lab_changes_hint">Vergleicht Werte verschiedener Labore direkt. Ausnahme Calprotectin: Die Tests weichen stark voneinander ab, ein Laborwechsel zählt dort immer.</string>
+    <string name="settings_defaults_title">Standardwerte</string>
+    <string name="settings_recent_days_label">Tage für „Aktuell auffällig“</string>
+    <string name="settings_heatmap_min_n_label">Mindestanzahl Werte für Heatmaps</string>
+    <string name="settings_baseline_months_label">Basiszeitraum in Monaten</string>
+    <string name="settings_reset_all">Alle Standardwerte zurücksetzen</string>
+    <string name="settings_hidden_params_title">Ausgeblendete Parameter</string>
+    <string name="settings_hidden_params_empty">Keine Parameter ausgeblendet.</string>
+    <string name="settings_hidden_points_title">Ausgeblendete Einzelwerte</string>
+    <string name="settings_hidden_points_empty">Keine Einzelwerte ausgeblendet.</string>
+    <string name="settings_bristol_threshold_label">Schwelle für auffällige Stuhlkonsistenz (Bristol ≥)</string>
+    <string name="settings_symptom_categories_title">Symptom-Kategorien</string>
+    <string name="settings_remove">Entfernen</string>
+    <string name="settings_loinc_open">LOINC-Abgleich öffnen</string>
+    <string name="settings_loinc_notice">LOINC-Hinweis</string>
+    <string name="settings_recent_batches_title">Gespeicherte Laborwerte</string>
+    <string name="settings_recent_batches_empty">Noch nichts protokolliert.</string>
+    <string name="settings_delete_title">Löschen?</string>
+    <string name="settings_backfill_apply">Jetzt aktualisieren</string>
+    <string name="settings_new_category">Neue Kategorie</string>
+    <string name="settings_category_invalid">Leer oder schon vorhanden</string>
+    <string name="settings_add">Hinzufügen</string>
+    <string name="settings_experimental_title">Experimentelle Funktionen</string>
+    <string name="settings_experimental_hint">Standardmäßig aus. Zum Ausprobieren. Befunde werden damit vielleicht schlechter gelesen.</string>
+    <string name="settings_anchor_parser_title">Anchor-Parser erzwingen</string>
+    <string name="settings_anchor_parser_hint">Standard ist der geometrische Zeilen-Parser mit automatischem Anchor-Fallback. Nur aktivieren, falls ein Befund mit dem Anchor-Parser besser gelesen wird.</string>
+    <string name="settings_reset">Zurücksetzen</string>
+    <string name="settings_unhide">Einblenden</string>
+    <string name="settings_delete">Löschen</string>
+    <string name="settings_cancel">Abbrechen</string>
+    <string name="settings_symptom_defaults">Standard: %1$s</string>
+    <string name="settings_loinc_counts">%1$d mit LOINC, %2$d ohne, %3$d von dir zugeordnet.</string>
+    <string name="settings_backfill_checking">Health Connect wird geprüft …</string>
+    <string name="settings_backfill_nothing">Keine eigenen Health-Connect-Werte mit neuem LOINC zu aktualisieren.</string>
+    <string name="settings_backfill_check">Health-Connect-Werte mit neuem LOINC prüfen</string>
+    <string name="settings_backfill_check_failed">Prüfung fehlgeschlagen: %1$s</string>
+    <string name="settings_log_error">Protokoll nicht lesbar: %1$s. Die Datei bleibt unverändert; Löschen über das Protokoll ist gesperrt.</string>
+    <string name="settings_delete_file">%1$s löschen?</string>
+    <string name="settings_delete_hc_irreversible">30 Tage lang lässt es sich unter „Kürzlich gelöscht“ wiederherstellen.</string>
+    <string name="settings_delete_csv_moved">Die CSV wird nach befunde/geloescht/ verschoben und nach 30 Tagen endgültig gelöscht.</string>
+    <string name="settings_delete_failed">Löschen fehlgeschlagen: %1$s</string>
+    <string name="settings_backfill_explanation">Nur eigene Einträge der Quelle „IBD Health“ werden ersetzt (gleiche ID, gleicher Inhalt, zusätzlich mit dem von dir bestätigten LOINC-Code). Werte aus anderen Quellen bleiben unverändert.</string>
+    <string name="settings_backfill_failed">Aktualisieren fehlgeschlagen: %1$s</string>
+    <string name="settings_batch_lab_unknown">Labor unbekannt</string>
+    <string name="settings_batch_hide_values">Werte ausblenden</string>
+    <string name="settings_batch_show_values">Werte anzeigen</string>
+    <string name="settings_number_hint">Standard %1$d, erlaubt %2$d–%3$d</string>
+    <plurals name="settings_delete_hc">
+        <item quantity="one">%1$d Wert in Health Connect löschen?</item>
+        <item quantity="other">%1$d Werte in Health Connect löschen?</item>
+    </plurals>
+    <plurals name="settings_delete_hc_and_file">
+        <item quantity="one">%1$d Wert in Health Connect und die Datei %2$s löschen?</item>
+        <item quantity="other">%1$d Werte in Health Connect und die Datei %2$s löschen?</item>
+    </plurals>
+    <plurals name="settings_delete_legacy">
+        <item quantity="one">%1$d Wert vom %2$s aus der eigenen Quelle löschen? Eine zugehörige CSV-Datei wird nicht verschoben, bitte prüfe befunde/ selbst.</item>
+        <item quantity="other">%1$d Werte vom %2$s aus der eigenen Quelle löschen? Eine zugehörige CSV-Datei wird nicht verschoben, bitte prüfe befunde/ selbst.</item>
+    </plurals>
+    <plurals name="settings_batch_legacy">
+        <item quantity="one">Abnahme %1$s · %2$s · %3$d Wert</item>
+        <item quantity="other">Abnahme %1$s · %2$s · %3$d Werte</item>
+    </plurals>
+    <plurals name="settings_backfill_title">
+        <item quantity="one">%1$d Wert (%2$d Parameter) in Health Connect würde aktualisiert</item>
+        <item quantity="other">%1$d Werte (%2$d Parameter) in Health Connect würden aktualisiert</item>
+    </plurals>
+    <plurals name="settings_backfill_done">
+        <item quantity="one">%1$d Wert aktualisiert.</item>
+        <item quantity="other">%1$d Werte aktualisiert.</item>
+    </plurals>
+    <plurals name="settings_backfill_partial">
+        <item quantity="one">%1$d Wert aktualisiert, %2$d fehlgeschlagen: %3$s</item>
+        <item quantity="other">%1$d Werte aktualisiert, %2$d fehlgeschlagen: %3$s</item>
+    </plurals>
+    <string name="settings_debug_title">Werkzeuge für Entwickler</string>
+    <string name="settings_debug_hint">Zeigt den Selbsttest der Texterkennung beim Befund-Import.</string>
+    <string name="settings_batches_more">Weitere anzeigen</string>
+    <string name="marks_setting">Schübe und Berichte in Diagrammen</string>
+    <string name="weight_setting">Gewicht</string>
+    <string name="weight_setting_hint">Zeigt das Gewicht aus Health Connect im Reiter Körper und auf Wunsch in der PDF-Übersicht.</string>
+</resources>

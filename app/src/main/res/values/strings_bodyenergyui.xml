@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_energy_error">Error: %1$s</string>
+    <string name="body_energy_no_hr_sleep_data">No heart rate or sleep data for this period.</string>
+    <string name="body_energy_reason_strong_calibration">The heart rate zones are well calibrated.</string>
+    <string name="body_energy_reason_observed_or_age">Zones estimated from observed maximum or age.</string>
+    <string name="body_energy_reason_incomplete_calibration">Calibration incomplete (resting heart rate or maximum missing), so the estimate is cautious.</string>
+    <string name="body_energy_reason_sparse_buckets">Some time windows have little heart rate data.</string>
+    <string name="body_energy_reason_no_usable_data">No usable data.</string>
+    <string name="body_energy_reason_no_window">No time window yet.</string>
+    <string name="body_energy_reason_needs_hr_or_sleep">Body Energy needs heart rate or sleep.</string>
+    <string name="body_energy_conf_high">High</string>
+    <string name="body_energy_conf_medium">Medium</string>
+    <string name="body_energy_conf_low">Low</string>
+    <string name="body_energy_no_data">No data</string>
+    <string name="body_energy_influence_sleep_recovery">Sleep recovery</string>
+    <string name="body_energy_influence_quiet_rest">Rest</string>
+    <string name="body_energy_influence_everyday">Everyday</string>
+    <string name="body_energy_influence_exertion">Exertion</string>
+    <string name="body_energy_influence_elevated_hr">Elevated heart rate</string>
+    <string name="body_energy_influence_recovery_debt">Recovery debt</string>
+    <string name="body_energy_influence_steady">Steady</string>
+    <string name="body_energy_card_title">Body Energy (estimate)</string>
+    <string name="body_energy_calculating">calculating …</string>
+    <string name="body_energy_card_summary">Start %1$d · +%2$d / −%3$d · confidence %4$s</string>
+    <string name="body_energy_ok">OK</string>
+    <string name="body_energy_cancel">Cancel</string>
+    <string name="body_energy_title">Body Energy</string>
+    <string name="body_energy_back">Back</string>
+    <string name="body_energy_today">Today</string>
+    <string name="body_energy_yesterday">Yesterday</string>
+    <string name="body_energy_calendar">Calendar</string>
+    <string name="body_energy_disclaimer">Estimate from heart rate, sleep, HRV and steps, not a medical statement. Each day is calculated anew from the three days before, beginning at 50; its start can therefore differ from the end shown for the previous day. Calculation based on OpenVitals (AGPL-3.0, health-calculations).</string>
+    <string name="body_energy_estimated">Estimated</string>
+    <string name="body_energy_start">Start</string>
+    <string name="body_energy_charged">Charged</string>
+    <string name="body_energy_drained">Drained</string>
+    <string name="body_energy_confidence">Confidence</string>
+    <string name="body_energy_carry_over_floor">Start value raised to 10 (minimum for carry-over).</string>
+    <string name="body_energy_day_curve">Course of the day</string>
+    <string name="body_energy_scrub_hint">Tap or drag to show time and value</string>
+    <string name="body_energy_what_moved">What moved it</string>
+</resources>

@@ -1,0 +1,160 @@
+parameter,loinc,loinc_vorschlag,ucum,faktor,export,geprueft,LONG_COMMON_NAME
+Calprotectin,38445-3,,mg/kg,1,1,NLM,Calprotectin [Mass/mass] in Stool
+CRP,1988-5,,mg/L,1,1,NLM,C reactive protein [Mass/volume] in Serum or Plasma
+BSG,4537-7,,mm/h,1,1,NLM,Erythrocyte [Sedimentation Rate] in Blood by Westergren method
+TDM-Kontext,,,,1,0,,
+Adalimumab-Spiegel,74117-3,,ug/mL,1,1,NLM,Adalimumab [Mass/volume] in Serum or Plasma
+Anti-Adalimumab-AK,74116-5,,ng/mL,1,1,NLM,Adalimumab Ab [Mass/volume] in Serum or Plasma
+Hämoglobin,718-7,,g/dL,1,1,NLM,Hemoglobin [Mass/volume] in Blood
+Hämatokrit,4544-3,,%,1,1,NLM,Hematocrit [Volume Fraction] of Blood by Automated count
+Erythrozyten,789-8,,10*12/L,1,1,NLM,Erythrocytes [#/volume] in Blood by Automated count
+MCV,787-2,,fL,1,1,NLM,MCV [Entitic mean volume] in Red Blood Cells by Automated count
+MCH,785-6,,pg,1,1,NLM,MCH [Entitic mass] by Automated count
+MCHC,786-4,,g/dL,1,1,NLM,MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count
+Erythrozytenverteilungsbreite,788-0,,%,1,1,NLM,Erythrocyte [DistWidth] in Blood by Automated count
+Anteil mikrozytärer Erythrozyten,,,%,1,1,,
+Anteil makrozytärer Erythrozyten,,,%,1,1,,
+Retikulozyten,,,,1,1,,
+Anteil Normoblasten,58413-6,,%,1,1,NLM,Nucleated erythrocytes/Leukocytes [Ratio] in Blood by Automated count
+Anzahl Normoblasten,771-6,,10*9/L,1,1,NLM,Nucleated erythrocytes [#/volume] in Blood by Automated count
+Leukozyten,6690-2,,10*9/L,1,1,NLM,Leukocytes [#/volume] in Blood by Automated count
+Thrombozyten,777-3,,10*9/L,1,1,NLM,Platelets [#/volume] in Blood by Automated count
+MPV,32623-1,,fL,1,1,NLM,Platelet [Entitic mean volume] in Blood by Automated count
+Plättchenkrit,51637-7,,%,1,1,NLM,Plateletcrit [Volume Fraction] in Blood
+Neutrophile absolut,751-8,,10*9/L,1,1,NLM,Neutrophils [#/volume] in Blood by Automated count
+Lymphozyten absolut,731-0,,10*9/L,1,1,NLM,Lymphocytes [#/volume] in Blood by Automated count
+NLR,,,,1,0,,
+PLR,,,,1,0,,
+LMR,,,,1,0,,
+Monozyten absolut,742-7,,10*9/L,1,1,NLM,Monocytes [#/volume] in Blood by Automated count
+Eosinophile absolut,711-2,,10*9/L,1,1,NLM,Eosinophils [#/volume] in Blood by Automated count
+Basophile absolut,704-7,,10*9/L,1,1,NLM,Basophils [#/volume] in Blood by Automated count
+Unreife Granulozyten absolut,53115-2,,10*9/L,1,1,NLM,Immature granulocytes [#/volume] in Blood by Automated count
+Neutrophile Anteil,770-8,,%,1,1,NLM,Neutrophils/Leukocytes in Blood by Automated count
+Lymphozyten Anteil,736-9,,%,1,1,NLM,Lymphocytes/Leukocytes in Blood by Automated count
+Monozyten Anteil,5905-5,,%,1,1,NLM,Monocytes/Leukocytes in Blood by Automated count
+Eosinophile Anteil,713-8,,%,1,1,NLM,Eosinophils/Leukocytes in Blood by Automated count
+Basophile Anteil,706-2,,%,1,1,NLM,Basophils/Leukocytes in Blood by Automated count
+Quick,,6302-4,%,1,1,,Coagulation normal/actual in Platelet poor plasma by Prothrombin time (PT)
+INR,6301-6,,{INR},1,1,NLM,INR in Platelet poor plasma by Coagulation assay
+Prothrombinzeit,5902-2,,s,1,1,NLM,Prothrombin time (PT)
+aPTT,3173-2,,s,1,1,NLM,aPTT in Blood by Coagulation assay
+Eisen,2498-4,,ug/dL,1,1,NLM,Iron [Mass/volume] in Serum or Plasma
+Eisen (molar),,,umol/L,1,0,,
+Ferritin,2276-4,,ug/L,1,1,NLM,Ferritin [Mass/volume] in Serum or Plasma
+Transferrin,3034-6,,g/L,1,1,NLM,Transferrin [Mass/volume] in Serum or Plasma
+Transferrinsättigung,2502-3,,%,1,1,NLM,Iron saturation [Mass Fraction] in Serum or Plasma
+sTFR,30248-9,,mg/L,1,1,NLM,Transferrin receptor.soluble [Mass/volume] in Serum or Plasma
+sTFR/log(Ferritin),,,,1,1,,
+25-OH-Vitamin D,62292-8,,ng/mL,0.400641,1,NLM,25-Hydroxyvitamin D3+25-Hydroxyvitamin D2 [Mass/volume] in Serum or Plasma
+Vitamin B12,2132-9,,ng/L,1,1,NLM,Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma
+Holo-Transcobalamin,,,pmol/L,1,1,,
+Folsäure,2284-8,,ug/L,1,1,NLM,Folate [Mass/volume] in Serum or Plasma
+Gesamteiweiß,2885-2,,g/L,1,1,NLM,Protein [Mass/volume] in Serum or Plasma
+Elektrophorese-Albumin,13980-8,,%,1,1,NLM,Albumin/Protein.total in Serum or Plasma by Electrophoresis
+Elektrophorese-alpha-1-Globulin,,,%,1,1,,
+Elektrophorese-alpha-2-Globulin,,,%,1,1,,
+Elektrophorese-beta-1-Globulin,,,%,1,1,,
+Elektrophorese-beta-2-Globulin,,,%,1,1,,
+Elektrophorese-gamma-Globulin,,,%,1,1,,
+GPT (ALT),1742-6,,U/L,1,1,NLM,Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma
+GOT (AST),1920-8,,U/L,1,1,NLM,Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma
+Gamma-GT,2324-2,,U/L,1,1,NLM,Gamma glutamyl transferase [Enzymatic activity/volume] in Serum or Plasma
+Alkalische Phosphatase,6768-6,,U/L,1,1,NLM,Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma
+Bilirubin,1975-2,,mg/dL,1,1,NLM,Bilirubin.total [Mass/volume] in Serum or Plasma
+Bilirubin (molar),,,umol/L,1,0,,
+Albumin,1751-7,,g/dL,1,1,NLM,Albumin [Mass/volume] in Serum or Plasma
+Kreatinin,2160-0,,mg/dL,1,1,NLM,Creatinine [Mass/volume] in Serum or Plasma
+Kreatinin (molar),,,umol/L,1,0,,
+eGFR,62238-1,,mL/min/{1.73_m2},1,1,NLM,"Glomerular filtration rate [Volume Rate/Area] in Serum, Plasma or Blood by Creatinine-based formula (CKD-EPI)/1.73 sq M"
+Harnstoff,22664-7,,mmol/L,1,1,NLM,Urea [Moles/volume] in Serum or Plasma
+Harnsäure,3084-1,,mg/dL,1,1,NLM,Urate [Mass/volume] in Serum or Plasma
+Natrium,2951-2,,mmol/L,1,1,NLM,Sodium [Moles/volume] in Serum or Plasma
+Kalium,2823-3,,mmol/L,1,1,NLM,Potassium [Moles/volume] in Serum or Plasma
+Calcium,2000-8,,mmol/L,1,1,NLM,Calcium [Moles/volume] in Serum or Plasma
+Calcium korrigiert,29265-6,,mmol/L,1,1,NLM,Calcium [Moles/volume] corrected for albumin in Serum or Plasma
+Phosphat,14879-1,,mmol/L,1,1,NLM,Phosphate [Moles/volume] in Serum or Plasma
+Lipase,3040-3,,U/L,1,1,NLM,Lipase [Enzymatic activity/volume] in Serum or Plasma
+Amylase,1798-8,,U/L,1,1,loinc.org,Amylase [Enzymatic activity/volume] in Serum or Plasma
+Pankreas-Amylase,1805-1,,U/L,1,1,loinc.org,Amylase.pancreatic [Enzymatic activity/volume] in Serum or Plasma
+LDH,2532-0,,U/L,1,1,NLM,Lactate dehydrogenase [Enzymatic activity/volume] in Serum or Plasma
+Kreatinkinase (CK),2157-6,,U/L,1,1,NLM,Creatine kinase [Enzymatic activity/volume] in Serum or Plasma
+Cholinesterase,2098-2,,kU/L,1,1,NLM,Cholinesterase [Enzymatic activity/volume] in Serum or Plasma
+Cholesterin gesamt,2093-3,,mg/dL,1,1,NLM,Cholesterol [Mass/volume] in Serum or Plasma
+HDL-Cholesterin,2085-9,,mg/dL,1,1,NLM,Cholesterol in HDL [Mass/volume] in Serum or Plasma
+LDL-Cholesterin,,13457-7,mg/dL,1,1,,Cholesterol in LDL [Mass/volume] in Serum or Plasma by calculation
+Non-HDL-Cholesterin,43396-1,,mg/dL,1,1,NLM,Cholesterol non HDL [Mass/volume] in Serum or Plasma
+LDL/HDL-Quotient,,,,1,0,,
+Triglyceride,2571-8,,mg/dL,1,1,NLM,Triglyceride [Mass/volume] in Serum or Plasma
+Glukose,2345-7,,mg/dL,1,1,NLM,Glucose [Mass/volume] in Serum or Plasma
+HbA1c,4548-4,,%,1,1,NLM,Hemoglobin A1c/Hemoglobin.total in Blood
+HbA1c (IFCC),59261-8,,mmol/mol,1,1,loinc.org,Hemoglobin A1c/Hemoglobin.total standardized per IFCC-RMP for CDT in Blood
+mittlere Blutglukose,27353-2,,mg/dL,1,1,NLM,Glucose mean value [Mass/volume] in Blood Estimated from glycated hemoglobin
+TSH,3016-3,,m[IU]/L,1,1,NLM,Thyrotropin [Units/volume] in Serum or Plasma
+FT3,3051-0,,ng/L,1,1,NLM,Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma
+FT4,3024-7,,ng/dL,1,1,NLM,Thyroxine (T4) free [Mass/volume] in Serum or Plasma
+IgG,2465-3,,g/L,1,1,NLM,IgG [Mass/volume] in Serum or Plasma
+IgA,2458-8,,g/L,1,1,NLM,IgA [Mass/volume] in Serum or Plasma
+IgM,2472-9,,g/L,1,1,NLM,IgM [Mass/volume] in Serum or Plasma
+IgE,,,,1,1,,
+ASCA-IgG-Titer,,,,1,1,,
+ASCA-IgA-Titer,,,,1,1,,
+p-ANCA (IF),,,,1,1,,
+ANCA (Suchtest),,,,1,1,,
+Anti-MPO,,,U/mL,1,1,,
+Rheumafaktor,11572-5,,[IU]/mL,1,1,NLM,Rheumatoid factor [Units/volume] in Serum or Plasma
+ANA (HEp-2),,,,1,1,,
+EBV-DNA,,,,1,1,,
+EBV-Capsid (VCA) IgG-Ak (CLIA),,5157-3,U/mL,1,1,,Epstein Barr virus capsid IgG Ab [Units/volume] in Serum by Immunoassay
+EBV-Capsid (VCA) IgM-Ak (CLIA),,5159-9,U/mL,1,1,,Epstein Barr virus capsid IgM Ab [Units/volume] in Serum by Immunoassay
+EBV-Nukleus (EBNA-1) IgG-Ak (CLIA),,,U/mL,1,1,,
+VZV-IgG,,,,1,1,,
+HAV-IgM,13950-1,,,1,1,NLM,Hepatitis A virus IgM Ab [Presence] in Serum or Plasma by Immunoassay
+HAV-IgG,,,,1,1,,
+HBs-Ag,5196-1,,,1,1,NLM,Hepatitis B virus surface Ag [Presence] in Serum or Plasma by Immunoassay
+HBe-Ag,13954-3,,,1,1,NLM,Hepatitis B virus e Ag [Presence] in Serum or Plasma by Immunoassay
+Anti-HBc,16933-4,,,1,1,NLM,Hepatitis B virus core Ab [Presence] in Serum
+Anti-HBs,5193-8,,[IU]/L,1,1,NLM,Hepatitis B virus surface Ab [Units/volume] in Serum or Plasma by Immunoassay
+Anti-HCV,16128-1,,,1,1,NLM,Hepatitis C virus Ab [Presence] in Serum
+HEV-IgM,,,,1,1,,
+HEV-IgG,,,,1,1,,
+Masern-IgG,,,,1,1,,
+HIV-Ag/AK,56888-1,,,1,1,NLM,HIV 1+2 Ab+HIV1 p24 Ag [Presence] in Serum or Plasma by Immunoassay
+Treponema-pallidum-Ak,,,,1,1,,
+IGRA (Quantiferon),,,,1,1,,
+"IGRA TB2 [ESAT-6, CFP-10]",,,[IU]/mL,1,1,,
+"IGRA TB1 [ESAT-6, CFP-10]",,,[IU]/mL,1,1,,
+CMV-IgG,,,[IU]/mL,1,1,,
+CMV-IgM,,,{index},1,1,,
+TPMT-Aktivität,,,mU/L,1,1,,
+TPMT-Genotyp,,,,1,1,,
+HFE C282Y,,,,1,1,,
+HFE H63D,,,,1,1,,
+HLA-DQA1*05,,,,1,1,,
+HLA-DRB1*01:03,,,,1,1,,
+HLA-DRB1,,,,1,1,,
+HLA-DQA1,,,,1,1,,
+HLA-DQB1,,,,1,1,,
+PSA,2857-1,,ug/L,1,1,NLM,Prostate specific Ag [Mass/volume] in Serum or Plasma
+Hämoglobin im Stuhl (iFOBT),,58453-2,ug/g,1,1,,Hemoglobin [Mass/volume] in Stool from gastrointestinal lower by Immunoassay
+Retikulozyten-Produktionsindex,,,,1,1,,
+Elektrophorese-Albumin absolut,,2862-1,g/L,1,1,,Albumin [Mass/volume] in Serum or Plasma by Electrophoresis
+Elektrophorese-alpha-1-Globulin absolut,,2865-4,g/L,1,1,,Alpha 1 globulin [Mass/volume] in Serum or Plasma by Electrophoresis
+Elektrophorese-alpha-2-Globulin absolut,,2868-8,g/L,1,1,,Alpha 2 globulin [Mass/volume] in Serum or Plasma by Electrophoresis
+Elektrophorese-beta-1-Globulin absolut,,,g/L,1,1,,
+Elektrophorese-beta-2-Globulin absolut,,,g/L,1,1,,
+Elektrophorese-gamma-Globulin absolut,,,g/L,1,1,,
+Infliximab-Spiegel,39803-2,,ug/mL,1,1,LOINC-Katalog,inFLIXimab [Mass/volume] in Serum or Plasma
+Anti-Infliximab-AK,72623-2,,ng/mL,1,1,LOINC-Katalog,inFLIXimab Ab [Mass/volume] in Serum or Plasma
+Vedolizumab-Spiegel,86898-4,,ug/mL,1,1,LOINC-Katalog,Vedolizumab [Mass/volume] in Serum or Plasma by Immunoassay
+Anti-Vedolizumab-AK,86899-2,,ng/mL,1,1,LOINC-Katalog,Vedolizumab Ab [Mass/volume] in Serum or Plasma by Immunoassay
+Ustekinumab-Spiegel,87408-1,,ug/mL,1,1,LOINC-Katalog,Ustekinumab [Mass/volume] in Serum or Plasma by Immunoassay
+Anti-Ustekinumab-AK,88992-3,,ng/mL,1,1,LOINC-Katalog,Ustekinumab Ab [Mass/volume] in Serum or Plasma by Immunoassay
+Golimumab-Spiegel,87406-5,,ug/mL,1,1,LOINC-Katalog,Golimumab [Mass/volume] in Serum or Plasma by Immunoassay
+Anti-Golimumab-AK,87407-3,,ng/mL,1,1,LOINC-Katalog,Golimumab Ab [Mass/volume] in Serum or Plasma by Immunoassay
+Certolizumab-Spiegel,87404-0,,ug/mL,1,1,LOINC-Katalog,Certolizumab [Mass/volume] in Serum or Plasma by Immunoassay
+Risankizumab-Spiegel,105041-8,,ug/mL,1,1,LOINC-Katalog,Risankizumab [Mass/volume] in Serum or Plasma
+Guselkumab-Spiegel,112387-6,,ug/mL,1,1,LOINC-Katalog,Guselkumab [Mass/volume] in Serum or Plasma by LC/MS/MS
+Mirikizumab-Spiegel,,,ug/mL,1,1,LOINC-Katalog,
+6-TGN,32660-3,,pmol/8.10*8{RBC},1,1,LOINC-Katalog,6-Thioguanine [Entitic substance] in Red Blood Cells
+6-MMP,32654-6,,pmol/8.10*8{RBC},1,1,LOINC-Katalog,6-Methylmercaptopurine [Entitic substance] in Red Blood Cells

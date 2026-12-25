@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tabs_ui_labor">Labs</string>
+    <string name="tabs_ui_body">Body</string>
+    <string name="tabs_ui_insights">Insights</string>
+    <string name="tabs_ui_reports">Reports</string>
+    <string name="tabs_ui_settings">Settings</string>
+    <string name="tabs_ui_tracking">Tracking</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screens_lab_only_hint">Diary, body data, reports, settings and backup work without it.</string>
+    <string name="screens_no_values_start">Import your first lab report, or restore a backup in the settings.</string>
+    <string name="screens_restore_backup">Restore a backup</string>
+    <string name="screens_no_values_details">Technical details</string>
+    <string name="screens_outside_reference">outside the reference range</string>
+    <string name="screens_trend_rising">Trend: rising</string>
+    <string name="screens_trend_falling">Trend: falling</string>
+    <string name="screens_trend_flat">Trend: about flat</string>
+    <string name="screens_trend_uncertain">%1$s, not reliable</string>
+    <string name="a11y_remove">Remove</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+    <string name="a11y_previous_day">Previous day</string>
+    <string name="a11y_next_day">Next day</string>
+    <plurals name="chart_description">
+        <item quantity="one">Chart %2$s: %1$d value in this period, last %3$s on %4$s</item>
+        <item quantity="other">Chart %2$s: %1$d values in this period, last %3$s on %4$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="manual_entry_value_missing">Please enter a value.</string>
+    <string name="manual_entry_value_invalid">The value must be a number (optionally preceded by &lt; or >) or a word such as negativ/positiv.</string>
+    <string name="manual_entry_date_invalid">The date is invalid (format DD.MM.YYYY).</string>
+    <string name="manual_entry_date_future">The date is in the future.</string>
+</resources>

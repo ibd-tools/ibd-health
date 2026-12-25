@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab_store_new_title">New lab</string>
+    <string name="lab_store_name_label">Name of the lab</string>
+    <string name="lab_store_duplicate">This lab already exists.</string>
+    <string name="lab_store_keywords_label">Identifying words from the letterhead, comma-separated, optional</string>
+    <string name="lab_store_create">Create</string>
+    <string name="lab_store_cancel">Cancel</string>
+</resources>

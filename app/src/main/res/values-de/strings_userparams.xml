@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="user_params_folder_unreadable">Ordner nicht lesbar</string>
+    <string name="user_params_folder_not_creatable">Ordner „befunde“ nicht anlegbar</string>
+    <string name="user_params_file_not_creatable">Datei nicht anlegbar</string>
+    <string name="user_params_file_not_writable">Datei nicht beschreibbar</string>
+    <string name="user_params_dialog_title">Neuer Parameter</string>
+    <string name="user_params_name_label">Name</string>
+    <string name="user_params_duplicate">Diesen Parameter gibt es schon.</string>
+    <string name="user_params_unit_label">Einheit</string>
+    <string name="user_params_category_label">Kategorie (wählen oder neu eintippen)</string>
+    <string name="user_params_category_suggestions">Kategorie-Vorschläge (aus deinen Werten):</string>
+    <string name="user_params_reference_label">Referenzbereich (optional)</string>
+    <string name="user_params_loinc_label">LOINC-Code (optional, z. B. 2345-7)</string>
+    <string name="user_params_loinc_valid">Format und Prüfziffer stimmen.</string>
+    <string name="user_params_loinc_invalid">Kein gültiger LOINC-Code (Format 12345-6, Prüfziffer falsch).</string>
+    <string name="user_params_loinc_suggestions">LOINC-Vorschläge (unbestätigt, bitte auf loinc.org prüfen; Antippen trägt den Code ein, bestätigt ihn aber nicht):</string>
+    <string name="user_params_suggestion_unconfirmed">"%1$s  (unbestätigt)"</string>
+    <string name="user_params_more_suggestions">Mehr Vorschläge: LOINC-Tabelle von loinc.org laden und als loinc_katalog.csv in den Sync-Ordner (Wurzel, neben „befunde“) legen. %1$s</string>
+    <string name="user_params_checked">Code habe ich geprüft (z. B. auf loinc.org)</string>
+    <string name="user_params_health_connect_note">Nur ein geprüfter, gültiger Code geht an Health Connect. Ohne ihn bleibt der Wert nur in der CSV-Datei und in der App.</string>
+    <string name="user_params_create">Anlegen</string>
+    <string name="user_params_cancel">Abbrechen</string>
+    <string name="user_params_error_name_missing">Name fehlt.</string>
+    <string name="user_params_error_name_no_chars">Name enthält keine Buchstaben oder Ziffern.</string>
+    <string name="user_params_error_custom_exists">Eigener Parameter „%1$s“ existiert schon.</string>
+    <string name="user_params_error_exists">„%1$s“ gibt es schon als Parameter.</string>
+    <string name="user_params_error_loinc">LOINC-Code ungültig (Prüfziffer).</string>
+    <string name="user_params_error_source_name_missing">Laborbezeichnung fehlt.</string>
+    <string name="user_params_error_source_taken">Diese Laborbezeichnung ist bereits einem anderen Parameter zugeordnet.</string>
+</resources>

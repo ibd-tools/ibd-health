@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:paddingHorizontal="6dp"
+    android:paddingVertical="4dp">
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn1"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="1"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn2"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="2"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn3"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="3"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn4"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="4"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn5"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="5"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn6"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="6"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+    <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1">
+        <TextView
+            android:id="@+id/btn7"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="center"
+            android:background="@drawable/widget_btn_bg"
+            android:gravity="center"
+            android:text="7"
+            android:textColor="@color/widget_btn_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+</LinearLayout>

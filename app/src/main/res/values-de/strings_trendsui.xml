@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_page_overview">Übersicht</string>
+    <string name="trends_page_timeline">Verlauf</string>
+    <string name="trends_page_weeks">Wochen</string>
+    <string name="trends_page_lab_matrix">Labor-Matrix</string>
+    <string name="trends_page_correlations">Korrelationen</string>
+    <string name="trends_page_longterm_iron">Langzeit &amp; Eisen</string>
+    <string name="trends_note_lab_no_access">Laborwerte: kein Zugriff, Laborzeilen fehlen.</string>
+    <string name="trends_note_lab_read_failed">Laborwerte konnten nicht gelesen werden.</string>
+    <string name="trends_note_body_reason">Körperdaten: %1$s</string>
+    <string name="trends_note_body_no_permission">Körperdaten: kein Lesezugriff (im Reiter „Körper“ erlauben).</string>
+    <string name="trends_note_body_read_failed">Körperdaten konnten nicht gelesen werden.</string>
+    <string name="trends_title">Auswertung</string>
+    <string name="trends_loading_more">Lade weitere Daten …</string>
+    <string name="trends_empty_overview">Noch keine Daten für Trends. Es braucht mehrere Wochen Stuhl-Einträge, Körperdaten aus Health Connect oder Laborwerte.</string>
+    <string name="trends_thresholds_title">Schwellen der Auffälligkeiten</string>
+    <string name="trends_empty_timeline">Noch keine Daten für den Verlauf.</string>
+    <string name="trends_chip_units">Einheiten</string>
+    <string name="trends_chip_deviation">Abweichung (z)</string>
+    <string name="trends_tracks">Spuren</string>
+    <string name="trends_add_track_button">+ Spur</string>
+    <string name="trends_range_1m">1 Mon.</string>
+    <string name="trends_range_3m">3 Mon.</string>
+    <string name="trends_range_6m">6 Mon.</string>
+    <string name="trends_range_1y">1 Jahr</string>
+    <string name="trends_range_3y">3 Jahre</string>
+    <string name="trends_range_all">Alles</string>
+    <string name="trends_legend_ongoing">laufend</string>
+    <string name="trends_legend_inflammation">Entzündungsphase (Labor)</string>
+    <string name="trends_legend_flare">erfasster Schub</string>
+    <string name="trends_timeline_help">Zwei Finger = zoomen, horizontal wischen = verschieben. Auflösung jetzt: %1$s. Graues Band = Basis (Median ± σ der Wochenmittel, 13 Wochen ohne Entzündungsphasen und Schübe; im z-Modus dieselbe Skala wie bei Stand jetzt), farbige Streifen oben = Therapiezeitraum, gestrichelt = Therapiebeginn, Labor als Punkte an den Messtagen (gestrichelt verbunden, Zwischenzeit unbekannt, Skala logarithmisch, rot gestrichelt = Referenz).</string>
+    <string name="trends_empty_weeks">Noch keine Daten für die Wochenübersicht.</string>
+    <string name="trends_week_title">%1$s, Woche ab %2$s</string>
+    <string name="trends_show_in_timeline">Im Verlauf zeigen</string>
+    <string name="trends_weeks_help">Farbe = ungünstige Abweichung des Wochenmittels vom eigenen Median der letzten 90 Tage (Labor: 365 Tage), stärker bei größerem robusten z (Median/MAD, bis z = 3). Keine Farbe = unauffällig oder günstig, leer = zu wenige Daten (Woche ab 3 Tagen mit Wert). Labor: nur die Woche der Messung. Wochen um eine Entzündungsphase zählen nicht zur Basis.</string>
+    <string name="trends_lab_loading">Laborwerte werden geladen …</string>
+    <string name="trends_signals_none">Keine Auffälligkeiten</string>
+    <string name="trends_signals_title">Auffälligkeiten (%1$d)</string>
+    <string name="trends_signals_multiple">Mehrere Signale gleichzeitig.</string>
+    <string name="trends_changes_title">Längerfristige Veränderungen</string>
+    <string name="trends_changes_title_count">Längerfristige Veränderungen (%1$d)</string>
+    <string name="trends_changes_help">Veränderungen ab etwa vier Wochen, berechnet aus Wochenwerten. Einzelne Ausschläge werden weggelassen. Rechnerische Hinweise, keine Diagnose; auch Jahreszeiten und stark schwankende Werte können sie auslösen.</string>
+    <string name="trends_changes_none">Keine längerfristige Veränderung erkannt.</string>
+    <string name="trends_change_shift">Möglicher anhaltender Niveauwechsel ab %1$s: %2$s</string>
+    <string name="trends_change_excursion">Möglicherweise vorübergehend verändert %1$s–%2$s, danach wieder wie vorher: %3$s</string>
+    <string name="trends_older_hide">Ältere ausblenden</string>
+    <string name="trends_older_show">Ältere anzeigen (%1$d)</string>
+    <string name="trends_status_title">Stand jetzt</string>
+    <string name="trends_status_help" formatted="false">7-Tage-Mittel gegen die Wochenmittel der 13 Wochen davor (Δ%, z); rot = ausgelöstes Signal</string>
+    <string name="trends_too_little_data">zu wenige Daten</string>
+    <string name="trends_above_reference">über Referenz</string>
+    <string name="trends_done">Fertig</string>
+    <string name="trends_close">Schließen</string>
+    <string name="trends_add_track_title">Spur hinzufügen</string>
+    <string name="trends_chip_lab">Laborwert</string>
+    <string name="trends_chip_body">Körper</string>
+    <string name="trends_signal_label">Signal:</string>
+    <string name="trends_signal_off">aus</string>
+    <string name="trends_signal_high">zu hoch</string>
+    <string name="trends_signal_low">zu niedrig</string>
+    <string name="trends_log_scale">logarithmische Skala</string>
+    <string name="trends_search">Suche</string>
+    <string name="trends_lab_not_loaded">Laborwerte sind noch nicht geladen (Labor-Reiter öffnen).</string>
+    <string name="trends_no_body_series">Keine weiteren Körperreihen mit Daten.</string>
+    <string name="trends_add_track_help">Signal nur, wenn eingeschaltet. Körper: 7-Tage-Mittel gegen Wochenblöcke wie bei den festen Spuren; Labor: Punkte mit Referenzflag.</string>
+    <string name="trends_cfg_calpro_high">Calprotectin über (µg/g)</string>
+    <string name="trends_cfg_calpro_strong">Calprotectin deutlich über (µg/g)</string>
+    <string name="trends_cfg_z_on">Wearable/Stuhl: Signal ab z</string>
+    <string name="trends_cfg_z_off">Signal aus unter z (Hysterese)</string>
+    <string name="trends_cfg_persist">… an mindestens so vielen der letzten 7 Tage</string>
+    <string name="trends_cfg_crp_factor">CRP-Anstieg ab Faktor</string>
+    <string name="trends_cfg_crp_min">… und CRP mindestens (mg/l)</string>
+    <string name="trends_cfg_crp_prev_days">… Vorwert höchstens so alt (Tage)</string>
+    <string name="trends_cfg_lab_days">Laborwerte zählen bis (Tage alt)</string>
+    <string name="trends_cfg_blood_days">Blut zählt für (Tage)</string>
+    <string name="trends_cfg_symptom_intensity">Symptomstärke ab</string>
+    <string name="trends_cfg_symptom_min_days">… an mindestens (von 7 Tagen)</string>
+    <string name="trends_cfg_help">Bei z ≥ 1 und sechs Kennzahlen ist rein zufällig oft mindestens ein Signal aktiv; deshalb Standard z ≥ 1,5 und an 5 von 7 Tagen.</string>
+    <string name="trends_save">Speichern</string>
+    <string name="trends_cancel">Abbrechen</string>
+    <plurals name="trends_week_value">
+        <item quantity="one">Wert %1$s %2$s; Basis-Median %3$s (%4$d Woche); z = %5$s</item>
+        <item quantity="other">Wert %1$s %2$s; Basis-Median %3$s (%4$d Wochen); z = %5$s</item>
+    </plurals>
+</resources>

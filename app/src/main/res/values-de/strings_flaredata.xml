@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flare_data_kind_symptomatic">Symptomatisch</string>
+    <string name="flare_data_kind_lab">Durch Labor bestätigt</string>
+    <string name="flare_data_kind_endoscopic">Endoskopisch bestätigt</string>
+    <string name="flare_data_severity_mild">leicht</string>
+    <string name="flare_data_severity_moderate">mittel</string>
+    <string name="flare_data_severity_severe">schwer</string>
+    <string name="flare_data_severity_unknown">?</string>
+    <string name="flare_data_end_before_start">Ende liegt vor Beginn</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_charts_value">Value</string>
+    <string name="trends_charts_last_value">last %1$s (%2$s)</string>
+    <string name="trends_charts_no_data">no data in this range</string>
+    <string name="trends_charts_week_from">Week of</string>
+    <string name="trends_charts_inflammation_phase">Inflammation phase</string>
+    <string name="trends_charts_measurement">Measurement</string>
+    <string name="trends_charts_group_high">elevated</string>
+    <string name="trends_charts_group_normal">normal</string>
+    <plurals name="trends_charts_n_flares">
+        <item quantity="one">n = %1$d flare</item>
+        <item quantity="other">n = %1$d flares</item>
+    </plurals>
+    <string name="trends_charts_n_groups">n = %1$d %2$s, %3$d %4$s</string>
+    <plurals name="trends_charts_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <string name="trends_charts_flares">Flares</string>
+    <string name="trends_charts_n_per_week">n per week (%1$s): %2$s</string>
+</resources>

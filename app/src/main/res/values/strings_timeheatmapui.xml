@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_heatmap_title">History heatmap</string>
+    <string name="time_heatmap_too_little_data">Not enough data.</string>
+    <string name="time_heatmap_clear_selection">Clear</string>
+    <string name="time_heatmap_selection_title">Selection</string>
+    <string name="time_heatmap_help">Each cell is one measured value. Green: middle of the reference range; towards the upper edge it already turns red, towards the lower edge blue. Above/below it is stronger (full colour from 4 times the limit) and marked with ▲ (above) or ▼ (below). Grey: no reference range, empty: not measured. If a value has no range of its own, the latest known one applies. Tap to open the history; long press to select several.</string>
+    <plurals name="time_heatmap_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="time_heatmap_show_together">
+        <item quantity="one">Show %1$d together</item>
+        <item quantity="other">Show %1$d together</item>
+    </plurals>
+</resources>

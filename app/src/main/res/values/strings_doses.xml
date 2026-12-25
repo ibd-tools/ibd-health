@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dose_title">Doses</string>
+    <string name="dose_plan_title">Dose plans</string>
+    <string name="dose_of">Dose: %1$s</string>
+    <string name="dose_given">Given today</string>
+    <string name="dose_given_today">Recorded today</string>
+    <string name="dose_saved">Dose recorded: %1$s</string>
+    <string name="dose_change_date">Change date</string>
+    <string name="dose_other_day">Another day</string>
+    <string name="dose_edit">Edit dose</string>
+    <string name="dose_last">Last recorded dose: %1$s</string>
+    <string name="dose_next">Next dose by your plan: %1$s</string>
+    <string name="dose_next_past">Next dose by your plan: %1$s (this day has passed)</string>
+    <string name="dose_interval">Rhythm: %1$s</string>
+    <string name="dose_hint">The app only calculates with what you entered.</string>
+    <string name="dose_remind">Remind me</string>
+    <string name="dose_deleted">Dose deleted</string>
+    <string name="dose_preview">Next dates, if every dose is given as planned:</string>
+    <string name="dose_orphan">The medication for these doses is not found at the moment. It was deleted or changed, or Health Connect cannot be read.</string>
+    <string name="dose_assign">Assign to a medication</string>
+    <string name="dose_level_since">Day %1$d after the last recorded dose</string>
+    <string name="dose_level_same_day">A dose was recorded on the same day; which came first is not recorded.</string>
+    <string name="route_label">How it is given (optional)</string>
+    <string name="route_induction">During the induction (optional)</string>
+    <string name="route_oral">By mouth (p.o.)</string>
+    <string name="route_sc">Injection (s.c.)</string>
+    <string name="route_iv">Infusion (i.v.)</string>
+    <string name="rhythm_times">times a day</string>
+    <string name="rhythm_times_hint">Whole number from 1 to %1$d.</string>
+    <string name="scheme_title">Induction</string>
+    <string name="scheme_switch">With induction</string>
+    <string name="scheme_label">Weeks of the first doses</string>
+    <string name="scheme_example">Separated by commas; the first dose is 0.</string>
+    <string name="scheme_start">First dose</string>
+    <string name="scheme_week">Week %1$d</string>
+    <string name="scheme_no_point">None of these</string>
+    <string name="scheme_missing">not recorded (planned %1$s)</string>
+    <string name="scheme_planned">planned %1$s</string>
+    <string name="scheme_given">given %1$s</string>
+    <string name="scheme_given_other">given %1$s (planned %2$s)</string>
+    <string name="scheme_bad_numbers">Only whole numbers separated by commas.</string>
+    <string name="scheme_bad_zero">The list must begin with 0, the first dose.</string>
+    <string name="scheme_bad_double">A number appears twice.</string>
+    <string name="scheme_bad_order">The numbers must go up.</string>
+    <string name="scheme_bad_long">At most 20 numbers, none above 999.</string>
+    <plurals name="dose_level_previous">
+        <item quantity="one">The dose before that was %d day earlier.</item>
+        <item quantity="other">The dose before that was %d days earlier.</item>
+    </plurals>
+    <plurals name="rhythm_per_day">
+        <item quantity="one">once a day</item>
+        <item quantity="other">%d times a day</item>
+    </plurals>
+    <string name="route_suppository">Suppository</string>
+    <string name="route_foam">Rectal foam</string>
+    <string name="route_enema">Enema</string>
+    <string name="rhythm_label">Frequency (optional)</string>
+    <string name="rhythm_every">every</string>
+    <string name="rhythm_times_week">times a week</string>
+    <string name="rhythm_weekdays">On these days</string>
+    <plurals name="rhythm_per_week">
+        <item quantity="one">once a week</item>
+        <item quantity="other">%d times a week</item>
+    </plurals>
+    <string name="dose_given_on">Given on %1$s</string>
+    <string name="dose_given_all">All %1$d doses so far as planned</string>
+    <string name="dose_given_only">Only %1$s</string>
+    <string name="dose_extra">Outside the plan</string>
+    <string name="dose_appointment">Next appointment: %1$s</string>
+    <string name="dose_appointment_set">Set appointment</string>
+    <string name="calendar_enter">Add to calendar</string>
+    <string name="calendar_choose">Which calendar?</string>
+    <string name="calendar_hint">Doses are only called “Infusion”, “Injection” or “Medication” there, reminders keep their name. Calendars with an online account send the dates to their provider.</string>
+    <string name="calendar_none">There is no calendar on this device that the app can write to.</string>
+    <string name="calendar_local">Only on this device</string>
+    <string name="calendar_off">Stop adding dates</string>
+    <string name="calendar_denied">Without the permission the app adds nothing to the calendar.</string>
+    <string name="calendar_setting">Calendar: %1$s</string>
+    <string name="calendar_infusion">Infusion</string>
+    <string name="calendar_injection">Injection</string>
+    <string name="calendar_medication">Medication</string>
+    <plurals name="dose_saved_several">
+        <item quantity="one">%d dose recorded</item>
+        <item quantity="other">%d doses recorded</item>
+    </plurals>
+</resources>

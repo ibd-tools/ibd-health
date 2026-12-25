@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_log_not_writable">importe.json nicht schreibbar</string>
+    <string name="import_log_hc_deleted">Health Connect: %1$d gelöscht.</string>
+    <string name="import_log_hc_failed">Health Connect fehlgeschlagen: %1$s</string>
+    <string name="import_log_files_not_moved_hc">Dateien nicht verschoben (Health-Connect-Löschung unvollständig).</string>
+    <string name="import_log_files_not_moved">Dateien nicht verschoben: %1$s</string>
+    <string name="import_log_no_folder">Kein Sync-Ordner gewählt: Dateien nicht verschoben.</string>
+    <string name="import_log_folder_unreadable">Sync-Ordner nicht lesbar: Dateien nicht verschoben.</string>
+    <string name="import_log_not_found">%1$s/%2$s: nicht gefunden (übersprungen).</string>
+    <string name="import_log_trash_not_creatable">%1$s/geloescht/ nicht anlegbar: %2$s nicht verschoben.</string>
+    <string name="import_log_target_not_creatable">%1$s/geloescht/%2$s nicht anlegbar: %3$s nicht verschoben.</string>
+    <string name="import_log_copy_failed">%1$s/%2$s: Kopieren fehlgeschlagen, Original bleibt.</string>
+    <string name="import_log_delete_failed">%1$s/geloescht/%2$s angelegt, Original %1$s/%3$s konnte nicht gelöscht werden.</string>
+    <string name="import_log_moved">%1$s/%2$s nach %1$s/geloescht/%3$s verschoben.</string>
+    <plurals name="import_log_shared">
+        <item quantity="one">%1$d Wert wird von einem anderen Import mitgenutzt und blieb erhalten.</item>
+        <item quantity="other">%1$d Werte werden von einem anderen Import mitgenutzt und blieben erhalten.</item>
+    </plurals>
+    <string name="import_log_elsewhere">%1$d dieser Werte stehen auch in einer anderen Health-Connect-Quelle (z. B. von einer früheren Installation) und bleiben sichtbar. Dort lassen sie sich nur in Health Connect löschen oder hier einzeln ausblenden.</string>
+    <string name="import_log_copy_missing">Die in der App gespeicherte Kopie des Befunds wurde nicht gefunden. Falls es eine gibt, bleibt sie in den Sicherungen enthalten.</string>
+    <string name="import_log_restorable">%1$d Tage lang unter „Kürzlich gelöscht“ wiederherstellbar.</string>
+</resources>

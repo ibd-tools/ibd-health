@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_core_metric_calpro">Calprotectin</string>
+    <string name="trends_core_metric_crp">CRP</string>
+    <string name="trends_core_metric_rhr">Resting heart rate</string>
+    <string name="trends_core_metric_hrv">HRV night (RMSSD)</string>
+    <string name="trends_core_metric_hrv_morning">HRV morning (RMSSD)</string>
+    <string name="trends_core_metric_sdnn_morning">HRV morning (SDNN)</string>
+    <string name="trends_core_metric_steps">Steps</string>
+    <string name="trends_core_metric_sleep">Sleep</string>
+    <string name="trends_core_metric_stools">Bowel movements</string>
+    <string name="trends_core_metric_high_share">Share ≥ threshold</string>
+    <string name="trends_core_metric_bristol">Avg Bristol</string>
+    <string name="trends_core_metric_blood">Blood</string>
+    <string name="trends_core_metric_mucus">Mucus</string>
+    <string name="trends_core_metric_symptoms">Symptom load</string>
+    <string name="trends_core_unit_per_day">/day</string>
+    <string name="trends_core_unit_h_per_night">h/night</string>
+    <string name="trends_core_unit_percent_days" formatted="false">% of days</string>
+    <string name="trends_core_unit_sum_intensity">Σ intensity</string>
+    <string name="trends_core_res_day">days + 7-day mean</string>
+    <string name="trends_core_res_week">weekly mean</string>
+    <string name="trends_core_res_month">monthly mean</string>
+</resources>

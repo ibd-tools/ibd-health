@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diary_marks">Tagesmarkierungen</string>
+    <string name="diary_no_stool">Kein Stuhlgang</string>
+    <string name="diary_symptom_free">Beschwerdefrei</string>
+    <string name="diary_today">Heute</string>
+    <string name="diary_yesterday">Gestern</string>
+    <string name="diary_marks_hint">Freiwillig. Ein Eintrag am selben Tag hebt die passende Markierung auf. Ein Tag ohne Eintrag und ohne Markierung bleibt „nicht erfasst“.</string>
+    <string name="diary_remove">Entfernen</string>
+    <string name="diary_not_recorded">nicht erfasst</string>
+    <string name="diary_night">Nachts vom Drang geweckt</string>
+    <string name="diary_urgent">Starker Drang</string>
+    <string name="diary_late">Nicht rechtzeitig geschafft</string>
+    <string name="diary_add_night">+ Nachts geweckt</string>
+    <string name="diary_add_urgent">+ Starker Drang</string>
+    <string name="diary_add_late">+ Nicht rechtzeitig</string>
+    <string name="week_title">Letzte 7 Tage</string>
+    <string name="week_last">Letzte 7 Tage</string>
+    <string name="week_before">7 Tage davor</string>
+    <string name="week_of">%1$d von %2$d</string>
+    <string name="week_stool_days">Tage mit Angabe zum Stuhlgang</string>
+    <string name="week_per_day">Stuhlgänge pro erfasstem Tag</string>
+    <string name="week_loose">Weiche Stühle (Bristol 6–7)</string>
+    <string name="week_blood">Tage mit Blut</string>
+    <string name="week_symptom_days">Tage mit Angabe zu Beschwerden</string>
+    <string name="week_pain">Tage mit Bauchschmerz, Stärke 1 / 2 / 3</string>
+    <string name="week_free">Als beschwerdefrei markierte Tage</string>
+    <string name="week_note">Heute zählt nicht mit, weil der Tag noch nicht vorbei ist. Als erfasst gilt auch ein Tag mit der Markierung „kein Stuhlgang“ oder „beschwerdefrei“. Stärke 1 leicht, 2 mittel, 3 stark ist eine eigene Einteilung der App; es zählt der stärkste Eintrag des Tages. Dass Typ 6–7 als weich zählt, ist eine eigene Festlegung der App. Bristol-Skala: %1$s</string>
+    <string name="week_month_note">Nachts geweckt, starker Drang, nicht rechtzeitig: Zahl der angehakten Tage; „–“ heißt nicht erfasst.</string>
+    <string name="week_col_night">Nachts geweckt</string>
+    <string name="week_col_urgent">Starker Drang</string>
+    <string name="week_col_late">Nicht rechtzeitig</string>
+    <string name="week_free_total">Als beschwerdefrei markierte Tage: %1$d</string>
+</resources>

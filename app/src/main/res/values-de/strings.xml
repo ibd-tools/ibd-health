@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_widget_description">Stuhl 1–7 erfassen</string>
+    <string name="stool_widget_col_description">Stuhl 1–7 als Spalte erfassen</string>
+    <string name="stool_widget_row_label">Stuhl (Zeile)</string>
+    <string name="stool_widget_col_label">Stuhl (Spalte)</string>
+</resources>

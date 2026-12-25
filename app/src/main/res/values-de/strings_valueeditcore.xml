@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="value_edit_core_not_exportable">Der Parameter „%1$s“ ist nicht für Health Connect vorgesehen; Bearbeiten nicht möglich.</string>
+    <string name="value_edit_core_value_unreadable">Der Wert ist nicht lesbar.</string>
+    <string name="value_edit_core_collision">Für dieses Datum existiert bereits ein Wert dieses Parameters; er würde überschrieben.</string>
+</resources>

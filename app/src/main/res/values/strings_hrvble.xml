@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_ble_no_more_data">No more data from the strap (%1$d s).</string>
+    <string name="hrv_ble_no_heart_data">Strap connected, but no heart data. Moisten the strap and wear it tighter.</string>
+    <string name="hrv_ble_unavailable">Bluetooth unavailable or off</string>
+    <string name="hrv_ble_searching">Searching for chest strap …</string>
+    <string name="hrv_ble_scan_failed">Search failed (code %1$d)</string>
+    <string name="hrv_ble_no_strap">No chest strap found. Moisten the strap and put it on, disconnect other apps.</string>
+    <string name="hrv_ble_connecting">Connecting to %1$s …</string>
+    <string name="hrv_ble_reconnecting">Connection lost, retry %1$d/%2$d …</string>
+    <string name="hrv_ble_disconnected">Disconnected (status %1$d)</string>
+    <string name="hrv_ble_services_unreadable">Services not readable (status %1$d)</string>
+    <string name="hrv_ble_no_hr_service">Heart rate service not found</string>
+    <string name="hrv_ble_notify_not_enabled">Could not enable notifications</string>
+    <string name="hrv_ble_notify_request_failed">Could not request notifications</string>
+    <string name="hrv_ble_notify_rejected">Notification rejected (status %1$d)</string>
+    <string name="hrv_ble_connected">Connected: %1$s</string>
+</resources>

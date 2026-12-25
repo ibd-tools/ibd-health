@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_stats_gran_day">Tag</string>
+    <string name="body_stats_gran_week">Woche</string>
+    <string name="body_stats_gran_month">Monat</string>
+    <string name="body_stats_title_hr">Herzfrequenz</string>
+    <string name="body_stats_title_rhr">Ruhepuls</string>
+    <string name="body_stats_title_hrv">HRV (RMSSD, Ø Tag)</string>
+    <string name="body_stats_title_hrv_night">Nacht-HRV (RMSSD)</string>
+    <string name="body_stats_title_spo2">Sauerstoffsättigung</string>
+    <string name="body_stats_title_steps">Schritte</string>
+    <string name="body_stats_title_distance">Strecke</string>
+    <string name="body_stats_title_energy">Energie (gesamt)</string>
+    <string name="body_stats_title_sleep">Schlaf</string>
+    <string name="body_stats_series_avg">Ø</string>
+    <string name="body_stats_series_min">Min</string>
+    <string name="body_stats_series_max">Max</string>
+    <string name="body_stats_series_day_avg">Ø Tag</string>
+    <string name="body_stats_series_night_avg">Ø Nacht</string>
+    <string name="body_stats_series_spo2">SpO₂</string>
+    <string name="body_stats_series_energy">Energie</string>
+    <string name="body_stats_series_total">Gesamt</string>
+    <string name="body_stats_series_deep">Tief</string>
+    <string name="body_stats_series_light">Leicht</string>
+    <string name="body_stats_series_rem">REM</string>
+    <string name="body_stats_note_rhr">Letzter Tageswert; Woche/Monat: Ø pro Tag</string>
+    <string name="body_stats_note_hrv">Mittel aller Messungen des Tages</string>
+    <string name="body_stats_note_hrv_night">Mittel der Uhr-HRV im Schlaf (Nächte ab 2 h); aus Health Connect</string>
+    <string name="body_stats_note_per_day">Woche/Monat: Ø pro Tag</string>
+    <string name="body_stats_note_per_night">Woche/Monat: Ø pro Nacht</string>
+    <string name="body_stats_title_weight">Gewicht</string>
+    <string name="body_stats_note_weight">Letzter Wert des Tages; Woche/Monat: Ø pro Tag</string>
+</resources>

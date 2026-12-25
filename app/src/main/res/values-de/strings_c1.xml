@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screens_lab_only_hint">Tagebuch, Körperdaten, Berichte, Einstellungen und Sicherung gehen auch ohne.</string>
+    <string name="screens_no_values_start">Lies deinen ersten Befund ein oder stelle in den Einstellungen eine Sicherung wieder her.</string>
+    <string name="screens_restore_backup">Sicherung wiederherstellen</string>
+    <string name="screens_no_values_details">Technische Details</string>
+    <string name="screens_outside_reference">außerhalb des Referenzbereichs</string>
+    <string name="screens_trend_rising">Trend: steigend</string>
+    <string name="screens_trend_falling">Trend: fallend</string>
+    <string name="screens_trend_flat">Trend: etwa gleich</string>
+    <string name="screens_trend_uncertain">%1$s, nicht sicher</string>
+    <string name="a11y_remove">Entfernen</string>
+    <string name="a11y_move_up">Nach oben</string>
+    <string name="a11y_move_down">Nach unten</string>
+    <string name="a11y_previous_day">Tag zurück</string>
+    <string name="a11y_next_day">Tag vor</string>
+    <plurals name="chart_description">
+        <item quantity="one">Diagramm %2$s: %1$d Wert im Zeitraum, zuletzt %3$s am %4$s</item>
+        <item quantity="other">Diagramm %2$s: %1$d Werte im Zeitraum, zuletzt %3$s am %4$s</item>
+    </plurals>
+</resources>

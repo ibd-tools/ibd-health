@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_title">Licenses</string>
+    <string name="licenses_app">IBD Health – Copyright (C) 2026 ibd-tools. Free software under the GNU Affero General Public License, version 3 only (AGPL-3.0-only).</string>
+    <string name="licenses_source">You may use, study, change and share the app under this license. Whoever gives you the app must also offer you its source code.</string>
+    <string name="licenses_warranty">There is no warranty, to the extent permitted by law. The app is not a medical device and does not replace medical advice.</string>
+</resources>

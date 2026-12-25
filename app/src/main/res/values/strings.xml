@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_widget_description">Log stool 1–7</string>
+    <string name="stool_widget_col_description">Log stool 1–7 as a column</string>
+    <string name="stool_widget_row_label">Stool (row)</string>
+    <string name="stool_widget_col_label">Stool (column)</string>
+</resources>

@@ -1,0 +1,15 @@
+This material contains content from LOINC (http://loinc.org).
+LOINC is copyright © Regenstrief Institute, Inc. and the Logical
+Observation Identifiers Names and Codes (LOINC) Committee and is
+available at no cost under the license at
+http://loinc.org/license. LOINC® is a registered United States
+trademark of Regenstrief Institute, Inc.
+
+Bundled data: loinc_labor.tsv.gz, taken from LOINC version 2.83
+(LOINC Table and German linguistic variant deDE15). It contains only
+active laboratory terms without third-party copyright notice and only
+some of the fields; field names and contents are unchanged, German
+fields have the prefix deDE15_. The codes and names in loinc.csv are
+from the same version. RELMA® is a registered United States trademark of
+Regenstrief Institute, Inc.
+Full license text: http://loinc.org/license

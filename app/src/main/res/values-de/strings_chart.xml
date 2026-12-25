@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chart_span_3y">3 J</string>
+    <string name="chart_span_1y">1 J</string>
+    <string name="chart_span_6m">6 M</string>
+    <string name="chart_no_values_in_range">Keine Werte in diesem Zeitraum</string>
+</resources>

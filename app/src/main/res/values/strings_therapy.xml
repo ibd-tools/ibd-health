@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="therapy_title">Medications</string>
+    <string name="therapy_add">Add medication</string>
+    <string name="therapy_edit">Edit medication</string>
+    <string name="therapy_hint">Medications entered here appear in charts and statistics together with those from Health Connect.</string>
+    <string name="therapy_name">Name</string>
+    <string name="therapy_dose">Dose (optional)</string>
+    <string name="therapy_start">Start</string>
+    <string name="therapy_end">End</string>
+    <string name="therapy_deleted">Medication deleted</string>
+    <string name="therapy_long_term">Long-term therapy</string>
+    <string name="therapy_long_term_hint">For a long-term therapy, statistics compare your values with the time on this medication.</string>
+    <string name="therapy_acute">Acute</string>
+    <string name="therapy_use">Duration of use</string>
+    <string name="therapy_form">Form (optional)</string>
+    <string name="therapy_past_show">Show past medications (%1$d)</string>
+    <string name="therapy_past_hide">Hide past medications</string>
+</resources>

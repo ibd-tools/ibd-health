@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">IBD Health ist gesperrt</string>
+    <string name="lock_unlock">Entsperren</string>
+    <string name="lock_setting">App-Sperre</string>
+    <string name="lock_hint">Fragt bei jedem Öffnen und bei jeder Rückkehr in die App nach Fingerabdruck, Gesicht oder Geräte-Code. Nur wenn du aus der App heraus eine Datei oder einen Ordner auswählst, bleibt sie bis zu eine Minute offen. Verdeckt auch die Vorschau in der App-Übersicht. Widgets bleiben sichtbar.</string>
+    <string name="lock_impossible">Bitte zuerst eine Displaysperre auf dem Gerät einrichten.</string>
+    <string name="lock_turn_off">App-Sperre ausschalten</string>
+    <string name="lock_missing">Die App-Sperre ist an, aber dieses Gerät hat keine Displaysperre. Die App öffnet deshalb ohne Abfrage. Richte auf dem Gerät eine Displaysperre ein, damit der Schutz wieder gilt.</string>
+</resources>

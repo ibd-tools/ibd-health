@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="koerper_read_failed">Reading failed: %1$s</string>
+    <string name="koerper_permission_rationale">For this tab the app needs read access to heart rate, steps, sleep etc. in Health Connect.</string>
+    <string name="koerper_grant_access">Allow access</string>
+    <string name="koerper_grant_more_types">Grant more data types</string>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="screens_permission_title">Zugriff auf Health Connect</string>
+    <string name="screens_permission_text">Die App braucht Lesezugriff auf Laborergebnisse (und optional auf Medikamente, um Therapiezeiträume einzublenden).</string>
+    <string name="screens_permission_allow">Zugriff erlauben</string>
+    <string name="screens_health_connect_settings">Health-Connect-Einstellungen</string>
+    <string name="screens_permission_denied_hint">Erscheint kein Dialog, wurde der Zugriff zweimal abgelehnt: dann in den Health-Connect-Einstellungen unter App-Berechtigungen freigeben.</string>
+    <string name="screens_hc_not_installed">Health Connect ist auf diesem Gerät nicht verfügbar.</string>
+    <string name="screens_hc_update_required">Health Connect muss aktualisiert werden.</string>
+    <string name="screens_hc_no_medical_records">Diese Health-Connect-Version unterstützt keine Gesundheitsakten (Medical Records).</string>
+    <string name="screens_read_error">Fehler beim Lesen: %1$s</string>
+    <string name="screens_retry">Erneut versuchen</string>
+    <string name="screens_back">Zurück</string>
+    <string name="screens_selection_title">Auswahl</string>
+    <string name="screens_no_write_permission">Schreibrecht für Health Connect fehlt</string>
+    <string name="screens_title">Laborwerte</string>
+    <string name="screens_selected_count">%1$d ausgewählt</string>
+    <string name="screens_clear_selection">Auswahl aufheben</string>
+    <string name="screens_hide">Ausblenden</string>
+    <string name="screens_settings">Einstellungen</string>
+    <string name="screens_import_report">Befund einlesen</string>
+    <string name="screens_packages">Pakete</string>
+    <string name="screens_reload">Neu laden</string>
+    <string name="screens_show_together">Zusammen anzeigen</string>
+    <string name="screens_search_parameter">Parameter suchen</string>
+    <string name="screens_clear">Leeren</string>
+    <string name="screens_filter_all">Alle</string>
+    <string name="screens_filter_abnormal">Aktuell auffällig</string>
+    <string name="screens_no_values">Keine Laborwerte gefunden.</string>
+    <string name="screens_no_values_hint">Zeigt Health Connect selbst Werte unter Gesundheitsakten/Laborergebnisse? Wenn nein, gibt es noch nichts zu lesen. Wenn ja, prüfe, ob diese App Laborergebnisse lesen darf.</string>
+    <string name="screens_list_legend">Pfeil: Trend 12 Mon. (Theil-Sen, blass bei p ≥ 0,2)\n%%/σ: letzter Wert vs. Median der Basis (aktuelle Dauertherapie ohne erste 12 Wo.; sonst vorige; sonst %1$d Mon.)\nx̃ ± σ: Basis-Median, σ aus Schritt-Differenzen\nFett: ≥ 2σ oder deutlicher Trend · Langdruck/Ziehen: Mehrfachauswahl</string>
+    <string name="screens_show_therapies">Therapien einblenden (Zugriff auf Medikamente)</string>
+    <string name="screens_range_hint">ziehen · zwei Finger zoomen · tippen</string>
+    <string name="screens_therapy_ongoing">laufend</string>
+    <string name="screens_ref_legend">Referenz %1$s %2$s (Befund %3$s, für ältere Werte übernommen) · ▽ unter Bestimmungsgrenze</string>
+    <string name="screens_ref_legend_none">Kein Referenzbereich hinterlegt · ▽ unter Bestimmungsgrenze</string>
+    <string name="screens_add_value">Wert hinzufügen</string>
+    <string name="screens_values_header">Werte</string>
+    <string name="screens_reference">Referenz %1$s</string>
+    <string name="screens_reference_short">Ref. %1$s</string>
+    <string name="screens_section_presets">Vorgefertigte Pakete</string>
+    <string name="screens_new_package">Neues Paket</string>
+    <string name="screens_edit">Bearbeiten</string>
+    <string name="screens_deleted">Gelöscht</string>
+    <string name="screens_restore">Wiederherstellen</string>
+    <string name="screens_section_categories">Kategorien</string>
+    <string name="screens_privacy_title">Datenschutz</string>
+    <string name="screens_close">Schließen</string>
+    <plurals name="screens_abnormal_header">
+        <item quantity="one">Aktuell auffällig (%1$d, letzter %2$d Tag)</item>
+        <item quantity="other">Aktuell auffällig (%1$d, letzte %2$d Tage)</item>
+    </plurals>
+    <plurals name="screens_count_parameters">
+        <item quantity="one">%1$d Parameter</item>
+        <item quantity="other">%1$d Parameter</item>
+    </plurals>
+    <plurals name="screens_count_values">
+        <item quantity="one">%1$d Wert</item>
+        <item quantity="other">%1$d Werte</item>
+    </plurals>
+    <plurals name="screens_count_therapies">
+        <item quantity="one">%1$d Therapie</item>
+        <item quantity="other">%1$d Therapien</item>
+    </plurals>
+    <plurals name="screens_count_skipped">
+        <item quantity="one">%1$d Eintrag nicht lesbar</item>
+        <item quantity="other">%1$d Einträge nicht lesbar</item>
+    </plurals>
+</resources>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dose_title">Gaben</string>
+    <string name="dose_plan_title">Pläne für Gaben</string>
+    <string name="dose_of">Gabe: %1$s</string>
+    <string name="dose_given">Heute gegeben</string>
+    <string name="dose_given_today">Heute eingetragen</string>
+    <string name="dose_saved">Gabe eingetragen: %1$s</string>
+    <string name="dose_change_date">Datum ändern</string>
+    <string name="dose_other_day">Anderer Tag</string>
+    <string name="dose_edit">Gabe bearbeiten</string>
+    <string name="dose_last">Letzte eingetragene Gabe: %1$s</string>
+    <string name="dose_next">Nächste Gabe nach deinem Plan: %1$s</string>
+    <string name="dose_next_past">Nächste Gabe nach deinem Plan: %1$s (dieser Tag ist vorbei)</string>
+    <string name="dose_interval">Rhythmus: %1$s</string>
+    <string name="dose_hint">Die App rechnet nur mit deinen Angaben.</string>
+    <string name="dose_remind">Erinnern</string>
+    <string name="dose_deleted">Gabe gelöscht</string>
+    <string name="dose_preview">Nächste Termine, wenn jede Gabe wie geplant ist:</string>
+    <string name="dose_orphan">Das Medikament zu diesen Gaben wird gerade nicht gefunden. Es wurde gelöscht oder geändert, oder Health Connect ist nicht lesbar.</string>
+    <string name="dose_assign">Einem Medikament zuordnen</string>
+    <string name="dose_level_since">Tag %1$d nach der letzten eingetragenen Gabe</string>
+    <string name="dose_level_same_day">Am selben Tag ist eine Gabe eingetragen; was zuerst war, ist nicht erfasst.</string>
+    <string name="route_label">Wie es gegeben wird (freiwillig)</string>
+    <string name="route_induction">In der Induktion (freiwillig)</string>
+    <string name="route_oral">Zum Einnehmen (p.o.)</string>
+    <string name="route_sc">Spritze (s.c.)</string>
+    <string name="route_iv">Infusion (i.v.)</string>
+    <string name="rhythm_times">mal am Tag</string>
+    <string name="rhythm_times_hint">Ganze Zahl von 1 bis %1$d.</string>
+    <string name="scheme_title">Induktion</string>
+    <string name="scheme_switch">Mit Induktion</string>
+    <string name="scheme_label">Wochen der ersten Gaben</string>
+    <string name="scheme_example">Mit Komma getrennt; die erste Gabe ist 0.</string>
+    <string name="scheme_start">Erste Gabe</string>
+    <string name="scheme_week">Woche %1$d</string>
+    <string name="scheme_no_point">Keine davon</string>
+    <string name="scheme_missing">nicht erfasst (geplant %1$s)</string>
+    <string name="scheme_planned">geplant %1$s</string>
+    <string name="scheme_given">gegeben %1$s</string>
+    <string name="scheme_given_other">gegeben %1$s (geplant %2$s)</string>
+    <string name="scheme_bad_numbers">Nur ganze Zahlen, mit Komma getrennt.</string>
+    <string name="scheme_bad_zero">Die Liste muss mit 0 beginnen, der ersten Gabe.</string>
+    <string name="scheme_bad_double">Eine Zahl kommt doppelt vor.</string>
+    <string name="scheme_bad_order">Die Zahlen müssen größer werden.</string>
+    <string name="scheme_bad_long">Höchstens 20 Zahlen, keine über 999.</string>
+    <plurals name="dose_level_previous">
+        <item quantity="one">Die Gabe davor war %d Tag früher.</item>
+        <item quantity="other">Die Gabe davor war %d Tage früher.</item>
+    </plurals>
+    <plurals name="rhythm_per_day">
+        <item quantity="one">einmal am Tag</item>
+        <item quantity="other">%d-mal am Tag</item>
+    </plurals>
+    <string name="route_suppository">Zäpfchen</string>
+    <string name="route_foam">Rektalschaum</string>
+    <string name="route_enema">Klysma (Einlauf)</string>
+    <string name="rhythm_label">Häufigkeit (freiwillig)</string>
+    <string name="rhythm_every">alle</string>
+    <string name="rhythm_times_week">mal pro Woche</string>
+    <string name="rhythm_weekdays">An diesen Tagen</string>
+    <plurals name="rhythm_per_week">
+        <item quantity="one">einmal pro Woche</item>
+        <item quantity="other">%d-mal pro Woche</item>
+    </plurals>
+    <string name="dose_given_on">Gegeben am %1$s</string>
+    <string name="dose_given_all">Alle %1$d bisherigen Gaben wie geplant</string>
+    <string name="dose_given_only">Nur %1$s</string>
+    <string name="dose_extra">Außerplanmäßig</string>
+    <string name="dose_appointment">Nächster Termin: %1$s</string>
+    <string name="dose_appointment_set">Termin festlegen</string>
+    <string name="calendar_enter">In den Kalender eintragen</string>
+    <string name="calendar_choose">In welchen Kalender?</string>
+    <string name="calendar_hint">Gaben heißen dort nur „Infusion“, „Spritze“ oder „Medikament“, Erinnerungen so wie hier. Kalender mit einem Online-Konto übertragen die Termine an ihren Anbieter.</string>
+    <string name="calendar_none">Auf diesem Gerät ist kein Kalender, in den die App schreiben kann.</string>
+    <string name="calendar_local">Nur auf diesem Gerät</string>
+    <string name="calendar_off">Nichts mehr eintragen</string>
+    <string name="calendar_denied">Ohne die Freigabe trägt die App nichts in den Kalender ein.</string>
+    <string name="calendar_setting">Kalender: %1$s</string>
+    <string name="calendar_infusion">Infusion</string>
+    <string name="calendar_injection">Spritze</string>
+    <string name="calendar_medication">Medikament</string>
+    <plurals name="dose_saved_several">
+        <item quantity="one">%d Gabe eingetragen</item>
+        <item quantity="other">%d Gaben eingetragen</item>
+    </plurals>
+</resources>

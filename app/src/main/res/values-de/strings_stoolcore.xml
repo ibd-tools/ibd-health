@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_core_not_saved_locked">Nicht gespeichert, Datei %1$s wurde nicht gelesen: %2$s</string>
+    <string name="stool_core_unknown">unbekannt</string>
+    <string name="stool_core_write_error">%1$s</string>
+    <string name="stool_core_not_readable">%1$s nicht lesbar: %2$s</string>
+    <string name="stool_core_skipped">%1$d unlesbare Einträge in %2$s übersprungen, Original gesichert als %3$s</string>
+    <string name="stool_core_backed_up">%1$s war unlesbar, Original gesichert als %2$s</string>
+    <string name="stool_core_damaged_locked">%1$s ist beschädigt und konnte nicht gesichert werden (%2$s); Speichern gesperrt</string>
+</resources>

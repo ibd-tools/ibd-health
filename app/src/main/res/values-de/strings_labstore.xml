@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab_store_new_title">Neues Labor</string>
+    <string name="lab_store_name_label">Name des Labors</string>
+    <string name="lab_store_duplicate">Dieses Labor gibt es schon.</string>
+    <string name="lab_store_keywords_label">Erkennungswörter aus dem Briefkopf, kommagetrennt, optional</string>
+    <string name="lab_store_create">Anlegen</string>
+    <string name="lab_store_cancel">Abbrechen</string>
+</resources>

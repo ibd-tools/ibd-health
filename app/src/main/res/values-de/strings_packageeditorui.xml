@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="package_editor_ref_not_found">Verweis nicht gefunden</string>
+    <string name="package_editor_hidden">ausgeblendet</string>
+    <string name="package_editor_not_in_data">nicht in den Daten</string>
+    <string name="package_editor_package_label">Paket: %1$s</string>
+    <string name="package_editor_category_label">Kategorie: %1$s</string>
+    <string name="package_editor_package_ref">Verweis auf ein Paket</string>
+    <string name="package_editor_category_ref">Verweis auf eine Kategorie</string>
+    <string name="package_editor_new_title">Neues Paket</string>
+    <string name="package_editor_edit_title">Paket bearbeiten</string>
+    <string name="package_editor_back">Zurück</string>
+    <string name="package_editor_save">Speichern</string>
+    <string name="package_editor_title_label">Titel</string>
+    <string name="package_editor_params_header">Parameter (%1$d)</string>
+    <string name="package_editor_empty">Noch keine Parameter.</string>
+    <string name="package_editor_note_kept">%1$s (bleibt im Paket erhalten)</string>
+    <string name="package_editor_remove">Entfernen</string>
+    <string name="package_editor_add_param">Parameter hinzufügen</string>
+    <string name="package_editor_restore_default">Standard wiederherstellen</string>
+    <string name="package_editor_delete">Paket löschen</string>
+    <string name="package_editor_delete_default">Standardpaket löschen</string>
+    <string name="package_editor_search">Suchen</string>
+    <string name="package_editor_already_included">"%1$s  (enthalten)"</string>
+    <string name="package_editor_done">Fertig</string>
+</resources>

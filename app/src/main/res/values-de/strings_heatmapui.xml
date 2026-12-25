@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="heatmap_title">Korrelations-Heatmap</string>
+    <string name="heatmap_back">Zurück</string>
+    <string name="heatmap_too_little_data">Zu wenig Daten.</string>
+    <string name="heatmap_pair_trivial">Rechnerisch verknüpft – keine Korrelationsaussage.</string>
+    <string name="heatmap_pair_too_few">Zu wenige gemeinsame Termine (n = %1$d, nötig ≥ 5).</string>
+    <string name="heatmap_pair_result">Spearman ρ = %1$s, n = %2$d, p = %3$s (unkorrigiert)</string>
+    <string name="heatmap_show_together">Verlauf zusammen anzeigen</string>
+    <string name="heatmap_note_method">Spearman-Rangkorrelation auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen, nächster Termin je Wert), mindestens 5 Paare. Positive Zahl (rot) = gleichsinnig, negative Zahl mit − (blau) = gegensinnig. Rechnerisch verknüpfte Paare (z. B. MCH/Hb, NLR/Neutrophile, TSAT/Eisen) bleiben leer; relative Anteile sind ausgeblendet. „·“: zu wenige gemeinsame Termine.</string>
+    <plurals name="heatmap_note_multiple">
+        <item quantity="one">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paar sind einzelne Treffer auch zufällig möglich;</item>
+        <item quantity="other">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paaren sind einzelne Treffer auch zufällig möglich;</item>
+    </plurals>
+    <string name="heatmap_note_list_below">die korrigierte Liste steht direkt darunter.</string>
+    <string name="heatmap_note_list_analysis">die korrigierte Liste steht unter „Auswertung“.</string>
+    <string name="heatmap_note_caveat">Kleine Stichproben, Beobachtungsdaten: Anlass zum Nachsehen, kein Beweis.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_title">IBD Health is locked</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_setting">App lock</string>
+    <string name="lock_hint">Asks for fingerprint, face or the device PIN every time you open or return to the app. Only while you choose a file or folder from within the app does it stay open for up to a minute. Also hides the preview in the app overview. Widgets stay visible.</string>
+    <string name="lock_impossible">Set up a screen lock on the device first.</string>
+    <string name="lock_turn_off">Turn off app lock</string>
+    <string name="lock_missing">The app lock is switched on, but this device has no screen lock. The app therefore opens without asking. Set up a screen lock on the device to be protected again.</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="koerper_read_failed">Lesen fehlgeschlagen: %1$s</string>
+    <string name="koerper_permission_rationale">Für diesen Reiter braucht die App Lesezugriff auf Herzfrequenz, Schritte, Schlaf usw. in Health Connect.</string>
+    <string name="koerper_grant_access">Zugriff erlauben</string>
+    <string name="koerper_grant_more_types">Weitere Datentypen freigeben</string>
+</resources>

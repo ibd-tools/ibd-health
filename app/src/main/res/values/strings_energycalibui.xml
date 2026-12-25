@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="energy_calib_title">Body Energy</string>
+    <string name="energy_calib_intro">Body Energy is an estimate, not a measurement. Empty fields = automatic.</string>
+    <string name="energy_calib_birth_year">Birth year</string>
+    <string name="energy_calib_birth_year_range">1900 to %1$s</string>
+    <string name="energy_calib_hr_max">Maximum heart rate (bpm)</string>
+    <string name="energy_calib_hr_max_range">120 to 230</string>
+    <string name="energy_calib_rest_hr">Resting heart rate (bpm)</string>
+    <string name="energy_calib_rest_hr_range">30 to 120</string>
+    <string name="energy_calib_weight">Weight (kg, for steps)</string>
+    <string name="energy_calib_weight_range">20 to 400</string>
+    <string name="energy_calib_sex_unspecified">Not specified</string>
+    <string name="energy_calib_sex_male">Male</string>
+    <string name="energy_calib_sex_female">Female</string>
+</resources>

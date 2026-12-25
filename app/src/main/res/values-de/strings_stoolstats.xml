@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_stats_period_day">Tag</string>
+    <string name="stool_stats_period_week">Woche</string>
+    <string name="stool_stats_period_month">Monat</string>
+    <string name="stool_stats_days">%1$d/%2$d Tage</string>
+</resources>

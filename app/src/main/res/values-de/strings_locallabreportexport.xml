@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_lab_export_folder_unreadable">Sync-Ordner nicht lesbar.</string>
+    <string name="local_lab_export_befunde_dir_failed">befunde/ im Sync-Ordner nicht anlegbar.</string>
+    <string name="local_lab_export_dir_failed">befunde/%1$s/ nicht anlegbar.</string>
+    <string name="local_lab_export_not_a_folder">befunde/%1$s ist kein Ordner.</string>
+    <string name="local_lab_export_existing_unverifiable">Vorhandener Export kann nicht geprüft werden.</string>
+    <string name="local_lab_export_existing_differs">Vorhandener Export %1$s weicht vom Befundinhalt ab; Datei prüfen und manuell entfernen.</string>
+    <string name="local_lab_export_temp_failed">Temporäre Exportdatei nicht anlegbar.</string>
+    <string name="local_lab_export_open_failed">Exportdatei kann nicht geöffnet werden.</string>
+    <string name="local_lab_export_publish_failed">Exportdatei konnte nicht vollständig veröffentlicht werden.</string>
+    <string name="local_lab_export_published_missing">Veröffentlichte Exportdatei fehlt.</string>
+    <string name="local_lab_export_published_unverifiable">Veröffentlichte Exportdatei kann nicht geprüft werden.</string>
+    <string name="local_lab_export_published_mismatch">Veröffentlichte Exportdatei stimmt nicht mit dem Befund überein.</string>
+    <string name="local_lab_export_no_permission">Keine Berechtigung für den Sync-Ordner.</string>
+</resources>

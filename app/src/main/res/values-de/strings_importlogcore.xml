@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_log_core_note">Health Connect: nur %1$d von %2$d Werten gelöscht.</string>
+    <string name="import_log_core_note_skipped">Health Connect: nur %1$d von %2$d Werten gelöscht (%3$d aus fremder Quelle übersprungen).</string>
+    <string name="import_log_core_lab_unknown">Labor unbekannt</string>
+    <string name="import_log_core_not_readable">Protokoll nicht lesbar: %1$s</string>
+    <string name="import_log_core_partly_damaged">Protokoll teilweise beschädigt: %1$d Einträge nicht lesbar.</string>
+    <string name="import_log_core_damaged">Protokoll (importe.json) beschädigt: %1$s</string>
+    <string name="import_log_core_backup_failed">Sicherung fehlgeschlagen, Protokoll bleibt unverändert: %1$s</string>
+    <string name="import_log_core_unchanged">Protokoll bleibt unverändert.</string>
+    <plurals name="import_log_core_title">
+        <item quantity="one">%1$s · %2$s · Abnahme %3$s · %4$d Wert</item>
+        <item quantity="other">%1$s · %2$s · Abnahme %3$s · %4$d Werte</item>
+    </plurals>
+</resources>

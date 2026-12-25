@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_charts_settling">Einschwingen</string>
+    <string name="hrv_charts_avg7">7-Tage-Ø</string>
+    <string name="hrv_charts_spot">Spot</string>
+    <string name="hrv_charts_morning">Morgen</string>
+</resources>

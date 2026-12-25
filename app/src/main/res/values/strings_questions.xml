@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="questions_title">Questions for the next appointment</string>
+    <string name="questions_empty">No open questions.</string>
+    <string name="questions_add">Add question</string>
+    <string name="questions_edit">Edit question</string>
+    <string name="questions_field">Question</string>
+    <string name="questions_done_label">Done: %1$s</string>
+    <string name="questions_show_done">Show done (%1$d)</string>
+    <string name="questions_hide_done">Hide done (%1$d)</string>
+    <string name="questions_deleted">Question deleted. It can be restored for %1$d days.</string>
+    <string name="questions_pdf_option">Open questions (%1$d)</string>
+</resources>

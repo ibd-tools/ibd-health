@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_title">Language</string>
+    <string name="language_system">System language</string>
+    <string name="language_unsupported">Your system language (%1$s) is not supported yet. IBD Health is currently available in German and English only, so it is shown in English. Lab report recognition currently reads German lab reports only.</string>
+    <string name="language_notice_ok">OK</string>
+</resources>

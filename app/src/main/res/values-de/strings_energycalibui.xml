@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="energy_calib_title">Body Energy</string>
+    <string name="energy_calib_intro">Body Energy ist eine Schätzung, keine Messung. Leere Felder = automatisch.</string>
+    <string name="energy_calib_birth_year">Geburtsjahr</string>
+    <string name="energy_calib_birth_year_range">1900 bis %1$s</string>
+    <string name="energy_calib_hr_max">Maximale Herzfrequenz (bpm)</string>
+    <string name="energy_calib_hr_max_range">120 bis 230</string>
+    <string name="energy_calib_rest_hr">Ruhepuls (bpm)</string>
+    <string name="energy_calib_rest_hr_range">30 bis 120</string>
+    <string name="energy_calib_weight">Gewicht (kg, für Schritte)</string>
+    <string name="energy_calib_weight_range">20 bis 400</string>
+    <string name="energy_calib_sex_unspecified">Keine Angabe</string>
+    <string name="energy_calib_sex_male">Männlich</string>
+    <string name="energy_calib_sex_female">Weiblich</string>
+</resources>

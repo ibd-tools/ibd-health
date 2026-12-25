@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="questions_title">Fragen für den nächsten Termin</string>
+    <string name="questions_empty">Keine offenen Fragen.</string>
+    <string name="questions_add">Frage hinzufügen</string>
+    <string name="questions_edit">Frage bearbeiten</string>
+    <string name="questions_field">Frage</string>
+    <string name="questions_done_label">Erledigt: %1$s</string>
+    <string name="questions_show_done">Erledigte anzeigen (%1$d)</string>
+    <string name="questions_hide_done">Erledigte ausblenden (%1$d)</string>
+    <string name="questions_deleted">Frage gelöscht. Du kannst sie %1$d Tage lang zurückholen.</string>
+    <string name="questions_pdf_option">Offene Fragen (%1$d)</string>
+</resources>

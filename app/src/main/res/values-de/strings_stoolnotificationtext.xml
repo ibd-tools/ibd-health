@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_notification_saved">Stuhl %1$d gespeichert</string>
+    <string name="stool_notification_saved_blood">Stuhl %1$d mit Blut gespeichert</string>
+    <string name="stool_notification_saved_mucus">Stuhl %1$d mit Schleim gespeichert</string>
+    <string name="stool_notification_saved_blood_mucus">Stuhl %1$d mit Blut und Schleim gespeichert</string>
+    <string name="stool_notification_detail">um %1$s Uhr</string>
+    <string name="stool_notification_line">%1$s · %2$s</string>
+    <string name="stool_notification_cooldown">Bitte kurz warten</string>
+    <string name="stool_notification_button">Stuhl Bristol %1$d</string>
+    <string name="stool_notification_public">Eintrag gespeichert</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_energy_error">Fehler: %1$s</string>
+    <string name="body_energy_no_hr_sleep_data">Für diesen Zeitraum liegen keine Herzfrequenz- oder Schlafdaten vor.</string>
+    <string name="body_energy_reason_strong_calibration">Die Herzfrequenz-Zonen sind gut kalibriert.</string>
+    <string name="body_energy_reason_observed_or_age">Zonen aus beobachtetem Maximum oder Alter geschätzt.</string>
+    <string name="body_energy_reason_incomplete_calibration">Kalibrierung unvollständig (Ruhepuls oder Maximum fehlt), daher vorsichtige Schätzung.</string>
+    <string name="body_energy_reason_sparse_buckets">Manche Zeitfenster haben wenige Herzfrequenzdaten.</string>
+    <string name="body_energy_reason_no_usable_data">Keine brauchbaren Daten.</string>
+    <string name="body_energy_reason_no_window">Noch kein Zeitfenster.</string>
+    <string name="body_energy_reason_needs_hr_or_sleep">Body Energy braucht Herzfrequenz oder Schlaf.</string>
+    <string name="body_energy_conf_high">Hoch</string>
+    <string name="body_energy_conf_medium">Mittel</string>
+    <string name="body_energy_conf_low">Niedrig</string>
+    <string name="body_energy_no_data">Keine Daten</string>
+    <string name="body_energy_influence_sleep_recovery">Schlaferholung</string>
+    <string name="body_energy_influence_quiet_rest">Ruhe</string>
+    <string name="body_energy_influence_everyday">Alltag</string>
+    <string name="body_energy_influence_exertion">Belastung</string>
+    <string name="body_energy_influence_elevated_hr">Erhöhter Puls</string>
+    <string name="body_energy_influence_recovery_debt">Erholungsschuld</string>
+    <string name="body_energy_influence_steady">Gleichmäßig</string>
+    <string name="body_energy_card_title">Body Energy (Schätzung)</string>
+    <string name="body_energy_calculating">berechne …</string>
+    <string name="body_energy_card_summary">Start %1$d · +%2$d / −%3$d · Konfidenz %4$s</string>
+    <string name="body_energy_ok">OK</string>
+    <string name="body_energy_cancel">Abbrechen</string>
+    <string name="body_energy_title">Body Energy</string>
+    <string name="body_energy_back">Zurück</string>
+    <string name="body_energy_today">Heute</string>
+    <string name="body_energy_yesterday">Gestern</string>
+    <string name="body_energy_calendar">Kalender</string>
+    <string name="body_energy_disclaimer">Schätzung aus Herzfrequenz, Schlaf, HRV und Schritten, keine medizinische Aussage. Jeder Tag wird aus den drei Tagen davor neu berechnet, beginnend bei 50; der Startwert kann deshalb vom Endwert abweichen, der beim Vortag steht. Berechnung nach OpenVitals (AGPL-3.0, health-calculations).</string>
+    <string name="body_energy_estimated">Geschätzt</string>
+    <string name="body_energy_start">Start</string>
+    <string name="body_energy_charged">Geladen</string>
+    <string name="body_energy_drained">Verbraucht</string>
+    <string name="body_energy_confidence">Konfidenz</string>
+    <string name="body_energy_carry_over_floor">Startwert auf 10 angehoben (Mindestwert für Übernahme).</string>
+    <string name="body_energy_day_curve">Tagesverlauf</string>
+    <string name="body_energy_scrub_hint">Antippen oder ziehen zeigt Uhrzeit und Wert</string>
+    <string name="body_energy_what_moved">Was hat es bewegt</string>
+</resources>

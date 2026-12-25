@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="user_params_folder_unreadable">Folder not readable</string>
+    <string name="user_params_folder_not_creatable">Cannot create folder “befunde”</string>
+    <string name="user_params_file_not_creatable">Cannot create file</string>
+    <string name="user_params_file_not_writable">Cannot write to file</string>
+    <string name="user_params_dialog_title">New parameter</string>
+    <string name="user_params_name_label">Name</string>
+    <string name="user_params_duplicate">This parameter already exists.</string>
+    <string name="user_params_unit_label">Unit</string>
+    <string name="user_params_category_label">Category (choose or type a new one)</string>
+    <string name="user_params_category_suggestions">Category suggestions (from your values):</string>
+    <string name="user_params_reference_label">Reference range (optional)</string>
+    <string name="user_params_loinc_label">LOINC code (optional, e.g. 2345-7)</string>
+    <string name="user_params_loinc_valid">Format and check digit are correct.</string>
+    <string name="user_params_loinc_invalid">Not a valid LOINC code (format 12345-6, wrong check digit).</string>
+    <string name="user_params_loinc_suggestions">LOINC suggestions (unconfirmed, please check on loinc.org; tapping enters the code but does not confirm it):</string>
+    <string name="user_params_suggestion_unconfirmed">"%1$s  (unconfirmed)"</string>
+    <string name="user_params_more_suggestions">More suggestions: download the LOINC table from loinc.org and put it as loinc_katalog.csv into the sync folder (root, next to “befunde”). %1$s</string>
+    <string name="user_params_checked">I have checked the code (e.g. on loinc.org)</string>
+    <string name="user_params_health_connect_note">Only a checked, valid code is sent to Health Connect. Without it, the value stays only in the CSV file and in the app.</string>
+    <string name="user_params_create">Create</string>
+    <string name="user_params_cancel">Cancel</string>
+    <string name="user_params_error_name_missing">Name is missing.</string>
+    <string name="user_params_error_name_no_chars">Name contains no letters or digits.</string>
+    <string name="user_params_error_custom_exists">Custom parameter “%1$s” already exists.</string>
+    <string name="user_params_error_exists">“%1$s” already exists as a parameter.</string>
+    <string name="user_params_error_loinc">Invalid LOINC code (check digit).</string>
+    <string name="user_params_error_source_name_missing">Lab designation is missing.</string>
+    <string name="user_params_error_source_taken">This lab designation is already assigned to another parameter.</string>
+</resources>

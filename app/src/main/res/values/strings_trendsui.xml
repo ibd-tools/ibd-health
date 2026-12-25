@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_page_overview">Overview</string>
+    <string name="trends_page_timeline">History</string>
+    <string name="trends_page_weeks">Weeks</string>
+    <string name="trends_page_lab_matrix">Lab matrix</string>
+    <string name="trends_page_correlations">Correlations</string>
+    <string name="trends_page_longterm_iron">Long-term &amp; iron</string>
+    <string name="trends_note_lab_no_access">Lab values: no access, lab rows are missing.</string>
+    <string name="trends_note_lab_read_failed">Could not read lab values.</string>
+    <string name="trends_note_body_reason">Body data: %1$s</string>
+    <string name="trends_note_body_no_permission">Body data: no read access (allow it in the “Body” tab).</string>
+    <string name="trends_note_body_read_failed">Could not read body data.</string>
+    <string name="trends_title">Insights</string>
+    <string name="trends_loading_more">Loading more data …</string>
+    <string name="trends_empty_overview">No data for trends yet. It takes several weeks of bowel movement entries, body data from Health Connect or lab values.</string>
+    <string name="trends_thresholds_title">Alert thresholds</string>
+    <string name="trends_empty_timeline">No data for the history yet.</string>
+    <string name="trends_chip_units">Units</string>
+    <string name="trends_chip_deviation">Deviation (z)</string>
+    <string name="trends_tracks">Tracks</string>
+    <string name="trends_add_track_button">+ Track</string>
+    <string name="trends_range_1m">1 mo</string>
+    <string name="trends_range_3m">3 mo</string>
+    <string name="trends_range_6m">6 mo</string>
+    <string name="trends_range_1y">1 year</string>
+    <string name="trends_range_3y">3 years</string>
+    <string name="trends_range_all">All</string>
+    <string name="trends_legend_ongoing">ongoing</string>
+    <string name="trends_legend_inflammation">Inflammation phase (lab)</string>
+    <string name="trends_legend_flare">recorded flare</string>
+    <string name="trends_timeline_help">Two fingers = zoom, swipe horizontally = pan. Current resolution: %1$s. Grey band = baseline (median ± σ of weekly means, 13 weeks excluding inflammation phases and flares; in z mode the same scale as for Current status), coloured stripes at the top = therapy period, dashed = therapy start, lab values as points on the measurement days (joined by dashed lines, values in between unknown, logarithmic scale, red dashed = reference).</string>
+    <string name="trends_empty_weeks">No data for the weekly overview yet.</string>
+    <string name="trends_week_title">%1$s, week from %2$s</string>
+    <string name="trends_show_in_timeline">Show in history</string>
+    <string name="trends_weeks_help">Colour = unfavourable deviation of the weekly mean from your own median of the last 90 days (lab: 365 days), stronger with larger robust z (median/MAD, up to z = 3). No colour = unremarkable or favourable, empty = too little data (a week needs at least 3 days with a value). Lab: only the week of the measurement. Weeks around an inflammation phase do not count towards the baseline.</string>
+    <string name="trends_lab_loading">Loading lab values …</string>
+    <string name="trends_signals_none">No alerts</string>
+    <string name="trends_signals_title">Alerts (%1$d)</string>
+    <string name="trends_signals_multiple">Several signals at the same time.</string>
+    <string name="trends_changes_title">Longer-term changes</string>
+    <string name="trends_changes_title_count">Longer-term changes (%1$d)</string>
+    <string name="trends_changes_help">Changes lasting about four weeks or more, calculated from weekly values. Single outliers are left out. Calculated hints, not a diagnosis; seasons and strongly varying values can trigger them too.</string>
+    <string name="trends_changes_none">No longer-term change detected.</string>
+    <string name="trends_change_shift">Possible sustained level shift from %1$s: %2$s</string>
+    <string name="trends_change_excursion">Possibly changed for a time, %1$s–%2$s, then back to the previous level: %3$s</string>
+    <string name="trends_older_hide">Hide older</string>
+    <string name="trends_older_show">Show older (%1$d)</string>
+    <string name="trends_status_title">Current status</string>
+    <string name="trends_status_help" formatted="false">7-day mean against the weekly means of the 13 weeks before (Δ%, z); red = triggered signal</string>
+    <string name="trends_too_little_data">too little data</string>
+    <string name="trends_above_reference">above reference</string>
+    <string name="trends_done">Done</string>
+    <string name="trends_close">Close</string>
+    <string name="trends_add_track_title">Add track</string>
+    <string name="trends_chip_lab">Lab value</string>
+    <string name="trends_chip_body">Body</string>
+    <string name="trends_signal_label">Signal:</string>
+    <string name="trends_signal_off">off</string>
+    <string name="trends_signal_high">too high</string>
+    <string name="trends_signal_low">too low</string>
+    <string name="trends_log_scale">logarithmic scale</string>
+    <string name="trends_search">Search</string>
+    <string name="trends_lab_not_loaded">Lab values are not loaded yet (open the lab tab).</string>
+    <string name="trends_no_body_series">No further body series with data.</string>
+    <string name="trends_add_track_help">Signal only if enabled. Body: 7-day mean against weekly blocks as for the fixed tracks; lab: points with reference flag.</string>
+    <string name="trends_cfg_calpro_high">Calprotectin above (µg/g)</string>
+    <string name="trends_cfg_calpro_strong">Calprotectin well above (µg/g)</string>
+    <string name="trends_cfg_z_on">Wearable/bowel movements: signal from z</string>
+    <string name="trends_cfg_z_off">Signal off below z (hysteresis)</string>
+    <string name="trends_cfg_persist">… on at least this many of the last 7 days</string>
+    <string name="trends_cfg_crp_factor">CRP rise from factor</string>
+    <string name="trends_cfg_crp_min">… and CRP at least (mg/l)</string>
+    <string name="trends_cfg_crp_prev_days">… previous value at most this old (days)</string>
+    <string name="trends_cfg_lab_days">Lab values count up to (days old)</string>
+    <string name="trends_cfg_blood_days">Blood counts for (days)</string>
+    <string name="trends_cfg_symptom_intensity">Symptom intensity from</string>
+    <string name="trends_cfg_symptom_min_days">… on at least (of 7 days)</string>
+    <string name="trends_cfg_help">With z ≥ 1 and six metrics, at least one signal is often active purely by chance; hence the default z ≥ 1.5 on 5 of 7 days.</string>
+    <string name="trends_save">Save</string>
+    <string name="trends_cancel">Cancel</string>
+    <plurals name="trends_week_value">
+        <item quantity="one">Value %1$s %2$s; baseline median %3$s (%4$d week); z = %5$s</item>
+        <item quantity="other">Value %1$s %2$s; baseline median %3$s (%4$d weeks); z = %5$s</item>
+    </plurals>
+</resources>

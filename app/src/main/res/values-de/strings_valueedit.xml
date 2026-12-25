@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="value_edit_summary">%1$s am %2$s</string>
+    <string name="value_edit_deleted">Wert gelöscht.</string>
+    <string name="value_edit_not_deleted">Wert nicht gelöscht: %1$s Er gehört nicht zur eigenen Health-Connect-Quelle.</string>
+    <string name="value_edit_delete_failed">Löschen fehlgeschlagen: %1$s</string>
+    <string name="value_edit_save_failed">Speichern fehlgeschlagen: %1$s</string>
+    <string name="value_edit_saved">Wert gespeichert.</string>
+    <string name="value_edit_old_removed">Der alte Wert wurde entfernt.</string>
+    <string name="value_edit_old_not_removed_note">Der alte Wert konnte nicht entfernt werden (%1$s)</string>
+    <string name="value_edit_old_not_removed_error">Der alte Wert konnte nicht entfernt werden: %1$s</string>
+    <string name="value_edit_csv_unchanged">Der ursprüngliche Befund (CSV im Sync-Ordner, Kopie in der App und in Sicherungen) bleibt unverändert.</string>
+    <string name="value_edit_permission_missing">Health-Connect-Schreibrecht fehlt.</string>
+    <string name="value_edit_unavailable">Health Connect (Medical Records) ist hier nicht verfügbar.</string>
+    <string name="value_edit_single_title">Einzelwert</string>
+    <string name="value_edit_foreign_source">Wert stammt aus einer anderen Quelle und kann nur ausgeblendet werden</string>
+    <string name="value_edit_edit">Bearbeiten</string>
+    <string name="value_edit_delete">Löschen</string>
+    <string name="value_edit_hide">Ausblenden</string>
+    <string name="value_edit_cancel">Abbrechen</string>
+    <string name="value_edit_edit_title">Wert bearbeiten</string>
+    <string name="value_edit_value_label">Wert</string>
+    <string name="value_edit_unit_label">Einheit</string>
+    <string name="value_edit_ref_label">Referenz (z. B. 3 - 5, bis 5)</string>
+    <string name="value_edit_date_label">Datum (TT.MM.JJJJ)</string>
+    <string name="value_edit_save">Speichern</string>
+    <string name="value_edit_delete_title">Wert löschen?</string>
+    <string name="value_edit_delete_message">%1$s\n\nDer Wert wird aus Health Connect gelöscht.</string>
+    <string name="value_edit_busy_title">Bitte warten …</string>
+    <string name="value_edit_busy_message">Health Connect wird aktualisiert.</string>
+    <string name="value_edit_ok">OK</string>
+    <string name="value_edit_elsewhere">Derselbe Wert steht noch in einer anderen Health-Connect-Quelle und bleibt sichtbar. Er lässt sich hier ausblenden.</string>
+</resources>

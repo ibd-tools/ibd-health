@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_signals_day_month">%1$d.%2$d.</string>
+    <string name="trends_signals_calpro">Calprotectin %1$s µg/g am %2$s (Grenze %3$s)</string>
+    <string name="trends_signals_calpro_strong">Calprotectin %1$s µg/g am %2$s (Grenze %3$s, deutlich erhöht)</string>
+    <string name="trends_signals_crp_rise">CRP %1$s mg/l am %2$s (Anstieg auf %3$s× des Vorwerts)</string>
+    <string name="trends_signals_crp_above">CRP %1$s mg/l am %2$s (über Referenz)</string>
+    <string name="trends_signals_lab_above">%1$s %2$s %3$s am %4$s (über Referenz)</string>
+    <string name="trends_signals_lab_below">%1$s %2$s %3$s am %4$s (unter Referenz)</string>
+    <string name="trends_signals_stat">%1$s: 7-Tage-Mittel %2$s %3$s, Basis %4$s (z %5$s)</string>
+    <string name="trends_signals_stat_since">%1$s: 7-Tage-Mittel %2$s %3$s, Basis %4$s (z %5$s), seit %6$s</string>
+    <string name="trends_signals_blood">Blut beim Stuhlgang am %1$s (letzte %2$d Tage)</string>
+    <string name="trends_signals_mucus">Schleim beim Stuhlgang am %1$s (letzte %2$d Tage)</string>
+    <string name="trends_signals_symptoms">Symptome mit Stärke ≥ %1$d an %2$d der letzten 7 Tage</string>
+    <string name="trends_signals_hrv_morning_low">HRV (Morgen) niedrig</string>
+    <string name="trends_signals_hrv_night_low">HRV (nachts) niedrig</string>
+    <string name="trends_signals_rhr_high">Ruhepuls erhöht</string>
+    <string name="trends_signals_stools_high">Stuhlfrequenz erhöht</string>
+    <string name="trends_signals_share_high">Anteil weicher Stühle erhöht</string>
+    <string name="trends_signals_steps_low">Schritte niedrig</string>
+</resources>

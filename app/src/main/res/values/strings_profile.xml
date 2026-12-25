@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_hint">All fields are optional. Type what you want to have at hand, for example for a new practice or on a journey.</string>
+    <string name="profile_as_of">As of %1$s</string>
+    <string name="profile_never">Nothing recorded yet.</string>
+    <string name="profile_not_recorded">not recorded</string>
+    <string name="profile_diagnosis">Diagnosis, since when</string>
+    <string name="profile_extent">Affected parts of the gut</string>
+    <string name="profile_surgeries">Operations</string>
+    <string name="profile_outside_gut">Complaints outside the gut</string>
+    <string name="profile_allergies">Allergies and intolerances</string>
+    <string name="profile_vaccinations">Vaccinations (with date)</string>
+    <string name="profile_discard_title">Discard the changes?</string>
+    <string name="profile_pdf_option">Profile (sensitive data)</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="csv_mirror_not_readable">%1$s not readable</string>
+    <string name="csv_mirror_unreadable_lines">%1$s: unreadable lines: %2$d, file not overwritten</string>
+    <string name="csv_mirror_backup_failed">%1$s: cannot write backup (%2$s)</string>
+    <string name="csv_mirror_not_writable">%1$s not writable</string>
+    <string name="csv_mirror_unconfirmed">%1$s: write not confirmed</string>
+    <string name="csv_mirror_unconfirmed_restored">%1$s: write not confirmed, previous content restored</string>
+</resources>

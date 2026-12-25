@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diary_marks">Day marks</string>
+    <string name="diary_no_stool">No bowel movement</string>
+    <string name="diary_symptom_free">Symptom-free</string>
+    <string name="diary_today">Today</string>
+    <string name="diary_yesterday">Yesterday</string>
+    <string name="diary_marks_hint">Optional. An entry on the same day overrides the matching mark. A day with neither entry nor mark stays “not recorded”.</string>
+    <string name="diary_remove">Remove</string>
+    <string name="diary_not_recorded">not recorded</string>
+    <string name="diary_night">Woken at night by urge</string>
+    <string name="diary_urgent">Strong urge</string>
+    <string name="diary_late">Did not make it in time</string>
+    <string name="diary_add_night">+ Woken at night</string>
+    <string name="diary_add_urgent">+ Strong urge</string>
+    <string name="diary_add_late">+ Not in time</string>
+    <string name="week_title">Last 7 days</string>
+    <string name="week_last">Last 7 days</string>
+    <string name="week_before">7 days before</string>
+    <string name="week_of">%1$d of %2$d</string>
+    <string name="week_stool_days">Days with bowel movements recorded</string>
+    <string name="week_per_day">Bowel movements per recorded day</string>
+    <string name="week_loose">Loose stools (Bristol 6–7)</string>
+    <string name="week_blood">Days with blood</string>
+    <string name="week_symptom_days">Days with symptoms recorded</string>
+    <string name="week_pain">Days with abdominal pain, intensity 1 / 2 / 3</string>
+    <string name="week_free">Days marked symptom-free</string>
+    <string name="week_note">Today is not included because the day is not over yet. Recorded also means: marked as “no bowel movement” or “symptom-free”. Intensity 1 mild, 2 moderate, 3 severe is the app’s own scale; the strongest entry of the day counts. That types 6–7 count as loose is the app’s own choice. Bristol scale: %1$s</string>
+    <string name="week_month_note">Woken at night, strong urge, not in time: number of days ticked; “–” means not recorded.</string>
+    <string name="week_col_night">Woken at night</string>
+    <string name="week_col_urgent">Strong urge</string>
+    <string name="week_col_late">Not in time</string>
+    <string name="week_free_total">Days marked symptom-free: %1$d</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_section_activity">Aktivität</string>
+    <string name="body_section_sleep">Schlaf</string>
+    <string name="body_section_heart">Herz</string>
+    <string name="body_section_measure">Messen</string>
+    <string name="body_section_energy">Body Energy</string>
+    <string name="body_no_data">Health Connect enthält (in den freigegebenen Typen) keine Körperdaten. Gadgetbridge muss Herzfrequenz, Schritte oder Schlaf nach Health Connect schreiben.</string>
+    <string name="body_loading_more">"Lade weitere Daten … "</string>
+    <string name="body_last_date">zuletzt %1$s</string>
+    <string name="body_too_few_values">zu wenige Werte</string>
+    <string name="body_base">x̃ (Wochenmittel) = %1$s</string>
+    <string name="body_trend_line">"%1$s %2$s  gegen Basis davor: %3$s (%4$s)"</string>
+    <string name="body_trend_too_few">Trend: zu wenige Basiswerte</string>
+    <string name="body_back">Zurück</string>
+    <string name="body_hint_minmax">" Gestrichelt: Min/Max."</string>
+    <string name="body_hint_day">Standard: letzte 7 Tage.</string>
+    <string name="body_hint_day_band">" Band = ± 1 Standardabweichung der Messwerte je Tag."</string>
+    <string name="body_hint_day_gestures">" Ziehen verschiebt, zwei Finger zoomen, Tippen zeigt Werte."</string>
+    <string name="body_hint_week">Wochenmittel. Das Band zeigt ± 1 Standardabweichung der Tageswerte.</string>
+    <string name="body_hint_month">Monatsmittel. Das Band zeigt ± 1 Standardabweichung der Tageswerte.</string>
+    <string name="body_hint_minmax_inline">" Die gestrichelten Linien zeigen Min/Max."</string>
+    <string name="body_hint_points">" Einzelne Tage sind hellere Punkte. Ziehen und zoomen wie bei Tagen."</string>
+    <string name="body_spread_day">, typische Streuung innerhalb eines Tages ± %1$s</string>
+    <string name="body_spread_week">, typische Streuung innerhalb einer Woche ± %1$s</string>
+    <string name="body_spread_month">, typische Streuung innerhalb eines Monats ± %1$s</string>
+    <string name="body_summary">"%1$s (gesamt): Ø %2$s%3$s, Min %4$s, Max %5$s%6$s  (%7$s)"</string>
+    <string name="body_missing_days">Tage ohne Messwert fehlen in Diagramm und Statistik.</string>
+    <string name="body_hrv_night_hint">Nacht-RMSSD: keine HRV-Werte im Schlaffenster. Die Uhr bzw. Gadgetbridge schreibt tagsüber, aber nicht nachts HRV nach Health Connect, oder der Schlaf fehlt.</string>
+    <string name="body_error">Fehler: %1$s</string>
+    <string name="body_diagnose">Diagnose</string>
+    <string name="body_close">Schließen</string>
+    <string name="body_hrv_diagnose">HRV-Diagnose</string>
+    <plurals name="body_recent_days">
+        <item quantity="one">Ø letzte 7 Tage (%1$d Tag mit Wert)</item>
+        <item quantity="other">Ø letzte 7 Tage (%1$d Tage mit Wert)</item>
+    </plurals>
+    <plurals name="body_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+    <plurals name="body_weeks">
+        <item quantity="one">%1$d Woche</item>
+        <item quantity="other">%1$d Wochen</item>
+    </plurals>
+    <plurals name="body_months">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
+    </plurals>
+    <string name="body_section_size">Körpermaße</string>
+</resources>

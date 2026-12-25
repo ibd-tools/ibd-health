@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_value_title">Wert hinzufügen</string>
+    <string name="add_value_date_label">Datum (TT.MM.JJJJ)</string>
+    <string name="add_value_pick_date">Wählen</string>
+    <string name="add_value_choose_lab">Labor wählen</string>
+    <string name="add_value_lab_selected">Labor: %1$s</string>
+    <string name="add_value_new_lab">Neues Labor …</string>
+    <string name="add_value_param_fixed">Parameter: %1$s</string>
+    <string name="add_value_param_chosen">Parameter (gewählt)</string>
+    <string name="add_value_param_search">Parameter wählen oder suchen</string>
+    <string name="add_value_no_param_match">Kein bekannter Parameter passt – „Neuer Parameter …“ anlegen.</string>
+    <string name="add_value_new_param">Neuer Parameter …</string>
+    <string name="add_value_value_label">Wert (z. B. 5,2 oder &lt; 0,5 oder negativ)</string>
+    <string name="add_value_unit_label">Einheit</string>
+    <string name="add_value_reference_label">Referenz (z. B. 3 - 10, bis 5, > 8)</string>
+    <string name="add_value_rating">Bewertung: %1$s</string>
+    <string name="add_value_flag_high">erhöht (+)</string>
+    <string name="add_value_flag_low">erniedrigt (−)</string>
+    <string name="add_value_flag_normal">im Normbereich bzw. ohne Bewertung</string>
+    <string name="add_value_error_choose_param">Bitte einen Parameter aus der Liste wählen oder neu anlegen.</string>
+    <string name="add_value_confirm">Hinzufügen</string>
+    <string name="add_value_cancel">Abbrechen</string>
+    <string name="add_value_ok">OK</string>
+    <string name="add_value_no_sync_folder">Kein Sync-Ordner gewählt – es wurde keine CSV-Datei geschrieben (Ordner im Bereich „Befund einlesen“ festlegen).</string>
+    <string name="add_value_laptop_sync">CSV-Export: befunde/%1$s/%2$s</string>
+    <string name="add_value_laptop_sync_failed">CSV-Export fehlgeschlagen (lokale Datenbank wurde gespeichert): %1$s</string>
+    <string name="add_value_earlier_report_kept">Vorheriger Befund mit gleichem Labor und Datum bleibt zusätzlich erhalten.</string>
+    <string name="add_value_new_params_written">Neue Parameter: befunde/neue_parameter.csv</string>
+    <string name="add_value_new_params_failed">neue_parameter.csv nicht geschrieben: %1$s</string>
+    <string name="add_value_new_params_app_only">Neue Parameter bleiben nur in der App (kein Sync-Ordner).</string>
+    <string name="add_value_hc_written">Health Connect: %1$d geschrieben</string>
+    <string name="add_value_hc_skipped">übersprungen: %1$s</string>
+    <string name="add_value_hc_failed">fehlgeschlagen: %1$s</string>
+    <string name="add_value_hc_not_written">Health Connect: nicht geschrieben.</string>
+    <string name="add_value_save_failed">Speichern fehlgeschlagen: %1$s</string>
+    <string name="add_value_hc_permission_missing">Health Connect: Berechtigung fehlt, nicht geschrieben.</string>
+    <string name="add_value_hc_disabled">Health Connect: in den Einstellungen des Imports abgeschaltet.</string>
+    <string name="add_value_hc_unavailable">Health Connect (Medical Records) ist hier nicht verfügbar.</string>
+    <string name="add_value_saved_title">Wert gespeichert</string>
+    <string name="add_value_saving_title">Speichern …</string>
+    <string name="add_value_please_wait">Bitte warten.</string>
+    <plurals name="add_value_db_stored">
+        <item quantity="one">Lokale Labordatenbank: %1$d Wert gespeichert.</item>
+        <item quantity="other">Lokale Labordatenbank: %1$d Werte gespeichert.</item>
+    </plurals>
+    <plurals name="add_value_db_already_stored">
+        <item quantity="one">Lokale Labordatenbank: identischer Befund bereits gespeichert (%1$d Wert).</item>
+        <item quantity="other">Lokale Labordatenbank: identischer Befund bereits gespeichert (%1$d Werte).</item>
+    </plurals>
+</resources>

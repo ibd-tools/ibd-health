@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parser_page">Page %1$d: %2$s</string>
+    <string name="parser_columns_mismatch">The columns of the previous page did not fit; rows were read without a header row</string>
+    <string name="parser_donor_form">Donation form (plasma/blood donation) detected, not read</string>
+    <string name="parser_anchor_failed">Name-based reader failed (%1$s), column reader used</string>
+    <string name="parser_no_report">no lab report detected (no result columns, no rows of name, number and unit)</string>
+    <string name="parser_line_failed_anchor">Line reader failed (%1$s), name-based reader used</string>
+    <string name="parser_line_failed_columns">Experimental line reader failed (%1$s), column reader used</string>
+    <string name="parser_name_alias">Name “%1$s” is taken as “%2$s” (unit and reference range are unique)</string>
+    <string name="parser_ref_differs">Reference read “%1$s”, expected “%2$s” – misread, or the lab changed the range</string>
+    <string name="parser_empty_box">–empty–</string>
+    <string name="parser_box_mismatch">The box “%1$s” does not fit the reference range (expected “%2$s”) – check the value and the decimal point</string>
+    <string name="parser_ten_times_above">Value more than 10 times the upper limit – check the decimal point</string>
+    <string name="parser_tenth_below">Value below a tenth of the lower limit – check the decimal point</string>
+    <string name="parser_truncated">Value “%1$s” is incomplete</string>
+    <string name="parser_magnitude">Value %1$s does not fit the usual order of magnitude (%2$s–%3$s)</string>
+    <string name="parser_bare_ref">Reference “%1$s” without a unit; the value may be split</string>
+    <string name="parser_numbers_in_name">Numbers in the name and no unit; the columns may have shifted</string>
+    <string name="parser_plausibility">Plausibility: %1$s</string>
+    <string name="parser_cross_value">value “%1$s”</string>
+    <string name="parser_cross_unit">unit “%1$s”</string>
+    <string name="parser_cross_ref">reference “%1$s”</string>
+    <string name="parser_cross_check">Cross-check (second reader) read %1$s</string>
+    <string name="parser_low_confidence">Text recognition unsure (%1$d %%)</string>
+    <string name="parser_note_unit">Unit: %1$s → %2$s</string>
+    <string name="parser_note_ref">Reference: %1$s → %2$s</string>
+    <string name="parser_note_box">Box: %1$s → %2$s (from reference)</string>
+    <string name="parser_note_empty">(empty)</string>
+    <string name="parser_note_confusion">(mix-up)</string>
+    <string name="parser_file_of">File %1$d of %2$d …</string>
+    <string name="parser_file">file %1$d</string>
+    <string name="parser_pdf_page">PDF page %1$d of %2$d</string>
+    <string name="parser_text_layer">%1$s (text layer) …</string>
+    <string name="parser_no_ocr">No text recognition available</string>
+    <string name="parser_ocr_failed">PaddleOCR latin failed (%1$s): %2$s</string>
+    <string name="parser_ocr_compare">PaddleOCR latin comparison %1$s …</string>
+    <string name="parser_of_which_fallback">(%1$d of them fallback)</string>
+    <string name="parser_pdf_unreadable">PDF cannot be read</string>
+    <string name="parser_bitmap_failed">The image could not be converted</string>
+    <string name="parser_asset_empty">Asset %1$s is empty</string>
+    <string name="parser_copy_failed">%1$s could not be copied to %2$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="heatmap_title">Correlation heatmap</string>
+    <string name="heatmap_back">Back</string>
+    <string name="heatmap_too_little_data">Not enough data.</string>
+    <string name="heatmap_pair_trivial">Mathematically linked – no statement about correlation.</string>
+    <string name="heatmap_pair_too_few">Too few shared dates (n = %1$d, ≥ 5 needed).</string>
+    <string name="heatmap_pair_result">Spearman ρ = %1$s, n = %2$d, p = %3$s (uncorrected)</string>
+    <string name="heatmap_show_together">Show history together</string>
+    <string name="heatmap_note_method">Spearman rank correlation on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks, nearest date per value), at least 5 pairs. Positive number (red) = same direction, negative number with − (blue) = opposite direction. Mathematically linked pairs (e.g. MCH/Hb, NLR/neutrophils, TSAT/iron) stay empty; relative fractions are hidden. “·”: too few shared dates.</string>
+    <plurals name="heatmap_note_multiple">
+        <item quantity="one">The cells are not corrected for multiple testing – with %1$d pair, individual hits can also occur by chance;</item>
+        <item quantity="other">The cells are not corrected for multiple testing – with %1$d pairs, individual hits can also occur by chance;</item>
+    </plurals>
+    <string name="heatmap_note_list_below">the corrected list is directly below.</string>
+    <string name="heatmap_note_list_analysis">the corrected list is under “Analysis”.</string>
+    <string name="heatmap_note_caveat">Small samples, observational data: a reason to take a closer look, not proof.</string>
+</resources>

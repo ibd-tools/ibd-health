@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_custom_body_spo2">Oxygen saturation</string>
+    <string name="trends_custom_body_dist">Distance</string>
+    <string name="trends_custom_body_kcal">Energy (total)</string>
+    <string name="trends_custom_body_hr_mean">Heart rate avg</string>
+    <string name="trends_custom_body_hr_max">Heart rate max</string>
+    <string name="trends_custom_body_hr_min">Heart rate min</string>
+    <string name="trends_custom_body_sleep_deep">Deep sleep</string>
+    <string name="trends_custom_body_sleep_light">Light sleep</string>
+    <string name="trends_custom_body_sleep_rem">REM sleep</string>
+    <string name="trends_custom_body_hrv_night">Night HRV</string>
+    <string name="trends_custom_body_sleep_awake">Awake time during sleep</string>
+</resources>

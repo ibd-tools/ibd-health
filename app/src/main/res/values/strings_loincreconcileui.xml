@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loinc_rec_fit_ok">Unit fits</string>
+    <string name="loinc_rec_fit_mismatch">Unit does not fit</string>
+    <string name="loinc_rec_fit_molar_mass">Molar mass needed</string>
+    <string name="loinc_rec_fit_unknown">Unit cannot be checked</string>
+    <string name="loinc_rec_fit_hint">%1$s (note)</string>
+    <string name="loinc_rec_notice">LOINC notice</string>
+    <string name="loinc_rec_close">Close</string>
+    <string name="loinc_rec_cancel">Cancel</string>
+    <string name="loinc_rec_take">Apply</string>
+    <string name="loinc_rec_search_yourself">Search manually</string>
+    <string name="loinc_rec_skip">Skip</string>
+    <string name="loinc_rec_export_csv">Export CSV</string>
+    <string name="loinc_rec_import_csv">Import CSV</string>
+    <string name="loinc_rec_change">Change</string>
+    <string name="loinc_rec_aliases">Aliases</string>
+    <string name="loinc_rec_remove_assignment">Remove assignment</string>
+    <string name="loinc_rec_no_suggestion">No suggestion.</string>
+    <string name="loinc_rec_no_aliases">No aliases yet.</string>
+    <string name="loinc_rec_remove">Remove</string>
+    <string name="loinc_rec_add_alias">Add alias</string>
+    <string name="loinc_rec_save">Save</string>
+    <string name="loinc_rec_import_title">Review LOINC import</string>
+    <string name="loinc_rec_export_title">Export LOINC review file</string>
+    <string name="loinc_rec_search_title">Search LOINC</string>
+    <string name="loinc_rec_no_hits">No matches.</string>
+    <string name="loinc_rec_last_value">Last value: %1$s</string>
+    <string name="loinc_rec_ref">Ref: %1$s</string>
+    <string name="loinc_rec_ref_unknown">Ref: unknown</string>
+    <string name="loinc_rec_lab">Lab: %1$s</string>
+    <string name="loinc_rec_category">Category: %1$s</string>
+    <string name="loinc_rec_class">Class %1$s</string>
+    <string name="loinc_rec_material">Material</string>
+    <string name="loinc_rec_property">Property</string>
+    <string name="loinc_rec_scale">Scale</string>
+    <string name="loinc_rec_example_units">Example units</string>
+    <string name="loinc_rec_ref_range_note">Note: reference ranges come from the lab, not from LOINC.</string>
+    <string name="loinc_rec_check_mismatch">Check known discrepancy</string>
+    <string name="loinc_rec_file_not_writable">File is not writable</string>
+    <string name="loinc_rec_export_failed">Export failed: %1$s</string>
+    <string name="loinc_rec_file_not_readable">File is not readable</string>
+    <string name="loinc_rec_no_importable_rows">File contains no importable rows.</string>
+    <string name="loinc_rec_import_failed">Import failed: %1$s</string>
+    <string name="loinc_rec_assignment_removed">Assignment removed, CSV updated.</string>
+    <string name="loinc_rec_assigned_written">Assigned and written to befunde/loinc_zuordnung.csv.</string>
+    <string name="loinc_rec_title">LOINC matching</string>
+    <string name="loinc_rec_back">Back</string>
+    <string name="loinc_rec_computation_failed">Calculation failed: %1$s</string>
+    <string name="loinc_rec_loinc_catalog_loading">Loading LOINC catalog …</string>
+    <string name="loinc_rec_computing_progress">Computing suggestions (%1$d/%2$d) …</string>
+    <string name="loinc_rec_group_ambiguous">Ambiguous</string>
+    <string name="loinc_rec_group_ambiguous_hint">Several possible candidates – please compare and choose yourself.</string>
+    <string name="loinc_rec_group_strong">Strong candidate</string>
+    <string name="loinc_rec_group_strong_hint">One leading candidate with no known discrepancy – check before applying.</string>
+    <string name="loinc_rec_group_weak">Too little evidence</string>
+    <string name="loinc_rec_group_weak_hint">No reliable recommendation possible. This does not mean there is no LOINC code – please search or check yourself.</string>
+    <string name="loinc_rec_catalog_not_loaded">LOINC catalog not loaded: %1$s</string>
+    <string name="loinc_rec_summary">%1$d with LOINC, %2$d without, %3$d assigned by you</string>
+    <string name="loinc_rec_computing">Computing suggestions …</string>
+    <string name="loinc_rec_unconfirmed_note">Suggestions are unconfirmed. Check the code (name, material, property, unit) before applying it. LOINC has no fixed unit per code; the unit indicator only compares with the UCUM example units.</string>
+    <string name="loinc_rec_catalog_unavailable">The bundled LOINC catalog is not available; there is only the small app list.</string>
+    <string name="loinc_rec_all_have_code">All parameters have a LOINC code.</string>
+    <string name="loinc_rec_rest_skipped">Everything else skipped.</string>
+    <string name="loinc_rec_few_hints">too little evidence</string>
+    <string name="loinc_rec_no_suggestion_long">Currently too little evidence for a suggestion. This does not mean that no matching LOINC code exists.</string>
+    <string name="loinc_rec_assigned_by_you">Assigned by you (%1$d)</string>
+    <string name="loinc_rec_ref_short">Ref %1$s</string>
+    <string name="loinc_rec_unit_missing">Unit missing · applied only to series without a unit</string>
+    <string name="loinc_rec_examples">Examples: %1$s</string>
+    <string name="loinc_rec_aliases_list">Aliases: %1$s</string>
+    <string name="loinc_rec_change_title">Change assignment: %1$s</string>
+    <string name="loinc_rec_alias_removed">Alias removed.</string>
+    <string name="loinc_rec_another_label">Another alias</string>
+    <string name="loinc_rec_no_unit">no unit</string>
+    <string name="loinc_rec_alias_unit_note">Aliases are only used with a compatible unit (%1$s).</string>
+    <string name="loinc_rec_alias_saved">Alias saved.</string>
+    <string name="loinc_rec_export_description">Exports only parameter name, unit, status, LOINC code and catalog info (no measured values). After editing you can import the file here again.</string>
+    <string name="loinc_rec_export_unsure">Uncertain / open (Ambiguous, Too little evidence)</string>
+    <string name="loinc_rec_export_manual">Manually assigned (%1$d)</string>
+    <string name="loinc_rec_export_strong">Strong candidates (still unconfirmed)</string>
+    <string name="loinc_rec_import_summary">%1$d to apply · %2$d unchanged · %3$d empty · problems: %4$d</string>
+    <string name="loinc_rec_to_apply">To be applied:</string>
+    <string name="loinc_rec_skipped_invalid">Skipped (invalid/conflict):</string>
+    <string name="loinc_rec_no_name">(no name)</string>
+    <string name="loinc_rec_problem_row">! Line %1$s %2$s: %3$s</string>
+    <string name="loinc_rec_csv_updated">CSV updated.</string>
+    <string name="loinc_rec_take_count">Apply (%1$d)</string>
+    <string name="loinc_rec_spec_serum">Serum/plasma</string>
+    <string name="loinc_rec_spec_blood">Blood</string>
+    <string name="loinc_rec_spec_urine">Urine</string>
+    <string name="loinc_rec_spec_stool">Stool</string>
+    <string name="loinc_rec_spec_csf">CSF</string>
+    <string name="loinc_rec_prop_mass">Mass/vol. (MCnc)</string>
+    <string name="loinc_rec_prop_substance">Substance/vol. (SCnc)</string>
+    <string name="loinc_rec_prop_number">Number/vol. (NCnc)</string>
+    <string name="loinc_rec_prop_catalytic">catalytic (CCnc)</string>
+    <string name="loinc_rec_prop_mass_fraction">Mass fraction (MFr)</string>
+    <string name="loinc_rec_prop_number_fraction">Number fraction (NFr)</string>
+    <string name="loinc_rec_search_field">Name or code (German or English)</string>
+    <string name="loinc_rec_quant_only">quantitative only</string>
+    <string name="loinc_rec_consider_unit">Mind the unit</string>
+    <string name="loinc_rec_your_unit">Your unit: %1$s</string>
+    <string name="loinc_rec_catalog_loading">Loading catalog …</string>
+    <string name="loinc_rec_searching">Searching …</string>
+    <plurals name="loinc_rec_exported">
+        <item quantity="one">%1$d entry exported (%2$s).</item>
+        <item quantity="other">%1$d entries exported (%2$s).</item>
+    </plurals>
+    <plurals name="loinc_rec_terms_loaded">
+        <item quantity="one">%1$d LOINC term loaded</item>
+        <item quantity="other">%1$d LOINC terms loaded</item>
+    </plurals>
+    <plurals name="loinc_rec_show_skipped">
+        <item quantity="one">Show %1$d skipped item</item>
+        <item quantity="other">Show %1$d skipped items</item>
+    </plurals>
+    <plurals name="loinc_rec_unclear_candidates">
+        <item quantity="one">%1$d unresolved candidate</item>
+        <item quantity="other">%1$d unresolved candidates</item>
+    </plurals>
+    <plurals name="loinc_rec_ambiguous_candidates">
+        <item quantity="one">%1$d candidate · ambiguous</item>
+        <item quantity="other">%1$d candidates · ambiguous</item>
+    </plurals>
+    <plurals name="loinc_rec_candidates">
+        <item quantity="one">%1$d candidate</item>
+        <item quantity="other">%1$d candidates</item>
+    </plurals>
+    <plurals name="loinc_rec_selected">
+        <item quantity="one">%1$d entry selected</item>
+        <item quantity="other">%1$d entries selected</item>
+    </plurals>
+    <plurals name="loinc_rec_more">
+        <item quantity="one">… and %1$d more</item>
+        <item quantity="other">… and %1$d more</item>
+    </plurals>
+    <plurals name="loinc_rec_errors">
+        <item quantity="one">(%1$d error)</item>
+        <item quantity="other">(%1$d errors)</item>
+    </plurals>
+    <plurals name="loinc_rec_applied">
+        <item quantity="one">%1$d assignment applied%2$s.</item>
+        <item quantity="other">%1$d assignments applied%2$s.</item>
+    </plurals>
+</resources>

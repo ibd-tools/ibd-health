@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_ui_bm">Stuhl</string>
+    <string name="stool_ui_notif_hint">Für die Kurzbestätigung des Widgets: Benachrichtigungen erlauben</string>
+    <string name="stool_ui_allow">Erlauben</string>
+    <string name="stool_ui_no_folder_title">Kein Sync-Ordner gewählt: Daten liegen nur auf dem Handy</string>
+    <string name="stool_ui_no_folder_text">Wähle einen Ordner; dort entsteht dann ibd/stuhlgang.csv als Sicherung.</string>
+    <string name="stool_ui_quick_hint">Bristol-Typ jetzt speichern: 1 sehr hart · 4 normal · 7 flüssig</string>
+    <string name="stool_ui_saved_at">Bristol %1$d gespeichert um %2$s</string>
+    <string name="stool_ui_with_blood">mit Blut</string>
+    <string name="stool_ui_with_mucus">mit Schleim</string>
+    <string name="stool_ui_add_blood">+ Blut</string>
+    <string name="stool_ui_add_mucus">+ Schleim</string>
+    <string name="stool_ui_undo">Rückgängig</string>
+    <string name="stool_ui_deleted">Gelöscht</string>
+    <string name="stool_ui_more">Mit Details eintragen</string>
+    <string name="stool_ui_symptoms">Symptome</string>
+    <string name="stool_ui_days_note">Nur Tage mit Eintrag oder passender Tagesmarkierung zählen; jeder andere Tag ist „nicht erfasst“, nicht null. Zahl unter der Achse: erfasste Tage/Tage im Zeitraum.</string>
+    <string name="stool_ui_no_entries_period">Noch keine Einträge in diesem Zeitraum</string>
+    <string name="stool_ui_consistency_title">Konsistenz (Bristol, Mittel ± SD als Band)</string>
+    <string name="stool_ui_consistency_sub">Gestrichelt: Schwelle ≥ %1$d · Punkte: Einzelmessungen</string>
+    <string name="stool_ui_per_day_title">Stuhlgänge je erfasstem Tag</string>
+    <string name="stool_ui_per_day_sub">Durchgezogen (blau): alle, gestrichelt (rot): davon Bristol ≥ %1$d</string>
+    <string name="stool_ui_band_note">(Mittel ± SD als Band)</string>
+    <string name="stool_ui_numbers">Zahlen</string>
+    <string name="stool_ui_not_recorded">nicht erfasst</string>
+    <string name="stool_ui_mean_bristol">Ø Bristol %1$s</string>
+    <string name="stool_ui_bm_per_day">%1$s Stuhlgänge/Tag</string>
+    <string name="stool_ui_high_per_day">%1$s ≥ %2$d/Tag</string>
+    <string name="stool_ui_dots_title">Blut, Schleim und Symptome</string>
+    <string name="stool_ui_dots_sub">Punktgröße = stärkste Stärke im Zeitraum</string>
+    <string name="stool_ui_no_symptoms">Keine Symptome im Zeitraum.</string>
+    <string name="stool_ui_recent_entries">Letzte Einträge</string>
+    <string name="stool_ui_no_entries">Noch keine Einträge.</string>
+    <string name="stool_ui_tap_hint">Tippen = bearbeiten, lange drücken = löschen</string>
+    <string name="stool_ui_bristol_value">Bristol %1$d</string>
+    <string name="stool_ui_blood">Blut</string>
+    <string name="stool_ui_mucus">Schleim</string>
+    <string name="stool_ui_intensity_value">Stärke %1$d</string>
+    <string name="stool_ui_cancel">Abbrechen</string>
+    <string name="stool_ui_record_bm">Stuhlgang erfassen</string>
+    <string name="stool_ui_edit_bm">Stuhlgang bearbeiten</string>
+    <string name="stool_ui_bristol_type">Bristol-Typ</string>
+    <string name="stool_ui_note">Notiz</string>
+    <string name="stool_ui_save">Speichern</string>
+    <string name="stool_ui_delete">Löschen</string>
+    <string name="stool_ui_level_1">1 leicht</string>
+    <string name="stool_ui_level_2">2 mittel</string>
+    <string name="stool_ui_level_3">3 stark</string>
+    <string name="stool_ui_intensity">Stärke</string>
+    <plurals name="stool_ui_blood_days">
+        <item quantity="one">Blut an %1$d Tg.</item>
+        <item quantity="other">Blut an %1$d Tg.</item>
+    </plurals>
+    <plurals name="stool_ui_mucus_days">
+        <item quantity="one">Schleim an %1$d Tg.</item>
+        <item quantity="other">Schleim an %1$d Tg.</item>
+    </plurals>
+    <string name="stool_ui_section_record">Eintragen</string>
+    <string name="stool_ui_section_course">Verlauf</string>
+    <string name="symptom_pain">Bauchschmerz</string>
+    <string name="symptom_bloating">Blähungen</string>
+    <string name="symptom_urge">Stuhldrang</string>
+    <string name="symptom_nausea">Übelkeit</string>
+    <string name="symptom_fatigue">Müdigkeit</string>
+    <string name="symptom_joints">Gelenkschmerz</string>
+    <string name="symptom_fever">Fieber</string>
+    <string name="bristol_help_link">Skala erklären</string>
+    <string name="bristol_help_title">Bristol-Skala</string>
+    <string name="bristol_type_1">Einzelne harte Kügelchen</string>
+    <string name="bristol_type_2">Zusammenhängend, aber hart und klumpig</string>
+    <string name="bristol_type_3">Länglich, außen rissig</string>
+    <string name="bristol_type_4">Länglich, glatt und weich</string>
+    <string name="bristol_type_5">Weiche einzelne Stücke mit klarem Rand</string>
+    <string name="bristol_type_6">Breiig, Ränder zerfasert</string>
+    <string name="bristol_type_7">Ganz flüssig, nichts Festes</string>
+    <string name="bristol_help_note">1–2 ist hart, 3–5 geformt, 6–7 breiig bis flüssig. Die Form hängt damit zusammen, wie lange der Stuhl im Darm unterwegs war: je härter, desto länger. Zeichnungen und Beschreibungen stammen von dieser App. Skala:</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_saver_skip_new">%1$s: new (no LOINC code yet)</string>
+    <string name="import_saver_skip_no_value">%1$s: not a measured value</string>
+    <string name="import_saver_skip_derived">%1$s: calculated, not a measured value</string>
+    <string name="import_saver_skip_not_exported">%1$s: not intended for Health Connect (calculated/text)</string>
+    <string name="import_saver_skip_unreadable">%1$s: value not readable</string>
+    <string name="import_saver_skip_duplicate">%1$s: duplicate in lab report (%2$s)</string>
+    <string name="import_saver_folder_unreadable">Folder not readable</string>
+    <string name="import_saver_befunde_dir_failed">Could not create befunde/</string>
+    <string name="import_saver_csv_create_failed">Could not create CSV</string>
+    <string name="import_saver_csv_open_failed">Cannot open CSV.</string>
+    <string name="import_saver_unknown_write_error">unknown write error</string>
+</resources>

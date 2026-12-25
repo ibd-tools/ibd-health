@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deleted_title">Kürzlich gelöscht</string>
+    <string name="deleted_hint">Gelöschtes lässt sich %1$d Tage lang wiederherstellen. Danach wird der Inhalt entfernt, nur eine Kennung und der Zeitpunkt bleiben, damit es nicht von einem anderen Gerät oder aus einer Sicherung zurückkommt.</string>
+    <string name="deleted_empty">Nichts gelöscht.</string>
+    <string name="deleted_on">Gelöscht am %1$s</string>
+    <string name="deleted_restore">Wiederherstellen</string>
+    <string name="deleted_stool">Stuhlgang, Bristol %1$d</string>
+    <string name="deleted_symptom">%1$s, Stärke %2$d</string>
+    <string name="deleted_flare">Schub</string>
+    <string name="deleted_import">Befund · %1$s</string>
+    <string name="deleted_text">%1$s</string>
+    <string name="deleted_file_missing">%1$s ließ sich nicht zurücklegen (Sync-Ordner nicht lesbar oder Datei nicht mehr da).</string>
+    <string name="doc_discard_title">Aufnahmen verwerfen?</string>
+    <string name="doc_discard">Verwerfen</string>
+    <string name="therapy_from_hc">Aus Health Connect. Antippen, um es hier zu korrigieren.</string>
+</resources>

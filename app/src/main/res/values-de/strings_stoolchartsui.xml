@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_charts_bristol_axis">Bristol-Typ (1 hart … 7 flüssig)</string>
+    <string name="stool_charts_per_day">Stuhlgänge pro Tag</string>
+    <string name="stool_charts_per_recorded_day">Stuhlgänge pro erfasstem Tag (Ø)</string>
+    <string name="stool_charts_blood">Blut</string>
+    <string name="stool_charts_mucus">Schleim</string>
+</resources>

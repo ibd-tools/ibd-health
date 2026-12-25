@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_chart_empty">Keine Werte in diesem Zeitraum</string>
+    <string name="time_chart_day_month">d.M.</string>
+    <string name="time_chart_day_month_padded">dd.MM.</string>
+    <string name="time_chart_date_full">dd.MM.yyyy</string>
+    <string name="time_chart_date_short_year">d.M.yy</string>
+    <string name="time_chart_weekday_date">EEEE, d. MMMM</string>
+    <string name="time_chart_date_time">dd.MM. HH:mm</string>
+</resources>

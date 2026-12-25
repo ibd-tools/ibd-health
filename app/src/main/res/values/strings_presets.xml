@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="presets_title_uebersicht">Overview</string>
+    <string name="presets_title_entzuendung_erweitert">Inflammation (extended)</string>
+    <string name="presets_title_rotes_blutbild">Red blood count</string>
+    <string name="presets_title_eisen">Iron</string>
+    <string name="presets_title_vitamine_mineralien">Vitamins &amp; minerals</string>
+    <string name="presets_title_leberfunktion">Liver function</string>
+    <string name="presets_title_niere_elektrolyte">Kidneys &amp; electrolytes</string>
+    <string name="presets_title_tdm_verlauf">Drug level (TDM) history</string>
+    <string name="presets_title_eiweiss">Protein</string>
+    <string name="presets_title_stoffwechsel">Metabolism</string>
+    <string name="presets_title_routine">Routine check</string>
+</resources>

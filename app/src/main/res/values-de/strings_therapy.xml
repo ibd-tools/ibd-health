@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="therapy_title">Medikamente</string>
+    <string name="therapy_add">Medikament eintragen</string>
+    <string name="therapy_edit">Medikament bearbeiten</string>
+    <string name="therapy_hint">Hier eingetragene Medikamente erscheinen in Diagrammen und Statistik zusammen mit denen aus Health Connect.</string>
+    <string name="therapy_name">Name</string>
+    <string name="therapy_dose">Dosis (freiwillig)</string>
+    <string name="therapy_start">Beginn</string>
+    <string name="therapy_end">Ende</string>
+    <string name="therapy_deleted">Medikament gelöscht</string>
+    <string name="therapy_long_term">Dauertherapie</string>
+    <string name="therapy_long_term_hint">Bei einer Dauertherapie vergleicht die Statistik deine Werte mit der Zeit unter diesem Medikament.</string>
+    <string name="therapy_acute">Akut</string>
+    <string name="therapy_use">Anwendungsdauer</string>
+    <string name="therapy_form">Anwendungsform (freiwillig)</string>
+    <string name="therapy_past_show">Frühere Medikamente anzeigen (%1$d)</string>
+    <string name="therapy_past_hide">Frühere Medikamente ausblenden</string>
+</resources>

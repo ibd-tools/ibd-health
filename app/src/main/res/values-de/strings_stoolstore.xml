@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_store_sync_failed">CSV-Abgleich fehlgeschlagen: %1$s</string>
+    <string name="stool_store_file_error">%1$s: %2$s</string>
+    <string name="stool_store_folder_unreadable">Sync-Ordner nicht lesbar</string>
+    <string name="stool_store_ibd_not_creatable">Ordner ibd/ nicht anlegbar</string>
+</resources>

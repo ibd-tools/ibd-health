@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_stats_gran_day">Day</string>
+    <string name="body_stats_gran_week">Week</string>
+    <string name="body_stats_gran_month">Month</string>
+    <string name="body_stats_title_hr">Heart rate</string>
+    <string name="body_stats_title_rhr">Resting heart rate</string>
+    <string name="body_stats_title_hrv">HRV (RMSSD, daily avg)</string>
+    <string name="body_stats_title_hrv_night">Night HRV (RMSSD)</string>
+    <string name="body_stats_title_spo2">Oxygen saturation</string>
+    <string name="body_stats_title_steps">Steps</string>
+    <string name="body_stats_title_distance">Distance</string>
+    <string name="body_stats_title_energy">Energy (total)</string>
+    <string name="body_stats_title_sleep">Sleep</string>
+    <string name="body_stats_series_avg">Avg</string>
+    <string name="body_stats_series_min">Min</string>
+    <string name="body_stats_series_max">Max</string>
+    <string name="body_stats_series_day_avg">Daily avg</string>
+    <string name="body_stats_series_night_avg">Nightly avg</string>
+    <string name="body_stats_series_spo2">SpO₂</string>
+    <string name="body_stats_series_energy">Energy</string>
+    <string name="body_stats_series_total">Total</string>
+    <string name="body_stats_series_deep">Deep</string>
+    <string name="body_stats_series_light">Light</string>
+    <string name="body_stats_series_rem">REM</string>
+    <string name="body_stats_note_rhr">Latest value of the day; week/month: avg per day</string>
+    <string name="body_stats_note_hrv">Mean of all measurements of the day</string>
+    <string name="body_stats_note_hrv_night">Mean of the watch HRV during sleep (nights of 2 h or more); from Health Connect</string>
+    <string name="body_stats_note_per_day">Week/month: avg per day</string>
+    <string name="body_stats_note_per_night">Week/month: avg per night</string>
+    <string name="body_stats_title_weight">Weight</string>
+    <string name="body_stats_note_weight">Latest value of the day; week/month: avg per day</string>
+</resources>

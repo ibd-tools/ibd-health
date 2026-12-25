@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_device">Your data stays on this device. The app has no internet permission, no ads and no tracking. The developer receives nothing unless you write to them through the form.</string>
+    <string name="privacy_reads">Read from Health Connect, only as far as you allow it: lab results and medications (medical records); heart rate, resting heart rate, heart rate variability, oxygen saturation, steps, distance, calories, sleep and weight, also older than 30 days. The app uses them for lists, charts, statistics, summaries and backups.</string>
+    <string name="privacy_writes">Written to Health Connect: lab values that you import, enter or edit, entries that you restore from a backup (lab values and medications), and HRV measurements with the chest strap. The app changes and deletes only its own entries. Other apps that you allow to can read them there.</string>
+    <string name="privacy_stores">Kept in the app: diary, symptoms, flares, own medications, doses, reminders, stored reports and their recognised text, your illness profile, questions for appointments, HRV measurements, settings and helper files. If you choose a folder, lab reports, scans, CSV copies and automatic backups are written there. If another app uploads that folder, the data goes there too. Widgets show diary entries on the home screen.</string>
+    <string name="privacy_camera_bluetooth">Camera: only for photographing and scanning reports. Bluetooth: only for the chest strap. Notifications: only for the diary and your reminders; for reminders the locked screen shows just the word “Reminder”, unless you allow sensitive content there in the system settings. Calendar: only if you switch it on; the app then adds dates of doses (without the name of the medication) and reminders to the calendar you choose. A calendar with an online account sends them to its provider, and other apps with calendar access can read them.</string>
+    <string name="privacy_leaves">Data leaves the app only when you do it: sharing a report, a PDF summary or a test file, copying the layout of a lab report (without names, numbers and results), or saving a backup. Shared files and PDFs are not encrypted by the app. Backup files are encrypted with your password; if you lose it, they cannot be opened.</string>
+    <string name="privacy_feedback">You can send questions and bug reports through a form at CryptPad (cryptpad.fr). The app only opens it in the browser and passes on nothing from the app. What you enter there is end-to-end encrypted and can be read by the developer. The CryptPad server sees your IP address and details of your browser. Do not enter names, lab reports or measured values there.</string>
+    <string name="privacy_delete">Deleted entries and reports can be restored for 30 days, then their content is removed. Only an ID and the time stay. Uninstalling removes the app’s own storage. Files in your folders, saved backups and shared files stay until you delete them.</string>
+    <string name="privacy_revoke">You can revoke access at any time in the Health Connect settings.</string>
+    <string name="welcome_title">Before you start</string>
+    <string name="welcome_medical_title">Not a medical device</string>
+    <string name="welcome_medical_text">The app does not replace medical advice. It can misread values; compare them with the report.</string>
+    <string name="welcome_data_title">Your data stays with you</string>
+    <string name="welcome_data_text">Everything is stored on this device only. The app has no internet access. Only what you share, allow or have written to a folder or calendar is passed on.</string>
+    <string name="welcome_privacy">Privacy in detail</string>
+    <string name="welcome_ok">Got it</string>
+</resources>

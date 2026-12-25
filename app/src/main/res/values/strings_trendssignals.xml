@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_signals_day_month">%2$d/%1$d</string>
+    <string name="trends_signals_calpro">Calprotectin %1$s µg/g on %2$s (limit %3$s)</string>
+    <string name="trends_signals_calpro_strong">Calprotectin %1$s µg/g on %2$s (limit %3$s, markedly elevated)</string>
+    <string name="trends_signals_crp_rise">CRP %1$s mg/l on %2$s (rise to %3$s× the previous value)</string>
+    <string name="trends_signals_crp_above">CRP %1$s mg/l on %2$s (above reference)</string>
+    <string name="trends_signals_lab_above">%1$s %2$s %3$s on %4$s (above reference)</string>
+    <string name="trends_signals_lab_below">%1$s %2$s %3$s on %4$s (below reference)</string>
+    <string name="trends_signals_stat">%1$s: 7-day mean %2$s %3$s, baseline %4$s (z %5$s)</string>
+    <string name="trends_signals_stat_since">%1$s: 7-day mean %2$s %3$s, baseline %4$s (z %5$s), since %6$s</string>
+    <string name="trends_signals_blood">Blood with bowel movement on %1$s (last %2$d days)</string>
+    <string name="trends_signals_mucus">Mucus with bowel movement on %1$s (last %2$d days)</string>
+    <string name="trends_signals_symptoms">Symptoms with intensity ≥ %1$d on %2$d of the last 7 days</string>
+    <string name="trends_signals_hrv_morning_low">HRV (morning) low</string>
+    <string name="trends_signals_hrv_night_low">HRV (night) low</string>
+    <string name="trends_signals_rhr_high">Resting heart rate elevated</string>
+    <string name="trends_signals_stools_high">Stool frequency elevated</string>
+    <string name="trends_signals_share_high">Share of loose stools elevated</string>
+    <string name="trends_signals_steps_low">Steps low</string>
+</resources>

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_log_unreadable_fallback">Log unreadable</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_section_display">Display and statistics</string>
+    <string name="settings_section_bm">Bowel movements and symptoms</string>
+    <string name="settings_section_energy">Body Energy</string>
+    <string name="settings_section_experiments">Experiments</string>
+    <string name="settings_section_lab_data">Lab data</string>
+    <string name="settings_ignore_lab_changes_title">Ignore lab changes in statistics</string>
+    <string name="settings_ignore_lab_changes_hint">Compares values from different labs directly. Calprotectin is the exception: its tests differ widely, so a lab change always counts.</string>
+    <string name="settings_defaults_title">Defaults</string>
+    <string name="settings_recent_days_label">Days for “Currently abnormal”</string>
+    <string name="settings_heatmap_min_n_label">Minimum number of values for heatmaps</string>
+    <string name="settings_baseline_months_label">Baseline period in months</string>
+    <string name="settings_reset_all">Reset all defaults</string>
+    <string name="settings_hidden_params_title">Hidden parameters</string>
+    <string name="settings_hidden_params_empty">No parameters hidden.</string>
+    <string name="settings_hidden_points_title">Hidden individual values</string>
+    <string name="settings_hidden_points_empty">No individual values hidden.</string>
+    <string name="settings_bristol_threshold_label">Threshold for abnormal stool consistency (Bristol ≥)</string>
+    <string name="settings_symptom_categories_title">Symptom categories</string>
+    <string name="settings_remove">Remove</string>
+    <string name="settings_loinc_open">Open LOINC matching</string>
+    <string name="settings_loinc_notice">LOINC notice</string>
+    <string name="settings_recent_batches_title">Saved lab values</string>
+    <string name="settings_recent_batches_empty">Nothing logged yet.</string>
+    <string name="settings_delete_title">Delete?</string>
+    <string name="settings_backfill_apply">Update now</string>
+    <string name="settings_new_category">New category</string>
+    <string name="settings_category_invalid">Empty or already exists</string>
+    <string name="settings_add">Add</string>
+    <string name="settings_experimental_title">Experimental features</string>
+    <string name="settings_experimental_hint">Off by default. These are for testing and can make reading lab reports worse.</string>
+    <string name="settings_anchor_parser_title">Force the anchor parser</string>
+    <string name="settings_anchor_parser_hint">The default is the geometric line parser with automatic anchor fallback. Only enable this if a lab report is read better with the anchor parser.</string>
+    <string name="settings_reset">Reset</string>
+    <string name="settings_unhide">Unhide</string>
+    <string name="settings_delete">Delete</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_symptom_defaults">Default: %1$s</string>
+    <string name="settings_loinc_counts">%1$d with LOINC, %2$d without, %3$d assigned by you.</string>
+    <string name="settings_backfill_checking">Checking Health Connect …</string>
+    <string name="settings_backfill_nothing">No own Health Connect values with a new LOINC to update.</string>
+    <string name="settings_backfill_check">Check Health Connect values with new LOINC</string>
+    <string name="settings_backfill_check_failed">Check failed: %1$s</string>
+    <string name="settings_log_error">Log unreadable: %1$s. The file remains unchanged; deleting via the log is locked.</string>
+    <string name="settings_delete_file">Delete %1$s?</string>
+    <string name="settings_delete_hc_irreversible">It can be restored under “Recently deleted” for 30 days.</string>
+    <string name="settings_delete_csv_moved">The CSV will be moved to befunde/geloescht/ and removed for good after 30 days.</string>
+    <string name="settings_delete_failed">Delete failed: %1$s</string>
+    <string name="settings_backfill_explanation">Only own entries from the source “IBD Health” are replaced (same ID, same content, plus the LOINC code you confirmed). Values from other sources remain unchanged.</string>
+    <string name="settings_backfill_failed">Update failed: %1$s</string>
+    <string name="settings_batch_lab_unknown">Lab unknown</string>
+    <string name="settings_batch_hide_values">Hide values</string>
+    <string name="settings_batch_show_values">Show values</string>
+    <string name="settings_number_hint">Default %1$d, allowed %2$d–%3$d</string>
+    <plurals name="settings_delete_hc">
+        <item quantity="one">Delete %1$d value in Health Connect?</item>
+        <item quantity="other">Delete %1$d values in Health Connect?</item>
+    </plurals>
+    <plurals name="settings_delete_hc_and_file">
+        <item quantity="one">Delete %1$d value in Health Connect and the file %2$s?</item>
+        <item quantity="other">Delete %1$d values in Health Connect and the file %2$s?</item>
+    </plurals>
+    <plurals name="settings_delete_legacy">
+        <item quantity="one">Delete %1$d value from %2$s from the own source? An associated CSV file will not be moved, please check befunde/ yourself.</item>
+        <item quantity="other">Delete %1$d values from %2$s from the own source? An associated CSV file will not be moved, please check befunde/ yourself.</item>
+    </plurals>
+    <plurals name="settings_batch_legacy">
+        <item quantity="one">Collected %1$s · %2$s · %3$d value</item>
+        <item quantity="other">Collected %1$s · %2$s · %3$d values</item>
+    </plurals>
+    <plurals name="settings_backfill_title">
+        <item quantity="one">%1$d value (parameters: %2$d) in Health Connect would be updated</item>
+        <item quantity="other">%1$d values (parameters: %2$d) in Health Connect would be updated</item>
+    </plurals>
+    <plurals name="settings_backfill_done">
+        <item quantity="one">%1$d value updated.</item>
+        <item quantity="other">%1$d values updated.</item>
+    </plurals>
+    <plurals name="settings_backfill_partial">
+        <item quantity="one">%1$d value updated, %2$d failed: %3$s</item>
+        <item quantity="other">%1$d values updated, %2$d failed: %3$s</item>
+    </plurals>
+    <string name="settings_debug_title">Developer tools</string>
+    <string name="settings_debug_hint">Shows the text recognition self-test on the import screen.</string>
+    <string name="settings_batches_more">Show more</string>
+    <string name="marks_setting">Flares and reports in charts</string>
+    <string name="weight_setting">Weight</string>
+    <string name="weight_setting_hint">Shows the weight from Health Connect in the Body tab and, if you like, in the PDF summary.</string>
+</resources>

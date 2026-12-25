@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_repo_hc_not_installed">Health Connect is not installed.</string>
+    <string name="body_repo_hc_update_required">Health Connect needs to be updated.</string>
+    <string name="body_repo_diag_date_pattern">dd MMM HH:mm</string>
+    <string name="body_repo_diag_values">HRV values (14 days): %1$d</string>
+    <string name="body_repo_diag_sources">Sources: %1$s</string>
+    <string name="body_repo_diag_per_hour">Per hour of day (0–23):</string>
+    <string name="body_repo_diag_sleep">Sleep sessions: %1$d, sources: %2$s</string>
+    <string name="body_repo_diag_night">%1$s–%2$s: HRV values: %3$d</string>
+    <string name="body_repo_diag_last">Last HRV value: %1$s</string>
+</resources>

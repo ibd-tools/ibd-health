@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="start_tab_title">Start-Reiter</string>
+    <string name="start_tab_description">Dieser Reiter öffnet sich beim Start der App und ist das Ziel von „Zurück“.</string>
+</resources>

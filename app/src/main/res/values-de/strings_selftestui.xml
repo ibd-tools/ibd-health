@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_folder_unreadable">Ordner nicht lesbar</string>
+    <string name="selftest_debug_dir_failed">debug/ nicht anlegbar</string>
+    <string name="selftest_zip_create_failed">zip nicht anlegbar</string>
+    <string name="selftest_saved_to_sync">Gespeichert im Sync-Ordner: debug/%1$s</string>
+    <string name="selftest_starting">Starte …</string>
+    <string name="selftest_no_rows">Keine Ergebniszeilen erkannt – das Zip lässt sich trotzdem erzeugen (Rohwörter helfen bei der Fehlersuche).</string>
+    <string name="selftest_read_failed">Lesen fehlgeschlagen: %1$s</string>
+    <string name="selftest_date_format">Datum bitte als TT.MM.JJJJ eingeben.</string>
+    <string name="selftest_comparing">Vergleiche und erstelle zip …</string>
+    <string name="selftest_sync_error">Sync-Ordner: %1$s – bitte „Teilen“ nutzen.</string>
+    <string name="selftest_failed">Fehlgeschlagen: %1$s</string>
+    <string name="selftest_title">OCR-Selbsttest</string>
+    <string name="selftest_back">Zurück</string>
+    <string name="selftest_intro">Wähle Fotos oder PDFs von Befunden, die schon in deiner Datenbank stehen. Die App liest sie neu und vergleicht jede Zeile mit dem Wert in Health Connect am selben Tag. Deine Daten werden nicht geändert und nichts wird gesendet. Das Ergebnis ist ein Zip mit deinen Befundbildern und Werten. Es bleibt im Zwischenspeicher der App, bis du es selbst teilst oder in den Sync-Ordner legst.</string>
+    <string name="selftest_with_legacy">Alten Spaltenleser zum Vergleich mitlaufen lassen (Debug)</string>
+    <string name="selftest_with_anchor">Bisherigen Anchor-Parser zum Vergleich mitlaufen lassen (Debug)</string>
+    <string name="selftest_pick_files">Befund-Fotos / PDFs wählen</string>
+    <string name="selftest_compare">Vergleichen und Zip erstellen</string>
+    <string name="selftest_share_zip">Zip teilen</string>
+    <string name="selftest_chooser_zip">OCR-Debug-Zip teilen</string>
+    <string name="selftest_read_summary">%1$s, %2$s erkannt.</string>
+    <string name="selftest_no_date">Kein Abnahmedatum erkannt – bitte unten eintragen.</string>
+    <string name="selftest_dates_found">Erkannte Abnahmedaten (je Seite einzeln verglichen): %1$s</string>
+    <string name="selftest_fallback_date">Ersatzdatum für Seiten ohne erkanntes Datum (optional)</string>
+    <plurals name="selftest_files_read">
+        <item quantity="one">%1$d Datei gelesen</item>
+        <item quantity="other">%1$d Dateien gelesen</item>
+    </plurals>
+    <plurals name="selftest_rows">
+        <item quantity="one">%1$d Zeile</item>
+        <item quantity="other">%1$d Zeilen</item>
+    </plurals>
+    <string name="selftest_saving">Zip wird gespeichert …</string>
+    <string name="selftest_save_to_sync">In den Sync-Ordner legen</string>
+    <string name="selftest_save_to_sync_hint">Das Zip ist nicht verschlüsselt und wird nicht automatisch gelöscht. Wird der Ordner abgeglichen, verlassen deine Befunde dieses Gerät.</string>
+</resources>

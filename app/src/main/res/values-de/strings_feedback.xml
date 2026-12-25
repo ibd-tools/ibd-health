@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="layout_title">Befundbogen melden</string>
+    <string name="layout_intro">Hier siehst du den Aufbau deines Befundbogens ohne seinen Inhalt. Namen, Datum, alle Zahlen, Ergebnisse und Markierungen sind ersetzt. Sichtbar bleiben Überschriften, Einheiten und Namen von Laborwerten, die die App kennt. Die App sendet nichts; du kopierst den Text und fügst ihn selbst ins Formular ein.</string>
+    <string name="layout_hidden">Unbekannte Wörter</string>
+    <string name="layout_hidden_hint">Sie sind im Text ersetzt. Tippe nur an, was ein Laborwert, eine Einheit oder eine Überschrift ist, nie Namen von Personen, Praxen oder Orten. Auch Tests, die ein Medikament, eine Infektion oder ein Gen verraten, stehen hier.</string>
+    <string name="layout_preview">Zeilen des Bogens</string>
+    <string name="layout_preview_hint">Auch der Name eines Tests kann etwas über dich verraten; eine Zeile antippen lässt sie weg.</string>
+    <string name="layout_copy">Text kopieren</string>
+    <string name="layout_copy_part">Teil %1$d von %2$d kopieren</string>
+    <string name="layout_open">Bogen wird nicht richtig gelesen?</string>
+    <string name="feedback_open">Formular öffnen</string>
+    <string name="feedback_title">Fragen und Fehler melden</string>
+    <string name="layout_next">Weiter zur Prüfung</string>
+    <string name="layout_check">Bitte prüfen: Genau dieser Text wird kopiert</string>
+    <string name="layout_check_hint">Steht noch etwas Persönliches darin? Du kannst den Text hier ändern oder kürzen.</string>
+</resources>

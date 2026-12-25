@@ -1,0 +1,1088 @@
+lab_name,lab_unit,ziel,faktor,lab_ref
+25-Hydroxy-Vitamin D,ng/ml,25-OH-Vitamin D,2.496,6.3-46.4
+25-Hydroxy-Vitamin D,nmol/l,25-OH-Vitamin D,1,>75
+25-OH-Vitamin D,ng/ml,25-OH-Vitamin D,2.496,30-80
+"25-OH-Vitamin D (Siemens, RMP)",ng/ml,25-OH-Vitamin D,2.496,9.7-39.6
+25-OH-Vitamin D2/D3,ng/ml,25-OH-Vitamin D,2.496,
+25-OH-Vitamin D3,nmol/l,25-OH-Vitamin D,1,50-150
+Vitamin D 25-OH total (Elecsys Gen.III),ng/ml,25-OH-Vitamin D,2.496,
+Vitamin D total,µg/l,25-OH-Vitamin D,2.496,20-50
+"Vitamin D, 25-Hydroxy, 25(OH)D",ng/ml,25-OH-Vitamin D,2.496,35-80
+"Vitamin D, 25-Hydroxy-",µg/l,25-OH-Vitamin D,2.496,
+Vitamin D3 (25-OH),ng/ml,25-OH-Vitamin D,2.496,>20
+Vitamin D3 (25-OH-Cholecalciferol; Calcidiol),ng/ml,25-OH-Vitamin D,2.496,
+Thioguaninnukleotid (Spiegelbestimmung),pmol/8*10^8 Ery,6-TGN,1,
+Thioguaninnukleotid (Spiegelbestimmung),pmol/8*10e8Ery,6-TGN,1,
+Adalimumab,mg/l,Adalimumab-Spiegel,1,
+Adalimumab (Monitoring),µg/ml,Adalimumab-Spiegel,1,
+Adalimumab (Spiegelbestimmung),µg/ml,Adalimumab-Spiegel,1,
+Adalimumab Spiegel,µg/mL,Adalimumab-Spiegel,1,
+Adalimumab-Talspiegel,mg/l,Adalimumab-Spiegel,1,
+Albumin,g/dl,Albumin,1,3.2-4.8
+Albumin,g/dl,Albumin,1,3.5-5.2
+Albumin,g/dl,Albumin,1,3.90-5.00
+Albumin,g/l,Albumin,0.1,35-50
+Albumin,g/l,Albumin,0.1,35-52
+Albumin,g/l,Albumin,0.1,35-53
+Albumin,mg/dl,Albumin,0.001,3500-5200
+Albumin im Plasma,g/l,Albumin,0.1,35-53
+Albumin im Serum,g/l,Albumin,0.1,35-52
+"Albumin, chemisch",g/dL,Albumin,1,
+alkal. Phosphatase (AP),U/l,Alkalische Phosphatase,1,40-130
+alkal. Phosphatase (AP),U/l,Alkalische Phosphatase,1,55-105
+alkalische Phosphatase,U/l,Alkalische Phosphatase,1,35-104
+Alkalische Phosphatase,U/l,Alkalische Phosphatase,1,35-105
+alkalische Phosphatase,U/l,Alkalische Phosphatase,1,40-129
+Alkalische Phosphatase,U/l,Alkalische Phosphatase,1,40-130
+alkalische Phosphatase,µkat/l,Alkalische Phosphatase,60,0.58-1.74
+alkalische Phosphatase,µkat/l,Alkalische Phosphatase,60,0.67-2.15
+Alkalische Phosphatase (AP),U/l,Alkalische Phosphatase,1,35-104
+Alkalische Phosphatase (AP),U/l,Alkalische Phosphatase,1,35-105
+Alkalische Phosphatase (AP),U/l,Alkalische Phosphatase,1,40-129
+Alkalische Phosphatase (AP),U/l,Alkalische Phosphatase,1,40-130
+Alkalische Phosphatase AP,U/l,Alkalische Phosphatase,1,35-115
+AP,U/L,Alkalische Phosphatase,1,35-104
+AP,U/L,Alkalische Phosphatase,1,40-129
+AP,U/l,Alkalische Phosphatase,1,<105
+AP,U/l,Alkalische Phosphatase,1,<130
+AP (Alkalische Phosphatase),U/l,Alkalische Phosphatase,1,
+alpha-Amylase,U/l,Amylase,1,28-100
+Amylase,U/l,Amylase,1,28-100
+Amylase,U/l,Amylase,1,<110
+α-Amylase,U/l,Amylase,1,<=100
+AAK ANCA (Granulozytenzytoplasma),Titer,ANCA (Suchtest),1,<10
+ANCA,,ANCA (Suchtest),1,negativ
+ANCA (IFT EuroElo),,ANCA (Suchtest),1,negativ
+ANCA-IFT,Titer,ANCA (Suchtest),1,<10
+ANCA-Kombitest,,ANCA (Suchtest),1,negativ
+Anteil makrozytärer Erythrozyten,%,Anteil makrozytärer Erythrozyten,1,
+Makrozytäre Erythrozyten,%,Anteil makrozytärer Erythrozyten,1,<4.5
+Anteil mikrozytärer Erythrozyten,%,Anteil mikrozytärer Erythrozyten,1,
+Mikrozytäre Erythrozyten,%,Anteil mikrozytärer Erythrozyten,1,<3.3
+Anteil Normoblasten,%,Anteil Normoblasten,1,
+Normoblasten,%,Anteil Normoblasten,1,<1.0
+Normoblasten,/100 Leuk.,Anteil Normoblasten,1,negativ
+NRBC,%,Anteil Normoblasten,1,<1
+Adalimumab-AK,ng/ml,Anti-Adalimumab-AK,1,<10
+Adalimumab-Antikörper,ng/mL,Anti-Adalimumab-AK,1,<10
+Ak g. Adalimumab,ng/ml,Anti-Adalimumab-AK,1,
+AK gegen Adalimumab,,Anti-Adalimumab-AK,1,negativ
+AK gegen Golimumab im Serum,ng/ml,Anti-Golimumab-AK,1,<10
+Anti-Golimumab-AK,ng/ml,Anti-Golimumab-AK,1,
+Golimumab-Ak,ng/ml,Anti-Golimumab-AK,1,<10
+Golimumab-Ak (ADA),ng/ml,Anti-Golimumab-AK,1,<10
+Golimumab-Antikörper,ng/ml,Anti-Golimumab-AK,1,
+Anti-HBc,,Anti-HBc,1,negativ
+Anti-HBc (gesamt Ig),,Anti-HBc,1,negativ
+"Hepatitis B, HBc-Antikörper",,Anti-HBc,1,negativ
+Hepatitis B-core Gesamt-AK (anti-HBc IgM & IgG),,Anti-HBc,1,negativ
+Hepatitis Bc-Ak,,Anti-HBc,1,negativ
+Anti-HBs,,Anti-HBs,1,negativ
+Anti-HBs,IU/L,Anti-HBs,1,
+Anti-HBs,mIU/mL,Anti-HBs,1,
+Anti-HBs quantitativ,mIU/ml,Anti-HBs,1,<10
+"Hepatitis B, HBs-Antikörper",IU/l,Anti-HBs,1,
+Hepatitis B-surface Gesamt-AK (anti-HBs IgM & IgG),,Anti-HBs,1,negativ
+Hepatitis Bs-Ak,IU/l,Anti-HBs,1,
+Anti-HCV,,Anti-HCV,1,negativ
+"HCV-Antikörper (ELISA, Roche Elecsys)",,Anti-HCV,1,
+Hepatitis C Gesamt-AK (anti-HCV IgM & IgG),,Anti-HCV,1,negativ
+Hepatitis C-Ak,,Anti-HCV,1,negativ
+Hepatitis-C-Diagnostik (HCV-Suchtest),,Anti-HCV,1,negativ
+AK gegen Infliximab,,Anti-Infliximab-AK,1,negativ
+Anti-Infliximab-AK,ng/ml,Anti-Infliximab-AK,1,
+Infliximab Antikörper,ng/mL,Anti-Infliximab-AK,1,<10
+Infliximab-AK,ng/ml,Anti-Infliximab-AK,1,<10
+Infliximab-Ak (ADA),ng/ml,Anti-Infliximab-AK,1,<10
+Ak g. Myeloperoxidase,U/ml,Anti-MPO,1,
+anti-Myeloperoxidase (-MPO),U/ml,Anti-MPO,1,
+Anti-Ustekinumab-AK,ng/ml,Anti-Ustekinumab-AK,1,
+Ustekinumab-Antikörper,ng/ml,Anti-Ustekinumab-AK,1,
+AK gegen Vedolizumab im Serum,ng/ml,Anti-Vedolizumab-AK,1,<10
+Anti-Vedolizumab-AK,ng/ml,Anti-Vedolizumab-AK,1,
+Vedolizumab-Ak,ng/mL,Anti-Vedolizumab-AK,1,<10
+Vedolizumab-Antikörper,ng/ml,Anti-Vedolizumab-AK,1,<10
+Anzahl Normoblasten,10^3/µl,Anzahl Normoblasten,1,
+Normoblasten,Tsd./µl,Anzahl Normoblasten,1,<1.0
+Normoblasten#,/nl,Anzahl Normoblasten,1,0-0.03
+aPTT,Sek.,aPTT,1,25.1-37.7
+aPTT,Sekunden,aPTT,1,23.9-33.2
+aPTT,s,aPTT,1,25-37
+aPTT,sec,aPTT,1,24.4-32.4
+APTT,sec,aPTT,1,25-37
+aPTT,sek.,aPTT,1,22-29
+PTT,Sekunden,aPTT,1,25-37
+PTT,s,aPTT,1,22-32
+PTT,sec,aPTT,1,
+PTT (part. Thromboplastinzeit),sec,aPTT,1,
+PTT (Partielle Thromboplastinzeit),s,aPTT,1,25.1-37.7
+AK gegen Saccharom. Cerev. IgA,,ASCA-IgA-Titer,1,negativ
+Saccharomyces cerevisiae IgA-Titer,Titer,ASCA-IgA-Titer,1,
+AK gegen Saccharom. Cerev. IgG,,ASCA-IgG-Titer,1,negativ
+Saccharomyces cerevisiae IgG-Titer,Titer,ASCA-IgG-Titer,1,
+Baso.Granulozyten#,/nl,Basophile absolut,1,0-0.1
+Basophile,/nl,Basophile absolut,1,0.0-0.2
+Basophile,/µl,Basophile absolut,0.001,
+Basophile,10^9/l,Basophile absolut,1,0.02-0.1
+Basophile,Tsd./µl,Basophile absolut,1,0.00-0.20
+Basophile,Tsd/µl,Basophile absolut,1,<=0.1
+Basophile (abs.),Tsd./µl,Basophile absolut,1,0.01-0.07
+Basophile absolut,/nl,Basophile absolut,1,0-0.2
+Basophile absolut,Giga/l,Basophile absolut,1,0.0-0.1
+basophile Granulozyten,Tsd./µl,Basophile absolut,1,
+Basophile Granulozyten (absolut),/nl,Basophile absolut,1,
+Basophile Granulozyten absolut,exp 9/l,Basophile absolut,1,0-0.1
+Baso. Granulozyten%,%,Basophile Anteil,1,0-1.1
+Basophile,%,Basophile Anteil,1,0-1
+Basophile,%,Basophile Anteil,1,0-2
+Basophile,%,Basophile Anteil,1,0.0-1.8
+Basophile,%,Basophile Anteil,1,<1
+Basophile,%,Basophile Anteil,1,<=1.5
+Basophile %,%,Basophile Anteil,1,0-1.8
+Basophile Granulozyten,%,Basophile Anteil,1,0.1-1.0
+Basophile Granulozyten,%,Basophile Anteil,1,0.1-1.2
+"Basophile Granulozyten, %",%,Basophile Anteil,1,0-1
+Basophile relativ,%,Basophile Anteil,1,0.2-1.2
+Bilirubin (gesamt),mg/dl,Bilirubin,1,0.1-1.2
+Bilirubin (gesamt),mg/dl,Bilirubin,1,0.3-1.2
+Bilirubin gesamt,mg/dl,Bilirubin,1,<1.1
+Bilirubin gesamt,mg/dl,Bilirubin,1,<1.2
+Bilirubin gesamt,mg/dl,Bilirubin,1,<=1.2
+Bilirubin total,µmol/L,Bilirubin,0.05847,<21
+"Bilirubin, gesamt",µmol/l,Bilirubin,0.05847,2-21
+"Bilirubin, gesamt",µmol/l,Bilirubin,0.05847,<21
+Gesamt-Bilirubin,mg/dl,Bilirubin,1,0.2-1.2
+Calcium,mmol/l,Calcium,1,2.08-2.65
+Calcium,mmol/l,Calcium,1,2.1-2.6
+Calcium,mmol/l,Calcium,1,2.10-2.65
+Calcium,mmol/l,Calcium,1,2.15-2.5
+Calcium,mmol/l,Calcium,1,2.15-2.50
+Calcium im Serum,mmol/l,Calcium,1,2.13-2.56
+"Calcium, gesamt",mmol/l,Calcium,1,1.9-2.6
+Calprotectin,mg/kg,Calprotectin,1,<50
+Calprotectin,mg/kg Stuhl,Calprotectin,1,<=50
+Calprotectin,µg/g,Calprotectin,1,<50
+Calprotectin,µg/g,Calprotectin,1,<=50
+Calprotectin,µg/g Stuhl,Calprotectin,1,<50
+Calprotectin i.Stuhl,mg/kg,Calprotectin,1,
+Calprotectin im Stuhl,mg/kg,Calprotectin,1,
+Calprotectin im Stuhl,mg/kg Stuhl,Calprotectin,1,<50
+Calprotectin im Stuhl,µg/g,Calprotectin,1,<50
+Calprotectin im Stuhl,µg/g Stuhl,Calprotectin,1,<50
+fäkales Calprotectin,µg/g,Calprotectin,1,<80
+Certolizumab,µg/ml,Certolizumab-Spiegel,1,
+Certolizumab-Spiegel,µg/ml,Certolizumab-Spiegel,1,
+Cholesterin,mg/dl,Cholesterin gesamt,1,<200
+Cholesterin,mg/dl,Cholesterin gesamt,1,<=200
+Cholesterin,mmol/L,Cholesterin gesamt,38.67,<5.20
+Cholesterin gesamt,mg/dl,Cholesterin gesamt,1,<190
+"Cholesterin, Gesamt-",mg/dl,Cholesterin gesamt,1,<200
+"Cholesterin, Gesamt-",mg/dl,Cholesterin gesamt,1,<200
+Gesamt-Cholesterin,mmol/l,Cholesterin gesamt,38.67,<5.0
+CHE (Cholinesterase),U/l,Cholinesterase,0.001,
+ChE (Cholinesterase),kU/l,Cholinesterase,1,4.26-11.25
+ChE (Cholinesterase),kU/l,Cholinesterase,1,5.32-12.92
+Cholinesterase,U/l,Cholinesterase,0.001,3500-8500
+Cholinesterase,U/l,Cholinesterase,0.001,4260-11250
+Cholinesterase,U/l,Cholinesterase,0.001,5320-12920
+Cholinesterase,U/ml,Cholinesterase,1,4.9-11.9
+Cholinesterase,kU/l,Cholinesterase,1,2.88-12.67
+Cholinesterase,kU/l,Cholinesterase,1,4.3-11.3
+Cholinesterase,kU/l,Cholinesterase,1,4.39-10.93
+Cholinesterase,kU/l,Cholinesterase,1,5.3-12.9
+Cholinesterase,µkat/l,Cholinesterase,0.06,71-187
+Cholinesterase,µkat/l,Cholinesterase,0.06,89-215
+Cholinesterase (CHE),U/l,Cholinesterase,0.001,4260-11250
+Cholinesterase (CHE),U/l,Cholinesterase,0.001,5320-12920
+Cholinesterase (CHE),kU/l,Cholinesterase,1,4.0-13.0
+PCHE,U/l,Cholinesterase,0.001,5320-12920
+Anti-CMV-IgG,IU/ml,CMV-IgG,1,
+CMV IgG,,CMV-IgG,1,negativ
+Cytomegalie-Virus IgG-Ak,U/ml,CMV-IgG,1,
+"Zytomegalie-Virus-AK IgG, CMV-IgG",U/ml,CMV-IgG,1,
+CMV IgM,,CMV-IgM,1,negativ
+Cytomegalie-Virus IgM-Ak,Index,CMV-IgM,1,
+C-reaktives Protein,mg/l,CRP,1,<5.0
+C-reaktives Protein,mg/l,CRP,1,<=5
+C-reaktives Protein (CRP),mg/l,CRP,1,0-5
+C-reaktives Protein (CRP),mg/l,CRP,1,<5
+CRP,mg/dl,CRP,10,<0.5
+CRP,mg/l,CRP,1,<5
+CRP (C-reaktives Protein quant.),mg/l,CRP,1,
+CRP (C-reaktives Protein),mg/l,CRP,1,<5
+CRP (C-reaktives Protein),mg/l,CRP,1,<=5
+CRP quantitativ,mg/l,CRP,1,<=5
+Anti-EBV-VCA-IgG,,EBV-Capsid (VCA) IgG-Ak (CLIA),1,
+EBV VCA IgG,U/ml,EBV-Capsid (VCA) IgG-Ak (CLIA),1,
+EBV-Capsid (VCA) IgG-Ak (CLIA),E/ml,EBV-Capsid (VCA) IgG-Ak (CLIA),1,
+Epstein-Barr-Virus VCA IgG-AK,,EBV-Capsid (VCA) IgG-Ak (CLIA),1,
+EBV-Capsid (VCA) IgM-Ak (CLIA),E/ml,EBV-Capsid (VCA) IgM-Ak (CLIA),1,
+EBV-IgM,U/ml,EBV-Capsid (VCA) IgM-Ak (CLIA),1,
+EBV EBNA1 IgG,U/ml,EBV-Nukleus (EBNA-1) IgG-Ak (CLIA),1,
+EBV-Nukleus (EBNA-1) IgG-Ak (CLIA),E/ml,EBV-Nukleus (EBNA-1) IgG-Ak (CLIA),1,
+Epstein-Barr-Virus EBNA-IgG-AK,,EBV-Nukleus (EBNA-1) IgG-Ak (CLIA),1,negativ
+eGFR,"mL/min/1,73 m²",eGFR,1,>90
+eGFR,ml/min,eGFR,1,>=90
+eGFR,"ml/min pro 1,73m2",eGFR,1,>=60
+eGFR,ml/min/1.73,eGFR,1,
+eGFR (CKD-EPI-Formel),ml/min/1.73m²,eGFR,1,
+GFR,ml/min,eGFR,1,>90
+GFR (CKD-EPI),ml/min/1.73qm,eGFR,1,
+GFR (CKD-EPI-Formel),ml/min,eGFR,1,
+Eisen,µg/dl,Eisen,1,37-145
+Eisen,µg/dl,Eisen,1,45-170
+Eisen,µg/dl,Eisen,1,50-170
+Eisen,µg/dl,Eisen,1,53-167
+Eisen,µg/dl,Eisen,1,60-140
+Eisen,µg/dl,Eisen,1,60-175
+Eisen,µg/dl,Eisen,1,65-175
+Eisen,µg/dl,Eisen,1,80-150
+Eisen,µmol/L,Eisen,5.5845,11.0-28.0
+Eisen,µmol/L,Eisen,5.5845,6.6-26.0
+Eisen,µmol/l,Eisen,5.5845,11-28
+Eisen,µmol/l,Eisen,5.5845,12-27
+Eisen,µmol/l,Eisen,5.5845,14-32
+Eisen,µmol/l,Eisen,5.5845,5.8-34.5
+Eisen,µmol/l,Eisen,5.5845,6-35
+Eisen,µmol/l,Eisen,5.5845,6.6-26
+Eisen,µmol/l,Eisen,5.5845,8.8-27
+Eisen,µmol/l,Eisen,5.5845,9.5-29.9
+Eisen (Fe),µg/dl,Eisen,1,33-193
+Eisen im Serum,µg/dl,Eisen,1,40-160
+Albumin,%,Elektrophorese-Albumin,1,53.5-67.4
+Albumin,%,Elektrophorese-Albumin,1,55.3-68
+Albumin,%,Elektrophorese-Albumin,1,55.8-66.1
+Albumin,%,Elektrophorese-Albumin,1,60-71
+Albumin (Elektrophorese),%,Elektrophorese-Albumin,1,55.8-66.1
+Albumin (rel.),%,Elektrophorese-Albumin,1,52.4-65.2
+Albumin (rel.),%,Elektrophorese-Albumin,1,56.4-66.8
+Albumin (Serum-Elektrophorese),%,Elektrophorese-Albumin,1,52.4-65.2
+Albumin (Serum-Elektrophorese),%,Elektrophorese-Albumin,1,56.4-66.8
+Albumin relativ,%,Elektrophorese-Albumin,1,59.8-72.4
+Albumin-Fraktion,%,Elektrophorese-Albumin,1,55-69
+Albumin-Fraktion,%,Elektrophorese-Albumin,1,55.8-66.1
+Albumin absolut (berechnet),g/l,Elektrophorese-Albumin absolut,1,
+Alpha-1,%,Elektrophorese-alpha-1-Globulin,1,4.6-8.4
+alpha-1-Globulin,%,Elektrophorese-alpha-1-Globulin,1,2.9-4.9
+Alpha-1-Globulin relativ,%,Elektrophorese-alpha-1-Globulin,1,1.0-3.2
+Alpha1-Globulin,%,Elektrophorese-alpha-1-Globulin,1,1.6-5.8
+alpha1-Globuline (rel.),%,Elektrophorese-alpha-1-Globulin,1,3.2-4.8
+alpha1-Globuline (rel.),%,Elektrophorese-alpha-1-Globulin,1,3.3-5.8
+α1-Globulin-Fraktion,%,Elektrophorese-alpha-1-Globulin,1,2.9-4.9
+α1-Globuline,%,Elektrophorese-alpha-1-Globulin,1,1.4-2.9
+alpha-1-Globulin absolut (berechnet),g/l,Elektrophorese-alpha-1-Globulin absolut,1,
+Alpha-2,%,Elektrophorese-alpha-2-Globulin,1,6.5-13.4
+alpha-2-Globulin,%,Elektrophorese-alpha-2-Globulin,1,7.1-11.8
+Alpha-2-Globulin relativ,%,Elektrophorese-alpha-2-Globulin,1,7.4-12.6
+Alpha2-Globulin,%,Elektrophorese-alpha-2-Globulin,1,5.9-11.1
+alpha2-Globuline (rel.),%,Elektrophorese-alpha-2-Globulin,1,7.2-11.0
+alpha2-Globuline (rel.),%,Elektrophorese-alpha-2-Globulin,1,7.7-12.7
+α2-Globulin-Fraktion,%,Elektrophorese-alpha-2-Globulin,1,7.1-11.8
+α2-Globuline,%,Elektrophorese-alpha-2-Globulin,1,7-11
+alpha-2-Globulin absolut (berechnet),g/l,Elektrophorese-alpha-2-Globulin absolut,1,
+beta-1-Globulin,%,Elektrophorese-beta-1-Globulin,1,4.7-7.2
+beta1-Globuline (rel.),%,Elektrophorese-beta-1-Globulin,1,5.2-7.5
+beta1-Globuline (rel.),%,Elektrophorese-beta-1-Globulin,1,5.3-8.4
+beta-1-Globulin absolut (berechnet),g/l,Elektrophorese-beta-1-Globulin absolut,1,
+beta-2-Globulin,%,Elektrophorese-beta-2-Globulin,1,3.2-6.5
+beta2-Globuline (rel.),%,Elektrophorese-beta-2-Globulin,1,3.3-6.5
+beta2-Globuline (rel.),%,Elektrophorese-beta-2-Globulin,1,3.4-6.6
+beta-2-Globulin absolut (berechnet),g/l,Elektrophorese-beta-2-Globulin absolut,1,
+Gamma,%,Elektrophorese-gamma-Globulin,1,8.5-18.6
+gamma-Globulin,%,Elektrophorese-gamma-Globulin,1,11.1-18.8
+Gamma-Globulin,%,Elektrophorese-gamma-Globulin,1,11.4-18.2
+Gamma-Globulin relativ,%,Elektrophorese-gamma-Globulin,1,8.0-15.8
+gamma-Globuline (rel.),%,Elektrophorese-gamma-Globulin,1,10.2-18.7
+gamma-Globuline (rel.),%,Elektrophorese-gamma-Globulin,1,10.3-20.5
+γ-Fraktion,%,Elektrophorese-gamma-Globulin,1,11-19
+γ-Globulin,%,Elektrophorese-gamma-Globulin,1,10.2-18.7
+γ-Globulin,%,Elektrophorese-gamma-Globulin,1,10.3-20.5
+γ-Globulin-Fraktion,%,Elektrophorese-gamma-Globulin,1,11.1-18.8
+γ-Globuline,%,Elektrophorese-gamma-Globulin,1,9-16
+gamma-Globulin absolut (berechnet),g/l,Elektrophorese-gamma-Globulin absolut,1,
+Eos. Granulozyten#,/nl,Eosinophile absolut,1,0-0.4
+Eosinophile,/nl,Eosinophile absolut,1,<0.5
+Eosinophile,/µl,Eosinophile absolut,0.001,
+Eosinophile,G/l,Eosinophile absolut,1,<0.4
+Eosinophile,Tsd./µl,Eosinophile absolut,1,0.02-0.50
+Eosinophile,Tsd/µl,Eosinophile absolut,1,<=0.5
+Eosinophile (abs.),Tsd./µl,Eosinophile absolut,1,0.01-0.4
+Eosinophile (abs.),Tsd./µl,Eosinophile absolut,1,0.03-0.59
+Eosinophile absolut,/nl,Eosinophile absolut,1,0.02-0.5
+Eosinophile absolut,Giga/l,Eosinophile absolut,1,0.0-0.3
+eosinophile Granulozyten,Tsd./µl,Eosinophile absolut,1,
+Eosinophile Granulozyten (absolut),/nl,Eosinophile absolut,1,
+Eosinophile Granulozyten absolut,exp 9/l,Eosinophile absolut,1,0-0.5
+Eos. Granulozyten%,%,Eosinophile Anteil,1,0-6.3
+Eosinophile,%,Eosinophile Anteil,1,0.5-5.5
+Eosinophile,%,Eosinophile Anteil,1,1-8
+Eosinophile,%,Eosinophile Anteil,1,2-4
+Eosinophile,%,Eosinophile Anteil,1,<7
+Eosinophile,%,Eosinophile Anteil,1,<=7
+Eosinophile Granulozyten,%,Eosinophile Anteil,1,0.2-5.3
+Eosinophile Granulozyten,%,Eosinophile Anteil,1,0.6-7.6
+"Eosinophile Granulozyten, %",%,Eosinophile Anteil,1,0-4
+Eosinophile relativ,%,Eosinophile Anteil,1,0.0-4.4
+Erythrocyten,/pl,Erythrozyten,1,4.0-5.2
+Erythrocyten,/pl,Erythrozyten,1,4.3-6.1
+Erythrozyten,/pl,Erythrozyten,1,3.8-5.2
+Erythrozyten,/pl,Erythrozyten,1,3.9-5.1
+Erythrozyten,/pl,Erythrozyten,1,3.9-5.2
+Erythrozyten,/pl,Erythrozyten,1,4.0-5.0
+Erythrozyten,/pl,Erythrozyten,1,4.3-5.8
+Erythrozyten,/pl,Erythrozyten,1,4.4-5.7
+Erythrozyten,/pl,Erythrozyten,1,4.4-5.9
+Erythrozyten,/pl,Erythrozyten,1,4.5-5.6
+Erythrozyten,10^12/l,Erythrozyten,1,4.0-5.2
+Erythrozyten,10^12/l,Erythrozyten,1,4.4-5.7
+Erythrozyten,10^6/µl,Erythrozyten,1,
+Erythrozyten,Mio./µl,Erythrozyten,1,3.90-5.20
+Erythrozyten,Mio./µl,Erythrozyten,1,4.30-5.75
+Erythrozyten,Mio/µl,Erythrozyten,1,3.9-5.2
+Erythrozyten,Mio/µl,Erythrozyten,1,4.2-5.8
+Erythrozyten,T/l,Erythrozyten,1,3.9-5.2
+Erythrozyten,T/l,Erythrozyten,1,4.6-6.1
+Erythrozyten,Tera/l,Erythrozyten,1,4.5-5.9
+Erythrozyten,exp 12/l,Erythrozyten,1,4.1-5.1
+Erythrozyten,exp 12/l,Erythrozyten,1,4.5-5.9
+Erythrozyten (RBC),10^6/µl,Erythrozyten,1,3.92-5.08
+Erythrozyten (RBC),10^6/µl,Erythrozyten,1,4.44-5.61
+Ery.verteilungsbreite (VK),%,Erythrozytenverteilungsbreite,1,11.6-14.7
+Erythrozyten - Verteilungsbreite,%,Erythrozytenverteilungsbreite,1,<15
+Erythrozytenverteilung,%,Erythrozytenverteilungsbreite,1,
+Erythrozytenverteilungsbreite (RDW),%,Erythrozytenverteilungsbreite,1,12-13.6
+Erythrozytenverteilungsbreite (RDW),%,Erythrozytenverteilungsbreite,1,12-14.3
+RDW,%,Erythrozytenverteilungsbreite,1,11.5-15.0
+RDW,%,Erythrozytenverteilungsbreite,1,<=15
+RDW / EVB,%,Erythrozytenverteilungsbreite,1,12.9-18.7
+RDW-CV,%,Erythrozytenverteilungsbreite,1,11.5-15
+RDW-CV,%,Erythrozytenverteilungsbreite,1,11.6-14.1
+RDW-CV,%,Erythrozytenverteilungsbreite,1,11.6-14.7
+RDW-CV,%,Erythrozytenverteilungsbreite,1,11.8-14.3
+RDW-CV,%,Erythrozytenverteilungsbreite,1,12.0-14.7
+Verteilungsbreite der Ery. (RDW),%,Erythrozytenverteilungsbreite,1,
+Verteilungsbreite Erythrozyten,%,Erythrozytenverteilungsbreite,1,<15
+Ferritin,ng/ml,Ferritin,1,10-291
+Ferritin,ng/ml,Ferritin,1,13-150
+Ferritin,ng/ml,Ferritin,1,20-275
+Ferritin,ng/ml,Ferritin,1,22-322
+Ferritin,ng/ml,Ferritin,1,30-400
+Ferritin,µg/l,Ferritin,1,13-148
+Ferritin,µg/l,Ferritin,1,13-150
+Ferritin,µg/l,Ferritin,1,15-150
+Ferritin,µg/l,Ferritin,1,20-120
+Ferritin,µg/l,Ferritin,1,22-112
+Ferritin,µg/l,Ferritin,1,22-322
+Ferritin,µg/l,Ferritin,1,27-365
+Ferritin,µg/l,Ferritin,1,30-300
+Ferritin,µg/l,Ferritin,1,30-400
+Ferritin,µg/l,Ferritin,1,31-409
+Ferritin,µg/l,Ferritin,1,34-310
+Ferritin,µg/l,Ferritin,1,6-175
+Ferritin,µg/l,Ferritin,1,9-145
+Ferritin im Serum,ng/ml,Ferritin,1,15-150
+Ferritin im Serum,ng/ml,Ferritin,1,30-400
+Freies T3,pg/ml,FT3,1,2.0-4.4
+Freies Trijodthyronin (fT3),pg/ml,FT3,1,1.6-3.9
+freies Trijodthyronin (FT3),pmol/l,FT3,0.651,3.13-6.76
+fT3,ng/l,FT3,1,2.0-4.4
+FT3,pg/ml,FT3,1,2-4.2
+fT3,pmol/L,FT3,0.651,3.10-6.80
+fT3,pmol/l,FT3,0.651,3.5-6.5
+FT3 (freies T3),ng/l,FT3,1,
+"T3, frei (fT3)",pmol/l,FT3,0.651,3.13-6.76
+freies T4,ng/dl,FT4,1,0.93-1.7
+Freies Thyroxin (fT4),ng/dl,FT4,1,0.7-1.5
+freies Thyroxin (FT4),pmol/l,FT4,0.077688,12.8-20.4
+FT4,ng/dl,FT4,1,0.8-1.7
+fT4,ng/dl,FT4,1,0.93-1.7
+fT4,pmol/l,FT4,0.077688,11.5-22.7
+FT4,pmol/l,FT4,0.077688,11.9-21.6
+FT4 (freies T4),ng/dl,FT4,1,
+"T4, frei (fT4)",pmol/l,FT4,0.077688,11.9-21.6
+g-GT (gamma-Glutamyltransferase),U/l,Gamma-GT,1,5-36
+g-GT (gamma-Glutamyltransferase),U/l,Gamma-GT,1,8-61
+gamma-Glutamyl-Transferase (GGT),U/l,Gamma-GT,1,<40
+gamma-Glutamyl-Transferase (GGT),U/l,Gamma-GT,1,<60
+Gamma-Glutamyltransferase,µkat/l,Gamma-GT,60,0.1-0.7
+Gamma-Glutamyltransferase,µkat/l,Gamma-GT,60,0.17-1.19
+gamma-GT,U/l,Gamma-GT,1,<39
+Gamma-GT,U/l,Gamma-GT,1,<40
+gamma-GT,U/l,Gamma-GT,1,<60
+gamma-GT,U/l,Gamma-GT,1,<66
+Gamma-GT,U/l,Gamma-GT,1,<=40
+Gamma-GT,U/l,Gamma-GT,1,<=60
+GGT,U/l,Gamma-GT,1,<35
+GGT,U/l,Gamma-GT,1,<40
+GGT,U/l,Gamma-GT,1,<55
+GGT,U/l,Gamma-GT,1,<60
+GGT (Gamma-Glutamyl-Transferase),U/l,Gamma-GT,1,<38
+GGT (Gamma-Glutamyl-Transferase),U/l,Gamma-GT,1,<55
+"γ-GT, GGT",U/l,Gamma-GT,1,<=38
+"γ-GT, GGT",U/l,Gamma-GT,1,<=55
+Eiweiß,g/dl,Gesamteiweiß,10,6.6-8.3
+Eiweiß,g/l,Gesamteiweiß,1,60-80
+Eiweiß gesamt (Plasma),g/dl,Gesamteiweiß,10,
+Eiweiß gesamt im Serum,g/dl,Gesamteiweiß,10,6.2-8.5
+"Eiweiß, Gesamt-",g/l,Gesamteiweiß,1,
+Gesamt-Eiweiß,g/dl,Gesamteiweiß,10,6.4-8.3
+Gesamteiweiß,g/l,Gesamteiweiß,1,64-83
+Gesamtprotein,g/l,Gesamteiweiß,1,64-83
+Protein,g/L,Gesamteiweiß,1,64-83
+Protein,g/l,Gesamteiweiß,1,65-80
+Protein gesamt,g/l,Gesamteiweiß,1,66-83
+"Totalprotein (TP), Gesamtprotein",g/dl,Gesamteiweiß,10,6.6-8.7
+Blutzucker,mg/dl,Glukose,1,55-110
+Glucose,mg/dl,Glukose,1,60-110
+Glucose,mg/dl,Glukose,1,70-100
+Glucose,mg/dl,Glukose,1,70-99
+Glucose,mg/dl,Glukose,1,74-99
+Glucose,mmol/L,Glukose,18.016,4.11-5.89
+Glucose im Plasma,mg/dl,Glukose,1,60-125
+Glucose venös (Plasma),mg/dl,Glukose,1,
+Glukose,mg/dl,Glukose,1,50-100
+Glukose,mg/dl,Glukose,1,74-106
+Glukose (NaF-Pl.),mg/dl,Glukose,1,74-99
+Glukose (Serum),mg/dl,Glukose,1,74-99
+Golimumab (Spiegelbestimmung),µg/ml,Golimumab-Spiegel,1,
+Golimumab -Talspiegel,µg/ml,Golimumab-Spiegel,1,
+Golimumab-Spiegel,µg/ml,Golimumab-Spiegel,1,
+ASAT,U/L,GOT (AST),1,<35
+ASAT,U/L,GOT (AST),1,<50
+ASAT (Aspartat-Aminotransferase),U/l,GOT (AST),1,<35
+ASAT (Aspartat-Aminotransferase),U/l,GOT (AST),1,<50
+ASAT (GOT),µkat/l,GOT (AST),60,0.17-0.6
+ASAT (GOT),µkat/l,GOT (AST),60,0.17-0.85
+Aspartat Aminotransferase (AST),U/l,GOT (AST),1,<35
+Aspartat Aminotransferase (AST),U/l,GOT (AST),1,<50
+Aspartat-Aminotransferase (ASAT),U/l,GOT (AST),1,10-35
+Aspartat-Aminotransferase (ASAT),U/l,GOT (AST),1,10-50
+Aspartat-Aminotransferase (AST/GOT),U/l,GOT (AST),1,<35
+Aspartat-Aminotransferase (AST/GOT),U/l,GOT (AST),1,<50
+"AST (Aspartat-Aminotransferase, GOT)",U/l,GOT (AST),1,<32
+"AST (Aspartat-Aminotransferase, GOT)",U/l,GOT (AST),1,<40
+AST (GOT),U/l,GOT (AST),1,<=31
+AST (GOT),U/l,GOT (AST),1,<=35
+GOT,U/l,GOT (AST),1,<=35
+GOT,U/l,GOT (AST),1,<=50
+GOT (ASAT),U/l,GOT (AST),1,<35
+GOT (ASAT),U/l,GOT (AST),1,<50
+GOT (AST),U/l,GOT (AST),1,10-35
+GOT (AST),U/l,GOT (AST),1,10-50
+GOT (AST),U/l,GOT (AST),1,5-31
+GOT (AST),U/l,GOT (AST),1,5-35
+GOT ASAT,U/l,GOT (AST),1,<=35
+GOT ASAT,U/l,GOT (AST),1,<=50
+Alanin Aminotransferase ALT/GPT,U/l,GPT (ALT),1,<35
+Alanin Aminotransferase ALT/GPT,U/l,GPT (ALT),1,<50
+Alanin-Aminotransferase (ALAT),U/l,GPT (ALT),1,10-35
+Alanin-Aminotransferase (ALAT),U/l,GPT (ALT),1,10-50
+Alanin-Aminotransferase (ALT),U/l,GPT (ALT),1,
+ALAT,U/L,GPT (ALT),1,<35
+ALAT,U/L,GPT (ALT),1,<50
+ALAT (Alanin-Aminotransferase),U/l,GPT (ALT),1,<=31
+ALAT (Alanin-Aminotransferase),U/l,GPT (ALT),1,<=41
+ALAT (GPT),µkat/l,GPT (ALT),60,0.17-0.58
+ALAT (GPT),µkat/l,GPT (ALT),60,0.17-0.85
+ALT (Alanin-Aminotransferase GPT),U/l,GPT (ALT),1,<33
+ALT (Alanin-Aminotransferase GPT),U/l,GPT (ALT),1,<41
+ALT (GPT),U/l,GPT (ALT),1,<=34
+ALT (GPT),U/l,GPT (ALT),1,<=45
+GPT,U/l,GPT (ALT),1,<35
+GPT,U/l,GPT (ALT),1,<50
+GPT (ALAT),U/l,GPT (ALT),1,<35
+GPT (ALAT),U/l,GPT (ALT),1,<50
+GPT (ALT),U/l,GPT (ALT),1,10-35
+GPT (ALT),U/l,GPT (ALT),1,10-50
+GPT (ALT),U/l,GPT (ALT),1,<35
+GPT (ALT),U/l,GPT (ALT),1,<50
+GPT ALAT,U/l,GPT (ALT),1,<=35
+GPT ALAT,U/l,GPT (ALT),1,<=50
+Guselkumab,µg/ml,Guselkumab-Spiegel,1,
+Guselkumab-Spiegel,µg/ml,Guselkumab-Spiegel,1,
+Harnstoff,mg/dl,Harnstoff,0.1665,12.8-42.4
+Harnstoff,mg/dl,Harnstoff,0.1665,16.6-48.5
+Harnstoff,mg/dl,Harnstoff,0.1665,17-48
+Harnstoff,mg/dl,Harnstoff,0.1665,<45
+Harnstoff,mg/dl,Harnstoff,0.1665,<50
+Harnstoff,mmol/l,Harnstoff,1,2.6-6.7
+Harnstoff,mmol/l,Harnstoff,1,2.8-7.2
+Harnstoff,mmol/l,Harnstoff,1,3.2-7.3
+Harnstoff,mmol/l,Harnstoff,1,<8.3
+Harnstoff im Serum,mg/dl,Harnstoff,0.1665,10-50
+Harnsäure,mg/dl,Harnsäure,1,2.3-6.1
+Harnsäure,mg/dl,Harnsäure,1,2.4-5.7
+Harnsäure,mg/dl,Harnsäure,1,2.5-6.2
+Harnsäure,mg/dl,Harnsäure,1,2.6-6.0
+Harnsäure,mg/dl,Harnsäure,1,3.4-7
+Harnsäure,mg/dl,Harnsäure,1,3.5-7.2
+Harnsäure,mg/dl,Harnsäure,1,3.6-6.5
+Harnsäure,mg/dl,Harnsäure,1,3.6-8.2
+Harnsäure,mg/dl,Harnsäure,1,3.7-7.7
+Harnsäure,mg/dl,Harnsäure,1,<5.7
+Harnsäure,mg/dl,Harnsäure,1,<7
+Harnsäure,mg/dl,Harnsäure,1,<7.0
+Harnsäure,µmol/L,Harnsäure,0.01681,143-339
+Harnsäure,µmol/L,Harnsäure,0.01681,202-416
+Harnsäure,µmol/l,Harnsäure,0.01681,137-363
+Harnsäure,µmol/l,Harnsäure,0.01681,140-340
+Harnsäure,µmol/l,Harnsäure,0.01681,200-420
+Harnsäure,µmol/l,Harnsäure,0.01681,214-416
+Harnsäure (SI-Einheit),µmol/l,Harnsäure,0.01681,154.7-357
+Harnsäure (SI-Einheit),µmol/l,Harnsäure,0.01681,208.3-428.4
+Harnsäure im Serum,mg/dl,Harnsäure,1,<=5.7
+Harnsäure im Serum,mg/dl,Harnsäure,1,<=7.0
+Anti-HAV IgG,,HAV-IgG,1,negativ
+Hepatitis A-IgG-Ak,,HAV-IgG,1,negativ
+Anti HAV (IgM),,HAV-IgM,1,negativ
+Hepatitis A IgM-AK,,HAV-IgM,1,negativ
+Hepatitis A Virus (HAV)-Serologie IgM,,HAV-IgM,1,negativ
+HBA1c,%,HbA1c,1,4.1-5.6
+HbA1c,%,HbA1c,1,4.3-6.1
+HbA1c,%,HbA1c,1,4.4-6.5
+HbA1c,%,HbA1c,1,4.8-5.9
+HbA1c,%,HbA1c,1,<5.7
+HbA1c (DCCT/NGSP),%,HbA1c,1,4.8-5.6
+HbA1c (EDTA),%,HbA1c,1,<6
+HbA1c (Hämoglobin A1c),%,HbA1c,1,4.7-5.6
+HbA1c (NGSP),%,HbA1c,1,4.0-6.0
+Hämoglobin A1c HbA1c,%,HbA1c,1,<5.7
+"Hämoglobin A1c, NSGP/DCCT Vollblut",%,HbA1c,1,<5.7
+HbA1c,mmol/mol,HbA1c (IFCC),1,29-42
+HbA1c,mmol/mol,HbA1c (IFCC),1,<39
+HbA1c (EDTA),mmol/mol Hb,HbA1c (IFCC),1,<42
+HbA1c (Hämoglobin A1c),mmol/mol,HbA1c (IFCC),1,28-38
+HbA1c (IFCC),mmol/mol,HbA1c (IFCC),1,20-42
+HbA1c (IFCC),mmol/mol Hb,HbA1c (IFCC),1,29-38
+HbA1c 3. Gen.,mmol/mol,HbA1c (IFCC),1,29-42
+HbA1c 4. Gen.,mmol/mol,HbA1c (IFCC),1,<39
+HB-e Antigen,,HBe-Ag,1,negativ
+HBeAg,,HBe-Ag,1,negativ
+Hepatitis B-e-Antigen,,HBe-Ag,1,negativ
+HBs-Antigen,,HBs-Ag,1,negativ
+HBsAg,,HBs-Ag,1,negativ
+HBsAG qualitativ,,HBs-Ag,1,negativ
+"Hepatitis B, HBsAg",,HBs-Ag,1,negativ
+Hepatitis B-surface Antigen (HbsAg),,HBs-Ag,1,negativ
+Hepatitis Bs-Antigen,,HBs-Ag,1,negativ
+Hepatitis-B Oberflächen Antigen (HBsAg),Cutoff-Index,HBs-Ag,1,negativ
+HDL-C,mmol/L,HDL-Cholesterin,38.67,>1.04
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,35-55
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,45-65
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>35
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>40
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>45
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>50
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>=40
+HDL-Cholesterin,mg/dl,HDL-Cholesterin,1,>=45
+HDL-Cholesterin,mmol/l,HDL-Cholesterin,38.67,>1.0
+HDL-Cholesterin,mmol/l,HDL-Cholesterin,38.67,>1.03
+HDL-Cholesterin,mmol/l,HDL-Cholesterin,38.67,>1.2
+Homogenes HDL-Chol.,mg/dl,HDL-Cholesterin,1,
+Hepatitis E IgG-Ak,U/ml,HEV-IgG,1,
+Hepatitis E IgM,,HEV-IgM,1,negativ
+Hepatitis E IgM-Ak,Index,HEV-IgM,1,
+Hepatitis E Virus-IgM,,HEV-IgM,1,negativ
+C282Y-Mutation im HLA-H-Gen,,HFE C282Y,1,
+HFE C282Y,,HFE C282Y,1,
+H63D-Mutation im HLA-H-Gen,,HFE H63D,1,
+HFE H63D,,HFE H63D,1,
+Anti-HIV1/2,,HIV-Ag/AK,1,negativ
+HIV,,HIV-Ag/AK,1,negativ
+HIV 1/2-Antikörper + Antigen,,HIV-Ag/AK,1,negativ
+HIV-1/2,,HIV-Ag/AK,1,negativ
+HIV-AG/AK-Screening,,HIV-Ag/AK,1,negativ
+HIV-Ak/Ag,,HIV-Ag/AK,1,negativ
+"HIV1/2-AK ,P24-AG",,HIV-Ag/AK,1,negativ
+HLA-DQA1,,HLA-DQA1,1,
+HLA-DQA1*05,,HLA-DQA1*05,1,
+HLA-DQB1,,HLA-DQB1,1,
+HLA-DRB1,,HLA-DRB1,1,
+HLA-Typisierung (HLA-DRB1),,HLA-DRB1,1,
+HLA-DRB1*01:03,,HLA-DRB1*01:03,1,
+Aktives Vit. B12 (Holotranscobalamin),pmol/l,Holo-Transcobalamin,1,
+Holo-Transcobalamin,pmol/l,Holo-Transcobalamin,1,37.5-188.0
+Holotranscobalamin,pmol/l,Holo-Transcobalamin,1,19.1-119.3
+Holotranscobalamin,pmol/l,Holo-Transcobalamin,1,37-188
+Holotranscobalamin,pmol/l,Holo-Transcobalamin,1,37.5-188
+Holotranscobalamin (aktives Vitamin B12),pmol/L,Holo-Transcobalamin,1,37.5-188
+"Holotranscobalamin (Holo-TC, aktives Vitamin B12)",pmol/l,Holo-Transcobalamin,1,>37.5
+Hämatokrit,%,Hämatokrit,1,35-47
+Hämatokrit,%,Hämatokrit,1,35.5-45.5
+Hämatokrit,%,Hämatokrit,1,36-46
+Hämatokrit,%,Hämatokrit,1,36-48
+Hämatokrit,%,Hämatokrit,1,36.6-44
+Hämatokrit,%,Hämatokrit,1,39-50
+Hämatokrit,%,Hämatokrit,1,39.5-50.5
+Hämatokrit,%,Hämatokrit,1,40-49.4
+Hämatokrit,%,Hämatokrit,1,40-51
+Hämatokrit,%,Hämatokrit,1,40-53
+Hämatokrit,Vol%,Hämatokrit,1,36.6-44
+Hämatokrit,Vol%,Hämatokrit,1,40-49.4
+Hämatokrit,l/l,Hämatokrit,100,0.36-0.47
+Hämatokrit,l/l,Hämatokrit,100,0.36-0.48
+Hämatokrit,l/l,Hämatokrit,100,0.36-0.50
+Hämatokrit,l/l,Hämatokrit,100,0.37-0.46
+Hämatokrit,l/l,Hämatokrit,100,0.38-0.52
+Hämatokrit,l/l,Hämatokrit,100,0.4-0.5
+Hämatokrit,l/l,Hämatokrit,100,0.4-0.53
+Hämatokrit,l/l,Hämatokrit,100,0.41-0.5
+Hämotokrit,l/l,Hämatokrit,100,0.35-0.47
+Hämotokrit,l/l,Hämatokrit,100,0.40-0.52
+Hämoglobin,g/dl,Hämoglobin,1,11.5-15.5
+Hämoglobin,g/dl,Hämoglobin,1,11.8-15.2
+Hämoglobin,g/dl,Hämoglobin,1,11.9-14.6
+Hämoglobin,g/dl,Hämoglobin,1,12-15
+Hämoglobin,g/dl,Hämoglobin,1,12-16
+Hämoglobin,g/dl,Hämoglobin,1,12.0-15.0
+Hämoglobin,g/dl,Hämoglobin,1,12.0-15.2
+Hämoglobin,g/dl,Hämoglobin,1,12.0-15.6
+Hämoglobin,g/dl,Hämoglobin,1,12.3-17.4
+Hämoglobin,g/dl,Hämoglobin,1,13-17
+Hämoglobin,g/dl,Hämoglobin,1,13.0-17.0
+Hämoglobin,g/dl,Hämoglobin,1,13.0-17.5
+Hämoglobin,g/dl,Hämoglobin,1,13.4-17.0
+Hämoglobin,g/dl,Hämoglobin,1,13.5-16.9
+Hämoglobin,g/dl,Hämoglobin,1,13.5-17.0
+Hämoglobin,g/dl,Hämoglobin,1,13.5-17.2
+Hämoglobin,g/dl,Hämoglobin,1,13.5-17.5
+Hämoglobin,g/dl,Hämoglobin,1,13.7-17.2
+Hämoglobin,g/l,Hämoglobin,0.1,120-160
+Hämoglobin,g/l,Hämoglobin,0.1,135-175
+Hämoglobin,mmol/l,Hämoglobin,1.611,7.5-9.9
+Hämoglobin,mmol/l,Hämoglobin,1.611,8.4-10.9
+Blut im Stuhl,µg/g Stuhl,Hämoglobin im Stuhl (iFOBT),1,<15
+Blut im Stuhl immunologisch (iFOBT),µg/g,Hämoglobin im Stuhl (iFOBT),1,<15
+Hämoglobin i. Stuhl (iFOBT),ug/g Stuhl,Hämoglobin im Stuhl (iFOBT),1,
+Hämoglobin im Stuhl,µg/g,Hämoglobin im Stuhl (iFOBT),1,<2
+Hämoglobin im Stuhl iFOBT,µg/g,Hämoglobin im Stuhl (iFOBT),1,<10
+iFOBT (fäkales okkultes Blut im Stuhl),µg/g,Hämoglobin im Stuhl (iFOBT),1,<8
+IgA,g/l,IgA,1,0.65-4.21
+IgA,g/l,IgA,1,0.7-4
+IgA,mg/dl,IgA,0.01,70-400
+IgA (Immunglobulin A),g/l,IgA,1,0.7-4.0
+IgA-Serum,g/l,IgA,1,0.4-3.5
+Immunglobulin A,g/l,IgA,1,0.70-4.00
+Immunglobulin A (IgA),g/l,IgA,1,0.7-4.0
+Immunglobulin A (IgA),g/l,IgA,1,0.70-4.00
+Immunglobulin A (IgA),mg/dl,IgA,0.01,70-400
+IgG,g/l,IgG,1,5.4-18.2
+IgG,g/l,IgG,1,5.5-16.3
+IgG,g/l,IgG,1,7-16
+IgG,mg/dl,IgG,0.01,700-1600
+IgG (Immunglobulin G),g/l,IgG,1,7.00-16.0
+IgG-Serum,g/l,IgG,1,6.5-16
+Immunglobulin G,g/l,IgG,1,7-16
+Immunglobulin G (IgG),g/l,IgG,1,7.0-16.0
+Immunglobulin G (IgG),mg/dl,IgG,0.01,700-1600
+IgM,g/l,IgM,1,0.2-2.4
+IgM,g/l,IgM,1,0.3-2.9
+IgM,g/l,IgM,1,0.4-2.3
+IgM,mg/dl,IgM,0.01,40-230
+IgM (Immunglobulin M),g/l,IgM,1,0.4-2.3
+IgM-Serum,g/l,IgM,1,0.4-2.3
+IgM-Serum,g/l,IgM,1,0.5-3
+Immunglobulin M,g/l,IgM,1,0.4-2.30
+Immunglobulin M (IgM),g/l,IgM,1,0.40-2.30
+Immunglobulin M (IgM),mg/dl,IgM,0.01,40-230
+Immunglobuline M / IgM,g/L,IgM,1,0.40-2.30
+QuantiFERON-TB Gold Plus Test (TBC),IE/ml,IGRA (Quantiferon),1,
+QuantiFERON-TB Gold-Test,,IGRA (Quantiferon),1,negativ
+Quantiferontest,,IGRA (Quantiferon),1,negativ
+TBC-QuantiFeron-Test,,IGRA (Quantiferon),1,
+Differenz TBC1 - Neg.-Kontr.,U/ml,"IGRA TB1 [ESAT-6, CFP-10]",1,
+"IFN-gamma, TB-Tube1 [ESAT-6, CFP-10]",IU/ml,"IGRA TB1 [ESAT-6, CFP-10]",1,
+Differenz TBC2 - Neg.-Kontr.,U/ml,"IGRA TB2 [ESAT-6, CFP-10]",1,
+"IFN-gamma, TB-Tube2 [ESAT-6, CFP-10]",IU/ml,"IGRA TB2 [ESAT-6, CFP-10]",1,
+Infliximab,µg/ml,Infliximab-Spiegel,1,
+Infliximab -Talspiegel,mg/l,Infliximab-Spiegel,1,
+Infliximab Spiegel,µg/mL,Infliximab-Spiegel,1,
+Infliximab-Monitoring,µg/ml,Infliximab-Spiegel,1,
+Infliximab-Monitoring (Spiegelbestimmung),µg/ml,Infliximab-Spiegel,1,
+INR,,INR,1,0.8-1.2
+INR,,INR,1,<1.5
+INR,(Ratio),INR,1,0.9-1.25
+INR,Ratio,INR,1,0.9-1.5
+INR (internat. normal. ratio),,INR,1,
+Quick INR,,INR,1,1-1.2
+TPZ (INR),,INR,1,
+Kalium,mmol/L,Kalium,1,3.4-4.4
+Kalium,mmol/L,Kalium,1,3.5-4.5
+Kalium,mmol/l,Kalium,1,3.4-4.5
+Kalium,mmol/l,Kalium,1,3.4-4.9
+Kalium,mmol/l,Kalium,1,3.5-4.8
+Kalium,mmol/l,Kalium,1,3.5-5.1
+Kalium,mmol/l,Kalium,1,3.5-5.5
+Kalium,mmol/l,Kalium,1,3.7-5.1
+Kalium (Plasma),mmol/l,Kalium,1,
+Kalium im Li-Heparinplasma,mmol/l,Kalium,1,3.49-4.63
+Kalium im Serum,mmol/l,Kalium,1,3.5-5.6
+Kalium im Serum,mmol/l,Kalium,1,3.75-5.1
+Creatinin,µmol/L,Kreatinin,0.01131,45-84
+Creatinin,µmol/L,Kreatinin,0.01131,59-104
+Creatinin (enzymatisch),mg/dl,Kreatinin,1,0.51-0.95
+Creatinin (enzymatisch),mg/dl,Kreatinin,1,0.67-1.17
+Creatinin (Jaffé),mg/dl,Kreatinin,1,
+Kreatinin,mg/dl,Kreatinin,1,0.51-0.95
+Kreatinin,mg/dl,Kreatinin,1,0.67-1.17
+Kreatinin,mg/dl,Kreatinin,1,<1.1
+Kreatinin,mg/dl,Kreatinin,1,<1.2
+Kreatinin,mg/dl,Kreatinin,1,<1.3
+Kreatinin,µmol/l,Kreatinin,0.01131,45-84
+Kreatinin,µmol/l,Kreatinin,0.01131,59-104
+Kreatinin (enzymatisch),mg/dl,Kreatinin,1,<0.9
+Kreatinin (enzymatisch),mg/dl,Kreatinin,1,<1.1
+Kreatinin (enzymatisch),µmol/l,Kreatinin,0.01131,45-84
+Kreatinin (enzymatisch),µmol/l,Kreatinin,0.01131,59-104
+Kreatinin im Serum,mg/dl,Kreatinin,1,<=1.00
+Kreatinin im Serum,mg/dl,Kreatinin,1,<=1.20
+S-Kreatinin (enzym.),mg/dl,Kreatinin,1,0.51-0.95
+S-Kreatinin (enzym.),mg/dl,Kreatinin,1,0.67-1.17
+CK,U/L,Kreatinkinase (CK),1,<170
+CK,U/L,Kreatinkinase (CK),1,<190
+CK,U/l,Kreatinkinase (CK),1,34-145
+CK,U/l,Kreatinkinase (CK),1,46-171
+CK,U/l,Kreatinkinase (CK),1,<140
+CK,U/l,Kreatinkinase (CK),1,<174
+CK (Creatin-Kinase),U/l,Kreatinkinase (CK),1,<170
+CK (Creatinkinase),U/l,Kreatinkinase (CK),1,<190
+CK (Creatinkinase) Gesamt-CK,U/l,Kreatinkinase (CK),1,<=145
+CK (Creatinkinase) Gesamt-CK,U/l,Kreatinkinase (CK),1,<=171
+CK-gesamt,U/l,Kreatinkinase (CK),1,<=170
+CK-gesamt,U/l,Kreatinkinase (CK),1,<=190
+Creatinkinase,U/l,Kreatinkinase (CK),1,0-170
+Creatinkinase,U/l,Kreatinkinase (CK),1,0-190
+Creatinkinase,U/l,Kreatinkinase (CK),1,<=167
+Creatinkinase,U/l,Kreatinkinase (CK),1,<=190
+Creatinkinase,µkat/l,Kreatinkinase (CK),60,0.43-2.34
+Creatinkinase,µkat/l,Kreatinkinase (CK),60,0.63-2.91
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,20-180
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,20-200
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,30-170
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,30-200
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,<170
+Creatinkinase (CK),U/l,Kreatinkinase (CK),1,<190
+Lactatdehydrogenase,µkat/l,LDH,60,2.25-3.55
+Lactatdehydrogenase,µkat/l,LDH,60,2.25-3.75
+Lactatdehydrogenase (LDH),U/L,LDH,1,<250
+Laktat-Dehydrogenase (LDH),U/l,LDH,1,135-214
+Laktat-Dehydrogenase (LDH),U/l,LDH,1,135-225
+LDH,U/l,LDH,1,100-247
+LDH,U/l,LDH,1,120-247
+LDH,U/l,LDH,1,135-214
+LDH,U/l,LDH,1,135-225
+LDH,U/l,LDH,1,<250
+LDH (Lactatdehydrogenase),U/l,LDH,1,50-247
+LDH (Lactatdehydrogenase),U/l,LDH,1,50-248
+LDH (Laktat-Dehydrogenase),U/l,LDH,1,<245
+LDH im Serum,U/l,LDH,1,<=250
+"Cholesterin, LDL-",mg/dl,LDL-Cholesterin,1,<160
+Homogenes LDL-Chol.,mg/dl,LDL-Cholesterin,1,
+LDL-C,mmol/L,LDL-Cholesterin,38.67,<3.34
+LDL-Cholesterin,mg/dl,LDL-Cholesterin,1,<115
+LDL-Cholesterin,mg/dl,LDL-Cholesterin,1,<130
+LDL-Cholesterin,mg/dl,LDL-Cholesterin,1,<155
+LDL-Cholesterin,mmol/l,LDL-Cholesterin,38.67,<3.0
+LDL-Cholesterin,mmol/l,LDL-Cholesterin,38.67,<4.2
+LDL-Cholesterol,mg/dl,LDL-Cholesterin,1,<100
+LDL/HDL Risiko Index,Ratio,LDL/HDL-Quotient,1,
+Leukozyten,/nl,Leukozyten,1,3.6-9.2
+Leukozyten,/nl,Leukozyten,1,3.7-9.2
+Leukozyten,/nl,Leukozyten,1,3.9-10.5
+Leukozyten,/nl,Leukozyten,1,4-10
+Leukozyten,/nl,Leukozyten,1,4.0-10.0
+Leukozyten,/µl,Leukozyten,0.001,
+Leukozyten,10^3/µl,Leukozyten,1,
+Leukozyten,10^9/l,Leukozyten,1,3.7-9.2
+Leukozyten,G/l,Leukozyten,1,4.5-11.0
+Leukozyten,Giga/l,Leukozyten,1,4.4-11.3
+Leukozyten,Tsd./µl,Leukozyten,1,3.9-10.2
+Leukozyten,Tsd./µl,Leukozyten,1,3.91-10.9
+Leukozyten,Tsd./µl,Leukozyten,1,4.49-12.68
+Leukozyten,Tsd/µl,Leukozyten,1,4-10
+Leukozyten,exp 9/l,Leukozyten,1,3.5-9.8
+Leukozyten (WBC),10^3/µl,Leukozyten,1,3.91-10.9
+Leukozyten (WBC),10^3/µl,Leukozyten,1,4.49-12.68
+Lipase,U/l,Lipase,1,12-53
+Lipase,U/l,Lipase,1,13-60
+Lipase,U/l,Lipase,1,<64
+Lipase,U/l,Lipase,1,<65
+Lipase,U/l,Lipase,1,<=60
+Lipase,µkat/l,Lipase,60,<1
+Lymphozyten,/nl,Lymphozyten absolut,1,1.0-4.8
+Lymphozyten,/nl,Lymphozyten absolut,1,1.1-3.3
+Lymphozyten,/µl,Lymphozyten absolut,0.001,
+Lymphozyten,10^9/l,Lymphozyten absolut,1,1.1-3.3
+Lymphozyten,Tsd./µl,Lymphozyten absolut,1,1.1-4.6
+Lymphozyten,Tsd/µl,Lymphozyten absolut,1,0.9-3.4
+Lymphozyten (abs.),Tsd./µl,Lymphozyten absolut,1,1.26-3.35
+Lymphozyten absolut,/nl,Lymphozyten absolut,1,1.1-4.5
+Lymphozyten absolut,Giga/l,Lymphozyten absolut,1,1.2-3.5
+Lymphozyten absolut,exp 9/l,Lymphozyten absolut,1,1-2.9
+Lymphozyten#,/nl,Lymphozyten absolut,1,1.0-3.4
+Lymphozyten,%,Lymphozyten Anteil,1,15-45
+Lymphozyten,%,Lymphozyten Anteil,1,18-48
+Lymphozyten,%,Lymphozyten Anteil,1,18.3-45.7
+Lymphozyten,%,Lymphozyten Anteil,1,19.1-47.9
+Lymphozyten,%,Lymphozyten Anteil,1,20-44
+Lymphozyten,%,Lymphozyten Anteil,1,20-45
+Lymphozyten,%,Lymphozyten Anteil,1,20-49
+Lymphozyten,%,Lymphozyten Anteil,1,25-40
+Lymphozyten relativ,%,Lymphozyten Anteil,1,22.3-49.9
+Lymphozyten%,%,Lymphozyten Anteil,1,18-46
+Masern IgG,mIU/ml,Masern-IgG,1,<150
+Masern IgG-Ak,IU/l,Masern-IgG,1,
+Masern Virus IgG-AK,IE/l,Masern-IgG,1,
+HbE,pg,MCH,1,27-33
+MCH,pg,MCH,1,26-32
+MCH,pg,MCH,1,27-33
+MCH,pg,MCH,1,27.0-33.5
+MCH,pg,MCH,1,27.5-33.2
+MCH,pg,MCH,1,28-33
+MCH,pg/Ery,MCH,1,
+MCH,pg/Zelle,MCH,1,26.8-32.6
+Mittl.corp.Hämoglobin,pg,MCH,1,27-33.5
+"Mittleres zelluläres Hämoglobin (MCH, HbE)",pg,MCH,1,27-32.3
+MCHC,g/dl,MCHC,1,30-36
+MCHC,g/dl,MCHC,1,31-36
+MCHC,g/dl,MCHC,1,31.1-34.6
+MCHC,g/dl,MCHC,1,31.5-36.0
+MCHC,g/dl,MCHC,1,31.7-35.2
+MCHC,g/dl,MCHC,1,32-35
+MCHC,g/dl,MCHC,1,32-36
+MCHC,g/dl,MCHC,1,33.4-35.5
+Mittl.corp.Hb-Konzentration,g/dl,MCHC,1,31.5-36
+mittl.korp.Hämoglobinkonzentration,mmol/l,MCHC,1.611,20-22
+Mittlere zelluläre Hämoglobin-Konzentration (MCHC),g/dl,MCHC,1,31.8-34.7
+Mittlere zelluläre Hämoglobin-Konzentration (MCHC),g/dl,MCHC,1,32.4-35
+MCV,fl,MCV,1,80-100
+MCV,fl,MCV,1,80-96
+MCV,fl,MCV,1,80.0-96.0
+MCV,fl,MCV,1,80.0-99.0
+MCV,fl,MCV,1,82-98
+MCV,fl,MCV,1,82.5-97.4
+MCV,fl,MCV,1,83-97
+MCV,fl,MCV,1,83-98
+MCV,fl,MCV,1,85-98
+Mittl.corp.Volumen,fl,MCV,1,80-99
+mittl.korp.Erythrozytenvolumen,fl,MCV,1,80-96
+Mittleres zelluläres Volumen der Erythrozyten (MCV),fl,MCV,1,81.8-95.5
+Mittleres zelluläres Volumen der Erythrozyten (MCV),fl,MCV,1,82.9-98
+Mirikizumab,µg/ml,Mirikizumab-Spiegel,1,
+Mirikizumab-Spiegel,µg/ml,Mirikizumab-Spiegel,1,
+mittlere Blutglucose,mg/dl,mittlere Blutglukose,1,
+Monozyten,/nl,Monozyten absolut,1,0.3-0.8
+Monozyten,/µl,Monozyten absolut,0.001,
+Monozyten,10^9/l,Monozyten absolut,1,0.3-0.8
+Monozyten,Tsd./µl,Monozyten absolut,1,0.10-0.90
+Monozyten,Tsd/µl,Monozyten absolut,1,<=1.0
+Monozyten (abs.),Tsd./µl,Monozyten absolut,1,0.25-0.84
+Monozyten (abs.),Tsd./µl,Monozyten absolut,1,0.29-0.95
+Monozyten absolut,/nl,Monozyten absolut,1,0.1-0.9
+Monozyten absolut,Giga/l,Monozyten absolut,1,0.0-0.5
+Monozyten absolut,exp 9/l,Monozyten absolut,1,0.2-0.6
+Monozyten#,/nl,Monozyten absolut,1,0.2-0.8
+Monozyten,%,Monozyten Anteil,1,2-8
+Monozyten,%,Monozyten Anteil,1,2-9
+Monozyten,%,Monozyten Anteil,1,2.0-9.5
+Monozyten,%,Monozyten Anteil,1,4-11
+Monozyten,%,Monozyten Anteil,1,4.2-11.8
+Monozyten,%,Monozyten Anteil,1,5-12
+Monozyten,%,Monozyten Anteil,1,5.0-12.0
+Monozyten,%,Monozyten Anteil,1,5.2-15.2
+Monozyten,%,Monozyten Anteil,1,<14
+Monozyten,%,Monozyten Anteil,1,<=13
+Monozyten %,%,Monozyten Anteil,1,2-9.5
+Monozyten relativ,%,Monozyten Anteil,1,0.7-7.5
+Monozyten%,%,Monozyten Anteil,1,4-14
+Mittleres Plättchen- Volumen,fl,MPV,1,7-12
+mittleres Thrombozytenvol.,fl,MPV,1,9.4-12.9
+Mittleres Thrombozytenvolumen (MPV),fl,MPV,1,9.1-11.9
+Mittleres Thrombozytenvolumen (MPV),fl,MPV,1,9.3-12.1
+MPV,fl,MPV,1,8.5-11.5
+MPV,fl,MPV,1,9-13
+MPV,fl,MPV,1,9.3-12.7
+MPV,fl,MPV,1,9.4-12.2
+MTV,fl,MPV,1,6.8-10.0
+Plättchenvolumen (MPV),fl,MPV,1,9.1-11.9
+Plättchenvolumen (MPV),fl,MPV,1,9.3-12.1
+Natrium,mmol/l,Natrium,1,132-145
+Natrium,mmol/l,Natrium,1,135-145
+Natrium,mmol/l,Natrium,1,135-148
+Natrium,mmol/l,Natrium,1,136-145
+Natrium im Serum,mmol/l,Natrium,1,134-150
+Neu. Granulozyten#,/nl,Neutrophile absolut,1,1.7-6.2
+Neutrophile,/µl,Neutrophile absolut,0.001,
+Neutrophile,10^9/l,Neutrophile absolut,1,1.6-5.8
+Neutrophile,G/l,Neutrophile absolut,1,2.0-7.0
+Neutrophile,Tsd./µl,Neutrophile absolut,1,1.5-7.7
+Neutrophile,Tsd/µl,Neutrophile absolut,1,1.8-8.3
+Neutrophile (abs.),Tsd./µl,Neutrophile absolut,1,1.8-6.98
+Neutrophile (abs.),Tsd./µl,Neutrophile absolut,1,2.1-8.89
+Neutrophile (gesamt),/nl,Neutrophile absolut,1,1.8-7.7
+Neutrophile absolut,/nl,Neutrophile absolut,1,1.5-7.7
+Neutrophile Granulozyten,/nl,Neutrophile absolut,1,1.6-5.8
+neutrophile Granulozyten,Tsd./µl,Neutrophile absolut,1,
+Neutrophile Granulozyten (absolut),/nl,Neutrophile absolut,1,
+Neutrophile Granulozyten absolut,Giga/l,Neutrophile absolut,1,1.3-6.7
+Neutrophile Granulozyten absolut,exp 9/l,Neutrophile absolut,1,1.6-7.1
+Neu. Granulozyten%,%,Neutrophile Anteil,1,39-71
+Neutrophile,%,Neutrophile Anteil,1,38-69
+Neutrophile,%,Neutrophile Anteil,1,40-76
+Neutrophile,%,Neutrophile Anteil,1,40-80
+Neutrophile,%,Neutrophile Anteil,1,42-77
+Neutrophile,%,Neutrophile Anteil,1,50-70
+Neutrophile (gesamt),%,Neutrophile Anteil,1,50-80
+Neutrophile Granulozyten,%,Neutrophile Anteil,1,38-69
+Neutrophile Granulozyten,%,Neutrophile Anteil,1,41.0-70.7
+Neutrophile Granulozyten,%,Neutrophile Anteil,1,42.9-74.3
+"Neutrophile Granulozyten, %",%,Neutrophile Anteil,1,40-75
+Neutrophile relativ,%,Neutrophile Anteil,1,45.5-73.1
+non-HDL-Cholesterin,mg/dl,Non-HDL-Cholesterin,1,<150
+Non-HDL-Cholesterin,mmol/l,Non-HDL-Cholesterin,38.67,<3.4
+ANCA (p-ANCA),Titer,p-ANCA (IF),1,<10
+"P-ANCA (Anticytoplasmatische Antikörper, qualitativ)",,p-ANCA (IF),1,negativ
+"p-ANCA (perinukleär, IF)",Titer,p-ANCA (IF),1,
+P-Amylase,U/L,Pankreas-Amylase,1,13-53
+anorgan. Phosphat,mmol/l,Phosphat,1,0.84-1.45
+anorganisches Phosphat,mmol/L,Phosphat,1,0.87-1.45
+Phosphat,mg/dl,Phosphat,0.3229,2.5-4.5
+Phosphat,mmol/l,Phosphat,1,0.8-1.5
+Phosphat,mmol/l,Phosphat,1,0.81-1.45
+Phosphat,mmol/l,Phosphat,1,0.84-1.45
+Phosphat (anorg.),mg/dl,Phosphat,0.3229,2.7-4.5
+Phosphat im Serum,mg/dl,Phosphat,0.3229,2.5-5.0
+Phosphat im Serum,mmol/l,Phosphat,1,0.81-1.61
+"Phosphat, anorganisch",mg/dl,Phosphat,0.3229,
+PCT,%,Plättchenkrit,1,0.19-0.36
+Plättchenkrit (PK),%,Plättchenkrit,1,
+Thrombokrit,%,Plättchenkrit,1,0.16-0.38
+Prostataspezifisches Antigen (PSA),µg/l,PSA,1,<2.00
+PSA,ng/ml,PSA,1,<2
+PSA,ng/ml,PSA,1,<4
+PSA (Prostata spezifisches Antigen) gesamt,µg/l,PSA,1,<4.0
+PSA (Prostata-spez. Antigen),µg/l,PSA,1,
+PSA (Prostata-spezifisches Antigen),µg/l,PSA,1,<4.0
+PSA (Prostataspezifisches Antigen),µg/l,PSA,1,<=1.4
+PSA gesamt,ng/ml,PSA,1,<=2.1
+t-PSA (Roche),ng/ml,PSA,1,<3.6
+total PSA,µg/L,PSA,1,<2.0
+total PSA,µg/l,PSA,1,<4.1
+Prothrombinzeit (Quick),%,Quick,1,
+Quick,%,Quick,1,70-100
+QUICK,%,Quick,1,70-130
+Quick,%,Quick,1,76.6-116.2
+Quick,%,Quick,1,77-116
+Quick (Thromboplastinzeit),%,Quick,1,74.4-120
+Quick-Wert,%,Quick,1,70-100
+Quick-Wert (TPZ),%,Quick,1,>70
+Quicktest (Thormboplastinzeit),%,Quick,1,70-125
+Thromboplastinzeit (Quick-Wert),%,Quick,1,70-120
+"Thromboplastinzeit (TPZ,Quick, INR)",%,Quick,1,
+TPZ (Quick-Wert),%,Quick,1,70-130
+TPZ/Quick,%,Quick,1,70-130
+Retikulozyten,%,Retikulozyten,10,0.5-2.0
+Retikulozyten,%,Retikulozyten,10,0.7-2.0
+Retikulozyten,/1000,Retikulozyten,1,4.8-16.4
+Retikulozyten,/1000,Retikulozyten,1,5.4-20.2
+Retikulozyten,Promille,Retikulozyten,1,5-19
+Retikulozyten,o/oo,Retikulozyten,1,
+Retikulozyten,‰,Retikulozyten,1,5-15
+Retikulozyten,‰,Retikulozyten,1,5-20
+Retikulozyten maschinell,%,Retikulozyten,10,0.5-2
+Retikulozyten relativ,%,Retikulozyten,10,0.5-2.5
+Retikulozyten%,%,Retikulozyten,10,0.4-1.6
+Retikulozyten-Zahl,‰,Retikulozyten,1,7-20
+Retikulozytenzahl,%,Retikulozyten,10,<2.2
+Retikulozyten Produktionsindex,,Retikulozyten-Produktionsindex,1,
+Retikulozyten-Produktionsindex (RPI),,Retikulozyten-Produktionsindex,1,
+RPI (Retikulozyten-Produktions-Index),%,Retikulozyten-Produktionsindex,1,1-2
+Risankizumab,µg/ml,Risankizumab-Spiegel,1,
+Risankizumab-Spiegel,µg/ml,Risankizumab-Spiegel,1,
+löslicher Transferrin-Rezeptor (Roche),mg/l,sTFR,1,1.71-4.13
+löslicher Transferrinrezeptor (sTfR),mg/L,sTFR,1,1.78-4.59
+löslicher Transferrinrezeptor (sTfR),mg/L,sTFR,1,1.80-4.70
+Löslicher Transferrinrezeptor (sTfR),mg/l,sTFR,1,0.76-1.76
+Löslicher Transferrinrezeptor (sTFR),mg/l,sTFR,1,1.71-4.13
+sTFR (lösl. Transferrinrezeptor),mg/l,sTFR,1,0.76-1.76
+Transferrin Rezeptor,mg/l,sTFR,1,0.76-1.76
+Transferrin-Rez.,µg/ml,sTFR,1,
+"Transferrin-Rezeptor, löslich sTfR",mg/l,sTFR,1,1.7-4.1
+"Transferrinrezeptor, löslich",mg/l,sTFR,1,0.8-1.8
+sTFR/log(Ferritin),,sTFR/log(Ferritin),1,
+Thrombocyten,/nl,Thrombozyten,1,150-440
+Thrombozyten,/nl,Thrombozyten,1,140-320
+Thrombozyten,/nl,Thrombozyten,1,140-400
+Thrombozyten,/nl,Thrombozyten,1,150-370
+Thrombozyten,/nl,Thrombozyten,1,165-370
+Thrombozyten,/nl,Thrombozyten,1,180-380
+Thrombozyten,10^3/µl,Thrombozyten,1,166-308
+Thrombozyten,10^3/µl,Thrombozyten,1,173-390
+Thrombozyten,10^9/l,Thrombozyten,1,164-369
+Thrombozyten,G/l,Thrombozyten,1,
+Thrombozyten,Giga/l,Thrombozyten,1,150-450
+Thrombozyten,Tsd./µl,Thrombozyten,1,150-370
+Thrombozyten,Tsd./µl,Thrombozyten,1,166-308
+Thrombozyten,Tsd./µl,Thrombozyten,1,173-390
+Thrombozyten,Tsd/µl,Thrombozyten,1,150-400
+Thrombozyten,exp 9/l,Thrombozyten,1,140-360
+Thrombozyten im Citratblut,exp 9 /l,Thrombozyten,1,140-360
+Pharmakogenetik (TPMT-Gen),,TPMT-Genotyp,1,
+Thiopurin-S-Methyltransferase Genotyp (PCR),,TPMT-Genotyp,1,
+Thiopurinmethyltransferase Genotyp,,TPMT-Genotyp,1,
+TPMT,,TPMT-Genotyp,1,
+"TPMT-Gen A80P, A154T, Y240C",,TPMT-Genotyp,1,
+Transferrin,g/L,Transferrin,1,2.00-3.60
+Transferrin,g/l,Transferrin,1,1.7-3.6
+Transferrin,g/l,Transferrin,1,1.8-3.8
+Transferrin,g/l,Transferrin,1,2-3.6
+Transferrin,g/l,Transferrin,1,2.0-3.6
+Transferrin,g/l,Transferrin,1,2.15-3.65
+Transferrin,g/l,Transferrin,1,2.5-3.8
+Transferrin,mg/dl,Transferrin,0.01,200-360
+Transferrin im Serum,g/l,Transferrin,1,2.0-3.6
+Transferrin immun.,mg/dl,Transferrin,0.01,
+Eisensättigung,%,Transferrinsättigung,1,16-45
+Transf. Sättigung,%,Transferrinsättigung,1,
+Transfer.-Sättigung,%,Transferrinsättigung,1,16-45
+Transferrin-Sättigung,%,Transferrinsättigung,1,16-45
+Transferrin-Sättigung (TfS),%,Transferrinsättigung,1,
+Transferrinsättigung,%,Transferrinsättigung,1,15-45
+"Trep. pallidum-Ak (IgM, IgG LIA)",,Treponema-pallidum-Ak,1,negativ
+Treponema pallidum Serologie (1): Trep.pallidum -AK (EIA) (Suchtest),,Treponema-pallidum-Ak,1,negativ
+Treponema pallidum-AK,,Treponema-pallidum-Ak,1,negativ
+Triglyceride,mg/dl,Triglyceride,1,<150
+Triglyceride,mg/dl,Triglyceride,1,<190
+Triglyceride,mg/dl,Triglyceride,1,<=200
+Triglyceride,mmol/L,Triglyceride,88.57,<1.70
+Triglyceride,mmol/l,Triglyceride,88.57,<1.7
+Triglyzeride,mg/dl,Triglyceride,1,<150
+Triglyzeride,mg/dl,Triglyceride,1,<200
+Triglyzeride,mmol/l,Triglyceride,88.57,<1.7
+Triglyzeride (gesamt),mg/dl,Triglyceride,1,
+TSH,mIU/l,TSH,1,0.400-3.770
+TSH,mU/l,TSH,1,0.27-4.2
+TSH,mU/l,TSH,1,0.3-3.0
+TSH,mU/l,TSH,1,0.40-4.90
+TSH,µIU/ml,TSH,1,0.27-4.2
+TSH,µU/ml,TSH,1,0.27-4.2
+TSH (basal),mU/l,TSH,1,0.27-4.20
+TSH (Thyreoidea stimulierendes Hormon),mU/l,TSH,1,0.27-4.2
+TSH (Thyreoidea-stimul. Hormon),mU/l,TSH,1,0.27-4.20
+TSH basal,µIU/ml,TSH,1,0.35-4.5
+Unreife Granulozyten absolut,exp 9/l,Unreife Granulozyten absolut,1,0-0.03
+Ustekinumab (Spiegelbestimmung),µg/ml,Ustekinumab-Spiegel,1,
+Ustekinumab -Talspiegel,µg/ml,Ustekinumab-Spiegel,1,
+Ustekinumab-Spiegel,µg/ml,Ustekinumab-Spiegel,1,
+Vedolizumab,µg/ml,Vedolizumab-Spiegel,1,
+Vedolizumab (Spiegelbestimmung),µg/ml,Vedolizumab-Spiegel,1,
+Vedolizumab -Talspiegel,µg/ml,Vedolizumab-Spiegel,1,
+Vedolizumab-Spiegel,µg/ml,Vedolizumab-Spiegel,1,
+Vitamin B12,ng/l,Vitamin B12,1,191-663
+Vitamin B12,ng/l,Vitamin B12,1,197-771
+Vitamin B12,pg/ml,Vitamin B12,1,190-880
+Vitamin B12,pg/ml,Vitamin B12,1,197-771
+Vitamin B12,pg/ml,Vitamin B12,1,211-911
+Vitamin B12,pg/ml,Vitamin B12,1,>300
+Vitamin B12,pmol/l,Vitamin B12,1.355,145-569
+Vitamin B12 (Siemens),pg/ml,Vitamin B12,1,211-911

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_jump_text">%1$s (%2$s → %3$s); usually up to %4$s</string>
+    <string name="stats_trend_slope_per_year">%1$s %2$s/year</string>
+    <string name="stats_trend_rel_per_year">" (%1$s/year)"</string>
+    <string name="stats_trend_ci">", 95%% CI %1$s to %2$s %3$s/year"</string>
+    <string name="stats_trend_ci_unavailable" formatted="false">", 95% CI not estimable"</string>
+    <string name="stats_trend_stable">The trend direction stays the same when any single data point is left out.</string>
+    <string name="stats_trend_unstable">The trend direction is not stable or not unambiguous when individual data points are left out.</string>
+    <string name="stats_trend_stability_unknown">Leave-one-out stability not assessed (fewer than 6 observations).</string>
+    <string name="stats_card_title">Statistics</string>
+    <string name="stats_distribution">Distribution</string>
+    <string name="stats_distribution_value">Median %1$s %2$s (IQR %3$s–%4$s), n = %5$d</string>
+    <string name="stats_usual_variation">Usual variation from measurement to measurement</string>
+    <string name="stats_variation_note">Robustly estimated from consecutive values (σ_d/√2); includes measurement error, biological variation and disease activity.</string>
+    <string name="stats_last_change">Last change</string>
+    <string name="stats_change_significant" formatted="false">Larger than 95% of previous changes would suggest (individual reference change value, RCV).</string>
+    <string name="stats_change_within">Within the previous variation.</string>
+    <string name="stats_change_lab_note">" Lab change: compared as multiples of the respective upper limit."</string>
+    <string name="stats_next_range">Expected range of the next value</string>
+    <string name="stats_next_range_note" formatted="false">Last value ± usual variation (≈ 95%), assuming the same lab. A value outside points to a real change.</string>
+    <string name="stats_lab_changes">Lab changes</string>
+    <string name="stats_lab_changes_value">%1$d× (different lab or different reference range)</string>
+    <string name="stats_lab_changes_note">Steps across a change do not count towards the usual variation, because they contain method differences. For calprotectin, tests differed up to 5-fold on the same samples (see Sources); baseline and trend there use only values from the current lab.</string>
+    <string name="stats_baseline_distance">Distance from personal baseline</string>
+    <string name="stats_baseline_distance_value">%1$s σ relative to median %2$s %3$s</string>
+    <string name="stats_on_log_scale">" on log scale"</string>
+    <string name="stats_trend_last_months">Trend over last %1$d months</string>
+    <string name="stats_trend_note_significant">Theil-Sen slope, Mann-Kendall test: monotonic tendency.</string>
+    <string name="stats_trend_note_not_significant">Theil-Sen slope, Mann-Kendall test: no reliable trend.</string>
+    <string name="stats_trend_note_autocorrelation">" The approximate CI and p-value do not account for temporal autocorrelation. "</string>
+    <string name="stats_by_therapy">By therapy</string>
+    <string name="stats_effect_ci">" (95%% CI %1$s to %2$s)"</string>
+    <string name="stats_effect_ci_too_few">" (too few values for an interval)"</string>
+    <string name="stats_vs_no_therapy">%1$s vs. no therapy</string>
+    <string name="stats_as_ratio">" (as ratio)"</string>
+    <string name="stats_effect_note">Hodges-Lehmann shift%1$s, n = %2$d vs. %3$d, excluding the first %4$d weeks after start.</string>
+    <string name="stats_therapy_caveat">Median (IQR). Observational data: differences may be due to disease phase, time or induction phase, not only the therapy.</string>
+    <string name="stats_censored_note">Values below the limit of quantification (“&lt;x”) count as x/2 in distribution, therapy comparison and correlations. Usual variation, change, baseline and trend use only values without “&lt;” or “&gt;”.</string>
+    <string name="stats_analysis_title">Analysis</string>
+    <string name="stats_back">Back</string>
+    <string name="stats_correlation_heatmap">Correlation heatmap (e.g. inflammation markers)</string>
+    <string name="stats_time_heatmap">History heatmap (markers × dates)</string>
+    <string name="stats_jumps_title">Unusual change from previous value</string>
+    <string name="stats_far_title">Far from personal baseline</string>
+    <string name="stats_far_value">%1$s %2$s: %3$s σ vs. median %4$s (n = %5$d)</string>
+    <string name="stats_trends_title">Trends over the last %1$d months</string>
+    <string name="stats_not_robust">" – not reliable after correction"</string>
+    <string name="stats_iron_title">Iron status (ECCO criteria)</string>
+    <string name="stats_hb_low">", Hb low"</string>
+    <string name="stats_correlations_title">Correlations</string>
+    <string name="stats_general_notes">Notes: small samples, irregular intervals, observational data. Temporal autocorrelation can make p/q values appear too small and confidence intervals too narrow. Abnormalities are a reason to take a look, not a diagnosis. Robust methods (median/MAD, Theil-Sen, Mann-Kendall, Spearman); values “&lt;x” count as x/2 in distribution, therapy comparison and correlations, and are left out elsewhere.</string>
+    <string name="stats_alerts_computing">Calculating lab alerts …</string>
+    <string name="stats_alerts_none">No lab alerts (reference change value / baseline)</string>
+    <string name="stats_alerts_count">Lab alerts (%1$d)</string>
+    <string name="stats_alerts_jumps_header">Unusual change from previous value (reference change value, RCV 95%%, ~%1$s chance hits expected)</string>
+    <string name="stats_alerts_far_header">Far from personal baseline (≥ 2.5 σ, more with few values; ~%1$s chance hits expected)</string>
+    <string name="stats_corr_computing">Calculating corrected correlations …</string>
+    <string name="stats_corr_significant">Notable correlations (q &lt; 0.10)</string>
+    <string name="stats_nothing_notable">Nothing notable.</string>
+    <string name="stats_iron_none">No matching ferritin dates available.</string>
+    <string name="stats_trends_computing">Calculating long-term trends …</string>
+    <plurals name="stats_baseline_note">
+        <item quantity="one">Baseline: %1$s, %2$d value from %3$s, median/MAD%4$s.</item>
+        <item quantity="other">Baseline: %1$s, %2$d values from %3$s, median/MAD%4$s.</item>
+    </plurals>
+    <plurals name="stats_jumps_explain">
+        <item quantity="one">Last change larger than the individual Reference Change Value (95%%). With %1$d series checked, about %2$s hits are expected by chance alone.</item>
+        <item quantity="other">Last change larger than the individual Reference Change Value (95%%). With %1$d series checked, about %2$s hits are expected by chance alone.</item>
+    </plurals>
+    <plurals name="stats_far_explain">
+        <item quantity="one">Last value unusually far from the personal baseline: at least 2.5 robust σ, more if the baseline has only a few values (current long-term therapy, shortly after a switch the previous one, otherwise %1$d months) (for stable, normally distributed values this happens in about 1%%; %2$d series checked → about %3$s chance hits).</item>
+        <item quantity="other">Last value unusually far from the personal baseline: at least 2.5 robust σ, more if the baseline has only a few values (current long-term therapy, shortly after a switch the previous one, otherwise %1$d months) (for stable, normally distributed values this happens in about 1%%; %2$d series checked → about %3$s chance hits).</item>
+    </plurals>
+    <plurals name="stats_trends_explain">
+        <item quantity="one">Mann-Kendall p &lt; 0.05, only series with ≥ 5 values over at least 90 days in the period. q = Benjamini-Hochberg over %1$d tested series; only q &lt; 0.10 is reliable after multiple-testing correction. Approximate CI and p-value do not account for temporal autocorrelation.</item>
+        <item quantity="other">Mann-Kendall p &lt; 0.05, only series with ≥ 5 values over at least 90 days in the period. q = Benjamini-Hochberg over %1$d tested series; only q &lt; 0.10 is reliable after multiple-testing correction. Approximate CI and p-value do not account for temporal autocorrelation.</item>
+    </plurals>
+    <plurals name="stats_iron_explain">
+        <item quantity="one">ECCO consensus 2015 (Dignass et al., full citation under Sources): without inflammation, ferritin &lt; 30 µg/l → iron deficiency (1D); with inflammation (here: raised CRP, calprotectin above 150 µg/g or a recorded flare), ferritin 30–100 → iron deficiency still possible, with low Hb probably a mix of iron deficiency and anaemia of chronic disease, ferritin > 100 with TSAT &lt; 20%% → anaemia of chronic disease (1E). Last %1$d ferritin date; CRP/TSAT/Hb from the same date (±3 days), calprotectin ±4 weeks.</item>
+        <item quantity="other">ECCO consensus 2015 (Dignass et al., full citation under Sources): without inflammation, ferritin &lt; 30 µg/l → iron deficiency (1D); with inflammation (here: raised CRP, calprotectin above 150 µg/g or a recorded flare), ferritin 30–100 → iron deficiency still possible, with low Hb probably a mix of iron deficiency and anaemia of chronic disease, ferritin > 100 with TSAT &lt; 20%% → anaemia of chronic disease (1E). Last %1$d ferritin dates; CRP/TSAT/Hb from the same date (±3 days), calprotectin ±4 weeks.</item>
+    </plurals>
+    <plurals name="stats_correlations_explain">
+        <item quantity="one">Spearman on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks), n ≥ 8, q &lt; 0.10 (Benjamini-Hochberg over %1$d pair). Arithmetically linked pairs (e.g. Hb/MCH, creatinine/eGFR, fraction/absolute) are excluded. “Δ”: correlation of the changes between dates – if it persists, it is not only due to a shared time trend. Consecutive values can depend on each other; p and q then look too small and chance hits become more frequent.</item>
+        <item quantity="other">Spearman on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks), n ≥ 8, q &lt; 0.10 (Benjamini-Hochberg over %1$d pairs). Arithmetically linked pairs (e.g. Hb/MCH, creatinine/eGFR, fraction/absolute) are excluded. “Δ”: correlation of the changes between dates – if it persists, it is not only due to a shared time trend. Consecutive values can depend on each other; p and q then look too small and chance hits become more frequent.</item>
+    </plurals>
+    <plurals name="stats_corr_significant_explain">
+        <item quantity="one">Spearman on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks), n ≥ 8, Benjamini-Hochberg over %1$d pair. Arithmetically linked pairs are excluded. “Δ”: correlation of the changes between dates – if it persists, it is not only due to a shared time trend. Consecutive values can depend on each other; p and q then look too small and chance hits become more frequent.</item>
+        <item quantity="other">Spearman on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks), n ≥ 8, Benjamini-Hochberg over %1$d pairs. Arithmetically linked pairs are excluded. “Δ”: correlation of the changes between dates – if it persists, it is not only due to a shared time trend. Consecutive values can depend on each other; p and q then look too small and chance hits become more frequent.</item>
+    </plurals>
+    <plurals name="stats_alerts_checked">
+        <item quantity="one">Checked: %1$d series for RCV jumps (95%%), %2$d for an unusual distance from the personal baseline.</item>
+        <item quantity="other">Checked: %1$d series for RCV jumps (95%%), %2$d for an unusual distance from the personal baseline.</item>
+    </plurals>
+    <string name="stats_iron_flare">", recorded flare"</string>
+</resources>

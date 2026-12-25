@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_log_not_writable">importe.json not writable</string>
+    <string name="import_log_hc_deleted">Health Connect: %1$d deleted.</string>
+    <string name="import_log_hc_failed">Health Connect failed: %1$s</string>
+    <string name="import_log_files_not_moved_hc">Files not moved (Health Connect deletion incomplete).</string>
+    <string name="import_log_files_not_moved">Files not moved: %1$s</string>
+    <string name="import_log_no_folder">No sync folder selected: files not moved.</string>
+    <string name="import_log_folder_unreadable">Sync folder not readable: files not moved.</string>
+    <string name="import_log_not_found">%1$s/%2$s: not found (skipped).</string>
+    <string name="import_log_trash_not_creatable">Cannot create %1$s/geloescht/: %2$s not moved.</string>
+    <string name="import_log_target_not_creatable">Cannot create %1$s/geloescht/%2$s: %3$s not moved.</string>
+    <string name="import_log_copy_failed">%1$s/%2$s: copy failed, original kept.</string>
+    <string name="import_log_delete_failed">Created %1$s/geloescht/%2$s, but original %1$s/%3$s could not be deleted.</string>
+    <string name="import_log_moved">Moved %1$s/%2$s to %1$s/geloescht/%3$s.</string>
+    <plurals name="import_log_shared">
+        <item quantity="one">%1$d value is also used by another import and was kept.</item>
+        <item quantity="other">%1$d values are also used by another import and were kept.</item>
+    </plurals>
+    <string name="import_log_elsewhere">%1$d of these values also exist in another Health Connect source (e.g. from an earlier installation) and stay visible. They can only be deleted in Health Connect or hidden here one by one.</string>
+    <string name="import_log_copy_missing">The copy of this report stored in the app was not found. If there is one, it stays in the backups.</string>
+    <string name="import_log_restorable">Can be restored under “Recently deleted” for %1$d days.</string>
+</resources>

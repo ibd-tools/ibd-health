@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_ble_no_more_data">Keine Daten mehr vom Gurt (%1$d s).</string>
+    <string name="hrv_ble_no_heart_data">Gurt verbunden, aber keine Herzdaten. Gurt anfeuchten und enger anlegen.</string>
+    <string name="hrv_ble_unavailable">Bluetooth nicht verfügbar oder aus</string>
+    <string name="hrv_ble_searching">Suche Brustgurt …</string>
+    <string name="hrv_ble_scan_failed">Suche fehlgeschlagen (Code %1$d)</string>
+    <string name="hrv_ble_no_strap">Kein Brustgurt gefunden. Gurt anfeuchten und anlegen, andere Apps trennen.</string>
+    <string name="hrv_ble_connecting">Verbinde mit %1$s …</string>
+    <string name="hrv_ble_reconnecting">Verbindung verloren, neuer Versuch %1$d/%2$d …</string>
+    <string name="hrv_ble_disconnected">Verbindung getrennt (Status %1$d)</string>
+    <string name="hrv_ble_services_unreadable">Dienste nicht lesbar (Status %1$d)</string>
+    <string name="hrv_ble_no_hr_service">Herzfrequenz-Service nicht gefunden</string>
+    <string name="hrv_ble_notify_not_enabled">Benachrichtigung nicht aktivierbar</string>
+    <string name="hrv_ble_notify_request_failed">Benachrichtigung konnte nicht angefordert werden</string>
+    <string name="hrv_ble_notify_rejected">Benachrichtigung abgelehnt (Status %1$d)</string>
+    <string name="hrv_ble_connected">Verbunden: %1$s</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_core_not_saved_locked">Not saved, file %1$s was not read: %2$s</string>
+    <string name="stool_core_unknown">unknown</string>
+    <string name="stool_core_write_error">%1$s</string>
+    <string name="stool_core_not_readable">%1$s not readable: %2$s</string>
+    <string name="stool_core_skipped">Skipped unreadable entries: %1$d in %2$s, original backed up as %3$s</string>
+    <string name="stool_core_backed_up">%1$s was unreadable, original backed up as %2$s</string>
+    <string name="stool_core_damaged_locked">%1$s is damaged and could not be backed up (%2$s); saving is locked</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="trends_custom_body_spo2">Sauerstoffsättigung</string>
+    <string name="trends_custom_body_dist">Strecke</string>
+    <string name="trends_custom_body_kcal">Energie (gesamt)</string>
+    <string name="trends_custom_body_hr_mean">Herzfrequenz Ø</string>
+    <string name="trends_custom_body_hr_max">Herzfrequenz Max</string>
+    <string name="trends_custom_body_hr_min">Herzfrequenz Min</string>
+    <string name="trends_custom_body_sleep_deep">Tiefschlaf</string>
+    <string name="trends_custom_body_sleep_light">Leichtschlaf</string>
+    <string name="trends_custom_body_sleep_rem">REM-Schlaf</string>
+    <string name="trends_custom_body_hrv_night">Nacht-HRV</string>
+    <string name="trends_custom_body_sleep_awake">Wachzeit im Schlaf</string>
+</resources>

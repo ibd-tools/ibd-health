@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loinc_transfer_columns_missing">Spalten „parameter“ und „loinc“ fehlen.</string>
+    <string name="loinc_transfer_name_missing">Parametername fehlt.</string>
+    <string name="loinc_transfer_no_code">kein Code</string>
+    <string name="loinc_transfer_name_invalid">Parametername ungültig.</string>
+    <string name="loinc_transfer_conflict">mehrfacher Eintrag mit verschiedenen Codes</string>
+    <string name="loinc_transfer_duplicate">doppelt (identischer Code)</string>
+    <string name="loinc_transfer_code_invalid">ungültiger LOINC-Code (Prüfziffer)</string>
+    <string name="loinc_transfer_not_in_catalog">nicht im lokalen Katalog</string>
+    <string name="loinc_transfer_row_error">%1$s: %2$s</string>
+</resources>

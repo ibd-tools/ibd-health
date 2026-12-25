@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_section_activity">Activity</string>
+    <string name="body_section_sleep">Sleep</string>
+    <string name="body_section_heart">Heart</string>
+    <string name="body_section_measure">Measurements</string>
+    <string name="body_section_energy">Body Energy</string>
+    <string name="body_no_data">Health Connect contains no body data (in the granted types). Gadgetbridge has to write heart rate, steps or sleep to Health Connect.</string>
+    <string name="body_loading_more">"Loading more data … "</string>
+    <string name="body_last_date">last %1$s</string>
+    <string name="body_too_few_values">too few values</string>
+    <string name="body_base">x̃ (weekly mean) = %1$s</string>
+    <string name="body_trend_line">"%1$s %2$s  vs. previous baseline: %3$s (%4$s)"</string>
+    <string name="body_trend_too_few">Trend: too few baseline values</string>
+    <string name="body_back">Back</string>
+    <string name="body_hint_minmax">" Dashed: min/max."</string>
+    <string name="body_hint_day">Default: last 7 days.</string>
+    <string name="body_hint_day_band">" Band = ± 1 standard deviation of the readings per day."</string>
+    <string name="body_hint_day_gestures">" Drag to pan, pinch to zoom, tap to show values."</string>
+    <string name="body_hint_week">Weekly means; the band shows ± 1 standard deviation of the daily values.</string>
+    <string name="body_hint_month">Monthly means; the band shows ± 1 standard deviation of the daily values.</string>
+    <string name="body_hint_minmax_inline">" The dashed lines show min/max."</string>
+    <string name="body_hint_points">" Individual days are shown as lighter dots. Drag and zoom as for days."</string>
+    <string name="body_spread_day">, typical spread within a day ± %1$s</string>
+    <string name="body_spread_week">, typical spread within a week ± %1$s</string>
+    <string name="body_spread_month">, typical spread within a month ± %1$s</string>
+    <string name="body_summary">"%1$s (total): Ø %2$s%3$s, min %4$s, max %5$s%6$s  (%7$s)"</string>
+    <string name="body_missing_days">Days without a reading are missing from chart and statistics.</string>
+    <string name="body_hrv_night_hint">Night RMSSD: no HRV values in the sleep window. The watch or Gadgetbridge writes HRV to Health Connect during the day but not at night, or the sleep data is missing.</string>
+    <string name="body_error">Error: %1$s</string>
+    <string name="body_diagnose">Diagnostics</string>
+    <string name="body_close">Close</string>
+    <string name="body_hrv_diagnose">HRV diagnostics</string>
+    <plurals name="body_recent_days">
+        <item quantity="one">Ø last 7 days (%1$d day with a value)</item>
+        <item quantity="other">Ø last 7 days (%1$d days with a value)</item>
+    </plurals>
+    <plurals name="body_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="body_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
+    <plurals name="body_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <string name="body_section_size">Body measurements</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_permission_info">The camera is only needed to photograph lab reports. Nothing is sent.</string>
+    <string name="scanner_allow_camera">Allow camera</string>
+    <string name="scanner_cancel">Cancel</string>
+    <string name="scanner_camera_starting">Camera starting …</string>
+    <string name="scanner_page_saved">Page %1$d saved</string>
+    <string name="scanner_capture_failed">Capture failed: %1$s</string>
+    <string name="scanner_next_page">Place the next page …</string>
+    <string name="scanner_auto">Automatic</string>
+    <string name="scanner_shutter">Capture</string>
+    <string name="scanner_done">Done (%1$d)</string>
+    <string name="scanner_discard_title">Discard the scan?</string>
+    <string name="scanner_discard">Discard</string>
+    <string name="scanner_keep">Keep scanning</string>
+    <plurals name="scanner_discard_text">
+        <item quantity="one">%1$d captured page will be lost.</item>
+        <item quantity="other">%1$d captured pages will be lost.</item>
+    </plurals>
+</resources>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="body_cache_info_failed">Lesefehler: %1$s (nicht zwischengespeichert)</string>
+</resources>

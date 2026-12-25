@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_freq_breathing_approx">ca. %1$d/min</string>
+    <string name="hrv_freq_breathing_below">unter 9/min, HF-Band unzuverlässig</string>
+    <string name="hrv_freq_breathing_above">über 24/min, HF-Band unzuverlässig</string>
+</resources>

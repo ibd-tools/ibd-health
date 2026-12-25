@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="selftest_folder_unreadable">Folder not readable</string>
+    <string name="selftest_debug_dir_failed">Could not create debug/</string>
+    <string name="selftest_zip_create_failed">Could not create zip</string>
+    <string name="selftest_saved_to_sync">Saved in the sync folder: debug/%1$s</string>
+    <string name="selftest_starting">Starting …</string>
+    <string name="selftest_no_rows">No result rows recognized – the zip can still be created (raw words help with troubleshooting).</string>
+    <string name="selftest_read_failed">Reading failed: %1$s</string>
+    <string name="selftest_date_format">Please enter the date as DD.MM.YYYY.</string>
+    <string name="selftest_comparing">Comparing and creating zip …</string>
+    <string name="selftest_sync_error">Sync folder: %1$s – please use “Share”.</string>
+    <string name="selftest_failed">Failed: %1$s</string>
+    <string name="selftest_title">OCR self-test</string>
+    <string name="selftest_back">Back</string>
+    <string name="selftest_intro">Choose photos or PDFs of lab reports that are already in your database. The app reads them again and compares each row with the value in Health Connect on the same day. Your data is not changed and nothing is sent. The result is a zip with your report images and values. It stays in the app’s temporary storage until you share it or save it to the sync folder yourself.</string>
+    <string name="selftest_with_legacy">Also run the old column reader for comparison (debug)</string>
+    <string name="selftest_with_anchor">Also run the previous anchor parser for comparison (debug)</string>
+    <string name="selftest_pick_files">Choose report photos / PDFs</string>
+    <string name="selftest_compare">Compare and create zip</string>
+    <string name="selftest_share_zip">Share zip</string>
+    <string name="selftest_chooser_zip">Share OCR debug zip</string>
+    <string name="selftest_read_summary">%1$s, %2$s recognized.</string>
+    <string name="selftest_no_date">No collection date recognized – please enter it below.</string>
+    <string name="selftest_dates_found">Recognized collection dates (each page compared separately): %1$s</string>
+    <string name="selftest_fallback_date">Fallback date for pages without a recognized date (optional)</string>
+    <plurals name="selftest_files_read">
+        <item quantity="one">%1$d file read</item>
+        <item quantity="other">%1$d files read</item>
+    </plurals>
+    <plurals name="selftest_rows">
+        <item quantity="one">%1$d row</item>
+        <item quantity="other">%1$d rows</item>
+    </plurals>
+    <string name="selftest_saving">Saving zip …</string>
+    <string name="selftest_save_to_sync">Save to sync folder</string>
+    <string name="selftest_save_to_sync_hint">The zip is not encrypted and is not deleted automatically. If the folder is synced, your reports leave this device.</string>
+</resources>

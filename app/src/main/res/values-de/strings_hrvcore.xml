@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_core_signal_good">Gut</string>
+    <string name="hrv_core_signal_moderate">Mäßig</string>
+    <string name="hrv_core_signal_poor">Schlecht</string>
+</resources>

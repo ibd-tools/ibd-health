@@ -1,0 +1,423 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
+package io.github.ibd_tools.ibdhealth
+
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.graphics.pdf.PdfRenderer
+import android.net.Uri
+import android.os.ParcelFileDescriptor
+import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.time.LocalDate
+import java.util.UUID
+
+/** A report being stored: nothing is assumed, only a set filter preselects its category. */
+class NewDoc(val category: DocCategory?) {
+    companion object {
+        /** Why it cannot be saved yet, or null. */
+        @StringRes fun missing(date: LocalDate?, category: DocCategory?): Int? = when {
+            date == null && category == null -> R.string.doc_need_both
+            date == null -> R.string.doc_need_date
+            category == null -> R.string.doc_need_category
+            else -> null
+        }
+    }
+}
+
+/** Copies picked or scanned files into the app, all or none; returns their names. Blocking. */
+private fun copyIn(ctx: Context, uris: List<Uri>): List<String> {
+    val dir = DocumentFiles.dir(ctx).apply { mkdirs() }; val done = ArrayList<String>()
+    try {
+        for (u in uris) {
+            val mime = if (u.scheme == "file") "image/jpeg" else ctx.contentResolver.getType(u)
+            var ext = DocumentFiles.ext(mime)
+            // Other image formats (e.g. HEIC) become JPEG, so that they can be shown and shared everywhere
+            val convert = ext == null && mime?.startsWith("image/") == true
+            if (convert) ext = "jpg"
+            val f = File(dir, DocumentFiles.newName(ext ?: throw IOException(ctx.getString(R.string.doc_bad_type))))
+            done += f.name
+            if (convert) {
+                val b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, u)) { d, _, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+                f.outputStream().use { if (!b.compress(Bitmap.CompressFormat.JPEG, 92, it)) throw IOException("JPEG") }
+            } else (ctx.contentResolver.openInputStream(u) ?: throw IOException("open")).use { i -> f.outputStream().use { o ->
+                val buf = ByteArray(65536); var size = 0L
+                while (true) {
+                    val n = i.read(buf); if (n < 0) break
+                    size += n; if (size > BackupArchive.MAX_FILE) throw IOException(ctx.getString(R.string.doc_too_large, BackupArchive.MAX_FILE shr 20))
+                    o.write(buf, 0, n)
+                }
+            } }
+        }
+    } catch (e: Exception) { done.forEach { File(dir, it).delete() }; throw e }
+    return done
+}
+
+/** Tab “Reports”: stored documents by category, and the PDF summary for a doctor's visit. */
+@Composable
+fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, onReminders: () -> Unit = {}) {
+    val ctx = LocalContext.current
+    val core = remember { DocRepo.core(ctx) }
+    val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
+    var filter by remember { mutableStateOf<DocCategory?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var scanning by remember { mutableStateOf(false) }
+    var incoming by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    var edit by remember { mutableStateOf<DocEntry?>(null) }
+    var view by remember { mutableStateOf<String?>(null) }
+    var summary by remember { mutableStateOf(false) }
+    var question by remember { mutableStateOf<Question?>(null) }
+    var profile by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
+    fun say(t: String) { scope.launch { snack.showSnackbar(t, duration = SnackbarDuration.Long) } }
+    fun changed(ok: Boolean) { DocRepo.refresh(ctx); if (!ok) say((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: ctx.getString(R.string.flare_not_saved)) }
+    fun remove(id: String) {
+        changed(core.delete(id))
+        scope.launch {
+            if (snack.showSnackbar(ctx.getString(R.string.doc_deleted, Trash.DAYS), ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed)
+                changed(core.undoDelete(id))
+        }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) incoming = it }
+
+    /** Saves the entry together with its new files. */
+    fun save(e: DocEntry, uris: List<Uri>, make: (suspend (File) -> Unit)? = null) {
+        busy = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO + NonCancellable) {
+                    val names = if (make == null) copyIn(ctx, uris) else DocumentFiles.newName("pdf").let { n ->
+                        val f = File(DocumentFiles.dir(ctx).apply { mkdirs() }, n); try { make(f) } catch (x: Exception) { f.delete(); throw x }; listOf(n)
+                    }
+                    if (!core.put(e.copy(files = names))) throw IOException((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: "?")
+                    CaptureCache.delete(ctx, uris)
+                }
+                DocRepo.refresh(ctx); incoming = emptyList(); summary = false
+                if (make != null) view = e.id
+            } catch (x: CancellationException) { throw x }
+            catch (x: Exception) { DocRepo.refresh(ctx); say(ctx.getString(R.string.import_save_failed, x.message ?: x.javaClass.simpleName)) }
+            busy = false
+        }
+    }
+
+    // The text of new files is read while the form is open: for proposals and later for the search
+    val reading by produceState<DocReading?>(null, incoming) {
+        value = null
+        if (incoming.isNotEmpty()) try {
+            val full = DocText.read(ctx, incoming) { t -> withContext(Dispatchers.Main) { if (value == null) value = DocReading(DocSuggest.find(t, LocalDate.now()), null) } }
+            value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), full)
+        } catch (x: CancellationException) { throw x }
+        catch (x: Throwable) { value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), null) }   // tried again later by catchUp
+    }
+    val unread = DocRepo.entries.count { it.text == null }
+    LaunchedEffect(unread > 0 && incoming.isEmpty() && !scanning) { if (unread > 0 && incoming.isEmpty() && !scanning) DocText.catchUp(ctx) }
+    var query by remember { mutableStateOf("") }
+    val words = remember(query) { DocSearch.words(query) }
+
+    if (scanning) { ScannerScreen(onDone = { scanning = false; if (it.isNotEmpty()) incoming = it }, onCancel = { scanning = false }); return }
+    if (profile) { ProfileScreen { profile = false }; return }
+    val shown = DocRepo.entries.firstOrNull { it.id == view }
+    if (shown != null) { DocViewer(shown, onEdit = { edit = shown; view = null }, onBack = { view = null }); return }
+
+    Scaffold(
+        topBar = { RootTopBar(stringResource(R.string.doc_title), onSettings) },
+        snackbarHost = { SnackbarHost(snack) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy) adding = true }, icon = { Icon(Icons.Filled.Add, null) }, text = { Text(stringResource(R.string.doc_add)) }) },
+    ) { pad ->
+        val all = DocRepo.entries
+        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton({ summary = true }, enabled = !busy) { Text(stringResource(R.string.pdf_create)) }
+                    TextButton({ profile = true }) { Text(stringResource(R.string.profile_title)) }
+                    ReminderButton(onReminders)
+                    TextButton(onDeleted) { Text(stringResource(R.string.deleted_title)) }
+                }
+            }
+            item { QuestionsCard(snack, scope) { question = it } }
+            core.loadError?.let { e -> item { Text(e.text(), color = MaterialTheme.colorScheme.error) } }
+            if (all.isEmpty()) item { Text(stringResource(R.string.doc_empty), style = MaterialTheme.typography.bodyMedium) }
+            else item {
+                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.doc_search)) },
+                    trailingIcon = if (query.isEmpty()) null else ({ IconButton({ query = "" }) { Icon(Icons.Filled.Close, stringResource(R.string.doc_search_clear)) } }),
+                    supportingText = if (unread == 0) null else ({ Text(pluralStringResource(R.plurals.doc_unread, unread, unread)) }))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(filter == null, { filter = null }, label = { Text(stringResource(R.string.doc_all)) })
+                    for (c in DocCategory.entries) if (all.any { it.category == c } || filter == c) FilterChip(filter == c, { filter = c }, label = { Text(stringResource(c.labelRes)) })
+                }
+            }
+            val hits = all.filter { (filter == null || it.category == filter) && (words.isEmpty() || DocSearch.matches(folded(it), words)) }
+            if (all.isNotEmpty() && hits.isEmpty()) item { Text(stringResource(R.string.doc_search_none), style = MaterialTheme.typography.bodyMedium) }
+            items(hits, key = { it.id }) { d ->
+                Card(Modifier.fillMaxWidth()) { EntryItem({ view = d.id }, { remove(d.id) }) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text(d.title.ifBlank { stringResource(d.category.labelRes) }, style = MaterialTheme.typography.titleMedium)
+                        Text(DATE_LONG.format(d.date) + " · " + stringResource(d.category.labelRes) + " · " + pluralStringResource(R.plurals.doc_files, d.files.size, d.files.size),
+                            style = MaterialTheme.typography.bodyMedium)
+                        if (d.note.isNotBlank()) Text(d.note, maxLines = 3, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (words.isNotEmpty()) remember(d.text, words) { d.text?.let { DocSearch.snippet(it, words) } }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    }
+                } }
+            }
+        }
+    }
+
+    question?.let { QuestionDialog(it, snack, scope) { question = null } }
+    if (adding) AlertDialog({ adding = false }, title = { Text(stringResource(R.string.doc_add)) }, text = { Text(stringResource(R.string.doc_add_hint)) },
+        confirmButton = { TextButton({ adding = false; pick.launch(arrayOf("application/pdf", "image/*")) }) { Text(stringResource(R.string.import_pick_file)) } },
+        dismissButton = { TextButton({ adding = false; scanning = true }) { Text(stringResource(R.string.import_scan_camera)) } })
+    if (incoming.isNotEmpty()) {
+        // Date and category are only placeholders here: the dialog asks for them
+        val fresh = remember(incoming) { DocEntry(UUID.randomUUID().toString(), LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), 0) }
+        // Scanned pages exist only here: a tap beside the dialog must not throw them away
+        var discard by remember(incoming) { mutableStateOf(false) }
+        DocDialog(fresh, busy, onDismiss = { if (incoming.any { it.scheme == "file" }) discard = true else incoming = emptyList() }, onDelete = null, start = NewDoc(filter), hidden = discard, reading = reading) { save(it.copy(text = reading?.full), incoming) }
+        if (discard) AlertDialog({ discard = false }, title = { Text(stringResource(R.string.doc_discard_title)) }, text = { Text(pluralStringResource(R.plurals.doc_files, incoming.size, incoming.size)) },
+            confirmButton = { TextButton({ CaptureCache.delete(ctx, incoming); incoming = emptyList() }) { Text(stringResource(R.string.doc_discard)) } },
+            dismissButton = { TextButton({ discard = false }) { Text(stringResource(R.string.flare_back)) } })
+    }
+    edit?.let { e ->
+        DocDialog(e, false, onDismiss = { edit = null }, onDelete = {
+            remove(e.id); edit = null
+        }) { n -> changed(core.put(n.copy(text = DocRepo.entries.firstOrNull { it.id == n.id }?.text))); edit = null }   // the text may have been read meanwhile
+    }
+    if (summary) SummaryDialog(data, busy, onDismiss = { summary = false }) { x ->
+        save(DocEntry(UUID.randomUUID().toString(), LocalDate.now(), DocCategory.DOCTOR, ctx.getString(R.string.pdf_title), "", emptyList(), 0), emptyList()) { DoctorPdf.write(ctx, x, it, if (x.parts.weight) BodyRepo(ctx).weight(x.from, x.to) else emptyList()) }
+    }
+}
+
+/** What was read from new files so far; [full] is there once all pages are done. */
+private class DocReading(val found: DocSuggest.Found, val full: String?)
+
+/** Date and category found in the text. Nothing is taken over without a tap. */
+@Composable
+private fun Proposals(reading: DocReading?, category: DocCategory?, date: LocalDate?, onCategory: (DocCategory) -> Unit, onDate: (LocalDate) -> Unit) =
+    Column(Modifier.fillMaxWidth().heightIn(min = 72.dp)) {   // same height while reading and afterwards
+        val f = reading?.found
+        Text(stringResource(if (f == null) R.string.doc_reading else if (f.empty) R.string.doc_found_nothing else R.string.doc_found), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (f != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            f.category?.let { k -> SuggestionChip({ onCategory(k) }, { Text(stringResource(k.labelRes)) }, enabled = category != k) }
+            for (d in f.dates) SuggestionChip({ onDate(d) }, { Text(DATE_LONG.format(d)) }, enabled = date != d)
+        }
+    }
+
+private val foldedTexts = java.util.WeakHashMap<DocEntry, String>()
+/** Everything about a report that can be searched; kept, so that typing stays fast with many pages. */
+private fun folded(e: DocEntry): String = foldedTexts.getOrPut(e) { DocSearch.fold(listOf(e.title, e.note, e.text.orEmpty()).joinToString("\n")) }
+
+@Composable
+private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelete: (() -> Unit)?, start: NewDoc? = null, hidden: Boolean = false, reading: DocReading? = null, onSave: (DocEntry) -> Unit) {
+    var c by remember(e.id) { mutableStateOf(if (start == null) e.category else start.category) }
+    var date by remember(e.id) { mutableStateOf(if (start == null) e.date else null) }
+    var title by remember(e.id) { mutableStateOf(e.title) }; var note by remember(e.id) { mutableStateOf(e.note) }
+    // While hidden (question whether to discard) the entered values stay
+    if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (k in DocCategory.entries) FilterChip(c == k, { c = k }, label = { Text(stringResource(k.labelRes)) }) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DateButton(stringResource(R.string.doc_date), date) { date = it }
+                    if (start != null) TextButton({ date = LocalDate.now() }) { Text(stringResource(R.string.doc_today)) }
+                }
+                if (start != null) Proposals(reading, c, date, { c = it }) { date = it }
+                NewDoc.missing(date, c)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.doc_name)) }, singleLine = true)
+                OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.flare_note)) })
+                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = { TextButton({
+            val d = date; val k = c
+            if (d != null && k != null) onSave(e.copy(category = k, date = d, title = title.trim(), note = note.trim()))
+        }, enabled = !busy && NewDoc.missing(date, c) == null) { Text(stringResource(R.string.flare_save)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } }) }
+}
+
+@Composable
+private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, onCreate: (DoctorPdf.Input) -> Unit) {
+    val ctx = LocalContext.current
+    var months by remember { mutableStateOf(6) }
+    var name by remember { mutableStateOf("") }
+    val weightOn = remember { BodyRepo.weightOn(ctx) }
+    var parts by remember { mutableStateOf(DoctorPdf.Parts(weight = weightOn)) }
+    val to = LocalDate.now(); val from = to.minusMonths(months.toLong())
+    val available = remember(data, months) { data.series.filter { s -> s.points.any { !it.date.isBefore(from) } }.sortedBy { displayName(it).lowercase() } }
+    var keys by remember(data, months) { mutableStateOf(DoctorSummary.preselect(data.series, from, to)) }
+    var choose by remember { mutableStateOf(false) }
+    val notes = remember { NotesChoice() }
+    @Composable fun option(on: Boolean, label: String, set: (Boolean) -> Unit) = CheckRow(on, label, style = MaterialTheme.typography.bodyLarge, onChange = set)
+    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(R.string.pdf_create)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (m in listOf(3, 6, 12, 24)) FilterChip(months == m, { months = m }, label = { Text(stringResource(R.string.pdf_months, m)) })
+                }
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.pdf_name)) },
+                    supportingText = { Text(stringResource(R.string.pdf_name_hint)) }, singleLine = true)
+                NotesOptions(notes)
+                option(parts.therapies, stringResource(R.string.pdf_therapies)) { parts = parts.copy(therapies = it) }
+                option(parts.flares, stringResource(R.string.pdf_flares)) { parts = parts.copy(flares = it) }
+                option(parts.week, stringResource(R.string.week_title)) { parts = parts.copy(week = it) }
+                option(parts.stools, stringResource(R.string.pdf_stools)) { parts = parts.copy(stools = it) }
+                option(parts.symptoms, stringResource(R.string.pdf_symptoms)) { parts = parts.copy(symptoms = it) }
+                if (weightOn) option(parts.weight, stringResource(R.string.body_stats_title_weight)) { parts = parts.copy(weight = it) }
+                option(parts.labs, stringResource(R.string.pdf_labs)) { parts = parts.copy(labs = it) }
+                if (parts.labs) {
+                    TextButton({ choose = !choose }) { Text(stringResource(R.string.pdf_choose_labs, keys.size, available.size)) }
+                    if (choose) for (s in available) option(s.key in keys, displayName(s)) { keys = if (it) keys + s.key else keys - s.key }
+                }
+            }
+        },
+        confirmButton = { TextButton({
+            val st = StoolStore(ctx)
+            onCreate(DoctorPdf.Input(name, from, to, parts, data, keys, st.stools, st.symptoms, FlareStore(ctx).periods(),
+                DayMarks.of(DayMark.LIST.entries(ctx), st.stools, st.symptoms),
+                profile = if (notes.profile) profileLines(ctx) else emptyList(), questions = if (notes.questions) questionLines(ctx) else emptyList()))
+        }, enabled = !busy) { Text(stringResource(R.string.pdf_create_now)) } },
+        dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } })
+}
+
+private class DocPage(val file: File, val index: Int)
+
+private fun share(ctx: Context, d: DocEntry) {
+    val uris = ArrayList(d.files.map { File(DocumentFiles.dir(ctx), it) }.filter { it.isFile }.map { FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", it) })
+    if (uris.isEmpty()) return
+    val i = (if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]) else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris))
+        .setType(d.files.map(DocumentFiles::mime).distinct().singleOrNull() ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    i.clipData = ClipData.newRawUri(null, uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
+    ctx.startActivity(Intent.createChooser(i, null))
+}
+
+/** Shows the pages inside the app, so that no other app has to open the document. */
+@Composable
+internal fun DocViewer(d: DocEntry, onEdit: (() -> Unit)?, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    BackHandler(onBack = onBack)
+    val pages by produceState<List<DocPage>?>(null, d.files) {
+        value = withContext(Dispatchers.IO) {
+            d.files.map { File(DocumentFiles.dir(ctx), it) }.flatMap { f ->
+                if (f.extension != "pdf") listOf(DocPage(f, 0))
+                else try { PdfRenderer(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)).use { r -> (0 until r.pageCount).map { DocPage(f, it) } } }
+                    catch (e: Exception) { listOf(DocPage(f, 0)) }
+            }
+        }
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text(d.title.ifBlank { stringResource(d.category.labelRes) }, maxLines = 1) },
+        navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } },
+        actions = {
+            IconButton({ share(ctx, d) }) { Icon(Icons.Filled.Share, stringResource(R.string.doc_share)) }
+            if (onEdit != null) IconButton(onEdit) { Icon(Icons.Filled.Edit, stringResource(R.string.doc_edit)) }
+        }) }) { pad ->
+        var scale by remember { mutableStateOf(1f) }; var offset by remember { mutableStateOf(Offset.Zero) }
+        val zoom = rememberTransformableState { z, pan, _ -> scale = (scale * z).coerceIn(1f, 5f); offset = if (scale == 1f) Offset.Zero else offset + pan }
+        val l = pages
+        if (l == null) Box(Modifier.fillMaxSize().padding(pad), Alignment.Center) { CircularProgressIndicator() }
+        else LazyColumn(Modifier.fillMaxSize().padding(pad).clipToBounds().transformable(zoom, canPan = { scale > 1f })
+            .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
+            contentPadding = PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item { Text(DATE_LONG.format(d.date) + " · " + stringResource(d.category.labelRes) + if (d.note.isBlank()) "" else "\n" + d.note, Modifier.padding(8.dp)) }
+            items(l.size) { i -> PageImage(l[i]) }
+        }
+    }
+}
+
+@Composable
+private fun PageImage(p: DocPage) {
+    val img by produceState<Result<Bitmap>?>(null, p.file, p.index) { value = withContext(Dispatchers.IO) { runCatching { render(p) } } }
+    val b = img?.getOrNull()
+    when {
+        img == null -> Box(Modifier.fillMaxWidth().padding(48.dp), Alignment.Center) { CircularProgressIndicator() }
+        b == null -> Text(stringResource(R.string.doc_unreadable), Modifier.padding(16.dp), color = MaterialTheme.colorScheme.error)
+        else -> Image(b.asImageBitmap(), null, Modifier.fillMaxWidth(), contentScale = ContentScale.FillWidth)
+    }
+}
+
+private fun render(p: DocPage): Bitmap {
+    val width = 1600
+    if (p.file.extension == "pdf") return PdfRenderer(ParcelFileDescriptor.open(p.file, ParcelFileDescriptor.MODE_READ_ONLY)).use { r ->
+        r.openPage(p.index).use { page ->
+            val k = minOf(width.toDouble() / page.width.coerceAtLeast(1), 5000.0 / page.height.coerceAtLeast(1))
+            Bitmap.createBitmap((page.width * k).toInt().coerceAtLeast(1), (page.height * k).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888).also {
+                it.eraseColor(android.graphics.Color.WHITE); page.render(it, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            }
+        }
+    }
+    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }; BitmapFactory.decodeFile(p.file.path, o)
+    return ImageDecoder.decodeBitmap(ImageDecoder.createSource(p.file)) { d, _, _ -> d.setTargetSampleSize(maxOf(1, maxOf(o.outWidth, o.outHeight) / 2400)); d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
+}

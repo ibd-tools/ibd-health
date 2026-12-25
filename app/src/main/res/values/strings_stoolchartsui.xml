@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_charts_bristol_axis">Bristol type (1 hard … 7 liquid)</string>
+    <string name="stool_charts_per_day">Bowel movements per day</string>
+    <string name="stool_charts_per_recorded_day">Bowel movements per recorded day (avg)</string>
+    <string name="stool_charts_blood">Blood</string>
+    <string name="stool_charts_mucus">Mucus</string>
+</resources>

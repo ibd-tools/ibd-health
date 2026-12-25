@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="deleted_title">Recently deleted</string>
+    <string name="deleted_hint">Deleted items can be restored for %1$d days. After that the content is removed; only an ID and the time stay, so that it does not come back from another device or a backup.</string>
+    <string name="deleted_empty">Nothing deleted.</string>
+    <string name="deleted_on">Deleted on %1$s</string>
+    <string name="deleted_restore">Restore</string>
+    <string name="deleted_stool">Bowel movement, Bristol %1$d</string>
+    <string name="deleted_symptom">%1$s, intensity %2$d</string>
+    <string name="deleted_flare">Flare</string>
+    <string name="deleted_import">Lab report · %1$s</string>
+    <string name="deleted_text">%1$s</string>
+    <string name="deleted_file_missing">%1$s could not be put back (sync folder not readable or file gone).</string>
+    <string name="doc_discard_title">Discard the scans?</string>
+    <string name="doc_discard">Discard</string>
+    <string name="therapy_from_hc">From Health Connect. Tap to correct it here.</string>
+</resources>

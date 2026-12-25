@@ -1,0 +1,28 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+.idea/
+# never commit personal health data
+*.sqlite*
+*.pdf
+*.jpg
+*.jpeg
+*.zip
+*.ibdbackup
+*.teil
+*.png
+!app/src/main/res/**/*.png
+# store screenshots (invented values only)
+!fastlane/metadata/android/*/images/**
+ocr_debug/
+debug/
+.claude/settings.local.json
+CLAUDE.local.md
+# local review workspace
+agy-review/
+quellen-lokal/

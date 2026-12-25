@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Resolved via UiText: with args a literal percent sign is %%, without args a single % -->
+    <string name="stats_basis_last_months">%1$d-month window</string>
+    <string name="stats_basis_on_therapy">on %1$s</string>
+    <string name="stats_basis_previous_phase">%1$s phase before the switch</string>
+    <string name="stats_no_therapy">no therapy</string>
+    <string name="stats_verdict_deficiency">Iron deficiency (ferritin &lt; 30, ECCO 1D)</string>
+    <string name="stats_verdict_mixed">Probably a mix of true iron deficiency and anaemia of chronic disease (ferritin 30–100 with inflammation, ECCO 1E)</string>
+    <string name="stats_verdict_chronic" formatted="false">Criteria for anaemia of chronic disease met (ferritin &gt; 100, TSAT &lt; 20 % with inflammation, ECCO 1E)</string>
+    <string name="stats_verdict_hb_not_low">" – but Hb not low"</string>
+    <string name="stats_verdict_no_crp">Ferritin 30–100, no CRP on the same date: iron deficiency cannot be assessed</string>
+    <string name="stats_verdict_low_tsat" formatted="false">TSAT &lt; 20 % with ferritin ≥ 30, no known inflammation: unclear, check the history</string>
+    <string name="stats_verdict_none">No sign of iron deficiency</string>
+    <string name="stats_verdict_unclear">Ferritin beyond the measuring limit, cannot be judged</string>
+    <string name="stats_verdict_possible">Iron deficiency still possible (ferritin 30–100 with inflammation, ECCO 1D)</string>
+    <string name="stats_verdict_hb_missing">", no Hb value on this date"</string>
+    <string name="stats_verdict_none_if_inactive">No sign of iron deficiency, provided the disease is not active (CRP alone does not rule that out)</string>
+</resources>

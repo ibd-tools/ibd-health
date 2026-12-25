@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flare_running">läuft</string>
+    <string name="flare_deleted">Schub gelöscht</string>
+    <string name="flare_undo">Rückgängig</string>
+    <string name="flare_reload">Erneut lesen</string>
+    <string name="flare_not_saved">Nicht gespeichert</string>
+    <string name="flare_title">Schübe</string>
+    <string name="flare_back">Zurück</string>
+    <string name="flare_add">Schub notieren</string>
+    <string name="flare_empty">Noch keine Schübe. Tippe auf „Schub notieren“, auch rückwirkend.</string>
+    <string name="flare_summary">Stärke: %1$s · %2$s · %3$s</string>
+    <string name="flare_end_now">Schub beenden</string>
+    <string name="flare_pick_end">Ende wählen …</string>
+    <string name="flare_end_confirm">Beenden</string>
+    <string name="flare_cancel">Abbrechen</string>
+    <string name="flare_edit">Schub bearbeiten</string>
+    <string name="flare_still_running">Läuft noch</string>
+    <string name="flare_severity">Stärke</string>
+    <string name="flare_kind">Art (mehrere möglich)</string>
+    <string name="flare_note">Notiz</string>
+    <string name="flare_delete">Löschen</string>
+    <string name="flare_save">Speichern</string>
+    <string name="flare_ok">OK</string>
+    <plurals name="flare_days">
+        <item quantity="one">%1$d Tag</item>
+        <item quantity="other">%1$d Tage</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stool_axis_day">Datum (Tag)</string>
+    <string name="stool_axis_week">Woche ab (Datum), darunter erfasste/alle Tage</string>
+    <string name="stool_axis_month">Monat, darunter erfasste/alle Tage</string>
+</resources>

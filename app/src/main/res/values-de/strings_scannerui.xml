@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scanner_permission_info">Die Kamera wird nur zum Fotografieren von Befunden gebraucht. Es wird nichts gesendet.</string>
+    <string name="scanner_allow_camera">Kamera erlauben</string>
+    <string name="scanner_cancel">Abbrechen</string>
+    <string name="scanner_camera_starting">Kamera startet …</string>
+    <string name="scanner_page_saved">Seite %1$d gespeichert</string>
+    <string name="scanner_capture_failed">Aufnahme fehlgeschlagen: %1$s</string>
+    <string name="scanner_next_page">Nächste Seite auflegen …</string>
+    <string name="scanner_auto">Automatisch</string>
+    <string name="scanner_shutter">Auslösen</string>
+    <string name="scanner_done">Fertig (%1$d)</string>
+    <string name="scanner_discard_title">Scan verwerfen?</string>
+    <string name="scanner_discard">Verwerfen</string>
+    <string name="scanner_keep">Weiter scannen</string>
+    <plurals name="scanner_discard_text">
+        <item quantity="one">%1$d aufgenommene Seite geht verloren.</item>
+        <item quantity="other">%1$d aufgenommene Seiten gehen verloren.</item>
+    </plurals>
+</resources>

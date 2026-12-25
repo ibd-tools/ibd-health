@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loinc_reconcile_label_name">Name</string>
+    <string name="loinc_reconcile_label_synonym">Synonym</string>
+    <string name="loinc_reconcile_label_name_synonym">Name/synonym</string>
+    <string name="loinc_reconcile_label_material">Specimen</string>
+    <string name="loinc_reconcile_label_property">Property</string>
+    <string name="loinc_reconcile_label_scale">Scale</string>
+    <string name="loinc_reconcile_label_method">Method</string>
+    <string name="loinc_reconcile_label_unit">Unit (hint)</string>
+    <string name="loinc_reconcile_name_direct">matches directly</string>
+    <string name="loinc_reconcile_name_similar">similar name</string>
+    <string name="loinc_reconcile_name_via_synonym">matched via synonym/abbreviation</string>
+    <string name="loinc_reconcile_name_via_terms">matched via terms or synonyms</string>
+    <string name="loinc_reconcile_name_partial">only partly similar</string>
+    <string name="loinc_reconcile_name_low">little agreement</string>
+    <string name="loinc_reconcile_unknown_in_catalog">unknown in catalog</string>
+    <string name="loinc_reconcile_system_no_info">%1$s (not stated in report)</string>
+    <string name="loinc_reconcile_system_not_comparable">%1$s (not comparable)</string>
+    <string name="loinc_reconcile_system_match">%1$s matches the stated specimen</string>
+    <string name="loinc_reconcile_system_mismatch">%1$s differs from the stated specimen</string>
+    <string name="loinc_reconcile_value_not_checkable">%1$s (cannot be checked)</string>
+    <string name="loinc_reconcile_property_match">%1$s fits the unit</string>
+    <string name="loinc_reconcile_property_mismatch">%1$s does not fit the unit</string>
+    <string name="loinc_reconcile_quantitative">quantitative</string>
+    <string name="loinc_reconcile_scale_unit_present">%1$s (a unit is present)</string>
+    <string name="loinc_reconcile_scale_ambiguous">%1$s (ambiguous)</string>
+    <string name="loinc_reconcile_method_missing">not recorded</string>
+    <string name="loinc_reconcile_unit_example">equals example unit</string>
+    <string name="loinc_reconcile_unit_convertible">convertible to example unit</string>
+    <string name="loinc_reconcile_unit_molar">conversion needs molar mass</string>
+    <string name="loinc_reconcile_unit_deviates">differs from example unit</string>
+    <string name="loinc_reconcile_unit_not_checkable">cannot be checked</string>
+    <string name="loinc_reconcile_ref_from">%1$s (from %2$s)</string>
+    <string name="loinc_reconcile_name_missing">Name is missing.</string>
+    <string name="loinc_reconcile_code_invalid">Invalid LOINC code (check digit).</string>
+    <string name="loinc_reconcile_alias_missing">Alias is missing.</string>
+    <string name="loinc_reconcile_assignment_not_found">Assignment not found.</string>
+    <string name="loinc_reconcile_label_exists">This label is already stored.</string>
+    <string name="loinc_reconcile_alias_taken">This alias is already used by another assignment with the same unit.</string>
+    <string name="loinc_reconcile_folder_unreadable">Folder not readable</string>
+    <string name="loinc_reconcile_folder_not_creatable">Cannot create folder “befunde”</string>
+    <string name="loinc_reconcile_file_not_creatable">Cannot create file</string>
+    <string name="loinc_reconcile_file_not_writable">File not writable</string>
+    <string name="loinc_reconcile_no_sync_folder">No sync folder selected: assignment saved in the app only.</string>
+    <string name="loinc_reconcile_csv_not_written">CSV not written: %1$s</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="time_heatmap_title">Verlaufs-Heatmap</string>
+    <string name="time_heatmap_too_little_data">Zu wenig Daten.</string>
+    <string name="time_heatmap_clear_selection">Aufheben</string>
+    <string name="time_heatmap_selection_title">Auswahl</string>
+    <string name="time_heatmap_help">Jede Zelle ein Messwert. Grün: Mitte des Referenzbereichs; zum oberen Rand hin färbt es sich schon rot, zum unteren blau. Darüber/darunter kräftiger (volle Farbe ab dem 4-Fachen der Grenze), dazu ▲ (darüber) oder ▼ (darunter). Grau: kein Referenzbereich, leer: nicht gemessen. Fehlt beim Wert ein eigener Bereich, gilt der jüngste bekannte. Tippen öffnet den Verlauf; lang drücken wählt mehrere aus.</string>
+    <plurals name="time_heatmap_selected">
+        <item quantity="one">%1$d ausgewählt</item>
+        <item quantity="other">%1$d ausgewählt</item>
+    </plurals>
+    <plurals name="time_heatmap_show_together">
+        <item quantity="one">%1$d zusammen anzeigen</item>
+        <item quantity="other">%1$d zusammen anzeigen</item>
+    </plurals>
+</resources>

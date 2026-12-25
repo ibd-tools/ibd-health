@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="health_writer_collision">%1$s: Kollision, anderer Wert desselben Parameters am selben Tag (anderes Labor); nicht geschrieben</string>
+    <string name="health_writer_check_failed">Vorhandene Werte ließen sich nicht prüfen, deshalb wurde nichts geschrieben: %1$s</string>
+    <string name="health_writer_no_own_source">keine eigene Health-Connect-Quelle bekannt</string>
+    <string name="health_writer_changed">%1$s: am selben Tag steht schon ein anderer Wert (%2$s); neuer Wert %3$s nicht geschrieben</string>
+</resources>

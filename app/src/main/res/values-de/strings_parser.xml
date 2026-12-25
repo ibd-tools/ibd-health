@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="parser_page">Seite %1$d: %2$s</string>
+    <string name="parser_columns_mismatch">Spalten der Vorseite passten nicht, Zeilen ohne Kopfzeile gelesen</string>
+    <string name="parser_donor_form">Spendebogen (Plasma-/Blutspende) erkannt, nicht gelesen</string>
+    <string name="parser_anchor_failed">Namensanker-Leser fehlgeschlagen (%1$s), Spaltenleser verwendet</string>
+    <string name="parser_no_report">kein Laborbefund erkannt (keine Ergebnisspalten, keine Zeilen aus Name, Zahl und Einheit)</string>
+    <string name="parser_line_failed_anchor">Zeilen-Parser fehlgeschlagen (%1$s), Anchor-Fallback verwendet</string>
+    <string name="parser_line_failed_columns">Experimenteller Zeilen-Parser fehlgeschlagen (%1$s), Spaltenleser verwendet</string>
+    <string name="parser_name_alias">Name „%1$s“ gilt als „%2$s“ (Einheit + Referenz eindeutig)</string>
+    <string name="parser_ref_differs">Referenz gelesen „%1$s“, erwartet „%2$s“ – Lesefehler oder Labor hat den Bereich geändert</string>
+    <string name="parser_empty_box">–leer–</string>
+    <string name="parser_box_mismatch">Kästchen „%1$s“ passt nicht zum Referenzbereich (erwartet „%2$s“) – Wert oder Dezimalpunkt prüfen</string>
+    <string name="parser_ten_times_above">Wert über dem 10-Fachen der Obergrenze – Dezimalpunkt prüfen</string>
+    <string name="parser_tenth_below">Wert unter einem Zehntel der Untergrenze – Dezimalpunkt prüfen</string>
+    <string name="parser_truncated">Wert „%1$s“ unvollständig</string>
+    <string name="parser_magnitude">Wert %1$s passt nicht zur üblichen Größenordnung (%2$s–%3$s)</string>
+    <string name="parser_bare_ref">Referenz „%1$s“ ohne Einheit, Wert evtl. zerrissen</string>
+    <string name="parser_numbers_in_name">Zahlen im Namen und keine Einheit, Spalten evtl. verrutscht</string>
+    <string name="parser_plausibility">Plausibilität: %1$s</string>
+    <string name="parser_cross_value">Wert „%1$s“</string>
+    <string name="parser_cross_unit">Einheit „%1$s“</string>
+    <string name="parser_cross_ref">Referenz „%1$s“</string>
+    <string name="parser_cross_check">Gegenprobe (Anchor-Parser) las %1$s</string>
+    <string name="parser_low_confidence">Texterkennung unsicher (%1$d %%)</string>
+    <string name="parser_note_unit">Einheit: %1$s → %2$s</string>
+    <string name="parser_note_ref">Referenz: %1$s → %2$s</string>
+    <string name="parser_note_box">Kästchen: %1$s → %2$s (aus Referenz)</string>
+    <string name="parser_note_empty">(leer)</string>
+    <string name="parser_note_confusion">(Verwechslung)</string>
+    <string name="parser_file_of">Datei %1$d von %2$d …</string>
+    <string name="parser_file">Datei %1$d</string>
+    <string name="parser_pdf_page">PDF-Seite %1$d von %2$d</string>
+    <string name="parser_text_layer">%1$s (Textebene) …</string>
+    <string name="parser_no_ocr">Keine Texterkennung verfügbar</string>
+    <string name="parser_ocr_failed">PaddleOCR latin fehlgeschlagen (%1$s): %2$s</string>
+    <string name="parser_ocr_compare">PaddleOCR latin Vergleich %1$s …</string>
+    <string name="parser_of_which_fallback">(davon %1$d Fallback)</string>
+    <string name="parser_pdf_unreadable">PDF nicht lesbar</string>
+    <string name="parser_bitmap_failed">Bitmap konnte nicht nach ARGB_8888 konvertiert werden</string>
+    <string name="parser_asset_empty">Asset %1$s ist leer</string>
+    <string name="parser_copy_failed">%1$s konnte nicht nach %2$s kopiert werden</string>
+</resources>

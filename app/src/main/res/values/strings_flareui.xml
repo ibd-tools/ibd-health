@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="flare_running">ongoing</string>
+    <string name="flare_deleted">Flare deleted</string>
+    <string name="flare_undo">Undo</string>
+    <string name="flare_reload">Read again</string>
+    <string name="flare_not_saved">Not saved</string>
+    <string name="flare_title">Flares</string>
+    <string name="flare_back">Back</string>
+    <string name="flare_add">Log flare</string>
+    <string name="flare_empty">No flares yet. Tap “Log flare”, also retroactively.</string>
+    <string name="flare_summary">Severity: %1$s · %2$s · %3$s</string>
+    <string name="flare_end_now">End flare</string>
+    <string name="flare_pick_end">Choose end …</string>
+    <string name="flare_end_confirm">End</string>
+    <string name="flare_cancel">Cancel</string>
+    <string name="flare_edit">Edit flare</string>
+    <string name="flare_still_running">Still ongoing</string>
+    <string name="flare_severity">Severity</string>
+    <string name="flare_kind">Type (select all that apply)</string>
+    <string name="flare_note">Note</string>
+    <string name="flare_delete">Delete</string>
+    <string name="flare_save">Save</string>
+    <string name="flare_ok">OK</string>
+    <plurals name="flare_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+</resources>

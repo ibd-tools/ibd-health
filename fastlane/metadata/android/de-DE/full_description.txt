@@ -1,0 +1,59 @@
+IBD Health führt Laborwerte, Stuhlgang-Tagebuch und Körperdaten in einer App zusammen und zeigt ihren zeitlichen Verlauf. Die Daten werden auf dem Gerät verarbeitet: keine Netzwerkberechtigung, keine Google Play Services, kein Tracking.
+
+<b>Laborwerte</b>
+* Liest Laborergebnisse aus Health Connect (medizinische Daten im FHIR-Format)
+* Parameterliste nach Kategorien, Suche nach Name oder LOINC, Filter für auffällige Werte
+* Verlaufsdiagramme mit Referenzbereich, Therapiezeiträume aus den Medikamenten in Health Connect und aus eigenen Einträgen
+* Mehrere Parameter gemeinsam anzeigen, eigene Zusammenstellungen, Korrelations-Heatmap
+* Robuste Statistik zu Trends und Sprüngen
+* Werte von Hand ergänzen, eigene Parameter anlegen, LOINC-Codes zuordnen
+
+<b>Befunde einlesen</b>
+* Aus PDF, Foto oder mit dem eingebauten Dokumentenscanner
+* Texterkennung vollständig offline mit PaddleOCR (ONNX Runtime); bei PDFs mit Textebene wird diese direkt gelesen
+* Jede Zeile wird vor dem Speichern zur Prüfung angezeigt
+* Geprüfte Werte lassen sich in Health Connect und als CSV in einen selbst gewählten Ordner schreiben
+* Ausgelegt auf deutschsprachige Befunde
+* Oberfläche auf Deutsch und Englisch (in den Einstellungen umschaltbar)
+
+<b>Stuhlgang, Symptome, Schübe</b>
+* Stuhlgang nach Bristol-Skala erfassen, mit Blut, Schleim und Notiz
+* Tage ohne Stuhlgang oder ohne Beschwerden mit einem Tipp markieren
+* Zwei Widgets für den Startbildschirm
+* Symptome mit Stärke sowie Schubzeiträume notieren
+* Auswertung nach Tag, Woche und Monat
+* Sicherung als CSV in den gewählten Ordner
+
+<b>Körperdaten und HRV</b>
+* Herzfrequenz, Ruhepuls, HRV, Sauerstoffsättigung, Schritte, Strecke, Kalorien, Schlaf und Gewicht aus Health Connect, z. B. von einer Uhr über Gadgetbridge
+* HRV-Messung mit dem Brustgurt Polar H10 über Bluetooth: RMSSD, Poincaré-Diagramm, Frequenzbereich, Verlauf
+* Body Energy: eine geschätzte Tageskurve aus Herzfrequenz, Schlaf, HRV und Schritten (Berechnung aus OpenVitals)
+* HRV-Messungen lassen sich nach Health Connect schreiben
+
+<b>Berichte und Arztbesuch</b>
+* Arztbriefe, Endoskopie, Bildgebung und andere Dokumente ablegen
+* PDF-Übersicht für den Arztbesuch erstellen und teilen
+* Fragen für den nächsten Termin und einen Steckbrief zur Erkrankung notieren
+
+<b>Medikamente und Erinnerungen</b>
+* Gaben mit einem Tipp eintragen, eigener Rhythmus, auf Wunsch mit Induktion
+* An Gaben und Kontrollen erinnern lassen; auf dem Sperrbildschirm steht nur „Erinnerung“
+* Termine auf Wunsch in einen Kalender eintragen, ohne Namen des Medikaments
+* Abstände trägt man selbst ein, die App schlägt keine vor
+
+<b>Sicherung und Schutz</b>
+* Verschlüsselte Sicherung, von Hand oder automatisch beim Öffnen der App. Passwort verloren heißt: Die Daten der Sicherung sind verloren.
+* App-Sperre mit Fingerabdruck, Gesicht oder Geräte-PIN (Widgets bleiben sichtbar)
+* Gelöschtes lässt sich 30 Tage lang zurückholen
+
+<b>Insights</b>
+* Verläufe aus Labor, Körperdaten und Tagebuch auf gemeinsamer Zeitachse
+* Wochenübersicht und einstellbare Schwellen für Auffälligkeiten
+
+<b>Wichtig</b>
+IBD Health ist kein Medizinprodukt und ersetzt keine ärztliche Beratung. Auswertungen und Markierungen können falsch oder unvollständig sein, die Texterkennung macht Fehler. Triff damit keine Entscheidungen über Diagnose oder Therapie.
+
+<b>Voraussetzungen</b>
+Android 14 oder neuer. Für die Laborwerte muss Health Connect auf dem Gerät medizinische Daten unterstützen. Alle Berechtigungen für Gesundheitsdaten, Kamera, Bluetooth, Kalender und Benachrichtigungen erteilt man selbst.
+
+Enthält Material aus LOINC (http://loinc.org), © Regenstrief Institute, Inc., unter der LOINC-Lizenz (http://loinc.org/license).

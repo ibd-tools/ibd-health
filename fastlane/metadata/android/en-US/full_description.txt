@@ -1,0 +1,59 @@
+IBD Health brings lab results, a bowel movement diary and body data together in one app and shows how they change over time. Data is processed on your device: no network permission, no Google Play Services, no tracking.
+
+<b>Lab results</b>
+* Reads lab results from Health Connect (medical records in FHIR format)
+* Parameters grouped by category, search by name or LOINC, filter for out-of-range values
+* Charts with reference range, therapy periods taken from medications in Health Connect and from your own entries
+* Show several parameters together, build your own sets, correlation heatmap
+* Robust statistics on trends and jumps
+* Add values by hand, create your own parameters, assign LOINC codes
+
+<b>Importing lab reports</b>
+* From PDF, photo or the built-in document scanner
+* Fully offline text recognition with PaddleOCR (ONNX Runtime); the text layer of a PDF is read directly where present
+* Every row is shown for review before anything is saved
+* Reviewed values can be written to Health Connect and, as CSV, to a folder you choose
+* Designed for German-language lab reports
+* User interface in German and English (switchable in the settings)
+
+<b>Bowel movements, symptoms, flares</b>
+* Log bowel movements on the Bristol scale, with blood, mucus and notes
+* Mark days without a bowel movement or without symptoms with one tap
+* Two home screen widgets
+* Record symptoms with severity, and flare periods
+* Summaries by day, week and month
+* CSV backup to the chosen folder
+
+<b>Body data and HRV</b>
+* Heart rate, resting heart rate, HRV, oxygen saturation, steps, distance, calories, sleep and weight from Health Connect, e.g. from a watch via Gadgetbridge
+* HRV measurement with a Polar H10 chest strap over Bluetooth: RMSSD, Poincaré plot, frequency domain, history
+* Body Energy: an estimated daily curve from heart rate, sleep, HRV and steps (calculation from OpenVitals)
+* HRV measurements can be written to Health Connect
+
+<b>Reports and doctor's visits</b>
+* Store doctor's letters, endoscopy, imaging and other documents
+* Create and share a PDF summary for a visit
+* Note questions for the next visit and a short profile of your illness
+
+<b>Medications and reminders</b>
+* Record doses with one tap, with your own rhythm and an optional induction
+* Get reminded of doses and check-ups; the lock screen only says “Reminder”
+* Optionally add dates to a calendar, without the name of the medication
+* You enter the intervals yourself, the app suggests none
+
+<b>Backup and protection</b>
+* Encrypted backup, by hand or automatically when the app is opened. If you lose the password, the data in the backup is lost.
+* App lock with fingerprint, face or device PIN (widgets stay visible)
+* Deleted items can be restored for 30 days
+
+<b>Insights</b>
+* Lab, body and diary series on a shared time axis
+* Weekly overview and adjustable thresholds for unusual changes
+
+<b>Important</b>
+IBD Health is not a medical device and does not replace medical advice. Statistics and markings can be wrong or incomplete, and text recognition makes mistakes. Do not base decisions about diagnosis or therapy on it.
+
+<b>Requirements</b>
+Android 14 or newer. Lab results require a Health Connect version on your device that supports medical records. You grant each permission for health data, camera, Bluetooth, calendar and notifications yourself.
+
+This material contains content from LOINC (http://loinc.org), © Regenstrief Institute, Inc., available under the LOINC license (http://loinc.org/license).

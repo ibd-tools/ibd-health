@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="loinc_reconcile_label_name">Name</string>
+    <string name="loinc_reconcile_label_synonym">Synonym</string>
+    <string name="loinc_reconcile_label_name_synonym">Name/Synonym</string>
+    <string name="loinc_reconcile_label_material">Material</string>
+    <string name="loinc_reconcile_label_property">Messart</string>
+    <string name="loinc_reconcile_label_scale">Skala</string>
+    <string name="loinc_reconcile_label_method">Methode</string>
+    <string name="loinc_reconcile_label_unit">Einheit (Hinweis)</string>
+    <string name="loinc_reconcile_name_direct">stimmt direkt überein</string>
+    <string name="loinc_reconcile_name_similar">ähnliche Bezeichnung</string>
+    <string name="loinc_reconcile_name_via_synonym">über Synonym/Kürzel getroffen</string>
+    <string name="loinc_reconcile_name_via_terms">über Begriffe oder Synonyme getroffen</string>
+    <string name="loinc_reconcile_name_partial">nur teilweise ähnlich</string>
+    <string name="loinc_reconcile_name_low">geringe Übereinstimmung</string>
+    <string name="loinc_reconcile_unknown_in_catalog">im Katalog unbekannt</string>
+    <string name="loinc_reconcile_system_no_info">%1$s (Befund ohne Angabe)</string>
+    <string name="loinc_reconcile_system_not_comparable">%1$s (nicht vergleichbar)</string>
+    <string name="loinc_reconcile_system_match">%1$s passt zur Angabe</string>
+    <string name="loinc_reconcile_system_mismatch">%1$s weicht von Angabe ab</string>
+    <string name="loinc_reconcile_value_not_checkable">%1$s (nicht prüfbar)</string>
+    <string name="loinc_reconcile_property_match">%1$s passt zur Einheit</string>
+    <string name="loinc_reconcile_property_mismatch">%1$s weicht von Einheit ab</string>
+    <string name="loinc_reconcile_quantitative">quantitativ</string>
+    <string name="loinc_reconcile_scale_unit_present">%1$s (Einheit vorhanden)</string>
+    <string name="loinc_reconcile_scale_ambiguous">%1$s (nicht eindeutig)</string>
+    <string name="loinc_reconcile_method_missing">nicht hinterlegt</string>
+    <string name="loinc_reconcile_unit_example">entspricht Beispieleinheit</string>
+    <string name="loinc_reconcile_unit_convertible">umrechenbar mit Beispieleinheit</string>
+    <string name="loinc_reconcile_unit_molar">Umrechnung braucht Molmasse</string>
+    <string name="loinc_reconcile_unit_deviates">weicht von Beispieleinheit ab</string>
+    <string name="loinc_reconcile_unit_not_checkable">nicht prüfbar</string>
+    <string name="loinc_reconcile_ref_from">%1$s (vom %2$s)</string>
+    <string name="loinc_reconcile_name_missing">Name fehlt.</string>
+    <string name="loinc_reconcile_code_invalid">LOINC-Code ungültig (Prüfziffer).</string>
+    <string name="loinc_reconcile_alias_missing">Alias fehlt.</string>
+    <string name="loinc_reconcile_assignment_not_found">Zuordnung nicht gefunden.</string>
+    <string name="loinc_reconcile_label_exists">Dieses Label ist bereits hinterlegt.</string>
+    <string name="loinc_reconcile_alias_taken">Dieses Alias ist für eine andere Zuordnung mit derselben Einheit vergeben.</string>
+    <string name="loinc_reconcile_folder_unreadable">Ordner nicht lesbar</string>
+    <string name="loinc_reconcile_folder_not_creatable">Ordner „befunde“ nicht anlegbar</string>
+    <string name="loinc_reconcile_file_not_creatable">Datei nicht anlegbar</string>
+    <string name="loinc_reconcile_file_not_writable">Datei nicht beschreibbar</string>
+    <string name="loinc_reconcile_no_sync_folder">Kein Sync-Ordner gewählt: Zuordnung nur in der App gespeichert.</string>
+    <string name="loinc_reconcile_csv_not_written">CSV nicht geschrieben: %1$s</string>
+</resources>

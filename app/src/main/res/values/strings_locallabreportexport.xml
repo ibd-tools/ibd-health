@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="local_lab_export_folder_unreadable">Sync folder not readable.</string>
+    <string name="local_lab_export_befunde_dir_failed">Could not create befunde/ in the sync folder.</string>
+    <string name="local_lab_export_dir_failed">Could not create befunde/%1$s/.</string>
+    <string name="local_lab_export_not_a_folder">befunde/%1$s is not a folder.</string>
+    <string name="local_lab_export_existing_unverifiable">Cannot verify the existing export.</string>
+    <string name="local_lab_export_existing_differs">Existing export %1$s differs from the lab report content; check the file and remove it manually.</string>
+    <string name="local_lab_export_temp_failed">Could not create temporary export file.</string>
+    <string name="local_lab_export_open_failed">Cannot open export file.</string>
+    <string name="local_lab_export_publish_failed">Could not fully publish the export file.</string>
+    <string name="local_lab_export_published_missing">Published export file is missing.</string>
+    <string name="local_lab_export_published_unverifiable">Cannot verify the published export file.</string>
+    <string name="local_lab_export_published_mismatch">Published export file does not match the lab report.</string>
+    <string name="local_lab_export_no_permission">No permission for the sync folder.</string>
+</resources>

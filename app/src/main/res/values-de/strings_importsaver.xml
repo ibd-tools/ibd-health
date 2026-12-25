@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_saver_skip_new">%1$s: neu (noch ohne LOINC-Code)</string>
+    <string name="import_saver_skip_no_value">%1$s: kein Messwert</string>
+    <string name="import_saver_skip_derived">%1$s: berechnet, kein gemessener Wert</string>
+    <string name="import_saver_skip_not_exported">%1$s: nicht für Health Connect vorgesehen (berechnet/Text)</string>
+    <string name="import_saver_skip_unreadable">%1$s: Wert nicht lesbar</string>
+    <string name="import_saver_skip_duplicate">%1$s: doppelt im Befund (%2$s)</string>
+    <string name="import_saver_folder_unreadable">Ordner nicht lesbar</string>
+    <string name="import_saver_befunde_dir_failed">befunde/ nicht anlegbar</string>
+    <string name="import_saver_csv_create_failed">CSV nicht anlegbar</string>
+    <string name="import_saver_csv_open_failed">CSV kann nicht geöffnet werden.</string>
+    <string name="import_saver_unknown_write_error">unbekannter Schreibfehler</string>
+</resources>

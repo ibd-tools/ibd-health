@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hrv_store_sync_failed">CSV sync failed: %1$s</string>
+    <string name="hrv_store_hc_unavailable">Health Connect unavailable</string>
+    <string name="hrv_store_hc_out_of_range">RMSSD %1$.0f ms is outside the 1–200 ms range that Health Connect accepts. Saved to the CSV only.</string>
+    <string name="hrv_store_hc_error">Health Connect: %1$s</string>
+</resources>
