@@ -36,9 +36,9 @@ class RowCheckTest {
     }
 
     @Test fun unknownUnitGetsNoForeignFactor() {
-        assertNull(m.entryFor("Calcium", "Calcium", "mg/dl"))
+        assertNull(m.entryFor("Natrium", "Natrium", "mg/dl"))
         assertNull(m.entryFor("CRP", "CRP", ""))
-        val c = check(row("Calcium", "9.4", "", "mg/dl").copy(ziel = "Calcium"))
+        val c = check(row("Natrium", "320", "", "mg/dl").copy(ziel = "Natrium"))
         assertTrue(Lock.UNIT in c.locks); assertTrue(c.units.any { ParamMatcher.normUnit(it) == "mmol/l" })
         // same quantity: converted exactly; 3 µg/ml = 3 mg/l
         val e = m.entryFor("CRP", "CRP", "µg/ml")!!

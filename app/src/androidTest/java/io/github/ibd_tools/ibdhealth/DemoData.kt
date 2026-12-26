@@ -70,9 +70,10 @@ class DemoData {
 
     private fun medications(ctx: Context) {
         val start = today.minusDays(262)
+        val german = InstrumentationRegistry.getArguments().getString("lang") == "de"
         val meds = listOf(
-            TherapyEntry("demo-t-1", "Mesalazin", "3 g", today.minusDays(700), null, 1, longTerm = true, form = Route.ORAL),
-            TherapyEntry("demo-t-2", "Budesonid", "9 mg", today.minusDays(280), today.minusDays(224), 1, longTerm = false, form = Route.ORAL),
+            TherapyEntry("demo-t-1", if (german) "Mesalazin" else "Mesalazine", "3 g", today.minusDays(700), null, 1, longTerm = true, form = Route.ORAL),
+            TherapyEntry("demo-t-2", if (german) "Budesonid" else "Budesonide", "9 mg", today.minusDays(280), today.minusDays(224), 1, longTerm = false, form = Route.ORAL),
             TherapyEntry("demo-t-3", "Adalimumab", "40 mg", start, null, 1, longTerm = true, form = Route.SC),
         )
         TherapyRepo.core(ctx).run { merge(meds); assertEquals(null, lastError) }

@@ -135,7 +135,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
     var newParamError by remember { mutableStateOf<UiText?>(null) }
     val labStore = remember { LabStore(ctx) }
     val seriesByName = remember(data) { data.series.associateBy { it.name } }
-    val allZiele = remember(matcher, data) { (matcher.zielNames + data.series.map { it.name }).distinct().sorted() }
+    val allZiele = remember(matcher, data) { ParamNames.sorted((matcher.zielNames + data.series.map { it.name }).distinct()) }
     var pickIndex by remember { mutableStateOf<Int?>(null) }
     /** Lab for pages on which none was detected (the last one used). */
     val defaultLab = remember { prefs.getString("lab", "") ?: "" }
@@ -147,7 +147,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
         withContext(Dispatchers.IO) { ImportDraft.load(ctx) }?.let { (d, src) ->
             if (rows.isEmpty() && busy == null) {
                 rows += d.rows; sources = src
-                draftNote = ctx.getString(R.string.import_draft_resumed, java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.SHORT)
+                draftNote = ctx.getString(R.string.import_draft_resumed, java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.SHORT).withLocale(dateLocale())
                     .format(java.time.Instant.ofEpochMilli(d.saved).atZone(java.time.ZoneId.systemDefault())))
             }
         }
@@ -364,7 +364,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                         }
                         val (ok, failed) = r.written to r.failed
                         hcOk += ok; hcSkipped += skipped
-                        hcFailed += failed.map { f -> idRows[f.substringBefore(":").trim()]?.let { row -> "${row.ziel.ifBlank { row.name }} ${row.wert} ($lab · $date): ${f.substringAfter(":").trim()}" } ?: f }
+                        hcFailed += failed.map { f -> idRows[f.substringBefore(":").trim()]?.let { row -> "${ParamNames.label(row.ziel.ifBlank { row.name })} ${row.wert} ($lab · $date): ${f.substringAfter(":").trim()}" } ?: f }
                         // Log only what is really in Health Connect; rejected values don't count as imported
                         val failedIds = failed.map { it.substringBefore(":").trim() }.toSet()
                         val logged = if (failedIds.isEmpty()) part else part.filter { row -> idRows.none { (id, rr) -> rr === row && id in failedIds } }
@@ -483,7 +483,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
         // dialog shared with the list's „Wert hinzufügen“; date/lab prefilled from the last report, the row goes into its block
         val last = rows.lastOrNull()
         AddValueDialog(
-            series = null, parameterNames = (matcher.zielNames + data.series.map { it.name }).distinct().sorted(),
+            series = null, parameterNames = ParamNames.sorted((matcher.zielNames + data.series.map { it.name }).distinct()),
             labs = labStore.allNames(data.series.flatMap { s -> s.points.mapNotNull { it.lab } }),
             matcher = matcher, categories = data.series.flatMap { it.categories }.distinct(), allSeries = data.series,
             onSubmit = { v -> rows += v.row.copy(abnahme = v.dateDdMmYyyy, labor = v.lab, quelle = -1); adding = false },
@@ -696,9 +696,9 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                                     RowCheck.Lock.THOUSANDS -> stringResource(R.string.import_lock_thousands, p?.wert.orEmpty(), p?.referenz?.ifBlank { "–" } ?: "–")
                                     RowCheck.Lock.COMPARATOR -> stringResource(R.string.import_lock_comparator, p?.wert.orEmpty())
                                     RowCheck.Lock.NAME -> stringResource(R.string.import_lock_name, r.name, p?.name.orEmpty())
-                                    RowCheck.Lock.UNIT -> stringResource(R.string.import_lock_unit, r.einheit.ifBlank { "–" }, r.ziel.ifEmpty { m.best?.ziel.orEmpty() })
-                                    RowCheck.Lock.SPECIMEN -> stringResource(R.string.import_lock_specimen, r.material, m.best?.ziel.orEmpty())
-                                    RowCheck.Lock.REFERENCE -> stringResource(R.string.import_lock_reference, m.best?.ziel.orEmpty())
+                                    RowCheck.Lock.UNIT -> stringResource(R.string.import_lock_unit, r.einheit.ifBlank { "–" }, ParamNames.label(r.ziel.ifEmpty { m.best?.ziel.orEmpty() }))
+                                    RowCheck.Lock.SPECIMEN -> stringResource(R.string.import_lock_specimen, r.material, ParamNames.label(m.best?.ziel.orEmpty()))
+                                    RowCheck.Lock.REFERENCE -> stringResource(R.string.import_lock_reference, ParamNames.label(m.best?.ziel.orEmpty()))
                                 }, style = MaterialTheme.typography.bodySmall, color = col)
                                 if (!r.uneinigOk && p != null) OutlinedButton({
                                     val n = if (p.name != r.name && p.wert == r.wert) RowRepair.apply(listOf(BefundPage("", listOf(p), emptyList())), matcher)[0].rows[0] else p
@@ -758,8 +758,6 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
     }
 }
 
-private val DATE_FMT = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yy")
-
 /** Shows per row: known parameter (with LOINC and history), new, ambiguous (selection) or a mere note. */
 @Composable
 private fun MatchInfo(
@@ -772,9 +770,9 @@ private fun MatchInfo(
         val l = matcher.loinc(ziel)
         val same = matcher.sameLoinc(ziel)
         return buildString {
-            append(stringResource(R.string.import_desc_loinc, ziel, l ?: stringResource(R.string.import_none)))
-            if (s != null) append(" · ").append(pluralStringResource(R.plurals.import_desc_values, s.points.size, s.points.size, s.latest.date.format(DATE_FMT))) else append(" · ").append(stringResource(R.string.import_desc_no_values))
-            if (same.isNotEmpty()) append("\n").append(stringResource(R.string.import_desc_same_loinc, same.joinToString(", ")))
+            append(stringResource(R.string.import_desc_loinc, ParamNames.label(ziel), l ?: stringResource(R.string.import_none)))
+            if (s != null) append(" · ").append(pluralStringResource(R.plurals.import_desc_values, s.points.size, s.points.size, s.latest.date.format(DATE_SHORT))) else append(" · ").append(stringResource(R.string.import_desc_no_values))
+            if (same.isNotEmpty()) append("\n").append(stringResource(R.string.import_desc_same_loinc, same.joinToString(", ") { ParamNames.label(it) }))
         }
     }
     val small = MaterialTheme.typography.bodySmall
@@ -801,14 +799,14 @@ private fun MatchInfo(
             m.status == MatchStatus.MEHRDEUTIG -> {
                 Text(stringResource(R.string.import_ambiguous_choose), style = small, color = MaterialTheme.colorScheme.error)
                 m.candidates.forEach { c ->
-                    OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_candidate, c.ziel, matcher.loinc(c.ziel) ?: stringResource(R.string.import_none))) }
+                    OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_candidate, ParamNames.label(c.ziel), matcher.loinc(c.ziel) ?: stringResource(R.string.import_none))) }
                 }
                 TextButton({ onOther() }) { Text(stringResource(R.string.import_choose_other_param)) }
             }
             m.status == MatchStatus.UNSICHER -> {
                 val c = m.candidates.first()
-                Text(stringResource(R.string.import_unsure_confirm, c.ziel), style = small, color = MaterialTheme.colorScheme.error)
-                OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_unsure_yes, c.ziel)) }
+                Text(stringResource(R.string.import_unsure_confirm, ParamNames.label(c.ziel)), style = small, color = MaterialTheme.colorScheme.error)
+                OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_unsure_yes, ParamNames.label(c.ziel))) }
                 Row {
                     TextButton({ onOther() }) { Text(stringResource(R.string.import_choose_other_param)) }
                     TextButton(onNew) { Text(stringResource(R.string.import_create_param)) }
@@ -830,7 +828,7 @@ private fun MatchInfo(
 @Composable
 private fun PickDialog(options: List<String>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     var q by remember { mutableStateOf("") }
-    val shown = options.filter { it.contains(q, ignoreCase = true) }
+    val shown = options.filter { ParamNames.matches(it, q) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.import_cancel)) } },
@@ -839,7 +837,7 @@ private fun PickDialog(options: List<String>, onPick: (String) -> Unit, onDismis
             Column {
                 OutlinedTextField(q, { q = it }, label = { Text(stringResource(R.string.import_search)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 LazyColumn(Modifier.height(320.dp)) {
-                    itemsIndexed(shown) { _, z -> TextButton({ onPick(z) }, Modifier.fillMaxWidth()) { Text(z) } }
+                    itemsIndexed(shown) { _, z -> TextButton({ onPick(z) }, Modifier.fillMaxWidth()) { Text(ParamNames.label(z)) } }
                 }
             }
         },

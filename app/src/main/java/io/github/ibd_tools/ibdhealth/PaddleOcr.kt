@@ -342,41 +342,45 @@ class PaddleOcrEngine(private val context: Context) : AutoCloseable {
     private fun detect(ortEnv: OrtEnvironment, det: OrtSession, bmp: Bitmap): List<DetBox> {
         val (dw, dh) = PaddleOcrPostProcess.detSize(bmp.width, bmp.height)
         val scaled = if (bmp.width == dw && bmp.height == dh) bmp else Bitmap.createScaledBitmap(bmp, dw, dh, true)
-        val pixels = IntArray(dw * dh)
+        val plane = dw * dh
+        // Written straight into the buffer the model reads, row by row: a large page would otherwise be in memory three times
+        val input = java.nio.ByteBuffer.allocateDirect(3 * plane * 4).order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer()
         try {
-            scaled.getPixels(pixels, 0, dw, 0, 0, dw, dh)
+            val row = IntArray(dw)
+            for (y in 0 until dh) {
+                scaled.getPixels(row, 0, dw, 0, y, dw, 1)
+                for (x in 0 until dw) {
+                    val i = y * dw + x
+                    val px = row[x]
+                    val r = (px shr 16) and 0xFF
+                    val g = (px shr 8) and 0xFF
+                    val b = px and 0xFF
+                    // RapidOCR/PaddleOCR expects BGR channel order, normalized with (x/255 - 0.5) / 0.5
+                    input.put(i, (b / 255f - 0.5f) / 0.5f)
+                    input.put(plane + i, (g / 255f - 0.5f) / 0.5f)
+                    input.put(2 * plane + i, (r / 255f - 0.5f) / 0.5f)
+                }
+            }
         } finally {
             if (scaled !== bmp) scaled.recycle()
         }
 
-        val plane = dw * dh
-        val input = FloatArray(3 * plane)
-        for (i in 0 until plane) {
-            val px = pixels[i]
-            val r = (px shr 16) and 0xFF
-            val g = (px shr 8) and 0xFF
-            val b = px and 0xFF
-            // RapidOCR/PaddleOCR expects BGR channel order, normalized with (x/255 - 0.5) / 0.5
-            input[i] = (b / 255f - 0.5f) / 0.5f
-            input[plane + i] = (g / 255f - 0.5f) / 0.5f
-            input[2 * plane + i] = (r / 255f - 0.5f) / 0.5f
-        }
-
         val shape = longArrayOf(1L, 3L, dh.toLong(), dw.toLong())
         val inputName = det.inputNames.first()
-        OnnxTensor.createTensor(ortEnv, FloatBuffer.wrap(input), shape).use { tensor ->
+        val (mapData, mapW, mapH) = OnnxTensor.createTensor(ortEnv, input, shape).use { tensor ->
             det.run(mapOf(inputName to tensor)).use { results ->
                 val outTensor = results[0] as OnnxTensor
-                val fb = outTensor.floatBuffer
-                val mapData = FloatArray(fb.remaining())
-                fb.get(mapData)
                 val outShape = outTensor.info.shape
-                val mapH = outShape.getOrNull(outShape.size - 2)?.toInt() ?: dh
-                val mapW = outShape.getOrNull(outShape.size - 1)?.toInt() ?: dw
-                return PaddleOcrPostProcess.extractBoxes(mapData, mapW, mapH, bmp.width, bmp.height)
+                Triple(floats(outTensor.floatBuffer), outShape.getOrNull(outShape.size - 1)?.toInt() ?: dw, outShape.getOrNull(outShape.size - 2)?.toInt() ?: dh)
             }
         }
+        return PaddleOcrPostProcess.extractBoxes(mapData, mapW, mapH, bmp.width, bmp.height)
     }
+
+    /** The runtime already returns a copy on the heap; only copy again if it does not. */
+    private fun floats(fb: FloatBuffer): FloatArray =
+        if (fb.hasArray() && fb.arrayOffset() == 0 && fb.position() == 0 && fb.remaining() == fb.array().size) fb.array()
+        else FloatArray(fb.remaining()).also { fb.get(it) }
 
     private fun recognizeBoxes(
         ortEnv: OrtEnvironment,
@@ -438,9 +442,7 @@ class PaddleOcrEngine(private val context: Context) : AutoCloseable {
                         val outShape = outTensor.info.shape
                         val timeSteps = outShape[1].toInt()
                         val numClasses = outShape[2].toInt()
-                        val fb = outTensor.floatBuffer
-                        val probs = FloatArray(fb.remaining())
-                        fb.get(probs)
+                        val probs = floats(outTensor.floatBuffer)
                         val stride = timeSteps * numClasses
                         for (b in 0 until bs) {
                             val (text, score) = PaddleOcrPostProcess.decodeCtc(

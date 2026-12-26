@@ -9,11 +9,15 @@ Android app that brings lab results, a bowel movement diary and body data togeth
 [![CI](https://github.com/ibd-tools/ibd-health/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ibd-tools/ibd-health/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ibd-tools/ibd-health?label=release)](https://github.com/ibd-tools/ibd-health/releases/latest)
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
-[![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)](#requirements)
+[![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)](#install)
 
 </div>
 
 Everything is processed on the device: no network permission, no Google Play Services, no tracking.
+
+> [!IMPORTANT]
+> **IBD Health is not a medical device and does not replace medical advice.** Statistics and markings can be wrong or
+> incomplete, and text recognition makes mistakes. Do not base decisions about diagnosis or therapy on the app.
 
 ## Screenshots
 
@@ -28,56 +32,86 @@ All values shown are invented.
 
 ## Features
 
-- **Lab results** from Health Connect (medical records, FHIR): charts with reference ranges, therapy periods, statistics on trends and jumps, own sets of parameters.
-- **Import of lab reports** from PDF, photo or the built-in scanner. Text recognition runs offline (PaddleOCR on ONNX Runtime). Every row is shown for review before it is saved. The import is designed for German-language reports.
+**Lab results**
+
+- **Charts** with reference ranges, therapy periods and flares, read from Health Connect (medical records, FHIR).
+- **Statistics** on trends and jumps, a lab matrix, correlations and your own sets of parameters.
+- **Import of lab reports** from PDF, photo or the built-in scanner. Text recognition runs offline (PaddleOCR on ONNX
+  Runtime). Every row is shown for review before it is saved. The import is made for German-language reports;
+  English-language reports are supported since 1.2, with more rows to confirm by hand.
+
+**Tracking**
+
 - **Diary** for bowel movements (Bristol scale), symptoms and flares, with two home screen widgets.
-- **Body data and HRV** from Health Connect, HRV measurement with a Polar H10 chest strap (the result can be written to Health Connect), estimated Body Energy curve.
-- **Reports**: store doctor's letters, endoscopy, imaging and other documents, and create a PDF summary for a visit. Keep questions for the next visit and a short profile of the illness.
-- **Medications and reminders**: record doses with one tap, with your own rhythm and an optional induction; reminders for doses and check-ups.
-- **Own medications** next to those from Health Connect.
-- **Encrypted backup**, by hand or automatically into a folder of your choice when the app is opened. **If you lose the password, the data in the backup is lost.**
-- **App lock** (fingerprint, face or device PIN). Widgets stay visible.
-- Deleted items can be restored for 30 days.
-- User interface in English and German.
+- **Medications**: record doses with one tap, with your own rhythm and an optional induction. Medications from Health
+  Connect are shown too.
+- **Reminders** for doses and check-ups, on request also in your calendar, without the name of the medication.
 
-**IBD Health is not a medical device and does not replace medical advice.** Statistics and markings can be wrong or incomplete;
-text recognition makes mistakes. Do not base decisions about diagnosis or therapy on the app.
+**Body data**
 
-See [PRIVACY.md](PRIVACY.md).
+- **From Health Connect**: heart rate, HRV, oxygen saturation, steps, sleep, weight and an estimated Body Energy curve.
+- **HRV measurement** with a Polar H10 chest strap. The result can be written to Health Connect.
 
-## Requirements
+**Doctor's visits**
 
-Android 14 or newer on a 64-bit ARM device (arm64). Lab results need a Health Connect version that supports medical records.
+- **Reports**: store doctor's letters, endoscopy, imaging and other documents, and search their text.
+- **PDF summary** for a visit, questions for the next appointment and a short profile of the illness.
 
-## Building
+**Protection**
 
-JDK 17, Android SDK 36 and Gradle 8.14.3 (there is no wrapper in the repository):
+- **Encrypted backup**, by hand or automatically into a folder of your choice when the app is opened.
+  **If you lose the password, the data in the backup is lost.**
+- **App lock** with fingerprint, face or device PIN. Widgets stay visible.
+- **Recently deleted**: deleted items can be restored for 30 days.
 
-```bash
-echo "sdk.dir=$HOME/Android/Sdk" > local.properties
-gradle testDebugUnitTest assembleRelease
-```
+The user interface is available in English and German.
 
-The release APK is unsigned. An update must be signed with the same key as the installed app; to switch to an APK
-with another signature you have to export a backup, uninstall and import it again.
+## Install
 
-The LOINC table is already in the repository. To rebuild it, download LOINC 2.83 from https://loinc.org/downloads/ (free
-account), unpack it and run `python3 tools/build_loinc_asset.py --loinc-dir /path/to/Loinc_2.83`.
+You need Android 14 or newer on a 64-bit ARM device (arm64). Lab results need a Health Connect version that supports medical
+records.
 
-## Open questions
+| Source | How |
+|---|---|
+| GitHub | Download the APK from the [latest release](https://github.com/ibd-tools/ibd-health/releases/latest) and open it on the phone |
+| Source code | See [Development](docs/development.md) |
 
-- The LOINC license restricts use and changes of the data, so it is not a free software license. Whether F-Droid
-  accepts the bundled table (possibly with the anti-feature `NonFreeAssets`) is open and has to be asked before submitting.
+The app has no network permission, so it cannot tell you about updates. New versions appear under
+[Releases](https://github.com/ibd-tools/ibd-health/releases). Install them over the old version; your data stays.
+
+## Documentation
+
+| | |
+|---|---|
+| [Getting started](docs/getting-started.md) | From installing to the first entry and the first lab report |
+| [User guide](docs/user-guide.md) | What each tab does |
+| [FAQ](docs/faq.md) | Short answers to common questions |
+| [Troubleshooting](docs/troubleshooting.md) | When values are missing or a report is not read correctly |
+| [Security model](docs/security-model.md) | What protects your data and what does not |
+| [Privacy](PRIVACY.md) | What the app reads, writes and keeps (English and German) |
+| [Changelog](CHANGELOG.md) | What changed in each release |
+| [Development](docs/development.md) | Building, tests, structure of the code, translating |
+
+## How it works
+
+Lab values and medications live in **Health Connect**, Android's own store for health data; the app reads them there and
+writes only its own entries. Diary, doses, reminders and stored reports are kept in the **app's private storage**. A lab report
+goes through text recognition, a parser that finds name, value, unit and reference range, and a table that assigns the
+name to a parameter. Anything that is not certain waits for your confirmation.
 
 ## Questions and bugs
 
-Use the [CryptPad form](https://cryptpad.fr/form/#/2/form/view/pAFzFaCUOJTYHcCwZbym0ecpfMVgnX9UfKpLdZWIJmc/) (German and English, no account needed). It is also linked in the app settings.
-Please do not enter names, lab reports or measured values. We cannot reply through the form.
+Use the [CryptPad form](https://cryptpad.fr/form/#/2/form/view/pAFzFaCUOJTYHcCwZbym0ecpfMVgnX9UfKpLdZWIJmc/) (German and English, no account needed). It is also linked in the app settings. We cannot reply
+through the form. Issues on GitHub are welcome too, but they are public.
 
-If the app does not read a report correctly, tap “Report not read correctly?” in the import. It shows the layout of the
-report without names, numbers and results as text, which you can check, copy and paste into the form.
+Please **never send real lab reports**, names, measured values, photos or debug exports. If the app does not read a report
+correctly, tap “Report not read correctly?” in the import. It shows the layout of the report without names, numbers and
+results as text, which you can check, copy and paste into the form.
 
-Please **never attach real lab reports**, photos or debug exports to an issue or the form.
+## Contributing
+
+Bug reports, translations and patches are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see
+[SECURITY.md](SECURITY.md).
 
 ## License
 

@@ -108,7 +108,7 @@ class UserParamCore(private val store: PrefsStore) {
         if (n.isEmpty()) return UiText(R.string.user_params_error_name_no_chars)
         val cur = all()
         if (cur.any { ParamMatcher.normName(it.name) == n }) return UiText(R.string.user_params_error_custom_exists, name)
-        if (existing.any { ParamMatcher.normName(it) == n }) return UiText(R.string.user_params_error_exists, name)
+        if (existing.any { sameName(it, n) }) return UiText(R.string.user_params_error_exists, name)
         val code = p.loinc.trim()
         if (p.loincVerified && !loincValid(code)) return UiText(R.string.user_params_error_loinc)
         val sources = p.sources.map { source ->
@@ -168,6 +168,10 @@ class UserParamStore(context: Context) {
 }
 
 // ---- LOINC ----------------------------------------------------------------------------------------------------
+
+/** [norm] = normalised new name. Also true for the English name of a built-in parameter: two entries would look the same in the list. */
+private fun sameName(existing: String, norm: String): Boolean =
+    ParamMatcher.normName(existing) == norm || ParamNames.english(existing)?.let { ParamMatcher.normName(it) == norm } == true
 
 /** Format „digits-check digit“ (e.g. 2345-7) and LOINC modulo-10 check digit (Luhn over the digits before the hyphen). */
 fun loincValid(code: String): Boolean {
@@ -297,7 +301,7 @@ fun NewParamDialog(
     var checked by remember { mutableStateOf(false) }
     var catMenu by remember { mutableStateOf(false) }
     val norm = ParamMatcher.normName(name)
-    val dup = norm.isNotEmpty() && existingNames.any { ParamMatcher.normName(it) == norm }
+    val dup = norm.isNotEmpty() && existingNames.any { sameName(it, norm) }
     val code = loinc.trim()
     val valid = loincValid(code)
     val ctx = LocalContext.current

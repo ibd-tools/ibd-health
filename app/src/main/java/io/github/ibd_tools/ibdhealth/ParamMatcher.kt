@@ -45,7 +45,11 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
      * Conversion for a row that belongs to [ziel]. An unknown unit is converted only if it measures the same quantity (µg/ml → mg/l);
      * otherwise null: the factor of another unit would give a wrong value. For [numeric] = false (“positiv”) the unit does not matter.
      */
-    fun entryFor(ziel: String, name: String, unit: String, laboratory: String = "", numeric: Boolean = true): MapEntry? {
+    fun entryFor(ziel: String, name: String, unit: String, laboratory: String = "", numeric: Boolean = true): MapEntry? =
+        entryAsPrinted(ziel, name, unit, laboratory, numeric)
+            ?: EnglishTests.unit(unit, ziel)?.let { entryAsPrinted(ziel, name, it, laboratory, numeric) }?.copy(labUnit = unit)
+
+    private fun entryAsPrinted(ziel: String, name: String, unit: String, laboratory: String, numeric: Boolean): MapEntry? {
         val candidates = mapping.filter { it.ziel == ziel }
         val exact = candidates.filter {
             normName(it.labName) == normName(name) && normUnit(it.labUnit) == normUnit(unit)
@@ -96,6 +100,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
         // Rows without unit and reference with text as value are notes, not measurements
         if (unit.isBlank() && referenz.isBlank() && parseNum(wert) == null && cands.isEmpty() && !QUALITATIV.contains(wert.trim().lowercase()))
             return MatchResult(MatchStatus.HINWEIS)
+        if (cands.isEmpty()) matchEnglish(name, unit, ref, wert, laboratory)?.let { return it }
         val byName = cands.firstOrNull { it.ref == ref } ?: cands.firstOrNull { it.ref == null || ref == null } ?: cands.firstOrNull()
         var fp = forLaboratory(
             mapping.filter { it.ref != null && ref != null && it.ref == ref && normUnit(it.labUnit) == normUnit(unit) },
@@ -123,12 +128,51 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
             if (hit != null) return MatchResult(MatchStatus.BEKANNT, hit)
             return MatchResult(MatchStatus.MEHRDEUTIG, candidates = fp.distinctBy { it.ziel })
         }
+        // “negative” as the reference of a measured quantity: a test strip (urine) with the same name
+        if (byName?.ref != null && byName.ref.kind != "?" && ref?.kind == "?" && ref.text in QUALITATIV) return MatchResult(MatchStatus.UNSICHER, candidates = listOf(byName))
         if (byName != null) return MatchResult(MatchStatus.REFERENZ, byName,
             note = ParserText.of(ParserText.Msg.REF_DIFFERS, referenz.trim(), byName.labRef))
         return MatchResult(MatchStatus.NEU)
     }
 
+    /**
+     * Name of an English-language report ([EnglishTests]). Accepted without a question only if the unit measures the same quantity and the
+     * printed range resembles a known one; a name that is also used for urine or stool needs a range. null: not an English name, or the
+     * unit belongs to another quantity.
+     */
+    private fun matchEnglish(name: String, unit: String, ref: Ref?, wert: String, laboratory: String): MatchResult? {
+        val hits = EnglishTests.find(name).filter { h -> entriesByZiel[h.ziel] != null }
+        if (hits.isEmpty()) return null
+        val numeric = parseNum(wert.trim().trimStart('<', '>', '=', '≤', '≥')) != null
+        fun printed(h: EnglishTests.Hit, u: String) = entriesByZiel.getValue(h.ziel).any { normUnit(it.labUnit) == normUnit(u) }
+        // A name such as “Neutrophils” stands for share and count: the unit decides
+        val same = hits.filter { h -> printed(h, unit) || EnglishTests.unit(unit, h.ziel)?.let { printed(h, it) } == true }
+        val fits = same.ifEmpty { hits.filter { it.ziel !in RATIOS } }.mapNotNull { h -> entryFor(h.ziel, name, unit, laboratory)?.let { h to it } }
+        if (fits.isEmpty()) {
+            // Unreadable or missing unit: ask. A readable unit of another quantity: not this test
+            if (unit.isNotBlank() && Ucum.parse(unit) != null) return null
+            val c = hits.map { entriesByZiel.getValue(it.ziel).first() }
+            return MatchResult(if (c.size == 1) MatchStatus.UNSICHER else MatchStatus.MEHRDEUTIG, candidates = c)
+        }
+        if (fits.size > 1) return MatchResult(MatchStatus.MEHRDEUTIG, candidates = fits.map { it.second })
+        val (hit, entry) = fits.single()
+        val ask = MatchResult(MatchStatus.UNSICHER, candidates = listOf(entry))
+        val known = entriesByZiel.getValue(hit.ziel).filter { it.ref != null && it.ref.kind != "?" }.map { it.ref!! to it.faktor }
+        if (known.isNotEmpty() && !numeric) return ask                                    // “negative” for a measured quantity: test strip
+        if (ref == null) return if (hit.ambiguous || same.isEmpty()) ask else MatchResult(MatchStatus.BEKANNT, entry)
+        if (ref.kind == "?") return ask
+        return when (EnglishTests.plausible(ref, entry.faktor, known)) {
+            true -> MatchResult(MatchStatus.BEKANNT, entry)
+            false -> ask
+            null -> if (hit.ambiguous || known.isNotEmpty()) ask else MatchResult(MatchStatus.BEKANNT, entry)
+        }
+    }
+
+    private val entriesByZiel: Map<String, List<MapEntry>> = mapping.groupBy { it.ziel }
+
     companion object {
+        /** % and mmol/mol are both plain ratios for [Ucum], but not convertible for HbA1c. */
+        private val RATIOS = setOf("HbA1c", "HbA1c (IFCC)")
         private val QUALITATIV = setOf("neg", "negativ", "negative", "not detected", "nicht nachgewiesen",
             "nicht reaktiv", "pos", "positiv", "positive", "detected", "reaktiv")
 
@@ -169,7 +213,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
             t = t.replace(Regex("""(?<=[\d.,])[Oo]|[Oo](?=[.,]?\d)"""), "0")
             t = t.replace(Regex("""[lI|](?=\d)|(?<=\d)[lI|](?=[.,]\d)|(?<![A-Za-z])[lI|](?=[.,]\d)"""), "1")
             t = t.replace(Regex("""(\d)\s*([.,])\s*(\d)"""), "$1$2$3")
-            t = t.replace(Regex("""(?i)($RN)\s+bis\s+($RN)"""), "$1 - $2")
+            t = t.replace(Regex("""(?i)($RN)\s+(?:bis|to)\s+($RN)"""), "$1 - $2")
             return t
         }
 

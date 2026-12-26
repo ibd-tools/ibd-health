@@ -349,7 +349,7 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
                         Row(Modifier.fillMaxWidth().clickable { expanded = if (open) null else item.key }.padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(item.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(ParamNames.label(item.name), style = MaterialTheme.typography.bodyLarge)
                                 val sub = buildString {
                                     if (item.unit.isNotBlank()) append(item.unit).append(" · ")
                                     append(
@@ -402,7 +402,7 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
                         LoincReconcile.seriesForAssignment(a.name, a.unit, allSeries)?.let { LoincReconcile.observationSummary(it) }
                     }
                     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                        Text(a.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(ParamNames.label(a.name), style = MaterialTheme.typography.bodyLarge)
                         if (obs != null) {
                             val line = listOfNotNull(
                                 "${obs.valueWithUnit}${obs.flag?.let { " ($it)" } ?: ""} (${obs.dateText})",
@@ -458,7 +458,7 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
         }
         AlertDialog(
             onDismissRequest = { changing = null },
-            title = { Text(stringResource(R.string.loinc_rec_change_title, item.name)) },
+            title = { Text(stringResource(R.string.loinc_rec_change_title, ParamNames.label(item.name))) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     changeObs?.let { ObservationContextCard(it) }

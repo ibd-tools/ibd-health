@@ -454,10 +454,10 @@ private fun ListScreen(
     val isRecentAbnormal = remember(data, recentDays) { recentAbnormal(data, recentDays) }
     // Newest values first, alphabetically within a date
     val newestFirst = compareByDescending<LabSeries> { it.latest.date }
-        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        .thenBy(String.CASE_INSENSITIVE_ORDER) { displayName(it) }
     val visible = data.series
         .sortedWith(newestFirst)
-        .filter { query.isBlank() || it.name.contains(query.trim(), ignoreCase = true) || displayName(it).contains(query.trim(), ignoreCase = true) || it.loinc == query.trim() }
+        .filter { query.isBlank() || ParamNames.matches(it.name, query) || displayName(it).contains(query.trim(), ignoreCase = true) || it.loinc == query.trim() }
         .filter {
             when (filter) {
                 null -> true

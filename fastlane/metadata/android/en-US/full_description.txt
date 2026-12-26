@@ -13,7 +13,7 @@ IBD Health brings lab results, a bowel movement diary and body data together in 
 * Fully offline text recognition with PaddleOCR (ONNX Runtime); the text layer of a PDF is read directly where present
 * Every row is shown for review before anything is saved
 * Reviewed values can be written to Health Connect and, as CSV, to a folder you choose
-* Designed for German-language lab reports
+* Made for German-language lab reports; English ones are read too, with more rows to confirm
 * User interface in German and English (switchable in the settings)
 
 <b>Bowel movements, symptoms, flares</b>

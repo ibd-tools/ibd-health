@@ -1,0 +1,26 @@
+# Changelog
+
+The same texts as in the release notes. Versions follow the tags in this repository.
+
+## 1.2 (2026-12-26)
+
+- English: test names are shown in English (UK spelling), dates with the day first
+- Search finds the German and the English name
+- Import reads English-language lab reports: names, units and dates; whatever is not certain has to be confirmed
+- “1,250” on an English report is no longer read as 1.25 without asking
+- Calcium in mg/dl is converted
+- Photos of reports need less memory; if text recognition fails, the app now says so
+
+## 1.1 (2026-12-25)
+
+- Changed or deleted lab values show up at once, also in chart and statistics
+- Range slider: no more accidental changes while scrolling, thumbs at the screen edge can be dragged
+- Entered values are kept when you tap beside the window
+- Fewer steps after saving a value, date picker when editing
+- English: remaining German texts translated
+- Tabs readable with large font and on narrow phones
+- Older body data that appears in Health Connect later is now picked up
+
+## 1.0 (2026-12-25)
+
+First release.

@@ -71,7 +71,7 @@ object AddValueHelp {
     /** Hit list of the parameter search (substring, case-insensitive), at most [limit]. */
     fun filterNames(names: List<String>, query: String, limit: Int = 30): List<String> {
         val q = query.trim()
-        return (if (q.isEmpty()) names else names.filter { it.contains(q, ignoreCase = true) }).take(limit)
+        return (if (q.isEmpty()) names else names.filter { ParamNames.matches(it, q) }).take(limit)
     }
 
     /** Only a parameter name known exactly as written may be accepted (no free text). */
@@ -164,9 +164,9 @@ fun AddValueDialog(
                     }
                 }
                 if (series != null) {
-                    Text(stringResource(R.string.add_value_param_fixed, series.name), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.add_value_param_fixed, displayName(series)), style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    OutlinedTextField(query, { query = it; if (it != param) param = "" },
+                    OutlinedTextField(query, { query = it; if (it != ParamNames.label(param)) param = "" },
                         label = { Text(if (param.isNotEmpty()) stringResource(R.string.add_value_param_chosen) else stringResource(R.string.add_value_param_search)) },
                         singleLine = true, modifier = Modifier.fillMaxWidth())
                     if (param.isEmpty()) {
@@ -176,7 +176,7 @@ fun AddValueDialog(
                         } else {
                             Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
                                 hits.forEach { n ->
-                                    Text(n, Modifier.fillMaxWidth().clickable { param = n; query = n; reprefill(n, lab) }
+                                    Text(ParamNames.label(n), Modifier.fillMaxWidth().clickable { param = n; query = ParamNames.label(n); reprefill(n, lab) }
                                         .padding(vertical = 8.dp, horizontal = 8.dp),
                                         style = MaterialTheme.typography.bodyMedium)
                                 }
@@ -244,7 +244,7 @@ fun AddValueDialog(
                 val e = paramStore.add(p, matcher.zielNames)
                 if (e == null) {
                     extraParams = extraParams + p
-                    param = p.name; query = p.name
+                    param = p.name; query = ParamNames.label(p.name)
                     unit = p.unit; unitEdited = false
                     ref = p.referenz; refEdited = false
                     onParamsChanged()
@@ -276,7 +276,7 @@ fun AddValueHost(
     var result by remember { mutableStateOf<Pair<Boolean, String>?>(null) }   // saved?, what went wrong
     val labStore = remember { LabStore(ctx) }
     val labs = labStore.allNames(allSeries.flatMap { s -> s.points.mapNotNull { it.lab } })
-    val names = (matcher.zielNames + allSeries.map { it.name }).distinct().sorted()
+    val names = ParamNames.sorted((matcher.zielNames + allSeries.map { it.name }).distinct())
     val categories = allSeries.flatMap { it.categories }.distinct()
     val seriesByName = allSeries.associateBy { it.name }
 

@@ -71,13 +71,19 @@ fun prettyUnit(u: String): String = u
     .replace(MICRO, "µ")
 val LabSeries.shownUnit: String get() = prettyUnit(unit)
 
-/** Display name of a series: never empty and never just the category. The logic keeps working with [LabSeries.name]. */
-fun displayName(s: LabSeries): String {
-    val n = s.name.trim()
-    if (n.isNotEmpty() && s.categories.none { it.trim().equals(n, ignoreCase = true) }) return s.name
+/** Display name of a series in the language of the app: never empty and never just the category. Logic and storage keep working with [LabSeries.name] or [storedName]. */
+fun displayName(s: LabSeries, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+    if (hasOwnName(s)) ParamNames.label(s.name, locale) else substituteName(s, locale.language == "de")
+
+/** Like [displayName], but independent of the language: for everything that is saved or compared. */
+fun storedName(s: LabSeries): String = if (hasOwnName(s)) s.name else substituteName(s, true)
+
+private fun hasOwnName(s: LabSeries): Boolean = s.name.trim().let { n -> n.isNotEmpty() && s.categories.none { it.trim().equals(n, ignoreCase = true) } }
+
+private fun substituteName(s: LabSeries, german: Boolean): String {
     s.loinc?.takeIf { it.isNotBlank() }?.let { return "LOINC $it" }
     val code = s.key.removeSuffix("|" + s.unit).substringAfter(':').substringAfterLast('|').ifBlank { s.key }
-    return "(ohne Namen, Code $code)"
+    return if (german) "(ohne Namen, Code $code)" else "(no name, code $code)"
 }
 
 data class Therapy(

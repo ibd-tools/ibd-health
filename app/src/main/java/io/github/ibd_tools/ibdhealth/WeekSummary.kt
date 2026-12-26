@@ -2,8 +2,6 @@ package io.github.ibd_tools.ibdhealth
 
 import android.content.Context
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 /** Days with this addition. 0 means not recorded: it is only ever ticked, never denied. */
 internal fun tickedDays(l: List<Pair<LocalDate, StoolEntry>>, ticked: (StoolExtras) -> Boolean?): Int = l.filter { ticked(it.second.extras) == true }.distinctBy { it.first }.size
@@ -39,7 +37,7 @@ object WeekSummary {
 
     /** Label, last seven days, seven days before; the first row is the heading. Ends the day before [today], which is not over yet. */
     fun table(ctx: Context, stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate): List<List<String>> {
-        val df = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+        val df = DATE_SHORT
         fun s(id: Int, vararg a: Any) = ctx.getString(id, *a)
         val now = week(stools, symptoms, marks, today.minusDays(1)); val before = week(stools, symptoms, marks, now.from.minusDays(1))
         val none = s(R.string.diary_not_recorded)

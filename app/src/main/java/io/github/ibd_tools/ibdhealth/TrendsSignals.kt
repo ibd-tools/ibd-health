@@ -93,7 +93,7 @@ fun computeSignals(
         if ((o.wantHigh && last.high) || (!o.wantHigh && last.low))
             out += Signal("lab:${o.label}", null,
                 UiText(if (o.wantHigh) R.string.trends_signals_lab_above else R.string.trends_signals_lab_below,
-                    o.label, shown(last, 1), prettyUnit(o.unit), signalDate(last.date)), last.date)
+                    ParamNames.label(o.label), shown(last, 1), prettyUnit(o.unit), signalDate(last.date)), last.date)
     }
 
     // Wearable and BM: 7-day mean against baseline, with hysteresis over the last months

@@ -1,0 +1,72 @@
+# User guide
+
+The app has five tabs: **Labs**, **Body**, **Tracking**, **Insights** and **Reports**. The settings are at the top right. Which tab
+opens first can be chosen there under **Start tab**.
+
+## Labs
+
+The list shows the newest value of each parameter with its trend. Search by name (English or German) or LOINC code, or filter for
+a category or **Currently abnormal**.
+
+- **Tap a parameter** for the chart with reference range, therapy periods and flares, statistics and all values.
+- **Press and hold** to select several parameters. They can be shown together or hidden.
+- **Packages** are sets of parameters, such as red blood count or liver. You can change them and add your own.
+- **Add value** enters a single value by hand.
+
+### Importing lab reports
+
+The app reads PDFs, photos and scans on the phone itself. After reading, every row is shown for review:
+
+| Message | What to do |
+|---|---|
+| Known | Compare the value with the report |
+| Unknown name, only unit and reference range match | Confirm if it is the same test |
+| Ambiguous | Choose the right parameter |
+| Not yet in your parameter list | Create a parameter or assign the row to an existing one |
+| Unit is not known | Choose the unit printed on the report |
+| Thousands separator or decimal point? | Compare with the report and choose |
+
+German reports are recognised best. On English reports the app knows common test names in UK and US spelling. Dates such as
+03/04/2026 can mean two different days, so the app leaves the date empty and you enter it.
+
+## Body
+
+Heart rate, resting heart rate, HRV, oxygen saturation, steps, distance, calories, sleep and, if switched on in the settings, weight
+from Health Connect. **Body Energy** is an estimated curve over the day, not a measurement.
+
+**HRV measurement** needs a Polar H10 chest strap. Put it on, sit or lie still and start the measurement. Only morning measurements
+count towards the statistics.
+
+## Tracking
+
+Four pages, swipe sideways:
+
+- **Bowel movements**: one tap on the Bristol type saves the entry. Days without a bowel movement can be marked, so that they do not
+  count as “not recorded”.
+- **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings.
+- **Medications** with form, rhythm and an optional induction. The app only calculates with what you enter and suggests no intervals.
+- **Flares** with start, end, severity and type. Several types can apply at once.
+
+Press and hold an entry to delete it. **Undo** brings it back.
+
+Two **widgets** log a bowel movement from the home screen.
+
+## Insights
+
+- **Overview**: alerts and longer-term changes. Single outliers are left out on purpose.
+- **History**: lab, body and diary series on one time axis.
+- **Weeks**, **Lab matrix** and **Correlations** for looking more closely.
+
+These are calculated hints, not a diagnosis. The methods and their sources are linked in the app.
+
+## Reports
+
+- Store doctor's letters, endoscopy, histology, ultrasound, MRI and other documents as PDF or photos. The app reads their text, so
+  you can search it.
+- **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose.
+- **Questions for the next appointment**, a **profile** of the illness and **reminders** are here as well.
+
+## Settings
+
+App lock, backup, language, thresholds, hidden parameters, LOINC codes, and **Recently deleted**, where items can be restored for
+30 days.

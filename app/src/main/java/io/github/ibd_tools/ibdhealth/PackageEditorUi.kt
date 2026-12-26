@@ -69,7 +69,7 @@ fun entryNote(entry: String, series: List<LabSeries>, rawSeries: List<LabSeries>
 
 /** Display name of an entry (references as package/category name). */
 fun entryLabel(context: Context, entry: String, series: List<LabSeries>, packages: List<Preset>): String {
-    if (!entry.startsWith("@")) return entry
+    if (!entry.startsWith("@")) return ParamNames.label(entry)
     val ref = entry.drop(1)
     packages.firstOrNull { it.id == ref }?.let { return context.getString(R.string.package_editor_package_label, it.displayTitle(context)) }
     series.flatMap { it.categories }.distinct().firstOrNull { Presets.slug(it) == ref }?.let { return context.getString(R.string.package_editor_category_label, categoryLabel(context, it)) }
@@ -87,8 +87,8 @@ fun pickItems(context: Context, series: List<LabSeries>, packages: List<Preset>,
     val cats = series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
     for (c in cats) out.add(PickItem("@" + Presets.slug(c), context.getString(R.string.package_editor_category_label, categoryLabel(context, c)),
         context.getString(R.string.package_editor_category_ref)))
-    for (s in series.filter { it.numeric }.sortedBy { it.name.lowercase() }) {
-        out.add(PickItem(s.name, s.name, s.categories.joinToString(", ") { categoryLabel(context, it) }))
+    for (s in series.filter { it.numeric }.byLabel()) {
+        out.add(PickItem(s.name, displayName(s), s.categories.joinToString(", ") { categoryLabel(context, it) }))
     }
     return out
 }

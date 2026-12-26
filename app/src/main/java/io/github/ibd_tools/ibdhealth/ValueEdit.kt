@@ -71,7 +71,7 @@ fun PointActionHost(
         try {
             val w = HealthWriter(ctx); val ref = point.hcRef!!; val id = ref.resourceId
             val item = ImportTrash.Item(Batch(ImportLogCore.VALUE + id, System.currentTimeMillis(), "wert", point.lab.orEmpty(), java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy").format(point.date), null, emptyList(), listOf(ref),
-                listOf(LogItem(displayName(series), point.display, series.unit)), true))
+                listOf(LogItem(storedName(series), point.display, series.unit)), true))
             item.values = w.readOwnObservations().filter { org.json.JSONObject(it).optString("id") == id }
             withContext(Dispatchers.IO) { ImportTrash.save(ctx, item) }
             val r = w.delete(listOf(ref))

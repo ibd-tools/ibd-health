@@ -17,7 +17,7 @@
     <string name="hrv_bt_off">Bluetooth is off.</string>
     <string name="hrv_screen_title">Morning HRV measurement</string>
     <string name="hrv_back">Back</string>
-    <string name="hrv_instructions">Moisten and put on the chest strap, lie or sit still, do not talk. The measurement takes %1$d min, the first %2$d s (settling time) are discarded, %3$d s are analyzed.</string>
+    <string name="hrv_instructions">Moisten and put on the chest strap, lie or sit still, do not talk. The measurement takes %1$d min, the first %2$d s (settling time) are discarded, %3$d s are analysed.</string>
     <string name="hrv_settle_time">Settling time %1$d s</string>
     <string name="hrv_settle_hint">30 s is the default. If you have just sat up or put on the strap, choose rather 60 s.</string>
     <string name="hrv_duration_hint">The default is %1$d min; that is enough for RMSSD (see Sources). LF and LF/HF need around 250 s of usable data, i.e. 5 min with 30 s settling time, and are only approximate with shorter measurements. SDNN is the standard deviation of the intervals between heartbeats.</string>
@@ -46,7 +46,7 @@
     <string name="hrv_beats">Beats</string>
     <string name="hrv_trace_title">Your trace, beat by beat</string>
     <string name="hrv_skipped">skipped</string>
-    <string name="hrv_shade_hint">Grey hatching: settling time, not analyzed.</string>
+    <string name="hrv_shade_hint">Grey hatching: settling time, not analysed.</string>
     <string name="hrv_poincare_title">Beat-to-beat pattern</string>
     <string name="hrv_poincare_hint">Each point is one heartbeat (RR in ms) against the next. A wider, rounder cloud means more beat-to-beat variation (higher HRV), a narrow one less. Rings are skipped beats.</string>
     <string name="hrv_repeat_advised" formatted="false">More than 5 % artifacts: repeat the measurement. If it stays that way with a well-fitting strap, very strong variation with breathing can also be the reason: real beats are then skipped and RMSSD comes out too low.</string>

@@ -390,9 +390,9 @@ object BefundParser {
         }
     }
 
-    private val HDR_RESULT = setOf("ergebnis", "ergebnisse", "resultat", "wert")
-    private val HDR_REF = setOf("referenzbereich", "referenz", "referenzwert", "referenzwerte", "normbereich", "normalbereich", "sollwert")
-    private val HDR_UNIT = setOf("einheit", "einheiten")
+    private val HDR_RESULT = setOf("ergebnis", "ergebnisse", "resultat", "wert", "result", "results")
+    private val HDR_REF = setOf("referenzbereich", "referenz", "referenzwert", "referenzwerte", "normbereich", "normalbereich", "sollwert", "reference", "interval", "range")
+    private val HDR_UNIT = setOf("einheit", "einheiten", "unit", "units")
     private val NUM_TOKEN = Regex("""^[<>]?\s*\d+(?:[.,]\d+)?$""")
     private val UNIT_TOKEN = Regex("""^(?:%|[A-Za-zµμ]{1,6}/[A-Za-z0-9µμ.*^]{1,6}|[A-Za-zµμ]{0,3}10[*^]\d+/[A-Za-zµμ]{1,3}|fl|pg|mmhg|sec|ratio|iu|mval|mosm)$""", RegexOption.IGNORE_CASE)
 
@@ -433,17 +433,18 @@ object BefundParser {
         return null
     }
 
-    private val DATE_LABEL = Regex("""^(?:proben?|blut|material)?(?:abnahme|entnahme)(?:datum|zeit|zeitpunkt|tag)?.*|^(?:abgenommen|entnommen)$""")
+    private val DATE_LABEL = Regex("""^(?:proben?|blut|material)?(?:abnahme|entnahme)(?:datum|zeit|zeitpunkt|tag)?.*|^(?:abgenommen|entnommen)$|^(?:sample|specimen|date)?(?:collected|collection|drawn|taken)(?:date|time|datetime|on)?$""")
+    private val BIRTH = setOf("dob", "birth", "born", "dateofbirth", "birthdate")
 
     internal fun findDate(ws0: List<OcrWord>, today: java.time.LocalDate = java.time.LocalDate.now()): String = findDateInfo(ws0, today).first
 
     /** Collection date: the date closest to a word such as „Abnahme“ or „Entnahmedatum“; otherwise any date on the page, then marked as guessed (true). */
     internal fun findDateInfo(ws0: List<OcrWord>, today: java.time.LocalDate = java.time.LocalDate.now()): Pair<String, Boolean> {
         // date and time read without a space („01.02.2414:00“) → only the date
-        val ws = ws0.map { w -> Regex("""^(\d{1,2}\.\d{1,2}\.\d{2})\d{1,2}:\d{2}$""").find(w.text.trim())?.let { w.copy(text = it.groupValues[1]) } ?: w }
+        val ws = EnglishDates.rewrite(ws0.map { w -> Regex("""^(\d{1,2}\.\d{1,2}\.\d{2})\d{1,2}:\d{2}$""").find(w.text.trim())?.let { w.copy(text = it.groupValues[1]) } ?: w })
         // the date of birth („Geb.-Dat. 01.01.1990“) is never the collection date
-        val geb = ws.filter { key(it).startsWith("geb") }
-        val all = ws.filter { DATE.matches(it.text.trim(',', ';', ')', '(', ':')) }
+        val geb = ws.filter { w -> key(w).let { it.startsWith("geb") || it in BIRTH } }
+        val all = ws.filter { DATE.matches(it.text.trim(',', ';', ')', '(', ':')) || it.text == EnglishDates.AMBIGUOUS }
         // for each „Geb.“ the nearest date to its right in the same row (unless the date of birth is already inside the Geb. word itself)
         val birth = geb.filter { !DATE.containsMatchIn(it.text) }.mapNotNull { g ->
             all.filter { d -> abs(g.cy - d.cy) < d.h * 1.5f && d.left > g.left }.minByOrNull { it.left }
@@ -452,14 +453,17 @@ object BefundParser {
         // Implausible candidates are dropped; if none remains, the date stays empty (review view marks it red).
         val born = birth.mapNotNull { parseIso(normDate(it.text)) }.maxOrNull()
         val dates = all.filter { it !in birth }.filter { w ->
+            if (w.text == EnglishDates.AMBIGUOUS) return@filter true
             val d = parseIso(normDate(w.text.trim(',', ';', ')', '(', ':'))) ?: return@filter false
             !d.isAfter(today) && d.year >= 1950 && (born == null || d.isAfter(born))
         }
         val ab = ws.firstOrNull { DATE_LABEL.matches(key(it)) }
         val d = if (ab != null && dates.isNotEmpty())
             dates.minByOrNull { abs(it.cy - ab.cy) + 0.01f * abs(it.left - ab.right) + (if (it.left < ab.left) 1e6f else 0f) }
-        else dates.firstOrNull()
-        return (d?.let { normDate(it.text.trim(',', ';', ')', '(', ':')) } ?: "") to (d != null && ab == null)
+        else dates.firstOrNull { it.text != EnglishDates.AMBIGUOUS }
+        // 03/04/2026 is the collection date, but March or April? Leave it empty, the user enters it
+        if (d == null || d.text == EnglishDates.AMBIGUOUS) return "" to false
+        return normDate(d.text.trim(',', ';', ')', '(', ':')) to (ab == null)
     }
 
     /**

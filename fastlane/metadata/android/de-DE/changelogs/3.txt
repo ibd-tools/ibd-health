@@ -1,0 +1,6 @@
+• Englisch: Testnamen erscheinen auf Englisch (britische Schreibweise), Datum mit dem Tag zuerst
+• Suche findet den deutschen und den englischen Namen
+• Import liest englischsprachige Befunde: Namen, Einheiten und Datum; Unsicheres muss bestätigt werden
+• „1,250“ auf einem englischen Befund wird nicht mehr ungefragt als 1,25 gelesen
+• Calcium in mg/dl wird umgerechnet
+• Fotos von Befunden brauchen weniger Arbeitsspeicher; scheitert die Texterkennung, sagt die App es jetzt

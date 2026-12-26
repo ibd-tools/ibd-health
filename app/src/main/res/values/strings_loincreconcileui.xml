@@ -47,7 +47,7 @@
     <string name="loinc_rec_title">LOINC matching</string>
     <string name="loinc_rec_back">Back</string>
     <string name="loinc_rec_computation_failed">Calculation failed: %1$s</string>
-    <string name="loinc_rec_loinc_catalog_loading">Loading LOINC catalog …</string>
+    <string name="loinc_rec_loinc_catalog_loading">Loading LOINC catalogue …</string>
     <string name="loinc_rec_computing_progress">Computing suggestions (%1$d/%2$d) …</string>
     <string name="loinc_rec_group_ambiguous">Ambiguous</string>
     <string name="loinc_rec_group_ambiguous_hint">Several possible candidates – please compare and choose yourself.</string>
@@ -55,11 +55,11 @@
     <string name="loinc_rec_group_strong_hint">One leading candidate with no known discrepancy – check before applying.</string>
     <string name="loinc_rec_group_weak">Too little evidence</string>
     <string name="loinc_rec_group_weak_hint">No reliable recommendation possible. This does not mean there is no LOINC code – please search or check yourself.</string>
-    <string name="loinc_rec_catalog_not_loaded">LOINC catalog not loaded: %1$s</string>
+    <string name="loinc_rec_catalog_not_loaded">LOINC catalogue not loaded: %1$s</string>
     <string name="loinc_rec_summary">%1$d with LOINC, %2$d without, %3$d assigned by you</string>
     <string name="loinc_rec_computing">Computing suggestions …</string>
     <string name="loinc_rec_unconfirmed_note">Suggestions are unconfirmed. Check the code (name, material, property, unit) before applying it. LOINC has no fixed unit per code; the unit indicator only compares with the UCUM example units.</string>
-    <string name="loinc_rec_catalog_unavailable">The bundled LOINC catalog is not available; there is only the small app list.</string>
+    <string name="loinc_rec_catalog_unavailable">The bundled LOINC catalogue is not available; there is only the small app list.</string>
     <string name="loinc_rec_all_have_code">All parameters have a LOINC code.</string>
     <string name="loinc_rec_rest_skipped">Everything else skipped.</string>
     <string name="loinc_rec_few_hints">too little evidence</string>
@@ -75,7 +75,7 @@
     <string name="loinc_rec_no_unit">no unit</string>
     <string name="loinc_rec_alias_unit_note">Aliases are only used with a compatible unit (%1$s).</string>
     <string name="loinc_rec_alias_saved">Alias saved.</string>
-    <string name="loinc_rec_export_description">Exports only parameter name, unit, status, LOINC code and catalog info (no measured values). After editing you can import the file here again.</string>
+    <string name="loinc_rec_export_description">Exports only parameter name, unit, status, LOINC code and catalogue info (no measured values). After editing you can import the file here again.</string>
     <string name="loinc_rec_export_unsure">Uncertain / open (Ambiguous, Too little evidence)</string>
     <string name="loinc_rec_export_manual">Manually assigned (%1$d)</string>
     <string name="loinc_rec_export_strong">Strong candidates (still unconfirmed)</string>
@@ -101,7 +101,7 @@
     <string name="loinc_rec_quant_only">quantitative only</string>
     <string name="loinc_rec_consider_unit">Mind the unit</string>
     <string name="loinc_rec_your_unit">Your unit: %1$s</string>
-    <string name="loinc_rec_catalog_loading">Loading catalog …</string>
+    <string name="loinc_rec_catalog_loading">Loading catalogue …</string>
     <string name="loinc_rec_searching">Searching …</string>
     <plurals name="loinc_rec_exported">
         <item quantity="one">%1$d entry exported (%2$s).</item>

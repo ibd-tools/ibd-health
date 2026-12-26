@@ -104,7 +104,7 @@ fun buildCustom(
             val sorted = samples.sortedBy { it.date }
             val floor = if (d.log) 0.3 else max(1e-9, 0.05 * abs(Stats.median(sorted.map { it.value })))
             specs += TrackSpec(
-                d.id, d.label, unit, 1, true, d.log, emptyMap(), sorted,
+                d.id, ParamNames.label(d.label), unit, 1, true, d.log, emptyMap(), sorted,
                 customLabBaseline(sorted, today, d.log), 1, true, floor,
             )
             val last = sorted.last()
@@ -112,9 +112,9 @@ fun buildCustom(
                 ((d.signalDir > 0 && last.high) || (d.signalDir < 0 && last.low))
             if (hit) sigs += Signal(d.id, null,
                 UiText(if (d.signalDir > 0) R.string.trends_signals_lab_above else R.string.trends_signals_lab_below,
-                    d.label, String.format(java.util.Locale.getDefault(), "%.1f", last.value), unit, signalDate(last.date)),
+                    ParamNames.label(d.label), String.format(java.util.Locale.getDefault(), "%.1f", last.value), unit, signalDate(last.date)),
                 last.date, customTrack = d.id)
-            rows += StatusRow(d.id, d.label, unit, 1, null, last, hit)
+            rows += StatusRow(d.id, ParamNames.label(d.label), unit, 1, null, last, hit)
         }
     }
     return CustomResult(specs, rows, sigs)

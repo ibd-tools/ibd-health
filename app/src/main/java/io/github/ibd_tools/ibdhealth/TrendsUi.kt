@@ -716,8 +716,8 @@ private fun AddTrackDialog(existing: List<CustomDef>, body: BodyData?, onClose: 
     val have = existing.map { it.id }.toSet()
     val labs = remember(query) {
         val q = query.trim().lowercase(Locale.GERMAN)
-        (LabCache.data?.series.orEmpty()).filter { it.numeric && (q.isEmpty() || it.name.lowercase(Locale.GERMAN).contains(q) || it.loinc?.contains(q) == true) }
-            .sortedBy { it.name.lowercase(Locale.GERMAN) }
+        (LabCache.data?.series.orEmpty()).filter { it.numeric && (q.isEmpty() || ParamNames.matches(it.name, q) || it.loinc?.contains(q) == true) }
+            .byLabel()
     }
     val fields = remember(body) { BodyFields.available(body) }
     AlertDialog(
@@ -744,7 +744,7 @@ private fun AddTrackDialog(existing: List<CustomDef>, body: BodyData?, onClose: 
                         items(labs, key = { it.key }) { s ->
                             val d = CustomDef("lab", s.key, s.name, s.unit, log, dir)
                             TextButton({ onAdd(d) }, enabled = d.id !in have) {
-                                Text(s.name + (if (s.unit.isNotBlank()) " (${s.shownUnit})" else "") + (if (d.id in have) " ✓" else ""), modifier = Modifier.fillMaxWidth())
+                                Text(displayName(s) + (if (s.unit.isNotBlank()) " (${s.shownUnit})" else "") + (if (d.id in have) " ✓" else ""), modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }

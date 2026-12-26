@@ -32,6 +32,7 @@
     <string name="parser_file">Datei %1$d</string>
     <string name="parser_pdf_page">PDF-Seite %1$d von %2$d</string>
     <string name="parser_text_layer">%1$s (Textebene) …</string>
+    <string name="parser_ocr_memory">Zu wenig Arbeitsspeicher für die Texterkennung. Bitte die App neu starten und noch einmal versuchen.</string>
     <string name="parser_no_ocr">Keine Texterkennung verfügbar</string>
     <string name="parser_ocr_failed">PaddleOCR latin fehlgeschlagen (%1$s): %2$s</string>
     <string name="parser_ocr_compare">PaddleOCR latin Vergleich %1$s …</string>

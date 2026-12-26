@@ -55,12 +55,14 @@ import kotlin.math.roundToLong
 // Display formats, evaluated per use so a change of the app language applies; German keeps the exact old patterns.
 private val DE_SHORT: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yy")
 private val DE_LONG: DateTimeFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+/** Locale for dates. The app language “English” has no country, which Java formats the US way (6/24/26); the app writes UK English. */
+fun dateLocale(l: java.util.Locale = java.util.Locale.getDefault()): java.util.Locale = if (l.language == "en" && l.country.isEmpty()) java.util.Locale.UK else l
 val DATE_SHORT: DateTimeFormatter
     get() = if (java.util.Locale.getDefault().language == "de") DE_SHORT
-    else DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.SHORT).withLocale(java.util.Locale.getDefault())
+    else DateTimeFormatter.ofPattern("d MMM yy", dateLocale())   // short, and not to be mistaken for month/day
 val DATE_LONG: DateTimeFormatter
     get() = if (java.util.Locale.getDefault().language == "de") DE_LONG
-    else DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(java.util.Locale.getDefault())
+    else DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(dateLocale())
 
 data class DateRange(val start: LocalDate, val end: LocalDate) {
     val days: Long get() = (end.toEpochDay() - start.toEpochDay()).coerceAtLeast(1)

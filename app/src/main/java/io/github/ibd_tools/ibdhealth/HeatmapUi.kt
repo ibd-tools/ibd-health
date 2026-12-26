@@ -108,7 +108,7 @@ fun HeatmapContent(
     val groups = remember(data, minN, packages) {
         val pk = packages.filter { it.id != "routine" }.map { it.displayTitle(ctx) to Presets.resolve(it, data.series) }
         val cs = data.series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
-            .map { c -> categoryLabel(ctx, c) to data.series.filter { c in it.categories && it.numeric } }
+            .map { c -> categoryLabel(ctx, c) to data.series.filter { c in it.categories && it.numeric }.byLabel() }
         // Only groups with an informative matrix: enough computationally independent pairs with data
         (pk + cs).map { (t, ss) -> t to independent(ss, minN) }.filter { (_, ss) -> meaningful(ss) }
     }
@@ -169,7 +169,7 @@ fun HeatmapContent(
             }
             series.forEachIndexed { i, a ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${i + 1}  ${a.name}", Modifier.width(112.dp).padding(end = 6.dp), maxLines = 1,
+                    Text("${i + 1}  ${displayName(a)}", Modifier.width(112.dp).padding(end = 6.dp), maxLines = 1,
                         overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelMedium)
                     series.indices.forEach { j ->
                         val c = m[i][j]
@@ -202,14 +202,14 @@ fun HeatmapContent(
         picked?.let { (i, j) ->
             val a = series[i]; val b = series[j]; val c = m[i][j]
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                Text("${a.name} ↔ ${b.name}", style = MaterialTheme.typography.titleSmall)
+                Text("${displayName(a)} ↔ ${displayName(b)}", style = MaterialTheme.typography.titleSmall)
                 Text(
                     when {
                         c.trivial -> stringResource(R.string.heatmap_pair_trivial)
                         c.rho == null -> stringResource(R.string.heatmap_pair_too_few, c.n)
                         else -> stringResource(R.string.heatmap_pair_result, sig(c.rho, 2), c.n, pFmt(c.p ?: 1.0))
                     }, style = MaterialTheme.typography.bodyMedium)
-                Button({ onMulti("${a.name} ↔ ${b.name}", listOf(a.key, b.key)) }) { Text(stringResource(R.string.heatmap_show_together)) }
+                Button({ onMulti("${displayName(a)} ↔ ${displayName(b)}", listOf(a.key, b.key)) }) { Text(stringResource(R.string.heatmap_show_together)) }
             }
         }
         val pairs = series.size * (series.size - 1) / 2

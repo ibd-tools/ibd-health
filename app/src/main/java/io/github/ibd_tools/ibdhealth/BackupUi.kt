@@ -229,7 +229,7 @@ private fun AutoBackupSettings() {
     } }
 }
 
-private fun time(millis: Long) = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+private fun time(millis: Long) = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(dateLocale()).format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
 
 @Composable
 private fun ImportDialog(o: FullBackup.Opened, busy: Boolean, onCancel: () -> Unit, onImport: (Boolean, Boolean, Int) -> Unit) {

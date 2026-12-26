@@ -40,6 +40,7 @@ object ParserText {
         FILE(R.string.parser_file, "Datei %1\$d"),
         PDF_PAGE(R.string.parser_pdf_page, "PDF-Seite %1\$d von %2\$d"),
         TEXT_LAYER(R.string.parser_text_layer, "%1\$s (Textebene) …"),
+        OCR_MEMORY(R.string.parser_ocr_memory, "Zu wenig Arbeitsspeicher für die Texterkennung. Bitte die App neu starten und noch einmal versuchen."),
         NO_OCR(R.string.parser_no_ocr, "Keine Texterkennung verfügbar"),
         OCR_FAILED(R.string.parser_ocr_failed, "PaddleOCR latin fehlgeschlagen (%1\$s): %2\$s"),
         OCR_COMPARE(R.string.parser_ocr_compare, "PaddleOCR latin Vergleich %1\$s …"),

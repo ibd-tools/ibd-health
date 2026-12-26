@@ -400,7 +400,7 @@ fun DoseScreen(target: DoseTarget, meds: List<Med>, onBack: () -> Unit) {
 fun rememberDoseDays(s: LabSeries, therapies: List<Therapy>): List<LocalDate> {
     val ctx = LocalContext.current; TherapyRepo.core(ctx)
     val own = TherapyRepo.entries; val plans = DoseLog.plans.entries(ctx); val doses = DoseLog.doses.entries(ctx)
-    return remember(s, therapies, own, plans, doses) { DrugLevel.doseDays(displayName(s), Med.all(therapies, own), plans, doses) }
+    return remember(s, therapies, own, plans, doses) { DrugLevel.doseDays(s.name, Med.all(therapies, own), plans, doses) }
 }
 
 @Composable

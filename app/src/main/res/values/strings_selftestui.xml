@@ -5,7 +5,7 @@
     <string name="selftest_zip_create_failed">Could not create zip</string>
     <string name="selftest_saved_to_sync">Saved in the sync folder: debug/%1$s</string>
     <string name="selftest_starting">Starting …</string>
-    <string name="selftest_no_rows">No result rows recognized – the zip can still be created (raw words help with troubleshooting).</string>
+    <string name="selftest_no_rows">No result rows recognised – the zip can still be created (raw words help with troubleshooting).</string>
     <string name="selftest_read_failed">Reading failed: %1$s</string>
     <string name="selftest_date_format">Please enter the date as DD.MM.YYYY.</string>
     <string name="selftest_comparing">Comparing and creating zip …</string>
@@ -20,10 +20,10 @@
     <string name="selftest_compare">Compare and create zip</string>
     <string name="selftest_share_zip">Share zip</string>
     <string name="selftest_chooser_zip">Share OCR debug zip</string>
-    <string name="selftest_read_summary">%1$s, %2$s recognized.</string>
-    <string name="selftest_no_date">No collection date recognized – please enter it below.</string>
-    <string name="selftest_dates_found">Recognized collection dates (each page compared separately): %1$s</string>
-    <string name="selftest_fallback_date">Fallback date for pages without a recognized date (optional)</string>
+    <string name="selftest_read_summary">%1$s, %2$s recognised.</string>
+    <string name="selftest_no_date">No collection date recognised – please enter it below.</string>
+    <string name="selftest_dates_found">Recognised collection dates (each page compared separately): %1$s</string>
+    <string name="selftest_fallback_date">Fallback date for pages without a recognised date (optional)</string>
     <plurals name="selftest_files_read">
         <item quantity="one">%1$d file read</item>
         <item quantity="other">%1$d files read</item>

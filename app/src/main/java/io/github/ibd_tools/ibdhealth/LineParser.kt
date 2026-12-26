@@ -23,7 +23,7 @@ object LineParser {
     private val UNIT = Layout.UNIT
     private val DATE = Layout.DATE
 
-    private val EXTRA_UNIT = Regex("""^[a-zA-Zµμ][a-zA-Z0-9µμ.]{0,6}/[a-zA-Z0-9µμ.²³]{1,8}(?:/[a-zA-Z0-9.²³]{1,6})?$""")
+    private val EXTRA_UNIT = Regex("""^[a-zA-Zµμ][a-zA-Z0-9µμ.]{0,7}/[a-zA-Z0-9µμ.²³]{1,8}(?:/[a-zA-Z0-9.²³]{1,6})?$""")
     private val LEADING_SLASH_UNIT = Regex("""^/(?:24h|[a-zA-Zµμ][a-zA-Z0-9µμ.²³]{0,6})$""")
     private val GARBLED_SLASH_RAW = Regex("""^([a-zA-Zµμ][a-zA-Z0-9µμ.]{0,5})['’`"]([a-zA-Z0-9µμ²³]{1,6})$""")
     private val SCI_UNIT = Regex("""^(?:[xX×*·.]?)10(?:[\^*eE]\d{1,2}|[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})/[a-zA-Zµμ][a-zA-Z0-9µμ²³]{0,4}$""")
@@ -91,21 +91,25 @@ object LineParser {
     )
     private val MATERIAL_WORDS = setOf(
         "stuhl", "serum", "plasma", "urin", "edta", "vollblut", "liquor", "citrat", "heparin", "blut",
+        "urine", "stool", "faeces", "feces", "blood",
     )
 
     private val COMP_OPS = setOf("<", ">", "<=", ">=", "≤", "≥")
     private val POS_FLAGS = setOf("+", "++", "+++", "H", "↑")
     private val ALL_FLAGS = setOf("+", "++", "+++", "H", "L", "↑", "↓", "*", "-", "–", "—", "−")
     private val UNAMBIGUOUS_FLAGS = setOf("+", "++", "+++", "H", "L", "↑", "↓", "*")
-    private val QUAL_VAL_2 = setOf("nicht reaktiv", "nicht nachweisbar", "nicht nachgewiesen", "nicht nachg.")
+    private val QUAL_VAL_2 = setOf("nicht reaktiv", "nicht nachweisbar", "nicht nachgewiesen", "nicht nachg.", "not detected", "non reactive")
     private val QUAL_VAL_1 = setOf(
         "negativ", "neg.", "positiv", "pos.", "reaktiv", "grenzwertig", "unauffällig", "normal",
         "homozygot", "heterozygot", "wildtyp",
+        "negative", "positive", "reactive", "non-reactive", "nonreactive", "detected",
     )
-    private val QUAL_REF_2 = setOf("nicht reaktiv", "nicht nachweisbar", "nicht nachgewiesen")
-    private val QUAL_REF_1 = setOf("negativ", "neg.", "nichtreaktiv")
-    private val QUAL_WORDS = setOf("negativ", "neg.", "nicht", "reaktiv", "nichtreaktiv", "nachweisbar", "nachgewiesen")
-    private val HEADER_WORDS = listOf("abnahme", "geb.-dat", "geb.dat", "patient", "seite", "mit freundlichen", "druckdatum", "tel.", "telefon", "fax")
+    private val QUAL_REF_2 = setOf("nicht reaktiv", "nicht nachweisbar", "nicht nachgewiesen", "not detected", "non reactive")
+    private val QUAL_REF_1 = setOf("negativ", "neg.", "nichtreaktiv", "negative", "non-reactive", "nonreactive")
+    private val QUAL_WORDS = setOf("negativ", "neg.", "nicht", "reaktiv", "nichtreaktiv", "nachweisbar", "nachgewiesen",
+        "negative", "not", "non", "reactive", "non-reactive", "nonreactive", "detected")
+    private val HEADER_WORDS = listOf("abnahme", "geb.-dat", "geb.dat", "patient", "seite", "mit freundlichen", "druckdatum", "tel.", "telefon", "fax",
+        "collected", "date of", "dob", "page", "received", "reported", "printed")
     private val FORBIDDEN_NAME_WORDS = listOf("telefon", "fax", "www.", "str.", "straße", "strasse", "dr.", "prof.")
 
     private data class Cand(
@@ -250,9 +254,21 @@ object LineParser {
             maxOf(a.bottom, b.bottom),
         )
 
+    private val WORD_FLAGS = setOf("High", "HIGH", "Low", "LOW")
+
+    /** “High”/“Low” printed as a word right after the value or in a last column of its own (English reports) → arrow.
+     * Not “H”/“L”: a single letter in a last column can also be the specimen. */
+    private fun wordFlag(line: List<OcrWord>, i: Int, mh: Float): OcrWord {
+        val w = line[i]
+        val prev = line.getOrNull(i - 1)
+        if (w.text !in WORD_FLAGS || prev == null) return w
+        val lastColumn = i == line.lastIndex && w.left - prev.right >= mh && line.subList(1, i).any { p -> p.text.any(Char::isDigit) }
+        return if (NUM.matches(prev.text) || lastColumn) w.copy(text = if (w.text[0] == 'H') "↑" else "↓") else w
+    }
+
     private fun splitTokens(line: List<OcrWord>, mh: Float): List<OcrWord> {
         val split = ArrayList<OcrWord>(line.size)
-        for (tok in line.flatMap { Layout.split(it) }) {
+        for (tok in line.indices.map { wordFlag(line, it, mh) }.flatMap { Layout.split(it) }) {
             if (OCR_SCI_UNIT.matches(tok.text) || SCI_UNIT.matches(tok.text) || GFR_UNIT.matches(tok.text)) {
                 split += tok
                 continue
@@ -485,7 +501,8 @@ object LineParser {
                 endIdx = j
                 break
             }
-            if (seenRef && j > 0 && w.left - rest0[j - 1].right >= 4.0f * mh) {
+            // An arrow at the very end is the flag column, not a prior value
+            if (seenRef && j > 0 && w.left - rest0[j - 1].right >= 4.0f * mh && !(j == rest0.lastIndex && (t == "↑" || t == "↓"))) {
                 if (!seenUnit && isUnit(t)) {
                     seenUnit = true
                 } else {

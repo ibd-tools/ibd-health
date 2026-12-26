@@ -64,7 +64,7 @@ object ValueEdit {
         val entry = matcher.entryFor(ziel, ziel, einheit.trim(), p.lab.orEmpty())
         val info = matcher.info(ziel)
         if (entry == null || info == null || !info.export)
-            return EditPlan(null, null, UiText(R.string.value_edit_core_not_exportable, ziel))
+            return EditPlan(null, null, UiText(R.string.value_edit_core_not_exportable, ParamNames.label(ziel)))
         val d = dateDdMmYyyy.trim().split(".")
         val iso = "${d[2]}-${d[1]}-${d[0]}"
         val row = ManualEntry.buildRow(ziel, wert, einheit, referenz, p.lab.orEmpty(), dateDdMmYyyy.trim())

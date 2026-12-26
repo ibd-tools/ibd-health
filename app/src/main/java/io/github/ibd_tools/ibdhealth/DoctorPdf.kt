@@ -44,7 +44,7 @@ object DoctorPdf {
 
     /** [weight]: values per day in the period; null = could not be read. */
     fun write(ctx: Context, x: Input, target: File, weight: List<DayVal>? = emptyList()) {
-        val df = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+        val df = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(dateLocale())
         fun s(id: Int, vararg a: Any) = ctx.getString(id, *a)
         val doc = PdfDocument()
         try {

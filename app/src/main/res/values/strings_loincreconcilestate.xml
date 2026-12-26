@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="loinc_reconcile_state_loading">Loading catalog …</string>
+    <string name="loinc_reconcile_state_loading">Loading catalogue …</string>
     <string name="loinc_reconcile_state_computing">Computing suggestions %1$d/%2$d</string>
 </resources>

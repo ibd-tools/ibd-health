@@ -58,7 +58,7 @@ import kotlin.math.ln
 private val HOT = Color(0xFFB2182B)
 private val COLD = Color(0xFF2166AC)
 private val OKC = Color(0xFFD9EFD3)
-private val HDR = DateTimeFormatter.ofPattern("dd.MM.\nyy")
+private val HDR get() = if (dateLocale().language == "de") DateTimeFormatter.ofPattern("dd.MM.\nyy") else DateTimeFormatter.ofPattern("d MMM\nyy", java.util.Locale.UK)
 
 /**
  * Position of a value relative to the reference range as a signed level L ∈ (−1, 1) (null without a reference):
@@ -136,7 +136,7 @@ fun TimeHeatmapContent(
         val withRef = { ss: List<LabSeries> -> ss.filter { s -> s.numeric && s.points.any { it.hasRef } && s.points.size >= 2 } }
         val pk = packages.filter { it.id != "routine" }.map { it.displayTitle(ctx) to withRef(Presets.resolve(it, data.series)) }
         val cs = data.series.flatMap { it.categories }.distinct().sortedBy(Presets::categorySortKey)
-            .map { c -> categoryLabel(ctx, c) to withRef(data.series.filter { c in it.categories }) }
+            .map { c -> categoryLabel(ctx, c) to withRef(data.series.filter { c in it.categories }.byLabel()) }
         (pk + cs).filter { it.second.size >= 2 }
     }
     var gi by rememberSaveable { mutableStateOf(groups.indexOfFirst { it.first == inflammationTitle }.coerceAtLeast(0)) }
@@ -206,16 +206,17 @@ fun TimeHeatmapContent(
                         Box(Modifier.width(118.dp).height(cellH)
                             .background(if (s.key in selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                             .combinedClickable(onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) }), contentAlignment = Alignment.CenterStart) {
-                            Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
+                val hdr = HDR
                 Column(Modifier.horizontalScroll(hScroll)) {
                     Row {
                         dates.forEach { d ->
                             Box(Modifier.size(width = cellW, height = cellH), contentAlignment = Alignment.Center) {
-                                Text(d.format(HDR), fontSize = 9.sp, lineHeight = 10.sp, textAlign = TextAlign.Center,
+                                Text(d.format(hdr), fontSize = 9.sp, lineHeight = 10.sp, textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }

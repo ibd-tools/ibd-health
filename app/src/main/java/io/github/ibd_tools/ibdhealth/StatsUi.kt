@@ -240,21 +240,21 @@ fun AnalysisScreen(
             section(context.getString(R.string.stats_jumps_title),
                 context.resources.getQuantityString(R.plurals.stats_jumps_explain, nJ, nJ, sig(nJ * Stats.JUMP_CHANCE, 1)), jumps.isEmpty())
             items(jumps, key = { "j" + it.first.key }) { (s, x) ->
-                Item(s.name, jumpText(x.jump!!, s.shownUnit)) { onOpen(s) }
+                Item(displayName(s), jumpText(x.jump!!, s.shownUnit)) { onOpen(s) }
             }
             section(context.getString(R.string.stats_far_title),
                 context.resources.getQuantityString(R.plurals.stats_far_explain, nB, Stats.BASELINE_MONTHS, nB, sig(nB * Stats.FAR_CHANCE, 1)),
                 far.isEmpty())
             items(far, key = { "b" + it.first.key }) { (s, x) ->
                 val b = x.baseline!!
-                Item(s.name, stringResource(R.string.stats_far_value, s.latest.display, s.shownUnit, signed(b.z), sig(b.median), b.n)) { onOpen(s) }
+                Item(displayName(s), stringResource(R.string.stats_far_value, s.latest.display, s.shownUnit, signed(b.z), sig(b.median), b.n)) { onOpen(s) }
             }
             section(context.getString(R.string.stats_trends_title, Stats.TREND_MONTHS),
                 context.resources.getQuantityString(R.plurals.stats_trends_explain, analysis.trendQ.size, analysis.trendQ.size),
                 trends.isEmpty())
             items(trends, key = { "t" + it.first.key }) { (s, x) ->
                 val q = analysis.trendQ[s.key] ?: 1.0
-                Item(s.name, trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}" +
+                Item(displayName(s), trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}" +
                     (if (q >= 0.10) stringResource(R.string.stats_not_robust) else "")) { onOpen(s) }
             }
             section(context.getString(R.string.stats_iron_title),
@@ -269,10 +269,10 @@ fun AnalysisScreen(
                 context.resources.getQuantityString(R.plurals.stats_correlations_explain, analysis.testedPairs, analysis.testedPairs),
                 corr.isEmpty())
             items(corr, key = { "c" + it.a.key + it.b.key }) { c ->
-                Item("${c.a.name} ↔ ${c.b.name}",
+                Item("${displayName(c.a)} ↔ ${displayName(c.b)}",
                     "ρ = ${sig(c.rho, 2)}, n = ${c.n}, p = ${pFmt(c.p)}, q = ${pFmt(c.q)}" +
                         (c.rhoDiff?.let { ", Δ: ρ = ${sig(it, 2)}" } ?: "")) {
-                    onMulti("${c.a.name} ↔ ${c.b.name}", listOf(c.a.key, c.b.key))
+                    onMulti("${displayName(c.a)} ↔ ${displayName(c.b)}", listOf(c.a.key, c.b.key))
                 }
             }
             item {
@@ -326,7 +326,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                         Column(
                             Modifier.fillMaxWidth().clickable { onOpen(s) }.padding(vertical = 2.dp),
                         ) {
-                            Text(s.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(jumpText(x.jump!!, s.shownUnit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
@@ -343,7 +343,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                         Column(
                             Modifier.fillMaxWidth().clickable { onOpen(s) }.padding(vertical = 2.dp),
                         ) {
-                            Text(s.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(
                                 stringResource(R.string.stats_far_value, s.latest.display, s.shownUnit, signed(b.z), sig(b.median), b.n),
                                 style = MaterialTheme.typography.bodySmall,
@@ -385,11 +385,11 @@ fun SignificantCorrelationsSection(analysis: Stats.Analysis?, onMulti: (String, 
         }
         for (c in corr) {
             Item(
-                "${c.a.name} ↔ ${c.b.name}",
+                "${displayName(c.a)} ↔ ${displayName(c.b)}",
                 "ρ = ${sig(c.rho, 2)}, n = ${c.n}, p = ${pFmt(c.p)}, q = ${pFmt(c.q)}" +
                     (c.rhoDiff?.let { ", Δ: ρ = ${sig(it, 2)}" } ?: ""),
             ) {
-                onMulti("${c.a.name} ↔ ${c.b.name}", listOf(c.a.key, c.b.key))
+                onMulti("${displayName(c.a)} ↔ ${displayName(c.b)}", listOf(c.a.key, c.b.key))
             }
         }
     }
@@ -490,7 +490,7 @@ fun LongTermAndIronContent(
                                         .clickable { onOpen(s) }
                                         .padding(vertical = 4.dp),
                                 ) {
-                                    Text(s.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                     Text(
                                         trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}" +
                                             (if (q >= 0.10) stringResource(R.string.stats_not_robust) else ""),

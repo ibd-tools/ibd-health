@@ -104,7 +104,7 @@ class ImportLogCore(private val io: LogIo, private val max: Int = MAX, private v
         }
 
         /** "parameter: value unit" */
-        fun itemLine(i: LogItem): String = "${i.parameter}: ${i.display}${if (i.unit.isNotEmpty()) " " + i.unit else ""}"
+        fun itemLine(i: LogItem): String = "${ParamNames.label(i.parameter)}: ${i.display}${if (i.unit.isNotEmpty()) " " + i.unit else ""}"
 
         /**
          * References of batch [b] that no other (non-deleted) batch in [all] also holds.
@@ -291,7 +291,7 @@ object LegacyBatches {
             Batch(
                 id = "legacy-$date-$lab", timeMillis = date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(), kind = "alt", lab = lab, dateDdMmYyyy = date.format(fmt),
                 csvName = null, scanNames = emptyList(), hcIds = es.map { it.ref },
-                items = es.map { LogItem(displayName(it.series), it.point.display, it.series.unit) },
+                items = es.map { LogItem(storedName(it.series), it.point.display, it.series.unit) },
             )
         }
     }

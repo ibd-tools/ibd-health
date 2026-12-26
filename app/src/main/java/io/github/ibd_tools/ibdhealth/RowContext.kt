@@ -9,10 +9,10 @@ import kotlin.math.abs
 object RowContext {
     /** Below this recognition score the value has to be confirmed. Provisional, not yet tuned on photos. */
     const val MIN_CONFIDENCE = 0.8f
-    private val HEADING_URINE = Regex("""^(?:(?:spontan|sammel|24\s*-?\s*h\s*-?\s*|24-stunden-)?urin(?:status|sediment|analyse|untersuchung(?:en)?|chemie)?|(?:untersuchungen|bestimmungen) (?:im|aus) (?:\w+)?urin)$""")
-    private val HEADING_CSF = Regex("""^liquor(?:diagnostik|status|untersuchung(?:en)?)?$""")
-    private val URINE = setOf("ur", "urin", "spontanurin", "sammelurin", "24h-urin", "(u)")
-    private val STOOL = setOf("stuhl")
+    private val HEADING_URINE = Regex("""^(?:(?:spontan|sammel|24\s*-?\s*h\s*-?\s*|24-stunden-)?urin(?:status|sediment|analyse|untersuchung(?:en)?|chemie)?|(?:untersuchungen|bestimmungen) (?:im|aus) (?:\w+)?urin|urinalysis.{0,20}|(?:random |spot |24\s*-?\s*hour )?urine(?: (?:chemistry|analysis|microscopy|tests?|dipstick))?)$""")
+    private val HEADING_CSF = Regex("""^liquor(?:diagnostik|status|untersuchung(?:en)?)?$|^(?:csf|cerebrospinal fluid)(?: analysis)?$""")
+    private val URINE = setOf("ur", "urin", "spontanurin", "sammelurin", "24h-urin", "(u)", "urine")
+    private val STOOL = setOf("stuhl", "stool", "faeces", "feces")
     private val CSF = setOf("lq", "liquor")
 
     private fun specimen(w: String): String? {
@@ -20,7 +20,7 @@ object RowContext {
         return when {
             w == "UR" || (bare in URINE && bare != "ur") || t == "(u)" -> "Urin"
             bare in STOOL -> "Stuhl"
-            w == "LQ" || bare == "liquor" -> "Liquor"
+            w == "LQ" || bare == "liquor" || w == "CSF" -> "Liquor"
             else -> null
         }
     }
@@ -58,7 +58,7 @@ object RowContext {
                 l.firstOrNull { it.left > n.left && it !== n && (it.text == raw || BefundParser.normValue(it.text) == r.wert) }?.let { i to it }
             }
             val (i, value) = hits.singleOrNull() ?: return@map r
-            val mat = lines[i].filter { it.left > value.left }.firstNotNullOfOrNull { specimen(it.text) } ?: specimen(lines[i].minBy { it.left }.text).takeIf { r.name.startsWith("Urin") } ?: sections[i]
+            val mat = lines[i].filter { it.left > value.left }.firstNotNullOfOrNull { specimen(it.text) } ?: specimen(lines[i].minBy { it.left }.text).takeIf { r.name.startsWith("Urin", ignoreCase = true) } ?: sections[i]
             val out = if (mat.isEmpty()) r else r.copy(material = mat)
             if (digital || value.confidence <= 0f || value.confidence >= MIN_CONFIDENCE) out
             else out.copy(uneinig = listOf(out.uneinig, ParserText.of(ParserText.Msg.LOW_CONFIDENCE, (value.confidence * 100).toInt())).filter { it.isNotEmpty() }.joinToString("; "))

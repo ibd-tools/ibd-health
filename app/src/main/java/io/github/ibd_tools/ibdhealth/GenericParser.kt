@@ -15,17 +15,17 @@ data class GenericCols(val xV: Float, val xU: Float?, val xR: Float?, val hh: Fl
  * Rows need a plausible value and a unit or reference, otherwise they are discarded (no running text).
  */
 object GenericParser {
-    private val VAL = setOf("ergebnis", "resultat", "wert", "laborwert", "messwert", "befund")
-    private val UNIT = setOf("einheit", "dimension", "einh")
+    private val VAL = setOf("ergebnis", "resultat", "wert", "laborwert", "messwert", "befund", "result", "results")
+    private val UNIT = setOf("einheit", "dimension", "einh", "unit", "units")
     private val REF = setOf("referenzbereich", "referenz", "referenzwert", "referenzwerte", "normalwert", "normalwerte", "normbereich",
-        "richtgrenze", "richtwert", "richtwerte", "sollwert", "zielbereich")
+        "richtgrenze", "richtwert", "richtwerte", "sollwert", "zielbereich", "reference", "interval", "range")
 
     private fun key(w: OcrWord) = w.text.lowercase().filter { it in 'a'..'z' || it in "äöüß" }
 
     fun findModel(ws: List<OcrWord>): Pair<GenericCols, Float>? {
         for (v in ws.filter { key(it) in VAL }.sortedBy { it.top }) {
             val near = ws.filter { abs(it.cy - v.cy) < 3.2f * v.h && it.cx != v.cx }
-            val r = near.filter { key(it) in REF }.minByOrNull { abs(it.cy - v.cy) }
+            val r = near.filter { key(it) in REF }.minWithOrNull(compareBy({ abs(it.cy - v.cy) > 0.5f * v.h }, { it.left }))
             val u = near.filter { key(it) in UNIT }.minByOrNull { abs(it.cy - v.cy) }
             if (r == null && u == null) continue
             val hdr = listOfNotNull(v, r, u)
@@ -36,7 +36,7 @@ object GenericParser {
     }
 
     private val NUMVAL = Regex("""^[<>≤≥]=?\s*\d[\d.,]*$|^\d[\d.,]*$|^[+-]$""")
-    private val QUALV = Regex("""^(neg\w*|pos\w*|nicht\s+\w+|normal|reaktiv|grenzwertig|unauff\w*|\+{1,4}|1\s*:\s*\d+)$""", RegexOption.IGNORE_CASE)
+    private val QUALV = Regex("""^(neg\w*|pos\w*|nicht\s+\w+|not\s+detected|detected|(?:non[ -]?)?reactive|normal|reaktiv|grenzwertig|unauff\w*|\+{1,4}|1\s*:\s*\d+)$""", RegexOption.IGNORE_CASE)
     /** Stricter than BefundParser.plausibleValue: only a number (possibly with < >), titre or short qualitative result; no dates or sentences. */
     internal fun valueOk(v: String): Boolean {
         val t = v.trim()
@@ -44,7 +44,7 @@ object GenericParser {
         return NUMVAL.matches(t) || QUALV.matches(t)
     }
 
-    private val FLAG = setOf("+", "-", "−", "–", "H", "L", "↑", "↓", "*")
+    private val FLAG = setOf("+", "-", "−", "–", "H", "L", "↑", "↓", "*", "High", "HIGH", "Low", "LOW")
 
     fun parse(all: List<OcrWord>, seite: Int, inherited: GenericCols?): Triple<List<BefundRow>, GenericCols?, String> {
         val found = findModel(all)
@@ -69,7 +69,7 @@ object GenericParser {
                 val c = starts.lastOrNull { l >= it.second - tol }?.first
                 when (c) {
                     null -> name += w.text
-                    "v" -> if (w.text in FLAG) flag = when (w.text) { "+", "H", "↑" -> "+"; "*" -> flag; else -> "-" } else value += w.text
+                    "v" -> if (w.text in FLAG) flag = when (w.text) { "+", "H", "High", "HIGH", "↑" -> "+"; "*" -> flag; else -> "-" } else value += w.text
                     "u" -> unit += w.text
                     else -> ref += w.text
                 }

@@ -1,0 +1,6 @@
+• English: test names are shown in English (UK spelling), dates with the day first
+• Search finds the German and the English name
+• Import reads English-language lab reports: names, units and dates; whatever is not certain has to be confirmed
+• “1,250” on an English report is no longer read as 1.25 without asking
+• Calcium in mg/dl is converted
+• Photos of reports need less memory; if text recognition fails, the app now says so

@@ -2,6 +2,6 @@
 <resources>
     <string name="language_title">Sprache</string>
     <string name="language_system">Systemsprache</string>
-    <string name="language_unsupported">Deine Systemsprache (%1$s) wird noch nicht unterstützt. IBD Health gibt es derzeit nur auf Deutsch und Englisch; die App wird daher auf Deutsch angezeigt. Die Befunderkennung liest bisher nur deutsche Laborbögen.</string>
+    <string name="language_unsupported">Deine Systemsprache (%1$s) wird noch nicht unterstützt. IBD Health gibt es derzeit nur auf Deutsch und Englisch; die App wird daher auf Deutsch angezeigt. Die Befunderkennung liest nur deutsche und englische Laborbögen.</string>
     <string name="language_notice_ok">OK</string>
 </resources>

@@ -13,7 +13,7 @@ IBD Health führt Laborwerte, Stuhlgang-Tagebuch und Körperdaten in einer App z
 * Texterkennung vollständig offline mit PaddleOCR (ONNX Runtime); bei PDFs mit Textebene wird diese direkt gelesen
 * Jede Zeile wird vor dem Speichern zur Prüfung angezeigt
 * Geprüfte Werte lassen sich in Health Connect und als CSV in einen selbst gewählten Ordner schreiben
-* Ausgelegt auf deutschsprachige Befunde
+* Ausgelegt auf deutschsprachige Befunde; englische werden auch gelesen, dort ist mehr zu bestätigen
 * Oberfläche auf Deutsch und Englisch (in den Einstellungen umschaltbar)
 
 <b>Stuhlgang, Symptome, Schübe</b>

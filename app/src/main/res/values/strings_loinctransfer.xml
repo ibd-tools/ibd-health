@@ -7,6 +7,6 @@
     <string name="loinc_transfer_conflict">several entries with different codes</string>
     <string name="loinc_transfer_duplicate">duplicate (same code)</string>
     <string name="loinc_transfer_code_invalid">invalid LOINC code (check digit)</string>
-    <string name="loinc_transfer_not_in_catalog">not in the local catalog</string>
+    <string name="loinc_transfer_not_in_catalog">not in the local catalogue</string>
     <string name="loinc_transfer_row_error">%1$s: %2$s</string>
 </resources>

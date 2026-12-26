@@ -14,6 +14,7 @@ object RowCheck {
     data class Result(val locks: List<Lock>, val proposal: BefundRow?, val units: List<String>)
 
     private val GROUPED = Regex("""^([<>]=?)?\s*([1-9]\d{0,2}(?:\.\d{3})+)$""")
+    private val COMMA_GROUPED = Regex("""^([<>]=?)?\s*[1-9]\d{0,2}(?:,\d{3})+$""")
     private val INTEGER = Regex("""^([<>]=?)?\s*\d+$""")
     private val REF_NUMBER = Regex("""\d+(?:\.\d+)*""")
     private val REF_GROUPED = Regex("""[1-9]\d{0,2}(?:\.\d{3})+""")
@@ -23,8 +24,9 @@ object RowCheck {
      * “1.250” may mean 1250 or 1.25. Returns value and reference without the grouping points, or null if the reading is clear:
      * a printed decimal comma, or a reference with ordinary decimals (“0.270 - 4.200”) shows that the point is a decimal point.
      */
-    fun thousands(wert: String, referenz: String, gelesen: String = ""): Pair<String, String>? {
-        if (',' in gelesen) return null
+    fun thousands(wert: String, referenz: String, gelesen: String = "", english: Boolean = false): Pair<String, String>? {
+        // “1,250” on an English report is 1250, on a German one 1.25
+        if (',' in gelesen && !(english && COMMA_GROUPED.matches(gelesen))) return null
         val w = wert.trim(); val nums = REF_NUMBER.findAll(referenz).map { it.value }.toList()
         val grouped = nums.filter { REF_GROUPED.matches(it) }
         if (nums.any { '.' in it && it !in grouped }) return null
@@ -74,7 +76,7 @@ object RowCheck {
             locks += Lock.COMPARATOR
             p = r.copy(name = op.groupValues[1].trim(), wert = BefundParser.normValue(op.groupValues[2] + r.wert.trim()))
         }
-        if (p == null) thousands(r.wert, r.referenz, r.gelesen)?.let { (w, ref) -> locks += Lock.THOUSANDS; p = r.copy(wert = w, referenz = ref) }
+        if (p == null) thousands(r.wert, r.referenz, r.gelesen, EnglishTests.find(r.name).isNotEmpty())?.let { (w, ref) -> locks += Lock.THOUSANDS; p = r.copy(wert = w, referenz = ref) }
         if (p == null) lostDecimal(r)?.let { locks += Lock.DECIMAL; p = r.copy(wert = it) }
         val t = target(r, matcher, r.labor, match)
         if (match.status == MatchStatus.NEU && r.ziel.isEmpty() && !r.manuell && p == null)

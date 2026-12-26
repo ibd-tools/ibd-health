@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -296,8 +297,9 @@ internal fun Heatmap(
         Column(Modifier.horizontalScroll(scroll)) {
             Row {
                 weeks.forEachIndexed { i, w ->
-                    Box(Modifier.size(CELL_W, CELL_H), contentAlignment = Alignment.CenterStart) {
-                        if ((weeks.size - 1 - i) % 4 == 0) Text(w.format(weekFmt), fontSize = 9.sp, maxLines = 1, softWrap = false)
+                    Box(Modifier.size(CELL_W, CELL_H), contentAlignment = Alignment.CenterEnd) {
+                        // Wider than the cell: grows to the left over the cells without a label, so the last week is not cut off
+                        if ((weeks.size - 1 - i) % 4 == 0) Text(modifier = Modifier.wrapContentWidth(Alignment.End, unbounded = true), text = w.format(weekFmt), fontSize = 9.sp, maxLines = 1, softWrap = false)
                     }
                 }
             }

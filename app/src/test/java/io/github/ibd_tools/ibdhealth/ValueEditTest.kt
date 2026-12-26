@@ -19,8 +19,8 @@ class ValueEditTest {
     @Test fun displayNameCategoryFallsBack() {
         assertEquals("LOINC 1988-5", displayName(ser("Lipide", loinc = "1988-5")))
         assertEquals("LOINC 1988-5", displayName(ser("  ", loinc = "1988-5")))
-        assertEquals("(ohne Namen, Code 10.12)", displayName(ser("lipide", key = "http://x|10.12|mg/dl")))
-        assertEquals("(ohne Namen, Code abc)", displayName(ser("", key = "text:abc|mg/dl")))
+        assertEquals("(ohne Namen, Code 10.12)", displayName(ser("lipide", key = "http://x|10.12|mg/dl"), java.util.Locale.GERMAN))
+        assertEquals("(ohne Namen, Code abc)", displayName(ser("", key = "text:abc|mg/dl"), java.util.Locale.GERMAN))
     }
 
     @Test fun hiddenFilter() {

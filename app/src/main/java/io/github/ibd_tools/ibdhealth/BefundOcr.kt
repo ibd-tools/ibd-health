@@ -93,10 +93,16 @@ object BefundOcr {
                     suspend fun recognizeBitmap(bmp: Bitmap, label: String): Pair<List<OcrWord>, RawPage> {
                         if (paddleFirst && paddleEngine != null) {
                             progress("PaddleOCR latin $label …")
-                            val res = runCatching { paddleEngine.recognize(bmp) }.getOrNull()
+                            val run = runCatching { paddleEngine.recognize(bmp) }
+                            val res = run.getOrNull()
                             if (res != null && res.words.isNotEmpty()) {
                                 usedPaddleCount++
                                 return res.words to res.raw
+                            }
+                            // Without a second engine a failure must be shown, not look like a page without a report
+                            run.exceptionOrNull()?.let { e ->
+                                if (!FlavorOcr.HAS_MLKIT) throw java.io.IOException(
+                                    if (e is OutOfMemoryError) ParserText.of(ParserText.Msg.OCR_MEMORY) else ParserText.of(ParserText.Msg.OCR_FAILED, label, e.message ?: e.javaClass.simpleName), e)
                             }
                             val mlKit = getMlKit() ?: return (res?.words ?: emptyList()) to
                                 (res?.raw ?: RawPage(bmp.width, bmp.height, emptyList(), emptyList()))

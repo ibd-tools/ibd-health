@@ -14,7 +14,7 @@
     <string name="loinc_reconcile_name_via_terms">matched via terms or synonyms</string>
     <string name="loinc_reconcile_name_partial">only partly similar</string>
     <string name="loinc_reconcile_name_low">little agreement</string>
-    <string name="loinc_reconcile_unknown_in_catalog">unknown in catalog</string>
+    <string name="loinc_reconcile_unknown_in_catalog">unknown in catalogue</string>
     <string name="loinc_reconcile_system_no_info">%1$s (not stated in report)</string>
     <string name="loinc_reconcile_system_not_comparable">%1$s (not comparable)</string>
     <string name="loinc_reconcile_system_match">%1$s matches the stated specimen</string>

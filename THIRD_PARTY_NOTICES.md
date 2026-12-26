@@ -21,7 +21,7 @@ a subset of the grammar.
 **Table of lab value names** (`mapping.csv`)
 Names, units and many of the reference ranges were collected from publicly available service directories of
 German-speaking laboratories and hospitals. The assignment to parameters and the conversion factors were added by this
-project. The table only serves to recognize rows of a report. The laboratories are not involved in this project and have
+project. English test names (`EnglishTests.kt`) are general medical terms and were not taken from any directory. The table only serves to recognize rows of a report. The laboratories are not involved in this project and have
 not reviewed the table. If you hold rights to an entry and object to its use, please use the form linked in the README.
 
 **PaddleOCR PP-OCRv5 mobile**, ONNX conversion from RapidOCR v3.10.0, Apache-2.0: `Apache-2.0.txt`
