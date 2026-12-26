@@ -74,6 +74,7 @@ object ExtraLists {
         DoseLog.plans,
         DoseLog.doses,
         Reminders.list,
+        WeightNote.LIST,
     )
 
     fun <T : Stamped> json(l: ExtraList<T>, ctx: Context) = l.toBackup(l.core(ctx).all())

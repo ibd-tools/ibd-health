@@ -32,7 +32,7 @@ fun WelcomeDialog(onDone: () -> Unit) = PickerSwap {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 for ((head, body) in listOf(R.string.welcome_medical_title to R.string.welcome_medical_text, R.string.welcome_data_title to R.string.welcome_data_text)) Column {
-                    Text(stringResource(head), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(head), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
                 }
                 TextButton(pickerOpener { close ->

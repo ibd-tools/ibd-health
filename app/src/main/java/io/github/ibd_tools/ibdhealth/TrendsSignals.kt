@@ -31,6 +31,8 @@ class Signal(
     val weak: Boolean = false, val strong: Boolean = false,
     /** Track ID that tapping jumps to (fixed metric or custom track); null = no track. */
     val customTrack: String? = null,
+    /** Set for the weight hint: the user can say whether the loss was intended. */
+    val weightLoss: WeightLoss? = null,
 ) {
     val trackId: String? get() = customTrack ?: metric?.name
 }
@@ -122,9 +124,37 @@ fun computeSignals(
     val heavy = symptomMax.filter { (d, v) -> v >= cfg.symptomIntensity && !d.isAfter(today) && ChronoUnit.DAYS.between(d, today) < 7 }.keys
     if (heavy.size >= cfg.symptomMinDays) out += Signal("symptoms", TrendMetric.SYMPTOMS,
         UiText(R.string.trends_signals_symptoms, cfg.symptomIntensity, heavy.size), heavy.min())
+    // Weight loss: neutral hint, it says nothing about the cause
+    daily[TrendMetric.WEIGHT]?.let { weightLoss(it, today) }?.let {
+        out += Signal("weight", TrendMetric.WEIGHT, UiText(R.string.trends_signals_weight, num(it.percent, 1), signalDate(it.since), num(it.from, 1), num(it.to, 1)), it.since, weak = true, weightLoss = it)
+    }
     // Steps only as a weak additional signal
     stat(TrendMetric.STEPS, R.string.trends_signals_steps_low, "steps", weak = true)?.let { out += it }
     return out
+}
+
+/** Weight loss within the last 6 months: [from] kg on [since], [to] kg on [until]. */
+class WeightLoss(val since: LocalDate, val until: LocalDate, val from: Double, val to: Double) { val percent get() = (1 - to / from) * 100 }
+
+const val WEIGHT_MONTHS = 6L
+/** GLIM consensus, table 3: weight loss of more than 5 % within the past 6 months (doi:10.1002/jcsm.12383). */
+const val WEIGHT_LOSS_PCT = 5.0
+/** Own choice: without a newer weight the hint goes away. */
+private const val WEIGHT_FRESH_DAYS = 60L
+
+/**
+ * Own choices for few and irregular entries: one value per week (median), three weeks are enough. The last two must both be
+ * lower, so that one wrong entry does not count; an earlier value more than 5 % above both neighbours is taken for a slip.
+ */
+fun weightLoss(daily: Map<LocalDate, Double>, today: LocalDate): WeightLoss? {
+    val start = today.minusMonths(WEIGHT_MONTHS)
+    val weeks = daily.filter { (d, v) -> v > 0 && !d.isBefore(start) && !d.isAfter(today) }.entries.groupBy { weekOf(it.key) }.toSortedMap().values
+        .map { l -> l.maxOf { it.key } to median(l.map { it.value }) }
+    if (weeks.size < 3 || ChronoUnit.DAYS.between(weeks.last().first, today) > WEIGHT_FRESH_DAYS) return null
+    val limit = 1 + WEIGHT_LOSS_PCT / 100
+    val before = weeks.dropLast(2).filterIndexed { i, w -> i == 0 || w.second <= limit * maxOf(weeks[i - 1].second, weeks[i + 1].second) }
+    val top = before.maxByOrNull { it.second } ?: return null
+    return WeightLoss(top.first, weeks.last().first, top.second, weeks.takeLast(2).maxOf { it.second }).takeIf { it.percent > WEIGHT_LOSS_PCT + 1e-9 }   // exactly 5 % must not pass through rounding
 }
 
 /** Several independent signals at once (excluding weak ones): neutral additional hint, no probability. */

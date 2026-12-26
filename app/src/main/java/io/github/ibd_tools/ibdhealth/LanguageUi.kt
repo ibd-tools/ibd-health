@@ -46,7 +46,7 @@ fun LanguageSetting() {
     val cur = currentChoice(ctx)
     val unsupported = unsupportedSystemLanguage(ctx)
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.language_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (l in AppLanguage.entries) FilterChip(cur == l, {
                 localeManager(ctx).applicationLocales =

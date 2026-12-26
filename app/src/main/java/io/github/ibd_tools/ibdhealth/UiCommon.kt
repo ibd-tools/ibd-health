@@ -2,6 +2,9 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -42,7 +45,7 @@ import androidx.compose.ui.unit.dp
 /** Top bar of the root tabs: title, actions of the tab, settings always last. */
 @Composable
 fun RootTopBar(title: String, onSettings: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) =
-    TopAppBar(title = { Text(title) }, actions = {
+    TopAppBar(title = { Text(title, Modifier.asHeading()) }, actions = {
         actions()
         IconButton(onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.tabs_ui_settings)) }
     })
@@ -54,11 +57,12 @@ fun EntryItem(onClick: () -> Unit, onDelete: (() -> Unit)?, modifier: Modifier =
     val delete = stringResource(R.string.flare_delete)
     // The cross lies on top, so that nothing moves
     Box(modifier.fillMaxWidth().combinedClickable(onClickLabel = onClickLabel, onLongClickLabel = if (onDelete != null) delete else null,
-        onLongClick = if (onDelete != null) ({ armed = true }) else null) { if (armed) armed = false else onClick() }) {
+        onLongClick = if (onDelete != null) ({ armed = true }) else null) { if (armed) armed = false else onClick() }
+        .semantics { if (onDelete != null) customActions = listOf(CustomAccessibilityAction(delete) { onDelete(); true }) }) {
         content()
         // Small to look at, but the whole corner reacts; it takes the size of the entry, so that a low row does not grow
         if (armed && onDelete != null) Box(Modifier.matchParentSize()) {
-            Box(Modifier.align(Alignment.TopEnd).size(44.dp).clickable(onClickLabel = delete, role = Role.Button) { armed = false; onDelete() }.padding(6.dp), Alignment.TopEnd) {
+            Box(Modifier.align(Alignment.TopEnd).size(48.dp).clickable(onClickLabel = delete, role = Role.Button) { armed = false; onDelete() }.padding(6.dp), Alignment.TopEnd) {
                 Icon(Icons.Filled.Close, delete, Modifier.size(22.dp).background(MaterialTheme.colorScheme.error, CircleShape).padding(4.dp), MaterialTheme.colorScheme.onError)
             }
         }

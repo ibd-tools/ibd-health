@@ -1,5 +1,8 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -106,18 +109,6 @@ private fun scoreColor(s: Double): Color {
     return if (a <= 0.5f) lerp(OKC, light, a / 0.5f) else lerp(light, full, (a - 0.5f) / 0.5f)
 }
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
-@Composable
-fun TimeHeatmapScreen(data: LabData, onOpen: (LabSeries) -> Unit, onMulti: (String, List<String>) -> Unit, onBack: () -> Unit,
-    packages: List<Preset> = Presets.DEFAULT) {
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.time_heatmap_title)) },
-            navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.screens_back)) } })
-    }) { pad ->
-        TimeHeatmapContent(data, onOpen = onOpen, onMulti = onMulti, packages = packages, modifier = Modifier.padding(pad))
-    }
-}
-
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TimeHeatmapContent(
@@ -126,7 +117,7 @@ fun TimeHeatmapContent(
     onMulti: (String, List<String>) -> Unit,
     packages: List<Preset> = Presets.DEFAULT,
     modifier: Modifier = Modifier,
-    groupSwipeEnabled: Boolean = true,
+    onCorrelations: () -> Unit,
 ) {
     var selected by remember { mutableStateOf(listOf<String>()) }
     fun toggle(s: LabSeries) { selected = if (s.key in selected) selected - s.key else selected + s.key }
@@ -153,22 +144,6 @@ fun TimeHeatmapContent(
         // the active group is always leftmost in the chip bar
         val chipState = androidx.compose.foundation.lazy.rememberLazyListState()
         LaunchedEffect(gi) { chipState.animateScrollToItem(gi.coerceIn(groups.indices)) }
-        // swiping left/right outside the matrix (the matrix scrolls itself) switches the group
-        var dragX by remember { mutableStateOf(0f) }
-        val swipeMod = if (groupSwipeEnabled) {
-            Modifier.pointerInput(groups.size) {
-                detectHorizontalDragGestures(
-                    onDragStart = { dragX = 0f },
-                    onDragEnd = {
-                        val next = when { dragX < -150f -> gi + 1; dragX > 150f -> gi - 1; else -> gi }
-                        if (next in groups.indices && next != gi) gi = next
-                    },
-                    onHorizontalDrag = { _, d -> dragX += d },
-                )
-            }
-        } else {
-            Modifier
-        }
         // Cells fit the widest value at the current font size, so no number is cut off unnoticed
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
@@ -179,7 +154,8 @@ fun TimeHeatmapContent(
             with(density) { (widest.toDp() + 6.dp).coerceIn(40.dp, 96.dp * fontScale) }
         }
         val cellH = 34.dp * fontScale
-        Column(Modifier.fillMaxSize().then(swipeMod).verticalScroll(rememberScrollState()).padding(bottom = if (selected.isNotEmpty()) 80.dp else 0.dp)) {
+        val select = stringResource(R.string.a11y_select); val above = stringResource(R.string.a11y_above); val below = stringResource(R.string.a11y_below)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (selected.isNotEmpty()) 80.dp else 0.dp)) {
             if (selected.isNotEmpty()) {
                 Row(
                     Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
@@ -205,7 +181,8 @@ fun TimeHeatmapContent(
                     series.forEach { s ->
                         Box(Modifier.width(118.dp).height(cellH)
                             .background(if (s.key in selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                            .combinedClickable(onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) }), contentAlignment = Alignment.CenterStart) {
+                            .combinedClickable(onLongClickLabel = select, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) })
+                            .semantics { this.selected = s.key in selected }, contentAlignment = Alignment.CenterStart) {
                             Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.labelMedium)
                         }
@@ -223,6 +200,7 @@ fun TimeHeatmapContent(
                     }
                     series.forEach { s ->
                         val byDate = s.points.associateBy { it.date }
+                        val name = displayName(s)
                         val fb = s.latestRef
                         Row {
                             dates.forEach { d ->
@@ -234,12 +212,12 @@ fun TimeHeatmapContent(
                                     else -> scoreColor(sc)
                                 }
                                 Box(Modifier.size(width = cellW, height = cellH).padding(1.dp).background(bg)
-                                    .combinedClickable(enabled = p != null, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) }), contentAlignment = Alignment.Center) {
+                                    .then(if (p == null) Modifier else Modifier.combinedClickable(onLongClickLabel = select, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) })
+                                        .semantics { contentDescription = "$name, ${d.format(DATE_LONG)}: ${p.shown} ${s.shownUnit}" + (if (sc == null || kotlin.math.abs(sc) <= 0.5) "" else if (sc > 0) ", $above" else ", $below") }), contentAlignment = Alignment.Center) {
                                     if (p != null) Text(heatCellText(p.shown, sc), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         color = when {
                                             sc == null -> MaterialTheme.colorScheme.onSurface
-                                            kotlin.math.abs(sc) > 0.8 -> Color.White
-                                            else -> Color.Black
+                                            else -> readableOn(bg)
                                         })
                                 }
                             }
@@ -252,6 +230,7 @@ fun TimeHeatmapContent(
                 Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            androidx.compose.material3.OutlinedButton(onCorrelations, Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) { Text(stringResource(R.string.heatmap_title)) }
         }
         if (selected.isNotEmpty()) {
             val selectionTitle = stringResource(R.string.time_heatmap_selection_title)

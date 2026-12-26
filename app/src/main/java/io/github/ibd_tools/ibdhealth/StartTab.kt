@@ -36,7 +36,7 @@ fun StartTabSetting() {
     val ctx = LocalContext.current
     var cur by remember { mutableStateOf(StartTab.load(ctx)) }
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.start_tab_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.start_tab_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.start_tab_description),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

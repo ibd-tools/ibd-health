@@ -4,7 +4,6 @@
     <string name="trends_page_timeline">History</string>
     <string name="trends_page_weeks">Weeks</string>
     <string name="trends_page_lab_matrix">Lab matrix</string>
-    <string name="trends_page_correlations">Correlations</string>
     <string name="trends_page_longterm_iron">Long-term &amp; iron</string>
     <string name="trends_note_lab_no_access">Lab values: no access, lab rows are missing.</string>
     <string name="trends_note_lab_read_failed">Could not read lab values.</string>

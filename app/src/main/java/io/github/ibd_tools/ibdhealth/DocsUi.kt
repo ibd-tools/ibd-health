@@ -352,7 +352,8 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
             val st = StoolStore(ctx)
             onCreate(DoctorPdf.Input(name, from, to, parts, data, keys, st.stools, st.symptoms, FlareStore(ctx).periods(),
                 DayMarks.of(DayMark.LIST.entries(ctx), st.stools, st.symptoms),
-                profile = if (notes.profile) profileLines(ctx) else emptyList(), questions = if (notes.questions) questionLines(ctx) else emptyList()))
+                profile = if (notes.profile) profileLines(ctx) else emptyList(), questions = if (notes.questions) questionLines(ctx) else emptyList(),
+                weightNotes = WeightNote.LIST.entries(ctx)))
         }, enabled = !busy) { Text(stringResource(R.string.pdf_create_now)) } },
         dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } })
 }

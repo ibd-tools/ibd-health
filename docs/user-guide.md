@@ -58,10 +58,12 @@ Two **widgets** log a bowel movement from the home screen.
 
 ## Insights
 
-- **Overview**: alerts, longer-term changes and the days since the last blood. Single outliers are left out on purpose. Choose Crohn’s
+- **Overview**: alerts, longer-term changes and the days since the last blood. Single outliers in body data are left out on purpose. Weight: a hint appears
+  after a loss of more than 5 % within 6 months; three weeks with a value are enough. Tap
+  **Intended** or **Unintended**; the answer is saved and appears in the PDF summary. Choose Crohn’s
   disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target.
 - **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
-- **Weeks**, **Lab matrix** and **Correlations** for looking more closely.
+- **Weeks** and **Lab matrix** for looking more closely. At the end of the lab matrix, **Links between lab values** lists values that mostly move together; figures and matrix appear on request.
 
 These are calculated hints, not a diagnosis. The methods and their sources are linked in the app.
 

@@ -46,6 +46,9 @@ object Sources {
         Group(R.string.sources_body_title, R.string.sources_body_text, listOf(
             Ref(R.string.sources_ref_hirten, "10.1053/j.gastro.2024.12.024"),
         )),
+        Group(R.string.sources_weight_title, R.string.sources_weight_text, listOf(
+            Ref(R.string.sources_ref_glim, "10.1002/jcsm.12383"),
+        )),
         Group(R.string.sources_stool_title, R.string.sources_stool_text, listOf(
             Ref(R.string.sources_ref_lewis, "10.3109/00365529709011203"),
         )),
@@ -94,7 +97,7 @@ private fun SourcesDialog(onClose: () -> Unit) {
                     item { Text(stringResource(R.string.sources_intro), style = MaterialTheme.typography.bodyMedium) }
                     items(Sources.GROUPS) { g ->
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(g.title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(g.title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                             Text(stringResource(g.text), style = MaterialTheme.typography.bodyMedium)
                             for (r in g.refs) {
                                 // The app itself has no internet access; a tap hands the link to the browser, if there is one

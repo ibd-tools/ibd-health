@@ -620,7 +620,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                     done?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
                     if (doneFailed.isNotEmpty()) Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(pluralStringResource(R.plurals.import_hc_failed_title, doneFailed.size, doneFailed.size), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
+                            Text(pluralStringResource(R.plurals.import_hc_failed_title, doneFailed.size, doneFailed.size), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.error)
                             Text(stringResource(R.string.import_hc_failed_explanation),
                                 style = MaterialTheme.typography.bodySmall)
                             doneFailed.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }

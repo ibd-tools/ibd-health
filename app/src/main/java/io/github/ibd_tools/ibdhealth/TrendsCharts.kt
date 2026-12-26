@@ -1,5 +1,8 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -281,6 +284,7 @@ internal fun Heatmap(
     val weeks = model.weeks
     val scroll = rememberScrollState()
     val weekFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month)
+    val phase = stringResource(R.string.trends_charts_inflammation_phase)
     LaunchedEffect(weeks.size) { scroll.scrollTo(scroll.maxValue) }
     val bad = MaterialTheme.colorScheme.error
     val neutral = MaterialTheme.colorScheme.surfaceVariant
@@ -304,7 +308,7 @@ internal fun Heatmap(
             }
             Row {
                 for (w in weeks) Box(Modifier.size(CELL_W, CELL_H).padding(1.dp), contentAlignment = Alignment.Center) {
-                    if (w in infl) Box(Modifier.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp)))
+                    if (w in infl) Box(Modifier.semantics { contentDescription = "$phase, ${w.format(weekFmt)}" }.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp)))
                 }
             }
             for (m in metrics) Row {
@@ -317,7 +321,9 @@ internal fun Heatmap(
                         val a = (u / 3.0).coerceIn(0.0, 1.0).toFloat()
                         mod = mod.background(if (u >= zOn) bad.copy(alpha = 0.25f + 0.75f * a) else neutral.copy(alpha = 0.5f), RoundedCornerShape(3.dp))
                         if (picked) mod = mod.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(3.dp))
-                        mod = mod.clickable { onSel(if (picked) null else m to w) }
+                        val said = stringResource(R.string.trends_week_title, stringResource(m.labelRes), w.format(weekFmt)) + ": " +
+                            fmtNum(c.value, m.decimals) + " " + LocalContext.current.resOr(m.unitRes, m.unit) + if (u >= zOn) ", " + stringResource(R.string.a11y_unfavourable) else ""
+                        mod = mod.clickable { onSel(if (picked) null else m to w) }.semantics { contentDescription = said; selected = picked }
                     } else {
                         mod = mod.border(BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)), RoundedCornerShape(3.dp))
                     }

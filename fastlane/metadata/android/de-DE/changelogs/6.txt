@@ -1,0 +1,4 @@
+• Barrierefreiheit: Diagramme, Tabellen und Listen mit TalkBack bedienbar; größere Tippflächen, Überschriften zum Springen
+• Hinweis bei Gewichtsverlust über 5 % in 6 Monaten, mit Quelle; als gewollt oder ungewollt markierbar, steht auch im PDF
+• Zusammenhänge zwischen Laborwerten: jetzt eigene Seite unter der Labor-Matrix, zuerst in Worten, Zahlen auf Wunsch
+• Zahlen auf farbigen Feldern besser lesbar

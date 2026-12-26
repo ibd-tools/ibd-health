@@ -2,7 +2,14 @@
 
 The same texts as in the release notes. Versions follow the tags in this repository.
 
-## 1.4
+## 1.5
+
+- Accessibility: charts, tables and lists can be used with TalkBack; larger touch areas, headings to jump between
+- Hint after weight loss of more than 5 % within 6 months, with a source; mark it as intended or unintended, also shown in the PDF summary
+- Links between lab values: now a page of its own below the lab matrix, first in words, figures on request
+- Numbers on coloured cells are easier to read
+
+## 1.4 (2026-12-26)
 
 - Blood and mucus can also be recorded as symptoms, without a bowel movement; both ways count the same
 - Symptoms next to the treatment target for Crohn’s disease or ulcerative colitis

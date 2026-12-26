@@ -54,7 +54,7 @@ fun QuestionsCard(snack: SnackbarHostState, scope: CoroutineScope, onEdit: (Ques
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
-            Text(stringResource(R.string.questions_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.questions_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             Question.list.core(ctx).loadError?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
             if (open.isEmpty()) Text(stringResource(R.string.questions_empty), style = MaterialTheme.typography.bodyMedium)
             for (q in open) key(q.id) { line(q) }

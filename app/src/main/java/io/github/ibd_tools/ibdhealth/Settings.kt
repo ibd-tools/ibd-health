@@ -331,7 +331,7 @@ fun SettingsScreen(
             }
             it1 {
                 HorizontalDivider(Modifier.padding(top = 16.dp))
-                Text(stringResource(R.string.settings_defaults_title), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                Text(stringResource(R.string.settings_defaults_title), Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleMedium)
                 NumberSetting(stringResource(R.string.settings_recent_days_label), prefs.recentDays,
                     PrefsCore.DEFAULT_RECENT_DAYS, PrefsCore.RECENT_DAYS_RANGE, prefs::updateRecentDays)
@@ -344,7 +344,7 @@ fun SettingsScreen(
                 }
             }
             it1 {
-                Text(stringResource(R.string.settings_hidden_params_title), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                Text(stringResource(R.string.settings_hidden_params_title), Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleMedium)
                 if (hidden.isEmpty()) {
                     Text(stringResource(R.string.settings_hidden_params_empty), Modifier.padding(horizontal = 16.dp),
@@ -360,7 +360,7 @@ fun SettingsScreen(
                 }
             }
             it1 {
-                Text(stringResource(R.string.settings_hidden_points_title), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                Text(stringResource(R.string.settings_hidden_points_title), Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleMedium)
                 if (hiddenPts.isEmpty()) {
                     Text(stringResource(R.string.settings_hidden_points_empty), Modifier.padding(horizontal = 16.dp),
@@ -383,7 +383,7 @@ fun SettingsScreen(
             }
             it1 {
                 HorizontalDivider()
-                Text(stringResource(R.string.settings_symptom_categories_title), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+                Text(stringResource(R.string.settings_symptom_categories_title), Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
                     style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.settings_symptom_defaults, LocalContext.current.let { x -> StoolDefaults.SYMPTOM_CATEGORIES.joinToString(", ") { StoolDefaults.label(x, it) } }), Modifier.padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -439,7 +439,7 @@ fun SettingsScreen(
             if (loadBatches != null) {
                 it1 {
                     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text(stringResource(R.string.settings_recent_batches_title), style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.settings_recent_batches_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                         if (logError != null) Text(stringResource(R.string.settings_log_error, logError.toString()),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         if (batches.isEmpty()) Text(stringResource(R.string.settings_recent_batches_empty), style = MaterialTheme.typography.bodyMedium)
@@ -579,7 +579,7 @@ private fun ExperimentalFeatureSettings() {
     var debugEnabled by remember(preferences) { mutableStateOf(preferences.enabled(ExperimentalFeature.DEBUG_TOOLS)) }
 
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.settings_experimental_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.settings_experimental_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
         Text(
             stringResource(R.string.settings_experimental_hint),
             style = MaterialTheme.typography.bodySmall,

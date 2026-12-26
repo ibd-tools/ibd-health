@@ -24,7 +24,9 @@ object DoctorPdf {
                 val stools: List<StoolEntry>, val symptoms: List<SymptomEntry>, val flares: List<Flare>,
                 val marks: DayMarks = DayMarks.NONE,
                 /** Own notes printed at the top, already as text; empty = left out. */
-                val profile: List<String> = emptyList(), val questions: List<String> = emptyList())
+                val profile: List<String> = emptyList(), val questions: List<String> = emptyList(),
+                /** Weight losses the user called intended or unintended. */
+                val weightNotes: List<WeightNote> = emptyList())
 
     private const val W = 595; private const val H = 842; private const val M = 42f
     private const val MAX_COLUMNS = 5   // measurements per parameter in the table; the chart shows all
@@ -112,10 +114,12 @@ object DoctorPdf {
                     if (r.points.count { it.value != null } >= 3) { chart(p.canvas, r.points, x.from, x.to, p.y + 2f); p.y += 64f }
                 }
             }
-            if (x.parts.weight && (weight == null || weight.isNotEmpty())) {
+            val weightNotes = WeightNote.within(x.weightNotes, x.from, x.to)
+            if (x.parts.weight && (weight == null || weight.isNotEmpty() || weightNotes.isNotEmpty())) {
                 section(R.string.body_stats_title_weight)
                 if (weight == null) text(s(R.string.pdf_weight_unread))
-                else text(listOf(weight.first(), weight.last()).distinct().joinToString("   –   ") { df.format(it.date) + ": " + "%.1f kg".format(it.v) })
+                else if (weight.isNotEmpty()) text(listOf(weight.first(), weight.last()).distinct().joinToString("   –   ") { df.format(it.date) + ": " + "%.1f kg".format(it.v) })
+                for (n in weightNotes) text(WeightNote.describe(ctx, n))
             }
             if (x.parts.week) {
                 section(R.string.week_title)

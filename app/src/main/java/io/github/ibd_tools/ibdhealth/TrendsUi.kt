@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import android.content.Context
@@ -10,6 +11,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -142,7 +145,6 @@ enum class InsightPage(@StringRes val label: Int, val swipeEnabled: Boolean) {
     VERLAUF(R.string.trends_page_timeline, true),
     WOCHEN(R.string.trends_page_weeks, true),
     LABOR_MATRIX(R.string.trends_page_lab_matrix, true),
-    KORRELATIONEN(R.string.trends_page_correlations, true),
     LANGZEIT_EISEN(R.string.trends_page_longterm_iron, true),
 }
 
@@ -152,7 +154,6 @@ fun TrendsTab(onSettings: () -> Unit) =
         data = LabCache.data,
         analysis = null,
         packages = Presets.DEFAULT,
-        heatmapMinN = 6,
         onSettings = onSettings,
     )
 
@@ -162,11 +163,11 @@ fun InsightsTab(
     data: LabData?,
     analysis: Stats.Analysis?,
     packages: List<Preset>,
-    heatmapMinN: Int,
     page: Int = 0,
     onPageChange: (Int) -> Unit = {},
     onOpen: (LabSeries) -> Unit = {},
     onMulti: (String, List<String>) -> Unit = { _, _ -> },
+    onCorrelations: () -> Unit = {},
     onSettings: () -> Unit,
     labNotice: (@Composable () -> Unit)? = null,
 ) {
@@ -256,7 +257,7 @@ fun InsightsTab(
                 labNotice = labNotice,
                 analysis = analysis,
                 packages = packages,
-                heatmapMinN = heatmapMinN,
+                onCorrelations = onCorrelations,
                 initialPage = page,
                 onPageChange = onPageChange,
                 onOpen = onOpen,
@@ -281,11 +282,11 @@ private fun InsightsContent(
     labNotice: (@Composable () -> Unit)?,
     analysis: Stats.Analysis?,
     packages: List<Preset>,
-    heatmapMinN: Int,
     initialPage: Int,
     onPageChange: (Int) -> Unit,
     onOpen: (LabSeries) -> Unit,
     onMulti: (String, List<String>) -> Unit,
+    onCorrelations: () -> Unit,
     stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks,
     cfg: SignalConfig,
     onCfg: (SignalConfig) -> Unit,
@@ -400,7 +401,7 @@ private fun InsightsContent(
                         ) {
                             item {
                                 Column {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                                         FilterChip(!zMode, { zMode = false }, label = { Text(stringResource(R.string.trends_chip_units)) })
                                         FilterChip(zMode, { zMode = true }, label = { Text(stringResource(R.string.trends_chip_deviation)) })
                                         TextButton({ dialog = 1 }) { Text(stringResource(R.string.trends_tracks)) }
@@ -470,7 +471,7 @@ private fun InsightsContent(
                             sel?.let { (m, w) -> model.weekly[m]?.get(w)?.let { c ->
                                 Card(Modifier.fillMaxWidth()) {
                                     Column(Modifier.padding(12.dp)) {
-                                        Text(stringResource(R.string.trends_week_title, stringResource(m.labelRes), w.format(LocalContext.current.dateFormatter(R.string.time_chart_day_month))), style = MaterialTheme.typography.titleSmall)
+                                        Text(stringResource(R.string.trends_week_title, stringResource(m.labelRes), w.format(LocalContext.current.dateFormatter(R.string.time_chart_day_month))), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                                         val base = if (m.isLab) Math.exp(c.median) else c.median
                                         Text(pluralStringResource(R.plurals.trends_week_value, c.nBase, fmtNum(c.value, m.decimals), resOr(m.unitRes, m.unit), fmtNum(base, m.decimals), c.nBase, signedNum(c.z, 1)))
                                         TextButton({
@@ -495,25 +496,7 @@ private fun InsightsContent(
                             Text(stringResource(R.string.trends_lab_loading))
                         }
                     } else {
-                        TimeHeatmapContent(data, onOpen = onOpen, onMulti = onMulti, packages = packages, groupSwipeEnabled = false)
-                    }
-                }
-                InsightPage.KORRELATIONEN -> {
-                    if (labNotice != null) {
-                        labNotice()
-                    } else if (data == null) {
-                        Box(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.trends_lab_loading))
-                        }
-                    } else {
-                        HeatmapContent(
-                            data = data,
-                            minN = heatmapMinN,
-                            onMulti = onMulti,
-                            packages = packages,
-                            groupSwipeEnabled = false,
-                            footer = { SignificantCorrelationsSection(analysis, onMulti = onMulti) },
-                        )
+                        TimeHeatmapContent(data, onOpen = onOpen, onMulti = onMulti, packages = packages, onCorrelations = onCorrelations)
                     }
                 }
                 InsightPage.LANGZEIT_EISEN -> {
@@ -540,25 +523,38 @@ private fun InsightsContent(
 }
 
 @Composable
-private fun SignalsCard(signals: List<Signal>, onJump: (String?) -> Unit) {
+private fun SignalsCard(all: List<Signal>, onJump: (String?) -> Unit) {
+    val ctx = LocalContext.current
+    val notes = WeightNote.LIST.entries(ctx)
+    var error by remember { mutableStateOf<UiText?>(null) }
+    // An intended weight loss is no alert, but stays visible so that the answer can be changed
+    val (intended, signals) = all.partition { s -> s.weightLoss?.let { WeightNote.of(notes, it)?.kind } == WeightNote.INTENDED }
+    @Composable fun line(s: Signal, color: Color) {
+        Text((if (s.weak) "◦ " else "• ") + s.text.text(), style = MaterialTheme.typography.bodyMedium, color = color,
+            modifier = Modifier.fillMaxWidth().clickable { onJump(s.trackId) }.tapHeight())
+        s.weightLoss?.let { l ->
+            val kind = WeightNote.of(notes, l)?.kind
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (k in listOf(WeightNote.INTENDED, WeightNote.UNINTENDED))
+                    FilterChip(kind == k, { error = WeightNote.toggle(ctx, l, k) }, label = { Text(stringResource(WeightNote.labelRes(k))) })
+            }
+            error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
+        }
+    }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
         containerColor = if (signals.isEmpty()) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.errorContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (signals.isEmpty()) {
                 Text(stringResource(R.string.trends_signals_none), style = MaterialTheme.typography.titleSmall)
             } else {
-                Text(stringResource(R.string.trends_signals_title, signals.size), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.trends_signals_title, signals.size), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 for (s in signals.sortedWith(compareBy({ it.weak }, { !it.strong }))) {
-                    Text(
-                        (if (s.weak) "◦ " else "• ") + s.text.text(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (s.weak) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.fillMaxWidth().clickable { onJump(s.trackId) }.padding(vertical = 6.dp),
-                    )
+                    line(s, if (s.weak) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer)
                 }
                 if (multipleSignals(signals)) Text(stringResource(R.string.trends_signals_multiple), style = MaterialTheme.typography.bodyMedium)
-                SourcesLink()
             }
+            for (s in intended) line(s, if (signals.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer)
+            if (all.isNotEmpty()) SourcesLink()
         }
     }
 }
@@ -600,7 +596,7 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
                     Text(
                         "${resOr(change.labelRes, change.label)}: $description",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.fillMaxWidth().clickable { onJump(change.trackId) }.padding(vertical = 6.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { onJump(change.trackId) }.tapHeight(),
                     )
                 }
             }
@@ -616,19 +612,20 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
 @Composable
 private fun StatusCard(model: TrendModel) {
     Card(Modifier.fillMaxWidth()) {
+        val noticeable = stringResource(R.string.a11y_noticeable)
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.trends_status_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.trends_status_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.trends_status_help), style = MaterialTheme.typography.bodySmall)
             model.daily[TrendMetric.BLOOD]?.filterValues { it > 0 }?.keys?.maxOrNull()?.let { d ->
                 val n = ChronoUnit.DAYS.between(d, model.today).toInt().coerceAtLeast(0)
-                Row {
+                Row(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(stringResource(R.string.trends_last_blood), Modifier.weight(1f), fontSize = 13.sp)
                     Text(if (n == 0) stringResource(R.string.trends_date_today, d.format(DATE_SHORT)) else pluralStringResource(R.plurals.trends_days_ago, n, d.format(DATE_SHORT), n), fontSize = 12.sp)
                 }
             }
             for (m in model.metrics.filter { !it.isLab }) {
                 val st = model.statuses.firstOrNull { it.metric == m }
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(m.labelRes), Modifier.weight(1f), fontSize = 13.sp, maxLines = 1)
                     if (st == null) Text(stringResource(R.string.trends_too_little_data), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else {
@@ -638,6 +635,7 @@ private fun StatusCard(model: TrendModel) {
                             "${fmtNum(st.recent, m.decimals)} ${resOr(m.unitRes, m.unit)}  $arrow " +
                                 (st.deltaPct?.let { signedNum(it, 0) + " %" } ?: "") +
                                 "  z ${signedNum(st.z, 1)}",
+                            modifier = if (bad) Modifier.semantics { stateDescription = noticeable } else Modifier,
                             fontSize = 12.sp, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -645,7 +643,7 @@ private fun StatusCard(model: TrendModel) {
                 }
             }
             for (c in model.customRows) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(resOr(c.labelRes, c.label), Modifier.weight(1f), fontSize = 13.sp, maxLines = 1)
                     val col = if (c.signal) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                     val st = c.stat; val last = c.last
@@ -658,7 +656,7 @@ private fun StatusCard(model: TrendModel) {
                 }
             }
             for (l in model.labStatuses) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(l.metric.labelRes), Modifier.weight(1f), fontSize = 13.sp)
                     Text(
                         "${l.last.comparator.orEmpty()}${fmtNum(l.last.value, l.metric.decimals)} ${resOr(l.metric.unitRes, l.metric.unit)} · ${l.last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}" +

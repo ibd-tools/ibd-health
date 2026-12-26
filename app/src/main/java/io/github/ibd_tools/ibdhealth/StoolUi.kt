@@ -491,7 +491,7 @@ private fun SymptomDialog(
         title = { Text(StoolDefaults.label(LocalContext.current, category)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.stool_ui_intensity), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.stool_ui_intensity), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (k in 1..3) FilterChip(intensity == k, { intensity = k }, label = { Text(labels[k - 1]) })
                 }

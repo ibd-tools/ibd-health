@@ -15,11 +15,11 @@ class MainTabTest {
         assertEquals(listOf(R.string.stool_ui_bm, R.string.stool_ui_symptoms, R.string.therapy_title, R.string.flare_title), TrackPage.entries.map { it.label })
     }
 
-    @Test fun insightPagesDefineExpectedSixSubTabsAndSwipePolicy() {
+    @Test fun insightPagesDefineExpectedFiveSubTabsAndSwipePolicy() {
         assertEquals(
             listOf(
                 R.string.trends_page_overview, R.string.trends_page_timeline, R.string.trends_page_weeks,
-                R.string.trends_page_lab_matrix, R.string.trends_page_correlations, R.string.trends_page_longterm_iron,
+                R.string.trends_page_lab_matrix, R.string.trends_page_longterm_iron,
             ),
             InsightPage.entries.map { it.label },
         )

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="heatmap_title">Correlation heatmap</string>
+    <string name="heatmap_title">Links between lab values</string>
     <string name="heatmap_back">Back</string>
     <string name="heatmap_too_little_data">Not enough data.</string>
     <string name="heatmap_pair_trivial">Mathematically linked – no statement about correlation.</string>
@@ -9,10 +9,18 @@
     <string name="heatmap_show_together">Show history together</string>
     <string name="heatmap_note_method">Spearman rank correlation on values from the same date (±3 days, for calprotectin/iFOBT ±4 weeks, nearest date per value), at least 5 pairs. Positive number (red) = same direction, negative number with − (blue) = opposite direction. Mathematically linked pairs (e.g. MCH/Hb, NLR/neutrophils, TSAT/iron) stay empty; relative fractions are hidden. “·”: too few shared dates.</string>
     <plurals name="heatmap_note_multiple">
-        <item quantity="one">The cells are not corrected for multiple testing – with %1$d pair, individual hits can also occur by chance;</item>
-        <item quantity="other">The cells are not corrected for multiple testing – with %1$d pairs, individual hits can also occur by chance;</item>
+        <item quantity="one">The cells are not corrected for multiple testing – with %1$d pair, individual hits can also occur by chance.</item>
+        <item quantity="other">The cells are not corrected for multiple testing – with %1$d pairs, individual hits can also occur by chance.</item>
     </plurals>
-    <string name="heatmap_note_list_below">the corrected list is directly below.</string>
-    <string name="heatmap_note_list_analysis">the corrected list is under “Analysis”.</string>
-    <string name="heatmap_note_caveat">Small samples, observational data: a reason to take a closer look, not proof.</string>
+    <string name="heatmap_caveat">Links can be chance and do not show a cause.</string>
+    <string name="heatmap_figures_show">Show figures and matrix</string>
+    <string name="heatmap_figures_hide">Hide figures and matrix</string>
+    <plurals name="heatmap_together">
+        <item quantity="one">%1$s and %2$s mostly rise and fall together (%3$d date)</item>
+        <item quantity="other">%1$s and %2$s mostly rise and fall together (%3$d dates)</item>
+    </plurals>
+    <plurals name="heatmap_opposite">
+        <item quantity="one">%1$s and %2$s mostly move in opposite directions (%3$d date)</item>
+        <item quantity="other">%1$s and %2$s mostly move in opposite directions (%3$d dates)</item>
+    </plurals>
 </resources>

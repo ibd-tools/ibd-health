@@ -2,6 +2,11 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import android.util.Log
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -20,7 +25,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,9 +139,7 @@ private sealed interface Screen {
     data class Multi(val title: String, val keys: kotlin.collections.List<String>) : Screen
     data object Packages : Screen
     data class PackageEditor(val id: String?) : Screen
-    data object Analysis : Screen
-    data object Heatmap : Screen
-    data object TimeHeatmap : Screen
+    data object Correlations : Screen
     data object Import : Screen
     data object SelfTest : Screen
     data object Settings : Screen
@@ -317,7 +319,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
                     data = data,
                     analysis = analysis,
                     packages = packageStore.packages,
-                    heatmapMinN = prefs.heatmapMinN,
+                    onCorrelations = { push(Screen.Correlations) },
                     page = insightPage,
                     onPageChange = { insightPage = it },
                     onOpen = { push(Screen.Detail(it.key)) },
@@ -348,11 +350,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             ?: LaunchedEffect(s) { pop() }
         is Screen.Multi -> MultiScreen(s.title, s.keys.mapNotNull { byKey[it] }, data.therapies,
             onOpen = { push(Screen.Detail(it.key)) }, onBack = ::pop, allSeries = rawData.series, onRefresh = onRefresh)
-        Screen.Analysis -> AnalysisScreen(data, analysis, onOpen = { push(Screen.Detail(it.key)) },
-            onMulti = { title, keys -> push(Screen.Multi(title, keys)) },
-            onHeatmap = { push(Screen.Heatmap) }, onTimeHeatmap = { push(Screen.TimeHeatmap) }, onBack = ::pop)
-        Screen.TimeHeatmap -> TimeHeatmapScreen(data, onOpen = { push(Screen.Detail(it.key)) }, onMulti = { title, keys -> push(Screen.Multi(title, keys)) }, onBack = ::pop, packages = packageStore.packages)
-        Screen.Heatmap -> HeatmapScreen(data, minN = prefs.heatmapMinN, onMulti = { title, keys -> push(Screen.Multi(title, keys)) }, onBack = ::pop, packages = packageStore.packages)
+        Screen.Correlations -> CorrelationsScreen(data, analysis, minN = prefs.heatmapMinN, onMulti = { title, keys -> push(Screen.Multi(title, keys)) }, onBack = ::pop, packages = packageStore.packages)
         Screen.Import -> ImportScreen(data, onRefresh = onRefresh, onBack = ::pop, onSelfTest = { push(Screen.SelfTest) })
         Screen.SelfTest -> SelfTestScreen(data, onBack = ::pop)
         Screen.Settings -> SettingsScreen(prefs, rawData.series, onBack = ::pop,
@@ -596,7 +594,7 @@ private fun ListScreen(
             if (data.series.isEmpty()) {
                 var details by rememberSaveable { mutableStateOf(false) }
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.screens_no_values), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.screens_no_values), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.screens_no_values_start))
                     Button(onImport) { Text(stringResource(R.string.screens_import_report)) }
                     OutlinedButton(onSettings) { Text(stringResource(R.string.screens_restore_backup)) }
@@ -676,7 +674,7 @@ private fun ListScreen(
                     stickyHeader(key = "h|abn") {
                         Text(
                             pluralStringResource(R.plurals.screens_abnormal_header, recentDays.toInt(), abnormal.size, recentDays),
-                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                            Modifier.asHeading().fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.error,
@@ -686,7 +684,7 @@ private fun ListScreen(
                         SeriesRow(
                             s, selected = s.key in selected, therapies = data.therapies,
                             onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) },
-                            onLongClick = null,
+                            onSelect = if (s.numeric) ({ toggle(s) }) else null,
                         )
                     }
                 }
@@ -696,7 +694,7 @@ private fun ListScreen(
                     stickyHeader(key = "h|$c") {
                         Text(
                             categoryLabel(LocalContext.current, c),
-                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
+                            Modifier.asHeading().fillMaxWidth().background(MaterialTheme.colorScheme.surface)
                                 .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
@@ -706,7 +704,7 @@ private fun ListScreen(
                         SeriesRow(
                             s, selected = s.key in selected, therapies = data.therapies,
                             onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) },
-                            onLongClick = null,
+                            onSelect = if (s.numeric) ({ toggle(s) }) else null,
                         )
                     }
                 }
@@ -768,12 +766,16 @@ private fun TrendArrow(angle: Float, color: Color, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onLongClick: (() -> Unit)?,
+private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onSelect: (() -> Unit)?,
                       therapies: List<Therapy> = emptyList()) {
     val latest = s.latest
     val ref = s.latestRef
+    val selectLabel = stringResource(if (selected) R.string.a11y_unselect else R.string.a11y_select)
     ListItem(
-        modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        modifier = Modifier.clickable(onClick = onClick).semantics {
+            this.selected = selected
+            if (onSelect != null) customActions = listOf(CustomAccessibilityAction(selectLabel) { onSelect(); true })
+        },
         colors = ListItemDefaults.colors(
             containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
         ),
@@ -791,7 +793,7 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onLo
                     ref?.let { refText(it) },
                     latest.date.format(DATE_SHORT),
                 ).joinToString(" · "),
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         },
         trailingContent = {
@@ -868,6 +870,7 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
         }
         // The slider also moves its thumb when a swipe that starts on it turns out to scroll the page: ignore those
         val scrolling = remember { booleanArrayOf(false) }
+        val fromTouch = remember { MutableInteractionSource() }; val toTouch = remember { MutableInteractionSource() }
         RangeSlider(
             // The thumbs start at the screen edge: without the exclusion, dragging them triggers the back gesture
             modifier = Modifier.systemGestureExclusion().pointerInput(Unit) {
@@ -898,6 +901,10 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
                 onChange(DateRange(LocalDate.ofEpochDay(s), LocalDate.ofEpochDay(e)))
             },
             valueRange = full.start.toEpochDay().toFloat()..full.end.toEpochDay().toFloat(),
+            startInteractionSource = fromTouch, endInteractionSource = toTouch,
+            // Dates instead of percentages for screen readers
+            startThumb = { SliderDefaults.Thumb(fromTouch, Modifier.semantics { stateDescription = range.start.format(DATE_LONG) }) },
+            endThumb = { SliderDefaults.Thumb(toTouch, Modifier.semantics { stateDescription = range.end.format(DATE_LONG) }) },
         )
         Row(Modifier.fillMaxWidth()) {
             Text(range.start.format(DATE_LONG), style = MaterialTheme.typography.labelMedium)

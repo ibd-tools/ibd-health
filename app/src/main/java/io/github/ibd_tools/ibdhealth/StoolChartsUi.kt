@@ -162,7 +162,8 @@ internal fun BristolChart(stats: List<PeriodStat>, period: StoolPeriod, threshol
     val dayFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month_padded)
     val xTitle = stringResource(periodAxisName(period))
     val yTitle = stringResource(R.string.stool_charts_bristol_axis)
-    Canvas(modifier.fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 22.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
+    val said = chartSummary(stats.mapNotNull { s -> s.meanBristol?.let { periodLabel(s, period, dayFmt) to it } }, yTitle) { stoolDe1(it) } ?: stringResource(R.string.time_chart_empty)
+    Canvas(modifier.drawingText(said).fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 22.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
         val left = 22.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
         val top = 18.dp.toPx(); val bottom = size.height - axisSpace(showDays, fontScale).toPx(); val h = bottom - top
         fun py(v: Double) = top + h - ((v - 1.0) / 6.0).toFloat() * h
@@ -228,7 +229,8 @@ internal fun CountChart(stats: List<PeriodStat>, period: StoolPeriod, modifier: 
     val dayFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month_padded)
     val xTitle = stringResource(periodAxisName(period))
     val yTitle = stringResource(if (period == StoolPeriod.DAY) R.string.stool_charts_per_day else R.string.stool_charts_per_recorded_day)
-    Canvas(modifier.fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 28.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
+    val said = chartSummary(stats.mapNotNull { s -> s.stoolsPerRecordedDay?.let { periodLabel(s, period, dayFmt) to it } }, yTitle) { stoolDe1(it) } ?: stringResource(R.string.time_chart_empty)
+    Canvas(modifier.drawingText(said).fillMaxWidth().height(STOOL_PLOT + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 28.dp) { it - axisSpace(showDays, fontScale).toPx() }) {
         val left = 28.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
         val top = 18.dp.toPx(); val bottom = size.height - axisSpace(showDays, fontScale).toPx(); val h = bottom - top
         for (t in ticks) {
@@ -267,7 +269,15 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
     val showDays = period != StoolPeriod.DAY
     val ax = StoolXAxis(stats, period, rememberToday().value)
     val symColor = cs.tertiary; val bloodColor = cs.error; val mucusColor = cs.secondary; val freeColor = cs.primary
-    Canvas(modifier.fillMaxWidth().height(rowH * rows.size + 8.dp + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 92.dp) { 4.dp.toPx() + rowH.toPx() * rows.size }) {
+    // How many of the shown days, weeks or months have a dot in each row
+    val counts = rows.mapIndexed { r, name -> name to stats.count { p -> when (r) {
+        0 -> p.bloodDays > 0
+        1 -> p.mucusDays > 0
+        categories.size + 2 -> p.symptomFreeDays > 0
+        else -> p.symptoms[categories[r - 2]] != null
+    } } }
+    val said = if (stats.isEmpty()) stringResource(R.string.time_chart_empty) else stringResource(R.string.a11y_dots, xTitle, stats.size, counts.joinToString { "${it.first} ${it.second}" })
+    Canvas(modifier.drawingText(said).fillMaxWidth().height(rowH * rows.size + 8.dp + axisSpace(showDays, LocalDensity.current.fontScale)).stoolMarkTaps(marks, stats, ax, 92.dp) { 4.dp.toPx() + rowH.toPx() * rows.size }) {
         val left = 92.dp.toPx(); val right = size.width - 6.dp.toPx(); val w = right - left
         val rh = rowH.toPx(); val top = 4.dp.toPx()
         val n = stats.size
@@ -299,7 +309,7 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
 @Composable
 internal fun ChartTitle(text: String, hint: String? = null) {
     Column(Modifier.padding(top = 12.dp, bottom = 2.dp)) {
-        Text(text, style = MaterialTheme.typography.titleSmall)
+        Text(text, Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
         if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

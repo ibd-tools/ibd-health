@@ -89,5 +89,5 @@
     <string name="settings_batches_more">Weitere anzeigen</string>
     <string name="marks_setting">Schübe und Berichte in Diagrammen</string>
     <string name="weight_setting">Gewicht</string>
-    <string name="weight_setting_hint">Zeigt das Gewicht aus Health Connect im Reiter Körper und auf Wunsch in der PDF-Übersicht.</string>
+    <string name="weight_setting_hint">Zeigt das Gewicht aus Health Connect im Reiter Körper, in der Auswertung und auf Wunsch in der PDF-Übersicht.</string>
 </resources>

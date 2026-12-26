@@ -197,97 +197,6 @@ fun StatsCard(s: LabSeries, therapies: List<Therapy>) {
 // ---------------------------------------------------------------- Overall analysis
 
 @Composable
-fun AnalysisScreen(
-    data: LabData,
-    analysis: Stats.Analysis?,
-    onOpen: (LabSeries) -> Unit,
-    onMulti: (String, List<String>) -> Unit,
-    onHeatmap: () -> Unit,
-    onTimeHeatmap: () -> Unit,
-    onBack: () -> Unit,
-) {
-    Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.stats_analysis_title)) },
-            navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.stats_back)) } })
-    }) { pad ->
-        if (analysis == null) {
-            Box(Modifier.padding(pad).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            return@Scaffold
-        }
-        val byKey = remember(data) { data.series.associateBy { it.key } }
-        val st = analysis.stats.mapNotNull { (k, v) -> byKey[k]?.let { it to v } }
-        val jumps = st.filter { it.second.jump?.significant == true }.sortedByDescending { it.second.jump!!.ratio }
-        val far = st.filter { it.second.baseline?.far == true }.sortedByDescending { abs(it.second.baseline!!.z) }
-        val trends = st.filter { (it.second.trend?.p ?: 1.0) < 0.05 }.sortedBy { it.second.trend!!.p }
-        val corr = analysis.correlations.filter { it.q < 0.10 }.sortedByDescending { abs(it.rho) }
-
-        val flares = recordedFlares()
-        val iron = remember(data, flares) { Stats.ironStatus(data, flares).take(4) }
-        val context = LocalContext.current
-        LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item(key = "heatmap") {
-                androidx.compose.material3.OutlinedButton(onHeatmap, Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    Text(stringResource(R.string.stats_correlation_heatmap))
-                }
-            }
-            item(key = "timeheatmap") {
-                androidx.compose.material3.OutlinedButton(onTimeHeatmap, Modifier.padding(horizontal = 16.dp)) {
-                    Text(stringResource(R.string.stats_time_heatmap))
-                }
-            }
-            val nJ = st.count { it.second.jump != null }
-            val nB = st.count { it.second.baseline != null }
-            section(context.getString(R.string.stats_jumps_title),
-                context.resources.getQuantityString(R.plurals.stats_jumps_explain, nJ, nJ, sig(nJ * Stats.JUMP_CHANCE, 1)), jumps.isEmpty())
-            items(jumps, key = { "j" + it.first.key }) { (s, x) ->
-                Item(displayName(s), jumpText(x.jump!!, s.shownUnit)) { onOpen(s) }
-            }
-            section(context.getString(R.string.stats_far_title),
-                context.resources.getQuantityString(R.plurals.stats_far_explain, nB, Stats.BASELINE_MONTHS, nB, sig(nB * Stats.FAR_CHANCE, 1)),
-                far.isEmpty())
-            items(far, key = { "b" + it.first.key }) { (s, x) ->
-                val b = x.baseline!!
-                Item(displayName(s), stringResource(R.string.stats_far_value, s.latest.shown, s.shownUnit, signed(b.z), sig(b.median), b.n)) { onOpen(s) }
-            }
-            section(context.getString(R.string.stats_trends_title, Stats.TREND_MONTHS),
-                context.resources.getQuantityString(R.plurals.stats_trends_explain, analysis.trendQ.size, analysis.trendQ.size),
-                trends.isEmpty())
-            items(trends, key = { "t" + it.first.key }) { (s, x) ->
-                val q = analysis.trendQ[s.key] ?: 1.0
-                Item(displayName(s), trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}" +
-                    (if (q >= 0.10) stringResource(R.string.stats_not_robust) else "")) { onOpen(s) }
-            }
-            section(context.getString(R.string.stats_iron_title),
-                context.resources.getQuantityString(R.plurals.stats_iron_explain, iron.size, iron.size), iron.isEmpty())
-            items(iron, key = { "fe" + it.date }) { f ->
-                Item(f.date.format(DATE_SHORT) + if (f.alert) " ⚠" else "",
-                    ironText(f)) {
-                    Presets.find("Ferritin", data.series)?.let(onOpen)
-                }
-            }
-            section(context.getString(R.string.stats_correlations_title),
-                context.resources.getQuantityString(R.plurals.stats_correlations_explain, analysis.testedPairs, analysis.testedPairs),
-                corr.isEmpty())
-            items(corr, key = { "c" + it.a.key + it.b.key }) { c ->
-                Item("${displayName(c.a)} ↔ ${displayName(c.b)}",
-                    "ρ = ${sig(c.rho, 2)}, n = ${c.n}, p = ${pFmt(c.p)}, q = ${pFmt(c.q)}" +
-                        (c.rhoDiff?.let { ", Δ: ρ = ${sig(it, 2)}" } ?: "")) {
-                    onMulti("${displayName(c.a)} ↔ ${displayName(c.b)}", listOf(c.a.key, c.b.key))
-                }
-            }
-            item {
-                Text(
-                    stringResource(R.string.stats_general_notes),
-                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Start,
-                )
-                SourcesLink(Modifier.padding(start = 4.dp))
-            }
-        }
-    }
-}
-
-@Composable
 fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries) -> Unit) {
     ElevatedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -315,7 +224,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                Text(stringResource(R.string.stats_alerts_count, jumps.size + far.size), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.stats_alerts_count, jumps.size + far.size), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 if (jumps.isNotEmpty()) {
                     Text(
                         stringResource(R.string.stats_alerts_jumps_header, sig(nJ * Stats.JUMP_CHANCE, 1)),
@@ -324,7 +233,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                     )
                     for ((s, x) in jumps) {
                         Column(
-                            Modifier.fillMaxWidth().clickable { onOpen(s) }.padding(vertical = 2.dp),
+                            Modifier.fillMaxWidth().clickable { onOpen(s) }.tapHeight().padding(vertical = 2.dp),
                         ) {
                             Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(jumpText(x.jump!!, s.shownUnit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -341,7 +250,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                     for ((s, x) in far) {
                         val b = x.baseline!!
                         Column(
-                            Modifier.fillMaxWidth().clickable { onOpen(s) }.padding(vertical = 2.dp),
+                            Modifier.fillMaxWidth().clickable { onOpen(s) }.tapHeight().padding(vertical = 2.dp),
                         ) {
                             Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(
@@ -352,44 +261,6 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun SignificantCorrelationsSection(analysis: Stats.Analysis?, onMulti: (String, List<String>) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
-        HorizontalDivider(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
-        if (analysis == null) {
-            Row(
-                Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                CircularProgressIndicator(strokeWidth = 2.dp)
-                Text(stringResource(R.string.stats_corr_computing), style = MaterialTheme.typography.bodySmall)
-            }
-            return@Column
-        }
-        val corr = remember(analysis) { analysis.correlations.filter { it.q < 0.10 }.sortedByDescending { abs(it.rho) } }
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.stats_corr_significant), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(
-                pluralStringResource(R.plurals.stats_corr_significant_explain, analysis.testedPairs, analysis.testedPairs),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            SourcesLink()
-            if (corr.isEmpty()) Text(stringResource(R.string.stats_nothing_notable), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-        }
-        for (c in corr) {
-            Item(
-                "${displayName(c.a)} ↔ ${displayName(c.b)}",
-                "ρ = ${sig(c.rho, 2)}, n = ${c.n}, p = ${pFmt(c.p)}, q = ${pFmt(c.q)}" +
-                    (c.rhoDiff?.let { ", Δ: ρ = ${sig(it, 2)}" } ?: ""),
-            ) {
-                onMulti("${displayName(c.a)} ↔ ${displayName(c.b)}", listOf(c.a.key, c.b.key))
             }
         }
     }
@@ -430,7 +301,7 @@ fun LongTermAndIronContent(
                 },
             ) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.stats_iron_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.stats_iron_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(
                         pluralStringResource(R.plurals.stats_iron_explain, iron.size, iron.size),
                         style = MaterialTheme.typography.bodySmall,
@@ -464,7 +335,7 @@ fun LongTermAndIronContent(
         item(key = "trends12m") {
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.stats_trends_title, Stats.TREND_MONTHS), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.stats_trends_title, Stats.TREND_MONTHS), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     if (analysis == null) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -514,26 +385,4 @@ fun LongTermAndIronContent(
             )
         }
     }
-}
-
-private fun androidx.compose.foundation.lazy.LazyListScope.section(title: String, explain: String, empty: Boolean) {
-    item(key = "s$title") {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            Text(explain, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (empty) Text(stringResource(R.string.stats_nothing_notable), style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun Item(title: String, text: String, onClick: () -> Unit) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        headlineContent = { Text(title) },
-        supportingContent = { Text(text) },
-    )
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
 }

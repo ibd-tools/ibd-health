@@ -70,7 +70,7 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
     val f = remember(stools, symptoms, marks, today) { SymptomGoal.of(stools, symptoms, marks, today) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.goal_title), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.goal_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in IbdKind.entries) FilterChip(kind == k, { kind = k; prefs.edit().putString(SymptomGoal.K, k.name).apply() }, label = { Text(stringResource(k.label)) })
             }

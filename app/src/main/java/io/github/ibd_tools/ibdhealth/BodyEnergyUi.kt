@@ -355,7 +355,7 @@ fun BodyEnergyCard(data: BodyData, granted: Set<String>, onClick: () -> Unit) {
     }
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.body_energy_card_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.body_energy_card_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             when (val s = st) {
                 EnergyLoad.Loading -> Text(stringResource(R.string.body_energy_calculating), style = MaterialTheme.typography.bodySmall)
                 is EnergyLoad.Empty -> Text(s.why, style = MaterialTheme.typography.bodySmall)
@@ -446,7 +446,7 @@ private fun EnergyContent(t: BodyEnergyTimeline, date: LocalDate) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(stringResource(R.string.body_energy_title), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.body_energy_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.body_energy_estimated), style = MaterialTheme.typography.bodySmall)
                 }
                 Text("${t.currentScore}", style = MaterialTheme.typography.displaySmall)
@@ -462,7 +462,7 @@ private fun EnergyContent(t: BodyEnergyTimeline, date: LocalDate) {
     }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.body_energy_day_curve), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.body_energy_day_curve), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             val sp = scrub
             Text(
                 if (sp == null) stringResource(R.string.body_energy_scrub_hint)
@@ -499,8 +499,10 @@ private fun EnergyCurve(points: List<BodyEnergyTimelinePoint>, date: LocalDate, 
     var sel by remember(points) { mutableStateOf<Int?>(null) }
     val ys = remember(points) { smooth(points.map { it.score.toDouble() }) }
     fun frac(p: BodyEnergyTimelinePoint) = (p.time.epochSecond - dayStart.epochSecond) / 86400f
+    val clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm").withZone(zone)
+    val said = if (compact) null else chartSummary(points.map { clock.format(it.time) to it.score.toDouble() }) { signedNum(it, 0).removePrefix("+") }
     Canvas(
-        modifier
+        (if (said == null) modifier else modifier.drawingText(said))
             .pointerInput(points) {
                 if (compact || points.isEmpty()) return@pointerInput
                 fun pick(x: Float) {
@@ -601,7 +603,7 @@ private fun InfluenceSummary(points: List<BodyEnergyTimelinePoint>) {
     if (sums.isEmpty()) return
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.body_energy_what_moved), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.body_energy_what_moved), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             for ((i, v) in sums) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text("■ ${influenceLabel(i)}", color = influenceColor(i), style = MaterialTheme.typography.bodyMedium)

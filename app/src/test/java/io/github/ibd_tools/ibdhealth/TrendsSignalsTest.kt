@@ -138,4 +138,51 @@ class TrendsSignalsTest {
         assertEquals(600.0 / 7, currentStatus(TrendMetric.HIGH_SHARE, d2, today, emptySet())!!.recent, 1e-9)
         assertEquals(600.0 / 11, currentStatus(TrendMetric.HIGH_SHARE, d2, today, emptySet(), w)!!.recent, 1e-9)
     }
+
+    private fun loss(vararg w: Pair<Int, Double>) = weightLoss(w.associate { (k, v) -> day(k) to v }, today)
+
+    @Test fun weightLossNeedsThreeWeeksAndIsConfirmed() {
+        // One earlier and two newer values are enough, long before 6 months have passed
+        val l = loss(40 to 74.0, 14 to 69.5, 2 to 69.0)!!
+        assertEquals(day(40), l.since); assertEquals(74.0, l.from, 1e-9); assertEquals(69.5, l.to, 1e-9)
+        assertNull(loss(40 to 74.0, 2 to 69.0))
+        assertNull(loss(40 to 74.0, 14 to 73.8, 2 to 60.9))   // one low entry is no loss yet
+        assertNull(loss(100 to 70.0, 80 to 90.0, 60 to 70.2, 14 to 69.8, 2 to 70.0))   // one high entry in between
+        assertNull(loss(40 to 74.0, 14 to 73.0, 2 to 72.0))
+    }
+
+    @Test fun weightLossLimitsOfTime() {
+        assertNull(loss(200 to 80.0, 100 to 70.0, 50 to 70.0, 2 to 70.0))   // lost more than 6 months ago
+        assertNull(loss(150 to 80.0, 90 to 70.0, 61 to 70.0))               // latest value too old
+        assertNull(loss(40 to 100.0, 14 to 95.0, 2 to 95.0))                // exactly 5 % is not more than 5 %
+        assertNotNull(loss(120 to 80.0, 90 to 78.0, 60 to 76.0, 30 to 74.0, 2 to 73.0))   // slow and steady
+    }
+
+    @Test fun weightHintIsNeutral() {
+        val s = sig(daily = mapOf(TrendMetric.WEIGHT to mapOf(day(40) to 74.0, day(14) to 69.5, day(2) to 69.0))).single()
+        assertTrue(s.weak); assertFalse(s.strong); assertEquals(R.string.trends_signals_weight, s.text.res)
+    }
+
+    private fun wl(since: Int, until: Int, from: Double, to: Double) = WeightLoss(day(since), day(until), from, to)
+
+    @Test fun weightAnswerHoldsForTheSameLossOnly() {
+        val l = wl(60, 20, 80.0, 74.0); val n = WeightNote.answer(emptyList(), l, WeightNote.INTENDED) { "a" }
+        assertEquals(WeightNote.INTENDED, WeightNote.of(listOf(n), l)?.kind)
+        assertNotNull(WeightNote.of(listOf(n), wl(50, 2, 79.0, 73.0)))    // window moved on, slightly lower
+        assertNull(WeightNote.of(listOf(n), wl(60, 2, 80.0, 70.0)))       // went on by more than 5 %: ask again
+        assertNull(WeightNote.of(listOf(n), wl(10, 2, 80.0, 75.0)))       // a later loss
+        assertNull(WeightNote.of(listOf(n.copy(deleted = true)), l))
+        val changed = WeightNote.answer(listOf(n.copy(deleted = true)), l, WeightNote.UNINTENDED) { "b" }
+        assertEquals("a", changed.id); assertFalse(changed.deleted); assertEquals(WeightNote.UNINTENDED, changed.kind)
+    }
+
+    @Test fun weightAnswerSurvivesBackupAndIsLimitedToThePeriod() {
+        val n = WeightNote.answer(emptyList(), wl(60, 20, 80.0, 74.0), WeightNote.UNINTENDED) { "a" }
+        assertTrue(WeightNote.LIST in ExtraLists.all); assertEquals("gewicht.json", WeightNote.LIST.file)
+        assertEquals(listOf(n), WeightNote.LIST.fromBackup(WeightNote.LIST.toBackup(listOf(n))).entries)
+        assertEquals(n.emptied(), WeightNote.fromJson(WeightNote.toJson(n.emptied())))
+        assertEquals(listOf(n), WeightNote.within(listOf(n), day(30), today))
+        assertTrue(WeightNote.within(listOf(n), day(10), today).isEmpty())
+        assertTrue(WeightNote.within(listOf(n.copy(kind = "future"), n.copy(deleted = true)), day(30), today).isEmpty())
+    }
 }

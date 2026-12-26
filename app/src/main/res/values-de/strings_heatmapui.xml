@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="heatmap_title">Korrelations-Heatmap</string>
+    <string name="heatmap_title">Zusammenhänge zwischen Laborwerten</string>
     <string name="heatmap_back">Zurück</string>
     <string name="heatmap_too_little_data">Zu wenig Daten.</string>
     <string name="heatmap_pair_trivial">Rechnerisch verknüpft – keine Korrelationsaussage.</string>
@@ -9,10 +9,18 @@
     <string name="heatmap_show_together">Verlauf zusammen anzeigen</string>
     <string name="heatmap_note_method">Spearman-Rangkorrelation auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen, nächster Termin je Wert), mindestens 5 Paare. Positive Zahl (rot) = gleichsinnig, negative Zahl mit − (blau) = gegensinnig. Rechnerisch verknüpfte Paare (z. B. MCH/Hb, NLR/Neutrophile, TSAT/Eisen) bleiben leer; relative Anteile sind ausgeblendet. „·“: zu wenige gemeinsame Termine.</string>
     <plurals name="heatmap_note_multiple">
-        <item quantity="one">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paar sind einzelne Treffer auch zufällig möglich;</item>
-        <item quantity="other">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paaren sind einzelne Treffer auch zufällig möglich;</item>
+        <item quantity="one">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paar sind einzelne Treffer auch zufällig möglich.</item>
+        <item quantity="other">Die Zellen sind nicht für Mehrfachtests korrigiert – bei %1$d Paaren sind einzelne Treffer auch zufällig möglich.</item>
     </plurals>
-    <string name="heatmap_note_list_below">die korrigierte Liste steht direkt darunter.</string>
-    <string name="heatmap_note_list_analysis">die korrigierte Liste steht unter „Auswertung“.</string>
-    <string name="heatmap_note_caveat">Kleine Stichproben, Beobachtungsdaten: Anlass zum Nachsehen, kein Beweis.</string>
+    <string name="heatmap_caveat">Zusammenhänge können Zufall sein und zeigen keine Ursache.</string>
+    <string name="heatmap_figures_show">Kennzahlen und Matrix zeigen</string>
+    <string name="heatmap_figures_hide">Kennzahlen und Matrix ausblenden</string>
+    <plurals name="heatmap_together">
+        <item quantity="one">%1$s und %2$s steigen und fallen meist gemeinsam (%3$d Termin)</item>
+        <item quantity="other">%1$s und %2$s steigen und fallen meist gemeinsam (%3$d Termine)</item>
+    </plurals>
+    <plurals name="heatmap_opposite">
+        <item quantity="one">%1$s und %2$s verlaufen meist gegenläufig (%3$d Termin)</item>
+        <item quantity="other">%1$s und %2$s verlaufen meist gegenläufig (%3$d Termine)</item>
+    </plurals>
 </resources>

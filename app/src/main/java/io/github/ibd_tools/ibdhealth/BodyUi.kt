@@ -123,7 +123,7 @@ private fun BodyCardItem(c: BodyCard, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(c.titleRes), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(c.titleRes), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                 if (last != null) Text(stringResource(R.string.body_last_date, last.date.format(ctx.dateFormatter(R.string.time_chart_day_month_padded))), style = MaterialTheme.typography.bodySmall)
             }
             if (main.days.size < 2) {

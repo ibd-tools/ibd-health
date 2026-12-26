@@ -4,8 +4,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,13 +21,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -81,28 +88,54 @@ private fun heat(rho: Double): Color {
     return lerp(Color.White, if (rho >= 0) POS else NEG, f)
 }
 
+/** Black or white, whichever is easier to read on [bg]. */
+internal fun readableOn(bg: Color): Color = if (bg.luminance() > 0.179f) Color.Black else Color.White
+
+/** Which lab values move together: first in words, the figures and the matrix only on request. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HeatmapScreen(data: LabData, minN: Int = 6, onMulti: (String, List<String>) -> Unit, onBack: () -> Unit,
-    packages: List<Preset> = Presets.DEFAULT) {
+fun CorrelationsScreen(data: LabData, analysis: Stats.Analysis?, minN: Int, onMulti: (String, List<String>) -> Unit, onBack: () -> Unit, packages: List<Preset>) {
+    var figures by rememberSaveable { mutableStateOf(false) }
     Scaffold(topBar = {
         TopAppBar(title = { Text(stringResource(R.string.heatmap_title)) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.heatmap_back)) } })
     }) { pad ->
-        HeatmapContent(data, minN = minN, onMulti = onMulti, packages = packages, modifier = Modifier.padding(pad))
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            Text(stringResource(R.string.heatmap_caveat), Modifier.padding(horizontal = 16.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
+            if (analysis == null) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CircularProgressIndicator(strokeWidth = 2.dp)
+                    Text(stringResource(R.string.stats_corr_computing), style = MaterialTheme.typography.bodySmall)
+                }
+                return@Column
+            }
+            val found = remember(analysis) { analysis.correlations.filter { it.q < 0.10 }.sortedByDescending { abs(it.rho) } }
+            if (found.isEmpty()) Text(stringResource(R.string.stats_nothing_notable), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
+            for (c in found) {
+                val a = displayName(c.a); val b = displayName(c.b)
+                ListItem(
+                    modifier = Modifier.clickable { onMulti("$a ↔ $b", listOf(c.a.key, c.b.key)) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    headlineContent = { Text(pluralStringResource(if (c.rho >= 0) R.plurals.heatmap_together else R.plurals.heatmap_opposite, c.n, a, b, c.n), style = MaterialTheme.typography.bodyLarge) },
+                    supportingContent = if (!figures) null else ({
+                        Text("ρ = ${sig(c.rho, 2)}, n = ${c.n}, p = ${pFmt(c.p)}, q = ${pFmt(c.q)}" + (c.rhoDiff?.let { ", Δ: ρ = ${sig(it, 2)}" } ?: ""))
+                    }),
+                )
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
+            }
+            TextButton({ figures = !figures }, Modifier.padding(horizontal = 4.dp)) { Text(stringResource(if (figures) R.string.heatmap_figures_hide else R.string.heatmap_figures_show)) }
+            if (figures) {
+                Text(pluralStringResource(R.plurals.stats_corr_significant_explain, analysis.testedPairs, analysis.testedPairs), Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                SourcesLink(Modifier.padding(horizontal = 4.dp))
+                CorrelationMatrix(data, minN, onMulti, packages)
+            }
+        }
     }
 }
 
 @Composable
-fun HeatmapContent(
-    data: LabData,
-    minN: Int = 6,
-    onMulti: (String, List<String>) -> Unit,
-    packages: List<Preset> = Presets.DEFAULT,
-    modifier: Modifier = Modifier,
-    groupSwipeEnabled: Boolean = true,
-    footer: (@Composable () -> Unit)? = null,
-) {
+private fun CorrelationMatrix(data: LabData, minN: Int, onMulti: (String, List<String>) -> Unit, packages: List<Preset>) {
     val ctx = LocalContext.current
     val inflammationTitle = packages.firstOrNull { it.id == Presets.INFLAMMATION_ID }?.displayTitle(ctx)
     val groups = remember(data, minN, packages) {
@@ -118,10 +151,7 @@ fun HeatmapContent(
     var picked by remember(gi) { mutableStateOf<Pair<Int, Int>?>(null) }
 
     if (groups.isEmpty()) {
-        Column(modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Text(stringResource(R.string.heatmap_too_little_data), Modifier.padding(16.dp))
-            footer?.invoke()
-        }
+        Text(stringResource(R.string.heatmap_too_little_data), Modifier.padding(16.dp))
         return
     }
     val g = groups[gi.coerceIn(groups.indices)]
@@ -130,23 +160,7 @@ fun HeatmapContent(
     // the active group is always leftmost in the chip row
     val chipState = androidx.compose.foundation.lazy.rememberLazyListState()
     LaunchedEffect(gi) { chipState.animateScrollToItem(gi.coerceIn(groups.indices)) }
-    // Swiping left/right outside the matrix (the matrix scrolls itself) switches the group
-    var dragX by remember { mutableStateOf(0f) }
-    val swipeMod = if (groupSwipeEnabled) {
-        Modifier.pointerInput(groups.size) {
-            detectHorizontalDragGestures(
-                onDragStart = { dragX = 0f },
-                onDragEnd = {
-                    val next = when { dragX < -150f -> gi + 1; dragX > 150f -> gi - 1; else -> gi }
-                    if (next in groups.indices && next != gi) gi = next
-                },
-                onHorizontalDrag = { _, d -> dragX += d },
-            )
-        }
-    } else {
-        Modifier
-    }
-    Column(modifier.fillMaxSize().then(swipeMod).verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxWidth()) {
         LazyRow(state = chipState, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)) {
             itemsIndexed(groups) { i, (title, _) ->
                 FilterChip(gi == i, { gi = i }, label = { Text(title) }, modifier = Modifier.padding(end = 8.dp))
@@ -178,9 +192,15 @@ fun HeatmapContent(
                             c.trivial -> Color.Transparent
                             else -> MaterialTheme.colorScheme.surfaceContainerLow
                         }
+                        val names = "${displayName(a)} ↔ ${displayName(series[j])}"
+                        val said = names + ": " + when {
+                            c.trivial -> stringResource(R.string.heatmap_pair_trivial)
+                            c.rho == null -> stringResource(R.string.heatmap_pair_too_few, c.n)
+                            else -> sig(c.rho, 2)
+                        }
                         Box(
                             Modifier.size(cellDp).padding(1.dp).background(bg)
-                                .clickable(enabled = i != j) { picked = i to j },
+                                .then(if (i == j) Modifier else Modifier.clickable { picked = i to j }.semantics { contentDescription = said }),
                             contentAlignment = Alignment.Center,
                         ) {
                             val txt = when {
@@ -191,8 +211,7 @@ fun HeatmapContent(
                             Text(txt, fontSize = 9.sp, textAlign = TextAlign.Center,
                                 color = when {
                                     c.rho == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                                    abs(c.rho) > 0.6 -> Color.White
-                                    else -> Color.Black
+                                    else -> readableOn(bg)
                                 })
                         }
                     }
@@ -217,12 +236,9 @@ fun HeatmapContent(
             listOf(
                 stringResource(R.string.heatmap_note_method),
                 pluralStringResource(R.plurals.heatmap_note_multiple, pairs, pairs),
-                stringResource(if (footer != null) R.string.heatmap_note_list_below else R.string.heatmap_note_list_analysis),
-                stringResource(R.string.heatmap_note_caveat),
             ).joinToString(" "),
             Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        footer?.invoke()
     }
 }

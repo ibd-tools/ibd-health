@@ -2,6 +2,8 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -85,7 +87,7 @@ fun LayoutExportScreen(sources: List<ReadSource>, onBack: () -> Unit) {
             // The result as it is copied; what is changed here is what gets copied
             val texts = remember { mutableStateListOf(*parts.toTypedArray()) }
             Column(Modifier.padding(pad).imePadding().verticalScroll(rememberScrollState()).padding(16.dp, 8.dp, 16.dp, 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.layout_check), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.layout_check), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.layout_check_hint), style = MaterialTheme.typography.bodyMedium)
                 texts.forEachIndexed { i, t ->
                     OutlinedTextField(t, { texts[i] = it.take(LayoutExport.PART) }, Modifier.fillMaxWidth(), textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
@@ -101,20 +103,20 @@ fun LayoutExportScreen(sources: List<ReadSource>, onBack: () -> Unit) {
             item { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.layout_intro), style = MaterialTheme.typography.bodyMedium)
                 if (hidden.isNotEmpty()) {
-                    Text(stringResource(R.string.layout_hidden), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.layout_hidden), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.layout_hidden_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (w in hidden) w.lowercase().let { k -> FilterChip(k in released, { released = if (k in released) released - k else released + k }, label = { Text(w) }) }
                     }
                 }
-                Text(stringResource(R.string.layout_preview), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.layout_preview), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 Text(stringResource(R.string.layout_preview_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } }
             itemsIndexed(lines) { i, l ->
                 val key = l.page to l.y; val off = key in dropped
                 Column(Modifier.fillMaxWidth()) {
                     if (i == 0 || lines[i - 1].page != l.page) Text(head.getOrElse(l.page) { "" }, Modifier.padding(top = 12.dp, bottom = 4.dp), style = MaterialTheme.typography.bodySmall)
-                    Text(l.text, Modifier.fillMaxWidth().clickable { dropped = if (off) dropped - key else dropped + key }.padding(vertical = 6.dp), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
+                    Text(l.text, Modifier.fillMaxWidth().toggleable(!off, role = Role.Checkbox) { dropped = if (off) dropped - key else dropped + key }.tapHeight(), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
                         textDecoration = if (off) TextDecoration.LineThrough else null, color = if (off) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
                 }
             }

@@ -18,4 +18,9 @@
     <string name="trends_signals_stools_high">Stuhlfrequenz erhöht</string>
     <string name="trends_signals_share_high">Anteil weicher Stühle erhöht</string>
     <string name="trends_signals_steps_low">Schritte niedrig</string>
+    <string name="trends_signals_weight">Gewicht in den letzten 6 Monaten um %1$s %% gesunken (seit %2$s: %3$s → %4$s kg)</string>
+    <string name="weight_intended">Gewollt</string>
+    <string name="weight_unintended">Ungewollt</string>
+    <string name="weight_note">Gewichtsverlust</string>
+    <string name="weight_note_line">%1$s bis %2$s: %3$s → %4$s kg. Eigene Angabe: %5$s</string>
 </resources>

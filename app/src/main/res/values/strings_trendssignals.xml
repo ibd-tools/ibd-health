@@ -18,4 +18,9 @@
     <string name="trends_signals_stools_high">Stool frequency elevated</string>
     <string name="trends_signals_share_high">Share of loose stools elevated</string>
     <string name="trends_signals_steps_low">Steps low</string>
+    <string name="trends_signals_weight">Weight down %1$s %% in the last 6 months (since %2$s: %3$s → %4$s kg)</string>
+    <string name="weight_intended">Intended</string>
+    <string name="weight_unintended">Unintended</string>
+    <string name="weight_note">Weight loss</string>
+    <string name="weight_note_line">%1$s to %2$s: %3$s → %4$s kg. Own statement: %5$s</string>
 </resources>

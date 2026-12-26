@@ -1,5 +1,7 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.remember
+import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
@@ -37,7 +39,11 @@ fun HrvHrCurve(rr: List<Double>, keep: BooleanArray, fromS: Double, toS: Double,
     val tm = rememberTextMeasurer()
     val lab = MaterialTheme.typography.labelSmall.copy(color = cs.onSurfaceVariant)
     val settling = stringResource(R.string.hrv_charts_settling)
-    Canvas(modifier.fillMaxWidth().height(190.dp)) {
+    val said = remember(rr, keep) { rr.indices.filter { keep[it] }.map { 60000.0 / rr[it] } }.let { bpm ->
+        if (bpm.isEmpty()) stringResource(R.string.time_chart_empty)
+        else stringResource(R.string.a11y_heart_rate, bpm.average().roundToInt(), bpm.min().roundToInt(), bpm.max().roundToInt())
+    }
+    Canvas(modifier.drawingText(said).fillMaxWidth().height(190.dp)) {
         val l = 40.dp.toPx(); val b = 22.dp.toPx(); val tp = 6.dp.toPx(); val r = 4.dp.toPx()
         val w = size.width - l - r; val h = size.height - tp - b
         var t = 0.0
@@ -103,7 +109,7 @@ fun HrvPoincare(rr: List<Double>, keep: BooleanArray, fromIdx: Int, toIdx: Int, 
     val ok = cs.primary.copy(alpha = 0.75f); val bad = cs.error; val axis = cs.outline
     val tm = rememberTextMeasurer()
     val lab = MaterialTheme.typography.labelSmall.copy(color = cs.onSurfaceVariant)
-    Canvas(modifier.aspectRatio(1f)) {
+    Canvas(modifier.drawingText(stringResource(R.string.a11y_poincare)).aspectRatio(1f)) {
         val l = 36.dp.toPx(); val b = 20.dp.toPx(); val pad = 4.dp.toPx()
         val w = size.width - l - pad; val h = size.height - b - pad
         val idx = (maxOf(1, fromIdx) until minOf(rr.size, toIdx))

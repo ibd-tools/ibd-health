@@ -75,7 +75,7 @@ fun HrvMeasureCard(onOpen: () -> Unit) {
     val last = HrvStore.records.lastOrNull { it.type == HrvType.MORGEN }
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.hrv_card_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.hrv_card_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             if (last == null) Text(stringResource(R.string.hrv_card_empty), style = MaterialTheme.typography.bodyMedium)
             else {
                 Text("RMSSD ${f(last.s.rmssd, 0)} ms · lnRMSSD ${f(last.s.lnRmssd, 2)}", style = MaterialTheme.typography.headlineSmall)
@@ -298,7 +298,7 @@ private fun HrvTrendSection() {
     val start = today.minusDays(59L)
     val hasRolling = remember(m, today) { HrvSeries.rolling(m, 7, minN = 3).count { !it.day.isBefore(start) } >= 2 }
     val cs = MaterialTheme.colorScheme
-    Text(stringResource(R.string.hrv_trend_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.hrv_trend_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
     HrvTrendChart(m, sp, today)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.hrv_legend_morning), style = MaterialTheme.typography.labelSmall, color = cs.primary)
@@ -315,7 +315,7 @@ private fun HrvTrendSection() {
 private fun HrvHistory() {
     val rs = HrvStore.records.takeLast(14).reversed()
     if (rs.isEmpty()) return
-    Text(stringResource(R.string.hrv_recent_title), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.hrv_recent_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
     for (r in rs) Text("${dateTime().format(Instant.ofEpochMilli(r.epochMs).atZone(ZoneId.of(r.zoneId)))} ${if (r.type == HrvType.SPOT) stringResource(R.string.hrv_spot) else stringResource(R.string.hrv_morning)}  RMSSD ${f(r.s.rmssd, 0)} ms · lnRMSSD ${f(r.s.lnRmssd, 2)} · SDNN ${f(r.s.sdnn, 0)} ms",
         style = MaterialTheme.typography.bodySmall)
 }

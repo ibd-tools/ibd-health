@@ -333,7 +333,7 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
 @Composable
 private fun InductionPoints(log: DoseCore.Log) {
     val today = LocalDate.now(); if (log.points.isEmpty()) return
-    Text(stringResource(R.string.scheme_title) + (log.plan?.induction?.route?.let { ": " + stringResource(it.label) } ?: ""), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.scheme_title) + (log.plan?.induction?.route?.let { ": " + stringResource(it.label) } ?: ""), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
     for (x in log.points) Text(stringResource(R.string.scheme_week, x.week) + ": " + when {
         x.given == null && x.planned.isBefore(today) -> stringResource(R.string.scheme_missing, DATE_LONG.format(x.planned))
         x.given == null -> stringResource(R.string.scheme_planned, DATE_LONG.format(x.planned))

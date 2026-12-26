@@ -4,7 +4,6 @@
     <string name="trends_page_timeline">Verlauf</string>
     <string name="trends_page_weeks">Wochen</string>
     <string name="trends_page_lab_matrix">Labor-Matrix</string>
-    <string name="trends_page_correlations">Korrelationen</string>
     <string name="trends_page_longterm_iron">Langzeit &amp; Eisen</string>
     <string name="trends_note_lab_no_access">Laborwerte: kein Zugriff, Laborzeilen fehlen.</string>
     <string name="trends_note_lab_read_failed">Laborwerte konnten nicht gelesen werden.</string>

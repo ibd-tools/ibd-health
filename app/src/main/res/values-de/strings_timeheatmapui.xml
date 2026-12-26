@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="time_heatmap_title">Verlaufs-Heatmap</string>
     <string name="time_heatmap_too_little_data">Zu wenig Daten.</string>
     <string name="time_heatmap_clear_selection">Aufheben</string>
     <string name="time_heatmap_selection_title">Auswahl</string>

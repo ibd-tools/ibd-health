@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import kotlin.math.floor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.annotation.StringRes
@@ -274,7 +275,28 @@ fun TimeChart(
         if (!hasData) {
             Text(empty, Modifier.align(Alignment.Center), style = MaterialTheme.typography.bodySmall)
         }
-        Canvas(Modifier.matchParentSize().then(gestures)) {
+        // A small overview belongs to a card that already says its value
+        val spoken = if (compact && !interactive) Modifier else {
+            val all = layers.mapNotNull { l ->
+                when (l) {
+                    is ChartLayer.Line -> l.label to l.points
+                    is ChartLayer.Bars -> l.label to l.points
+                    is ChartLayer.Points -> l.label to l.points
+                    else -> null
+                }
+            }.map { (n, p) -> n to p.filter { it.x in window && !it.y.isNaN() }.sortedBy { it.x } }.filter { it.second.isNotEmpty() }
+            val said = all.filter { it.first != null }.ifEmpty { all.take(1) }.map { (n, p) ->
+                chartSummary(p.map { LocalDate.ofEpochDay(floor(it.x).toLong()).format(DATE_LONG) to it.y }, n, valueFormat)
+            }
+            fun move(f: (TimeWindow) -> TimeWindow) { val nw = f(holder.value); if (nw != holder.value) { holder.value = nw; onWindowChange?.invoke(nw) } }
+            Modifier.drawingText(said.filterNotNull().joinToString(" ").ifEmpty { empty }, if (!interactive) emptyList() else listOf(
+                stringResource(R.string.a11y_earlier) to { move { TimeAxis.pan(it, -0.5, domain, minSpanDays) } },
+                stringResource(R.string.a11y_later) to { move { TimeAxis.pan(it, 0.5, domain, minSpanDays) } },
+                stringResource(R.string.a11y_shorter) to { move { TimeAxis.zoomAbout(it, 1.0, 2.0, domain, minSpanDays, maxSpanDays) } },
+                stringResource(R.string.a11y_longer) to { move { TimeAxis.zoomAbout(it, 1.0, 0.5, domain, minSpanDays, maxSpanDays) } },
+            ))
+        }
+        Canvas(Modifier.matchParentSize().then(spoken).then(gestures)) {
             val f = timeFrame(size.width, size.height, compact, rightPad, hasRangeStrip)
             val bottom = f.top + f.h
             val right = f.left + f.w

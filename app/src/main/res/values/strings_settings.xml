@@ -89,5 +89,5 @@
     <string name="settings_batches_more">Show more</string>
     <string name="marks_setting">Flares and reports in charts</string>
     <string name="weight_setting">Weight</string>
-    <string name="weight_setting_hint">Shows the weight from Health Connect in the Body tab and, if you like, in the PDF summary.</string>
+    <string name="weight_setting_hint">Shows the weight from Health Connect in the Body tab, in the analysis and, if you like, in the PDF summary.</string>
 </resources>
