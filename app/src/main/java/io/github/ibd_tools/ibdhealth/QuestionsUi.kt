@@ -81,7 +81,7 @@ private fun deleteQuestion(ctx: android.content.Context, q: Question, snack: Sna
 fun QuestionDialog(q: Question, snack: SnackbarHostState, scope: CoroutineScope, onClose: () -> Unit) {
     val ctx = LocalContext.current
     val new = q.text.isEmpty()
-    var text by remember(q.id) { mutableStateOf(q.text) }
+    var text by rememberSaveable(q.id) { mutableStateOf(q.text) }
     fun say(e: UiText?) { if (e != null) scope.launch { snack.showSnackbar(e.resolveNested(ctx)) } }
     AlertDialog(onDismissRequest = { if (text == q.text) onClose() },
         title = { Text(stringResource(if (new) R.string.questions_add else R.string.questions_edit)) },

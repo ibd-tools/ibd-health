@@ -211,9 +211,9 @@ object LoincReconcile {
 
     /** Formats a reference range from [LabPoint] (null if no range is known). */
     fun formatReference(p: LabPoint): String? = when {
-        p.refLow != null && p.refHigh != null -> "${fmt(p.refLow)}–${fmt(p.refHigh)}"
-        p.refHigh != null -> "≤ ${fmt(p.refHigh)}"
-        p.refLow != null -> "≥ ${fmt(p.refLow)}"
+        p.refLow != null && p.refHigh != null -> "${fmtShown(p.refLow)}–${fmtShown(p.refHigh)}"
+        p.refHigh != null -> "≤ ${fmtShown(p.refHigh)}"
+        p.refLow != null -> "≥ ${fmtShown(p.refLow)}"
         else -> null
     }
 
@@ -226,7 +226,7 @@ object LoincReconcile {
         val refDate = if (refText == null || refPt === last || refPt.date == last.date) null else refPt.date.format(DATE_SHORT)
         val cats = s.categories.filter { it.isNotBlank() && it != NO_CATEGORY }.takeIf { it.isNotEmpty() }?.joinToString(", ")
         return ObservationSummary(
-            valueWithUnit = listOf(last.display, s.unit).filter { it.isNotBlank() }.joinToString(" "),
+            valueWithUnit = listOf(last.shown, s.unit).filter { it.isNotBlank() }.joinToString(" "),
             dateText = last.date.format(DATE_SHORT),
             reference = refText,
             referenceDate = refDate,

@@ -210,7 +210,14 @@ private fun Track(
     }
     val dayMonth = stringResource(R.string.time_chart_day_month)
     // The time axis of TimeChart occupies the bottom 18 dp; only the last track shows it, for the others it is clipped.
-    Box(modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+    Column(modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        // In a line of its own: on top of the plot it hid the medication strips
+        Text(
+            context.resOr(spec.labelRes, spec.label) + (context.resOr(spec.unitRes, spec.unit).let { u -> if (data.zMode) " (z)" else if (u.isNotEmpty()) " ($u)" else "" }) + lastTxt,
+            fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            color = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = CHART_LEFT + 2.dp),
+        )
         Box(
             Modifier.fillMaxWidth().clipToBounds().layout { measurable, constraints ->
                 val full = (TRACK_PLOT_H + CHART_BOTTOM).roundToPx()
@@ -256,13 +263,6 @@ private fun Track(
                 valueFormat = { v -> yLabel(v) },
                 emptyText = stringResource(R.string.trends_charts_no_data),
                 marks = if (last) LocalChartMarks.current?.reportsOnly() else null,   // flares are layers here, the axis belongs to the last track
-            )
-            Text(
-                context.resOr(spec.labelRes, spec.label) + (context.resOr(spec.unitRes, spec.unit).let { u -> if (data.zMode) " (z)" else if (u.isNotEmpty()) " ($u)" else "" }) + lastTxt,
-                fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                color = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.align(Alignment.TopStart).padding(start = CHART_LEFT + 2.dp)
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)),
             )
         }
     }

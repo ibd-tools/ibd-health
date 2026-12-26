@@ -98,7 +98,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
         val ref = parseRef(referenz)
         val cands = forLaboratory(byKey[normName(name) to normUnit(unit)] ?: byKey[normName(plainName(name)) to normUnit(unit)].orEmpty(), laboratory)
         // Rows without unit and reference with text as value are notes, not measurements
-        if (unit.isBlank() && referenz.isBlank() && parseNum(wert) == null && cands.isEmpty() && !QUALITATIV.contains(wert.trim().lowercase()))
+        if (unit.isBlank() && referenz.isBlank() && parseNum(wert) == null && cands.isEmpty() && EnglishTests.find(name).isEmpty() && !QUALITATIV.contains(wert.trim().lowercase()))
             return MatchResult(MatchStatus.HINWEIS)
         if (cands.isEmpty()) matchEnglish(name, unit, ref, wert, laboratory)?.let { return it }
         val byName = cands.firstOrNull { it.ref == ref } ?: cands.firstOrNull { it.ref == null || ref == null } ?: cands.firstOrNull()

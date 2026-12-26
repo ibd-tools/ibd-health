@@ -8,7 +8,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 /** Reference to a resource of the app's own data source written to Health Connect. */
-data class HcRef(val resourceId: String, val sourceId: String)
+data class HcRef(val resourceId: String, val sourceId: String) : java.io.Serializable
 
 /** Result of HealthWriter.delete: requested (unique references), actually deleted, skipped (foreign source). */
 data class HcDeleteResult(val requested: Int, val deleted: Int, val skipped: Int) {
@@ -104,7 +104,7 @@ class ImportLogCore(private val io: LogIo, private val max: Int = MAX, private v
         }
 
         /** "parameter: value unit" */
-        fun itemLine(i: LogItem): String = "${ParamNames.label(i.parameter)}: ${i.display}${if (i.unit.isNotEmpty()) " " + i.unit else ""}"
+        fun itemLine(i: LogItem): String = "${ParamNames.label(i.parameter)}: ${shownNumber(i.display)}${if (i.unit.isNotEmpty()) " " + i.unit else ""}"
 
         /**
          * References of batch [b] that no other (non-deleted) batch in [all] also holds.

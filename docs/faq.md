@@ -12,7 +12,8 @@ Connect with support for medical records, because the values are stored there.
 
 **Which lab reports can be read?**
 Mostly German-language ones with a table of name, value, unit and reference range. English-language reports work since version 1.2,
-with more rows to confirm. Handwriting is not supported.
+with more rows to confirm, and screenshots of some patient portals since version 1.3 (see the
+[user guide](user-guide.md#importing-lab-reports)). Handwriting is not supported.
 
 **Why does the app ask about a row it could have guessed?**
 A wrong value that nobody notices is worse than one more tap. The app never changes a value or assigns an uncertain name on its own.

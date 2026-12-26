@@ -8,7 +8,7 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 /** Common fields for syncing (latest `modified` wins, deletions remain as tombstones). */
-interface Stamped {
+interface Stamped : java.io.Serializable {
     val id: String
     val modified: Long
     val deleted: Boolean
@@ -24,7 +24,7 @@ data class StoolExtras(
     /** Woken at night by the urge. */ val night: Boolean? = null,
     /** Strong urge. */ val urgent: Boolean? = null,
     /** Did not reach the toilet in time. */ val late: Boolean? = null,
-)
+) : java.io.Serializable
 
 /** A bowel movement (Bristol 1–7). [time] = epoch millis, [zoneId] = time zone at the time of the entry. */
 data class StoolEntry(

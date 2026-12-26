@@ -15,7 +15,7 @@ enum class RepeatUnit(val token: String, val chrono: ChronoUnit, @StringRes val 
 }
 
 /** An interval chosen by the user; [n] = 0: none. */
-data class Repeat(val n: Int = 0, val unit: RepeatUnit = RepeatUnit.WEEKS) {
+data class Repeat(val n: Int = 0, val unit: RepeatUnit = RepeatUnit.WEEKS) : java.io.Serializable {
     val on get() = n > 0
     /** The [k]-th date after [anchor]. Counted from the anchor, so that the 31st or 29 February comes back after a shorter month or year. */
     fun nth(anchor: LocalDate, k: Long): LocalDate = anchor.plus(k * n, unit.chrono)

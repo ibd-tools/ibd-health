@@ -47,6 +47,8 @@ data class BefundPage(
     val kind: PageKind = PageKind.BEFUND, val generic: GenericCols? = null,
     val labor: String = "",
     val abnahmeGeraten: Boolean = false,
+    /** Dates stand at the rows (patient portals); an empty one must not be filled from the previous page. */
+    val rowDates: Boolean = false,
 )
 
 /**
@@ -433,7 +435,7 @@ object BefundParser {
         return null
     }
 
-    private val DATE_LABEL = Regex("""^(?:proben?|blut|material)?(?:abnahme|entnahme)(?:datum|zeit|zeitpunkt|tag)?.*|^(?:abgenommen|entnommen)$|^(?:sample|specimen|date)?(?:collected|collection|drawn|taken)(?:date|time|datetime|on)?$""")
+    private val DATE_LABEL = Regex("""^(?:proben?|blut|material)?(?:abnahme|entnahme)(?:datum|zeit|zeitpunkt|tag)?.*|^(?:abgenommen|entnommen)$|^(?:sample|specimen|date)?(?:collected|collection|drawn|taken|dated)(?:date|time|datetime|on)?$""")
     private val BIRTH = setOf("dob", "birth", "born", "dateofbirth", "birthdate")
 
     internal fun findDate(ws0: List<OcrWord>, today: java.time.LocalDate = java.time.LocalDate.now()): String = findDateInfo(ws0, today).first

@@ -15,12 +15,12 @@ object EnglishTests {
     private const val TABLE = """
 ?Hämoglobin=haemoglobin|hemoglobin|hgb|haemoglobin concentration|hemoglobin concentration
 Hämatokrit=haematocrit|hematocrit|hct|packed cell volume|pcv
-?Leukozyten=leucocytes|leukocytes|leucocyte count|leukocyte count|wbc|wbc count|white blood cells|white blood cell count|white cell count|white cells|white blood count|total wbc|total white cell count
-?Erythrozyten=erythrocytes|rbc|rbc count|red blood cells|red blood cell count|red cell count|red cells|erythrocyte count
+?Leukozyten=leucocytes|leukocytes|leucocyte count|leukocyte count|wbc|wbc count|white blood cells|white blood cell count|white cell count|white cells|white blood count|total wbc|total white cell count|white blood cell wbc count
+?Erythrozyten=erythrocytes|rbc|rbc count|red blood cells|red blood cell count|red blood cell rbc count|red cell count|red cells|erythrocyte count
 Thrombozyten=platelets|platelet count|plt|plt count|thrombocytes
-MCV=mean corpuscular volume|mean cell volume
-MCH=mean corpuscular haemoglobin|mean corpuscular hemoglobin|mean cell haemoglobin|mean cell hemoglobin
-MCHC=mean corpuscular haemoglobin concentration|mean corpuscular hemoglobin concentration|mean cell haemoglobin concentration|mean cell hemoglobin concentration
+MCV=mean corpuscular volume|mean cell volume|mean corpuscular volume mcv|mean cell volume mcv
+MCH=mean corpuscular haemoglobin|mean corpuscular hemoglobin|mean cell haemoglobin|mean cell hemoglobin|mean corpuscular haemoglobin mch|mean cell haemoglobin mch|mean corpusc haemoglobin mch
+MCHC=mean corpuscular haemoglobin concentration|mean corpuscular hemoglobin concentration|mean cell haemoglobin concentration|mean cell hemoglobin concentration|mean corpuscular haemoglobin concentration mchc|mean corpusc hb conc mchc
 MPV=mean platelet volume
 Erythrozytenverteilungsbreite=rdw|rdw cv|red cell distribution width|red blood cell distribution width
 Neutrophile Anteil=neutrophils|neutrophil|neut|neutrophils percent|neutrophil percentage
@@ -35,12 +35,12 @@ Basophile Anteil=basophils|basos|baso|basophils percent|basophil percentage
 Basophile absolut=basophils|basos|baso|basophil count|basophils absolute|absolute basophils|baso absolute|basos absolute|absolute basophil count|basophils count
 Unreife Granulozyten absolut=immature granulocytes absolute|absolute immature granulocytes|immature granulocyte count|immature grans abs
 Retikulozyten=reticulocytes|reticulocyte count|retic|retics
-CRP=crp|c reactive protein|c reactive protein quantitative
+CRP=crp|c reactive protein|c reactive protein quant|c reactive protein quantitative
 ?Calprotectin=calprotectin
-Calprotectin=faecal calprotectin|fecal calprotectin|calprotectin faecal|calprotectin fecal|calprotectin stool|stool calprotectin|calprotectin faeces|calprotectin feces
+Calprotectin=faecal calprotectin|fecal calprotectin|calprotectin faecal|calprotectin fecal|calprotectin stool|stool calprotectin|calprotectin faeces|calprotectin feces|calprotectin in stool|calprotectin in faeces
 Ferritin=ferritin
 ?Eisen=iron|iron total|total iron|serum iron
-Transferrinsättigung=transferrin saturation|iron saturation|tsat|transferrin saturation index
+Transferrinsättigung=transferrin saturation|iron saturation|tsat|transferrin saturation index|iron binding satn|iron binding saturation
 ?Albumin=albumin
 Gesamteiweiß=total protein|protein total
 GPT (ALT)=alt|alanine aminotransferase|alanine transaminase|alt sgpt|sgpt|sgpt alt|alanine aminotransferase alt
@@ -60,17 +60,17 @@ eGFR=egfr|estimated gfr|gfr estimated|estimated glomerular filtration rate|egfr 
 ?Kalium=potassium
 ?Calcium=calcium|calcium total|total calcium
 ?Phosphat=phosphate|phosphorus|inorganic phosphate|phosphorus inorganic
-?Glukose=glucose|blood glucose
+?Glukose=glucose|blood glucose|glucose fasting|fasting glucose|fasting blood glucose|fasting plasma glucose
 Cholesterin gesamt=cholesterol|total cholesterol|cholesterol total
 HDL-Cholesterin=hdl|hdl cholesterol|hdl c|cholesterol hdl
-LDL-Cholesterin=ldl|ldl cholesterol|ldl c|cholesterol ldl|ldl calculated|ldl cholesterol calculated|ldl cholesterol calc
+LDL-Cholesterin=ldl|ldl cholesterol|ldl c|cholesterol ldl|ldl calculated|ldl cholesterol calculated|ldl cholesterol calc|ldl calculation|ldl chol calc nih
 Non-HDL-Cholesterin=non hdl cholesterol|non hdl c|cholesterol non hdl
 Triglyceride=triglycerides|triglyceride
-HbA1c=haemoglobin a1c|hemoglobin a1c|hba1c|a1c|glycated haemoglobin|glycated hemoglobin
-HbA1c (IFCC)=haemoglobin a1c|hemoglobin a1c|hba1c|a1c|glycated haemoglobin|glycated hemoglobin|hba1c ifcc
+HbA1c=haemoglobin a1c|hemoglobin a1c|hba1c|a1c|glycated haemoglobin|glycated hemoglobin|glycated hb|glycated hb hba1c|hb a1c
+HbA1c (IFCC)=haemoglobin a1c|hemoglobin a1c|hba1c|a1c|glycated haemoglobin|glycated hemoglobin|hba1c ifcc|glycated hb|glycated hb hba1c|hb a1c
 Vitamin B12=vitamin b12|b12|cobalamin|cobalamin vitamin b12|vitamin b12 level
 Holo-Transcobalamin=holotranscobalamin|active b12|active vitamin b12
-25-OH-Vitamin D=25 oh vitamin d|25 hydroxyvitamin d|25 hydroxy vitamin d|vitamin d 25 hydroxy|vitamin d 25 oh|vitamin d 25 oh total|25 oh vitamin d total|vitamin d 25 hydroxy total|25 hydroxyvitamin d total|total 25 hydroxyvitamin d|total 25 oh vitamin d
+25-OH-Vitamin D=25 oh vitamin d|25 hydroxyvitamin d|25 hydroxy vitamin d|vitamin d 25 hydroxy|vitamin d 25 oh|vitamin d 25 oh total|25 oh vitamin d total|vitamin d 25 hydroxy total|25 hydroxyvitamin d total|total 25 hydroxyvitamin d|total 25 oh vitamin d|vitamin d 25 oh total ia|25 oh vit d|25 oh vit d d2 d3
 TSH=tsh|thyroid stimulating hormone|thyrotropin
 FT3=free t3|t3 free|free triiodothyronine|triiodothyronine free
 FT4=free t4|t4 free|free thyroxine|thyroxine free|t4 free direct
@@ -101,8 +101,22 @@ Vedolizumab-Spiegel=vedolizumab level|vedolizumab drug level|vedolizumab trough 
     /** In serum or plasma these are another test (free haemoglobin) or not measured at all. */
     private val CELLULAR = setOf("Hämoglobin", "Hämatokrit", "Leukozyten", "Erythrozyten", "Thrombozyten", "MCV", "MCH", "MCHC", "HbA1c", "HbA1c (IFCC)", "Calprotectin")
 
+    private val BRACKETS = Regex("""\s*\[[^\]]*]""")
+    private val IN_BLOOD = Regex("""\s+(?:in|of)\s+(?:venous\s+)?blood$""", RegexOption.IGNORE_CASE)
+    private val IN_SERUM = Regex("""\s+in\s+(?:serum or plasma|serum/plasma|serum|plasma)$""", RegexOption.IGNORE_CASE)
+    private val LEVEL = Regex("""\s+(?:levels?|content)$""", RegexOption.IGNORE_CASE)
+
+    /** Also “Serum ferritin level”, “Platelets [#/volume] in Blood”. Urine and other specimens are never dropped from a name. */
     fun find(name: String): List<Hit> {
         val t = name.trim().trimEnd(':', '*')
+        findPlain(t).ifEmpty { null }?.let { return it }
+        val s = t.replace(BRACKETS, "").trim()
+        if (IN_BLOOD.containsMatchIn(s)) return findPlain(s.replace(IN_BLOOD, "")).map { it.copy(ambiguous = false) }
+        if (IN_SERUM.containsMatchIn(s)) return findPlain("Serum " + s.replace(IN_SERUM, ""))
+        return findPlain(s).ifEmpty { findPlain(s.replace(LEVEL, "")) }
+    }
+
+    private fun findPlain(t: String): List<Hit> {
         BY_NAME[ParamMatcher.normName(t)]?.let { return it }
         val plain = t.replace(SERUM, "").trim()
         if (plain == t || plain.isEmpty()) return emptyList()

@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -139,11 +140,14 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     var adding by remember { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
     var incoming by remember { mutableStateOf<List<Uri>>(emptyList()) }
-    var edit by remember { mutableStateOf<DocEntry?>(null) }
+    // Only the ID: the recognised text of a long report is too large for the saved state
+    var edit by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<DocEntry?, String>({ it?.id.orEmpty() }, { id -> DocRepo.entries.firstOrNull { it.id == id } })) {
+        mutableStateOf<DocEntry?>(null)
+    }
     var view by remember { mutableStateOf<String?>(null) }
     var summary by remember { mutableStateOf(false) }
-    var question by remember { mutableStateOf<Question?>(null) }
-    var profile by remember { mutableStateOf(false) }
+    var question by rememberSaveable { mutableStateOf<Question?>(null) }
+    var profile by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     fun say(t: String) { scope.launch { snack.showSnackbar(t, duration = SnackbarDuration.Long) } }
     fun changed(ok: Boolean) { DocRepo.refresh(ctx); if (!ok) say((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: ctx.getString(R.string.flare_not_saved)) }
@@ -283,9 +287,9 @@ private fun folded(e: DocEntry): String = foldedTexts.getOrPut(e) { DocSearch.fo
 
 @Composable
 private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelete: (() -> Unit)?, start: NewDoc? = null, hidden: Boolean = false, reading: DocReading? = null, onSave: (DocEntry) -> Unit) {
-    var c by remember(e.id) { mutableStateOf(if (start == null) e.category else start.category) }
-    var date by remember(e.id) { mutableStateOf(if (start == null) e.date else null) }
-    var title by remember(e.id) { mutableStateOf(e.title) }; var note by remember(e.id) { mutableStateOf(e.note) }
+    var c by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.category else start.category) }
+    var date by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.date else null) }
+    var title by rememberSaveable(e.id) { mutableStateOf(e.title) }; var note by rememberSaveable(e.id) { mutableStateOf(e.note) }
     // While hidden (question whether to discard) the entered values stay
     if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
         text = {

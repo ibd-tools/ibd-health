@@ -174,7 +174,7 @@ fun TimeHeatmapContent(
         val density = LocalDensity.current
         val fontScale = density.fontScale.coerceAtLeast(1f)
         val cellW = remember(series, density) {
-            val texts = series.flatMap { s -> s.points.map { heatCellText(it.display, refScore(it, s.latestRef)) } } + "00.00."
+            val texts = series.flatMap { s -> s.points.map { heatCellText(it.shown, refScore(it, s.latestRef)) } } + "00.00."
             val widest = texts.maxOf { measurer.measure(it, TextStyle(fontSize = 9.sp)).size.width }
             with(density) { (widest.toDp() + 6.dp).coerceIn(40.dp, 96.dp * fontScale) }
         }
@@ -235,7 +235,7 @@ fun TimeHeatmapContent(
                                 }
                                 Box(Modifier.size(width = cellW, height = cellH).padding(1.dp).background(bg)
                                     .combinedClickable(enabled = p != null, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) }), contentAlignment = Alignment.Center) {
-                                    if (p != null) Text(heatCellText(p.display, sc), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    if (p != null) Text(heatCellText(p.shown, sc), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         color = when {
                                             sc == null -> MaterialTheme.colorScheme.onSurface
                                             kotlin.math.abs(sc) > 0.8 -> Color.White

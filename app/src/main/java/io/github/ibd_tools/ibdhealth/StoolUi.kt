@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.SnackbarDuration
@@ -122,10 +123,10 @@ fun StoolPage(symptomPage: Boolean) {
     var confirm by remember { mutableStateOf<Confirm?>(null) }
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var showMore by remember { mutableStateOf(false) }
-    var editStool by remember { mutableStateOf<StoolEntry?>(null) }
-    var symCat by remember { mutableStateOf<String?>(null) }
-    var editSym by remember { mutableStateOf<SymptomEntry?>(null) }
+    var showMore by rememberSaveable { mutableStateOf(false) }
+    var editStool by rememberSaveable { mutableStateOf<StoolEntry?>(null) }
+    var symCat by rememberSaveable { mutableStateOf<String?>(null) }
+    var editSym by rememberSaveable { mutableStateOf<SymptomEntry?>(null) }
 
     // Widget notice: ask once for the notification permission (Android 13+)
     val widgetPrefs = remember { ctx.getSharedPreferences("stool_widget", android.content.Context.MODE_PRIVATE) }
@@ -429,13 +430,13 @@ private fun StoolEntryDialog(
     val start = (if (initial != null) Instant.ofEpochMilli(initial.time) else Instant.now()).atZone(zone)
     val origDate = start.toLocalDate()
     val origTime = LocalTime.of(start.hour, start.minute)
-    var date by remember { mutableStateOf(origDate) }
-    var time by remember { mutableStateOf(origTime) }
-    var bristol by remember { mutableStateOf(initial?.bristol ?: 4) }
-    var blood by remember { mutableStateOf(initial?.blood ?: false) }
-    var mucus by remember { mutableStateOf(initial?.mucus ?: false) }
-    var extras by remember { mutableStateOf(initial?.extras ?: StoolExtras()) }
-    var note by remember { mutableStateOf(initial?.note ?: "") }
+    var date by rememberSaveable { mutableStateOf(origDate) }
+    var time by rememberSaveable { mutableStateOf(origTime) }
+    var bristol by rememberSaveable { mutableStateOf(initial?.bristol ?: 4) }
+    var blood by rememberSaveable { mutableStateOf(initial?.blood ?: false) }
+    var mucus by rememberSaveable { mutableStateOf(initial?.mucus ?: false) }
+    var extras by rememberSaveable { mutableStateOf(initial?.extras ?: StoolExtras()) }
+    var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     PickerSwap { AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) stringResource(R.string.stool_ui_record_bm) else stringResource(R.string.stool_ui_edit_bm)) },
@@ -480,10 +481,10 @@ private fun SymptomDialog(
     val start = (if (initial != null) Instant.ofEpochMilli(initial.time) else Instant.now()).atZone(zone)
     val origDate = start.toLocalDate()
     val origTime = LocalTime.of(start.hour, start.minute)
-    var date by remember { mutableStateOf(origDate) }
-    var time by remember { mutableStateOf(origTime) }
-    var intensity by remember { mutableStateOf(initial?.intensity ?: 1) }
-    var note by remember { mutableStateOf(initial?.note ?: "") }
+    var date by rememberSaveable { mutableStateOf(origDate) }
+    var time by rememberSaveable { mutableStateOf(origTime) }
+    var intensity by rememberSaveable { mutableStateOf(initial?.intensity ?: 1) }
+    var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     val labels = listOf(stringResource(R.string.stool_ui_level_1), stringResource(R.string.stool_ui_level_2), stringResource(R.string.stool_ui_level_3))
     PickerSwap { AlertDialog(
         onDismissRequest = onDismiss,

@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ fun ProfileScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
     val saved = Profile.list.entries(ctx).firstOrNull { it.id == Profile.ID }
-    var input by remember { mutableStateOf(saved?.values.orEmpty()) }
+    var input by rememberSaveable { mutableStateOf(saved?.values.orEmpty()) }
     var discard by remember { mutableStateOf(false) }
     val changed = Profile.of(input, LocalDate.EPOCH).values != saved?.values.orEmpty()
     fun leave() { if (changed) discard = true else onBack() }

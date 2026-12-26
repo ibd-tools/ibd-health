@@ -130,7 +130,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
     // mapping.csv/loinc.csv plus user-defined parameters from „Wert hinzufügen“
     var matcher by remember { mutableStateOf(MatcherFactory.create(ctx)) }
     var paramsChanged by remember { mutableStateOf(false) }
-    var adding by remember { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var newParamRow by remember { mutableStateOf<Int?>(null) }
     var newParamError by remember { mutableStateOf<UiText?>(null) }
     val labStore = remember { LabStore(ctx) }
@@ -163,7 +163,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
     /** Read a page despite „kein Laborbefund“ (column model of the other pages of the same file, if any). */
     fun forcePage(si: Int, pi: Int) {
         val s = sources.getOrNull(si) ?: return
-        val words = s.raw.map { rp -> rp.words.map { OcrWord(it.text, it.left, it.top, it.right, it.bottom) } }
+        val words = s.raw.map { rp -> EnglishLayout.clean(rp.words.map { OcrWord(it.text, it.left, it.top, it.right, it.bottom) }) }
         if (pi !in words.indices) return
         val parsed = BefundParser.parseDocument(words, 1, setOf(pi))
         val association = if (forceAnchorParser) {
@@ -171,8 +171,8 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
         } else {
             ExperimentalRowAssociation.withLinePrimary(parsed, words, AnchorParser(matcher), 1, setOf(pi))
         }
-        val check = if (forceAnchorParser) null else runCatching { RowRepair.apply(BefundParser.withAnchor(parsed, words, AnchorParser(matcher), 1, setOf(pi)), matcher) }.getOrNull()
-        val np = BefundOcr.finish(association, check, s.raw, s.digital, matcher)[pi]
+        val check = if (forceAnchorParser) null else runCatching { RowRepair.apply(PortalParser.apply(BefundParser.withAnchor(parsed, words, AnchorParser(matcher), 1, setOf(pi)), words, s.raw), matcher) }.getOrNull()
+        val np = BefundOcr.finish(PortalParser.apply(association, words, s.raw), check, s.raw, s.digital, matcher)[pi]
         sources = sources.toMutableList().also { l -> l[si] = s.copy(pages = s.pages.toMutableList().also { it[pi] = np }) }
         val pagesNow = sources[si].pages
         rows += ImportGroups.withDerived(ImportGroups.assignSource(si, pagesNow, defaultLab, only = pi)) { ElphDerive.derive(it, matcher) }
@@ -805,7 +805,7 @@ private fun MatchInfo(
             }
             m.status == MatchStatus.UNSICHER -> {
                 val c = m.candidates.first()
-                Text(stringResource(R.string.import_unsure_confirm, ParamNames.label(c.ziel)), style = small, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(if (EnglishTests.find(r.name).isNotEmpty()) R.string.import_unsure_specimen else R.string.import_unsure_confirm, ParamNames.label(c.ziel)), style = small, color = MaterialTheme.colorScheme.error)
                 OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_unsure_yes, ParamNames.label(c.ziel))) }
                 Row {
                     TextButton({ onOther() }) { Text(stringResource(R.string.import_choose_other_param)) }

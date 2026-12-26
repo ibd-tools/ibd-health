@@ -31,9 +31,9 @@ object DoctorSummary {
         val r = p.lastOrNull { it.hasRef }
         val ref = when {
             r == null -> ""
-            r.refLow != null && r.refHigh != null -> "${fmt(r.refLow)}–${fmt(r.refHigh)}"
-            r.refHigh != null -> "≤ ${fmt(r.refHigh)}"
-            else -> "≥ ${fmt(r.refLow!!)}"
+            r.refLow != null && r.refHigh != null -> "${fmtShown(r.refLow)}–${fmtShown(r.refHigh)}"
+            r.refHigh != null -> "≤ ${fmtShown(r.refHigh)}"
+            else -> "≥ ${fmtShown(r.refLow!!)}"
         }
         LabRow(displayName(s), s.unit, ref, p)
     }

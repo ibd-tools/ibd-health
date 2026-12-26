@@ -1,0 +1,6 @@
+• Import reads screenshots of the NHS App, Patients Know Best, HealtheLife and MyChart
+• Labcorp and Quest reports: test names and percentages are recognised
+• More English test names, e.g. “Serum ferritin level”
+• Entries in an open form are kept if Android closes the app in the background
+• German: decimal comma throughout
+• History: medication strips are no longer hidden by the title

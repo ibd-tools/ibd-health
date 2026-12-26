@@ -80,7 +80,7 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
     val ctx = LocalContext.current
     val core = remember { TherapyRepo.core(ctx) }
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
-    var edit by remember { mutableStateOf<TherapyEntry?>(null) }
+    var edit by rememberSaveable { mutableStateOf<TherapyEntry?>(null) }
     var past by rememberSaveable { mutableStateOf(false) }
     val setup = rememberPlanSetup()
     fun changed(ok: Boolean) {
@@ -158,10 +158,10 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
 
 @Composable
 private fun TherapyDialog(e: TherapyEntry, log: DoseCore.Log?, names: List<String>, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (TherapyEntry, DosePlan) -> Unit) {
-    var name by remember { mutableStateOf(e.name) }; var dose by remember { mutableStateOf(e.dosage) }
-    var start by remember { mutableStateOf(e.start) }; var end by remember { mutableStateOf(e.end) }
-    var longTerm by remember { mutableStateOf(e.longTerm) }; var form by remember { mutableStateOf(e.form ?: log?.plan?.route) }
-    val input = remember { PlanInput(log?.plan ?: DosePlan("", emptyList(), ""), log?.doses.orEmpty()) }
+    var name by rememberSaveable { mutableStateOf(e.name) }; var dose by rememberSaveable { mutableStateOf(e.dosage) }
+    var start by rememberSaveable { mutableStateOf(e.start) }; var end by rememberSaveable { mutableStateOf(e.end) }
+    var longTerm by rememberSaveable { mutableStateOf(e.longTerm) }; var form by rememberSaveable { mutableStateOf(e.form ?: log?.plan?.route) }
+    val input = rememberPlanInput(log?.plan ?: DosePlan("", emptyList(), ""), log?.doses.orEmpty())
     val plan = input.plan(form, start)
     val bad = end?.isBefore(start) == true
     PickerSwap { AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (onDelete == null) R.string.therapy_add else R.string.therapy_edit)) },

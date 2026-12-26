@@ -151,6 +151,33 @@ private sealed interface Screen {
     class Report(val id: String) : Screen
 }
 
+/** Keeps the way to a page with a form when Android ends the app in the background; other pages end the saved way. */
+private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, ArrayList<ArrayList<String>>>(
+    save = { l ->
+        ArrayList(l.drop(1).map { s ->
+            when (s) {
+                is Screen.Detail -> arrayListOf("detail", s.key)
+                is Screen.Multi -> ArrayList(listOf("multi", s.title) + s.keys)
+                Screen.Import -> arrayListOf("import")
+                Screen.Therapies -> arrayListOf("therapies")
+                Screen.Reminders -> arrayListOf("reminders")
+                else -> null
+            }
+        }.takeWhile { it != null }.filterNotNull())
+    },
+    restore = { l ->
+        listOf<Screen>(Screen.List) + l.map { s ->
+            when (s[0]) {
+                "detail" -> Screen.Detail(s[1])
+                "multi" -> Screen.Multi(s[1], s.drop(2))
+                "import" -> Screen.Import
+                "therapies" -> Screen.Therapies
+                else -> Screen.Reminders
+            }
+        }
+    },
+)
+
 @Composable
 fun App(state: UiState, reloading: Boolean, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
@@ -251,7 +278,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
         delay(800)   // let the UI build up first
         if (rawData.series.isNotEmpty()) LoincReconcileState.ensure(context, rawData.series, loincAssigned)
     }
-    var stack by remember { mutableStateOf(listOf<Screen>(Screen.List)) }
+    var stack by rememberSaveable(stateSaver = ScreenSaver) { mutableStateOf(listOf<Screen>(Screen.List)) }
     // Keep the list state here so it survives going back from a chart
     val listState = remember { ListUiState() }
     fun push(s: Screen) { stack = stack + s }
@@ -371,9 +398,9 @@ private fun BackIcon(onBack: () -> Unit) {
 }
 
 fun refText(p: LabPoint): String = when {
-    p.refLow != null && p.refHigh != null -> "${fmt(p.refLow)}–${fmt(p.refHigh)}"
-    p.refHigh != null -> "≤ ${fmt(p.refHigh)}"
-    p.refLow != null -> "≥ ${fmt(p.refLow)}"
+    p.refLow != null && p.refHigh != null -> "${fmtShown(p.refLow)}–${fmtShown(p.refHigh)}"
+    p.refHigh != null -> "≤ ${fmtShown(p.refHigh)}"
+    p.refLow != null -> "≥ ${fmtShown(p.refLow)}"
     else -> ""
 }
 
@@ -400,7 +427,7 @@ private fun ValuePill(p: LabPoint, unit: String = "") {
         color = if (bad) MaterialTheme.colorScheme.errorContainer else Color.Transparent,
     ) {
         Text(
-            ("${p.display} $unit").trim() + abnormalMark(p).let { if (it.isEmpty()) "" else " $it" },
+            ("${p.shown} $unit").trim() + abnormalMark(p).let { if (it.isEmpty()) "" else " $it" },
             Modifier.padding(horizontal = if (bad) 8.dp else 0.dp, vertical = 2.dp),
             color = if (bad) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (bad) FontWeight.SemiBold else FontWeight.Normal,
@@ -929,11 +956,11 @@ fun DetailScreen(
     allSeries: List<LabSeries> = emptyList(), onRefresh: () -> Unit = {},
     onHidePoint: ((String) -> Unit)? = null,
 ) {
-    var selectedPoint by remember { mutableStateOf<LabPoint?>(null) }
+    var selectedPoint by rememberSaveable { mutableStateOf<LabPoint?>(null) }
     selectedPoint?.let { sp ->
         PointActionHost(s, sp, allSeries.ifEmpty { listOf(s) }, onHide = { onHidePoint?.invoke(it) }, onRefresh = onRefresh) { selectedPoint = null }
     }
-    var addValue by remember { mutableStateOf(false) }
+    var addValue by rememberSaveable { mutableStateOf(false) }
     if (addValue) AddValueHost(s, allSeries.ifEmpty { listOf(s) }, onRefresh) { addValue = false }
     val spanCtx0 = androidx.compose.ui.platform.LocalContext.current
     val full = remember(s) { rangeFor(listOf(s), Span.ALL) }
@@ -1015,8 +1042,8 @@ private fun MultiScreen(
     allSeries: List<LabSeries> = series,
     onRefresh: () -> Unit = {},
 ) {
-    var addFor by remember { mutableStateOf<LabSeries?>(null) }
-    addFor?.let { a -> AddValueHost(a, allSeries.ifEmpty { listOf(a) }, onRefresh) { addFor = null } }
+    var addFor by rememberSaveable { mutableStateOf<String?>(null) }
+    series.firstOrNull { it.key == addFor }?.let { a -> AddValueHost(a, allSeries.ifEmpty { listOf(a) }, onRefresh) { addFor = null } }
     val spanCtx0 = androidx.compose.ui.platform.LocalContext.current
     val full = remember(series) { rangeFor(series, Span.ALL) }
     var range by remember(series) { mutableStateOf(LabSpanPref.initial(spanCtx0, series, full)) }   // shared time axis
@@ -1042,7 +1069,7 @@ private fun MultiScreen(
                     LabChart(s, therapies, range,
                         Modifier.fillMaxWidth().height(150.dp).padding(horizontal = 4.dp, vertical = 6.dp),
                         compact = true, full = full, onRangeChange = { range = it })
-                    TextButton({ addFor = s }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.screens_add_value)) }
+                    TextButton({ addFor = s.key }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.screens_add_value)) }
                 }
             }
         }

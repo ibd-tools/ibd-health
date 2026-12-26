@@ -107,7 +107,7 @@ object DoctorPdf {
                     p.need(if (r.points.count { it.value != null } >= 3) 120f else 48f)
                     text(r.name + (if (r.unit.isBlank()) "" else " (${prettyUnit(r.unit)})") + (if (r.ref.isEmpty()) "" else " · " + s(R.string.pdf_reference, r.ref)), bold)
                     val last = r.points.takeLast(MAX_COLUMNS)
-                    row(last.map { df.format(it.date) + "\n" + it.display + (if (it.abnormal) " " + mark(it) else "") to if (it.abnormal) red else normal } +
+                    row(last.map { df.format(it.date) + "\n" + it.shown + (if (it.abnormal) " " + mark(it) else "") to if (it.abnormal) red else normal } +
                         List(MAX_COLUMNS - last.size) { "" to normal }, List(MAX_COLUMNS) { 1f })
                     if (r.points.count { it.value != null } >= 3) { chart(p.canvas, r.points, x.from, x.to, p.y + 2f); p.y += 64f }
                 }

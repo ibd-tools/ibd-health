@@ -24,7 +24,7 @@ data class LabPoint(
     val lab: String? = null,     // performing lab (FHIR performer.display), if exported
     val hcRef: HcRef? = null,    // Health Connect identity of the resource (null = unknown, e.g. computed)
     val own: Boolean = false,    // resource is in the viewer app's own data source (can be edited/deleted)
-) {
+) : java.io.Serializable {
     val censored get() = comparator != null
     val hasRef get() = refLow != null || refHigh != null
 
@@ -113,6 +113,13 @@ private fun JSONObject.str(name: String): String? =
 
 private fun JSONObject.dbl(name: String): Double? =
     if (has(name) && !isNull(name)) optDouble(name).takeIf { !it.isNaN() } else null
+
+private val PLAIN_NUMBER = Regex("""^[<>≤≥=]{0,2}\s*[-−]?\d+\.\d+$""")
+/** A number as it is written in the language of the app (German: decimal comma). For display only: keys, storage and exports keep the point. */
+fun shownNumber(s: String, locale: java.util.Locale = java.util.Locale.getDefault()): String =
+    if (locale.language == "de" && PLAIN_NUMBER.matches(s.trim())) s.replace('.', ',') else s
+val LabPoint.shown: String get() = shownNumber(display)
+fun fmtShown(v: Double): String = shownNumber(fmt(v))
 
 fun fmt(v: Double): String = BigDecimal.valueOf(v).stripTrailingZeros().toPlainString()
 

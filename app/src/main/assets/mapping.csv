@@ -852,6 +852,7 @@ MCHC,g/dl,MCHC,1,31.7-35.2
 MCHC,g/dl,MCHC,1,32-35
 MCHC,g/dl,MCHC,1,32-36
 MCHC,g/dl,MCHC,1,33.4-35.5
+MCHC,g/l,MCHC,0.1,320-360
 Mittl.corp.Hb-Konzentration,g/dl,MCHC,1,31.5-36
 mittl.korp.Hämoglobinkonzentration,mmol/l,MCHC,1.611,20-22
 Mittlere zelluläre Hämoglobin-Konzentration (MCHC),g/dl,MCHC,1,31.8-34.7

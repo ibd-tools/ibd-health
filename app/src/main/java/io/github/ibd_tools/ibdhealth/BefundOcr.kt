@@ -41,7 +41,7 @@ object BefundOcr {
 
     /** Common checks after parsing: unit repair, cross-check, plausibility, specimen and recognition score. */
     fun finish(pages: List<BefundPage>, check: List<BefundPage>?, raw: List<RawPage>, digital: Set<Int>, matcher: ParamMatcher): List<BefundPage> =
-        RowRepair.apply(pages, matcher).let { if (check != null) ParserCrossCheck.annotate(it, check) else it }
+        RowRepair.apply(pages.map { p -> p.copy(rows = p.rows.filterNot { EnglishLayout.isExplanation(it.name) }) }, matcher).let { if (check != null) ParserCrossCheck.annotate(it, check) else it }
             .let { PlausibilityCheck.annotate(it, matcher) }
             .mapIndexed { i, p -> raw.getOrNull(i)?.let { p.copy(rows = RowContext.annotate(p.rows, it, i in digital)) } ?: p }
     private const val PDF_MAX_HEIGHT_PX = 8000
@@ -97,7 +97,7 @@ object BefundOcr {
                             val res = run.getOrNull()
                             if (res != null && res.words.isNotEmpty()) {
                                 usedPaddleCount++
-                                return res.words to res.raw
+                                return EnglishLayout.clean(res.words) to res.raw
                             }
                             // Without a second engine a failure must be shown, not look like a page without a report
                             run.exceptionOrNull()?.let { e ->
@@ -163,14 +163,15 @@ object BefundOcr {
                     }
 
                     // Default: LineParser with per-page AnchorParser fallback; Anchor can optionally be forced
-                    val pages = if (forceAnchorParser && anchor != null) {
+                    val parsed = if (forceAnchorParser && anchor != null) {
                         BefundParser.withAnchor(old, pageWords, anchor)
                     } else {
                         ExperimentalRowAssociation.withLinePrimary(old, pageWords, anchor)
                     }
+                    val pages = PortalParser.apply(parsed, pageWords, raws)
                     // Anchor on the same words: self-test comparison and cross-check during import (ParserCrossCheck)
                     val anchorRun = if (anchor != null && (withAnchorComparison || !forceAnchorParser)) {
-                        runCatching { fix(BefundParser.withAnchor(old, pageWords, anchor)) }.getOrDefault(emptyList())
+                        runCatching { fix(PortalParser.apply(BefundParser.withAnchor(old, pageWords, anchor), pageWords, raws)) }.getOrDefault(emptyList())
                     } else {
                         emptyList()
                     }
@@ -237,7 +238,7 @@ object BefundOcr {
                                     } finally { bmp.recycle() }
                                 }
                             }
-                            pdfPage.words
+                            EnglishLayout.clean(pdfPage.words)
                         } else {
                             progress(ParserText.of(ParserText.Msg.PDF_PAGE, p + 1, renderer.pageCount) + " (OCR) …")
                             ocrCount++

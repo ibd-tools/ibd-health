@@ -1,0 +1,6 @@
+• Import liest Bildschirmfotos aus NHS App, Patients Know Best, HealtheLife und MyChart
+• Befunde von Labcorp und Quest: Testnamen und Prozentwerte werden erkannt
+• Mehr englische Testnamen, z. B. „Serum ferritin level“
+• Eingaben in offenen Formularen bleiben erhalten, wenn Android die App im Hintergrund beendet
+• Dezimalkomma auf Deutsch durchgehend
+• Verlauf: Medikamentenstreifen nicht mehr von der Überschrift verdeckt

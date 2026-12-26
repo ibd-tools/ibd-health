@@ -267,7 +267,7 @@ fun LabChart(
         val description = pts.lastOrNull().let { last ->
             if (last == null) stringResource(R.string.chart_no_values_in_range)
             else pluralStringResource(R.plurals.chart_description, pts.size, pts.size, displayName(series),
-                "${last.display} ${series.shownUnit}".trim() + abnormalMark(last).let { if (it.isEmpty()) "" else " $it" },
+                "${last.shown} ${series.shownUnit}".trim() + abnormalMark(last).let { if (it.isEmpty()) "" else " $it" },
                 last.date.format(DATE_LONG))
         }
         Canvas(Modifier.matchParentSize().semantics { contentDescription = description }.then(gestures)) {
@@ -298,7 +298,7 @@ fun LabChart(
                     val yy = y(v)
                     if (yy < f.top || yy > bottom) continue
                     drawLine(green, Offset(f.left, yy), Offset(right, yy), strokeWidth = 1.5.dp.toPx(), pathEffect = dash)
-                    val l = tm.measure(fmt(v), refStyle)
+                    val l = tm.measure(fmtShown(v), refStyle)
                     drawText(l, topLeft = Offset(right + 3.dp.toPx(), yy - l.size.height / 2f))
                 }
             }
@@ -373,7 +373,7 @@ fun LabChart(
                 val cx = x(p.date)
                 drawLine(cs.onSurface.copy(alpha = 0.5f), Offset(cx, f.top), Offset(cx, bottom),
                     strokeWidth = 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f)))
-                val txt = "${p.date.format(DATE_LONG)}: ${p.display} ${series.shownUnit}".trim() +
+                val txt = "${p.date.format(DATE_LONG)}: ${p.shown} ${series.shownUnit}".trim() +
                     (if (p.flag != null && p.flag != "N") " (${p.flag})" else "")
                 val l = tm.measure(txt, tipStyle)
                 val padPx = 6.dp.toPx()

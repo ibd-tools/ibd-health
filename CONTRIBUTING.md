@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, translations and patches are welcome.
+Bug reports, translations and patches are welcome. Please follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Never share health data
 

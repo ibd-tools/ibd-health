@@ -14,8 +14,8 @@ android {
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // plain literals: F-Droid reads them as text; raise both for every release, add changelogs/<versionCode>.txt and tag v<versionName>
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         // only the app's own languages (see res/xml/locales_config.xml); drops library translations
         androidResources { localeFilters += listOf("en", "de") }
         ndk {

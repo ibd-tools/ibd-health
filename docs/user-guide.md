@@ -29,6 +29,10 @@ The app reads PDFs, photos and scans on the phone itself. After reading, every r
 German reports are recognised best. On English reports the app knows common test names in UK and US spelling. Dates such as
 03/04/2026 can mean two different days, so the app leaves the date empty and you enter it.
 
+Screenshots of patient portals can be imported too: NHS App, Patients Know Best, HealtheLife and MyChart. Take the result page
+itself, not the graph. Patients Know Best shows no reference ranges, so more rows have to be confirmed. If the portal shows a
+date without the year, enter the date yourself.
+
 ## Body
 
 Heart rate, resting heart rate, HRV, oxygen saturation, steps, distance, calories, sleep and, if switched on in the settings, weight

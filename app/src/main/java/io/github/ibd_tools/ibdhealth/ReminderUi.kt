@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.Manifest
 import android.content.Intent
 import android.provider.Settings
@@ -152,7 +153,7 @@ fun ReminderScreen(onTherapies: () -> Unit, onBack: () -> Unit) {
     val ctx = LocalContext.current; val now = rememberNow()
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
     val setup = rememberPlanSetup()
-    var edit by remember { mutableStateOf<Reminder?>(null) }
+    var edit by rememberSaveable { mutableStateOf<Reminder?>(null) }
     val all = Reminders.list.entries(ctx)
     fun result(e: UiText?) { if (e != null) scope.launch { snack.showSnackbar(e.resolveNested(ctx), duration = SnackbarDuration.Long) } }
     fun undoable(text: String, undo: () -> UiText?) { scope.launch {
@@ -216,10 +217,10 @@ private fun DueLine(at: LocalDateTime, now: LocalDateTime) {
 
 @Composable
 private fun ReminderDialog(r: Reminder, known: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Reminder) -> Unit) {
-    var title by remember { mutableStateOf(r.title) }
-    var date by remember { mutableStateOf(r.date) }; var time by remember { mutableStateOf(r.time) }
-    var n by remember { mutableStateOf(if (r.repeat.on) r.repeat.n.toString() else "") }; var unit by remember { mutableStateOf(if (r.repeat.on) r.repeat.unit else RepeatUnit.MONTHS) }
-    var calendar by remember { mutableStateOf(r.calendar) }
+    var title by rememberSaveable { mutableStateOf(r.title) }
+    var date by rememberSaveable { mutableStateOf(r.date) }; var time by rememberSaveable { mutableStateOf(r.time) }
+    var n by rememberSaveable { mutableStateOf(if (r.repeat.on) r.repeat.n.toString() else "") }; var unit by rememberSaveable { mutableStateOf(if (r.repeat.on) r.repeat.unit else RepeatUnit.MONTHS) }
+    var calendar by rememberSaveable { mutableStateOf(r.calendar) }
     val repeat = Repeat.parse(n, unit)
     PickerSwap { AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (known) R.string.reminder_edit else R.string.reminder_add)) },
         text = {

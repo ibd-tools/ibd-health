@@ -23,7 +23,7 @@ that it can be tested on the JVM.
 | Area | Start reading at |
 |---|---|
 | Lab values from Health Connect | `Model.kt`, `HealthRepo.kt`, `HealthWriter.kt`, `FhirBuild.kt` |
-| Reading lab reports | `BefundOcr.kt`, `PaddleOcr.kt`, `BefundParser.kt`, `LineParser.kt` |
+| Reading lab reports | `BefundOcr.kt`, `PaddleOcr.kt`, `BefundParser.kt`, `LineParser.kt`; screens of patient portals: `PortalParser.kt` |
 | Assigning names and units | `ParamMatcher.kt`, `EnglishTests.kt`, `RowCheck.kt`, `Ucum.kt`, `assets/mapping.csv` |
 | Diary | `StoolCore.kt`, `StoolData.kt`, `StoolUi.kt` |
 | Medications and doses | `TherapyUi.kt`, `DoseCore.kt`, `DoseUi.kt` |

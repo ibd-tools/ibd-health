@@ -44,7 +44,7 @@ import kotlin.math.abs
 
 fun sig(v: Double, digits: Int = 3): String =
     if (v == 0.0 || v.isNaN() || v.isInfinite()) "0"
-    else BigDecimal(v).round(MathContext(digits)).stripTrailingZeros().toPlainString().replace('-', '−')   // for display: a real minus
+    else shownNumber(BigDecimal(v).round(MathContext(digits)).stripTrailingZeros().toPlainString().replace('-', '−'))   // for display: a real minus
 
 /** Physics notation: uncertainty to 1 significant digit (2 if the first digit is 1), value to the same decimal place: "2,0 ± 0,4". */
 fun plusMinus(m: Double, u: Double): String {
@@ -55,12 +55,12 @@ fun plusMinus(m: Double, u: Double): String {
     val scale = ur.scale()
     val mr = BigDecimal(m).setScale(scale, java.math.RoundingMode.HALF_UP)
     val us = ur.setScale(maxOf(scale, 0), java.math.RoundingMode.HALF_UP)
-    return mr.toPlainString() + " ± " + us.toPlainString()
+    return shownNumber(mr.toPlainString()) + " ± " + shownNumber(us.toPlainString())
 }
 
 fun pct(v: Double): String = (if (v >= 0) "+" else "−") + sig(abs(v) * 100, 2) + " %"
 fun signed(v: Double): String = (if (v >= 0) "+" else "−") + sig(abs(v))
-fun pFmt(p: Double): String = if (p < 0.001) "< 0.001" else sig(p, 2)
+fun pFmt(p: Double): String = if (p < 0.001) shownNumber("< 0.001") else sig(p, 2)
 
 @Composable
 fun jumpText(j: Stats.Jump, unit: String): String = stringResource(
@@ -247,7 +247,7 @@ fun AnalysisScreen(
                 far.isEmpty())
             items(far, key = { "b" + it.first.key }) { (s, x) ->
                 val b = x.baseline!!
-                Item(displayName(s), stringResource(R.string.stats_far_value, s.latest.display, s.shownUnit, signed(b.z), sig(b.median), b.n)) { onOpen(s) }
+                Item(displayName(s), stringResource(R.string.stats_far_value, s.latest.shown, s.shownUnit, signed(b.z), sig(b.median), b.n)) { onOpen(s) }
             }
             section(context.getString(R.string.stats_trends_title, Stats.TREND_MONTHS),
                 context.resources.getQuantityString(R.plurals.stats_trends_explain, analysis.trendQ.size, analysis.trendQ.size),
@@ -345,7 +345,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
                         ) {
                             Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             Text(
-                                stringResource(R.string.stats_far_value, s.latest.display, s.shownUnit, signed(b.z), sig(b.median), b.n),
+                                stringResource(R.string.stats_far_value, s.latest.shown, s.shownUnit, signed(b.z), sig(b.median), b.n),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

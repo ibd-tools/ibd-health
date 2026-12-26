@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import java.time.LocalTime
 import androidx.activity.compose.BackHandler
 import android.content.Context
 import androidx.annotation.StringRes
@@ -235,6 +236,10 @@ private enum class Rhythm(@StringRes val label: Int, val unit: RepeatUnit?, val 
     PER_DAY(R.string.rhythm_times, null, DosePlan.MAX_PER_DAY), PER_WEEK(R.string.rhythm_times_week, null, 7)
 }
 
+@Composable
+fun rememberPlanInput(old: DosePlan, doses: List<Dose>): PlanInput =
+    androidx.compose.runtime.saveable.rememberSaveable(saver = PlanInput.saver(old, doses)) { PlanInput(old, doses) }
+
 /** What is entered about the plan while a medication is edited. Nothing is preset by medication. */
 class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
     private var kind by mutableStateOf(when {
@@ -252,6 +257,18 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
     private var remind by mutableStateOf(old.remind)
     private var calendar by mutableStateOf(old.calendar)
     private var times by mutableStateOf(old.times)
+
+    private fun save(): ArrayList<Any?> = arrayListOf(kind, n, HashSet(days), induction, list, first, from, remind, calendar, ArrayList(times))
+    @Suppress("UNCHECKED_CAST")
+    private fun restore(l: List<Any?>) = apply {
+        kind = l[0] as Rhythm; n = l[1] as String; days = l[2] as Set<DayOfWeek>; induction = l[3] as Boolean; list = l[4] as String
+        first = l[5] as Route?; from = l[6] as LocalDate?; remind = l[7] as Boolean; calendar = l[8] as Boolean; times = l[9] as List<LocalTime>
+    }
+    companion object {
+        /** Keeps the input when Android ends the app in the background. */
+        fun saver(old: DosePlan, doses: List<Dose>): androidx.compose.runtime.saveable.Saver<PlanInput, ArrayList<Any?>> =
+            androidx.compose.runtime.saveable.Saver({ it.save() }, { PlanInput(old, doses).restore(it) })
+    }
 
     private val number get() = n.toIntOrNull()?.takeIf { it in 1..kind.max }
 

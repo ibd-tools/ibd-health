@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -108,16 +109,16 @@ fun AddValueDialog(
     val allLabs = (labs + extraLabs).distinctBy { Stats.labKey(it) }
     val allNames = (parameterNames + extraParams.map { it.name }).distinct()
 
-    var date by remember { mutableStateOf(initialDate ?: AddValueHelp.format(LocalDate.now())) }
-    var lab by remember { mutableStateOf(AddValueHelp.defaultLab(series, initialLab, labs)) }
-    var param by remember { mutableStateOf(series?.name.orEmpty()) }
-    var query by remember { mutableStateOf("") }
-    var wert by remember { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf(initialDate ?: AddValueHelp.format(LocalDate.now())) }
+    var lab by rememberSaveable { mutableStateOf(AddValueHelp.defaultLab(series, initialLab, labs)) }
+    var param by rememberSaveable { mutableStateOf(series?.name.orEmpty()) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var wert by rememberSaveable { mutableStateOf("") }
     val first = remember { ManualEntry.prefill(series, AddValueHelp.defaultLab(series, initialLab, labs)) }
-    var unit by remember { mutableStateOf(first.unit) }
-    var ref by remember { mutableStateOf(first.referenz) }
-    var unitEdited by remember { mutableStateOf(false) }
-    var refEdited by remember { mutableStateOf(false) }
+    var unit by rememberSaveable { mutableStateOf(first.unit) }
+    var ref by rememberSaveable { mutableStateOf(first.referenz) }
+    var unitEdited by rememberSaveable { mutableStateOf(false) }
+    var refEdited by rememberSaveable { mutableStateOf(false) }
     var labMenu by remember { mutableStateOf(false) }
     var showPicker by remember { mutableStateOf(false) }
     var showNewLab by remember { mutableStateOf(false) }

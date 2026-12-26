@@ -315,7 +315,7 @@ private fun InsightsContent(
     }
     var focus by remember { mutableStateOf<String?>(null) }
     var sel by remember { mutableStateOf<Pair<TrendMetric, LocalDate>?>(null) }
-    var dialog by remember { mutableStateOf(0) }   // 1 = tracks, 2 = thresholds, 3 = +track
+    var dialog by rememberSaveable { mutableStateOf(0) }   // 1 = tracks, 2 = thresholds, 3 = +track
     var order by remember { mutableStateOf(TrendsPrefs.order(ctx)) }
     var hidden by remember { mutableStateOf(TrendsPrefs.hidden(ctx)) }
     val avail = remember(model) { model.specs.keys.toList() }
@@ -768,7 +768,7 @@ private fun AddTrackDialog(existing: List<CustomDef>, body: BodyData?, onClose: 
 @Composable
 private fun ConfigDialog(cfg: SignalConfig, onClose: () -> Unit, onSave: (SignalConfig) -> Unit) {
     val d = SignalConfig()
-    var v by remember { mutableStateOf(listOf(cfg.calproHigh, cfg.calproStrong, cfg.zOn, cfg.zOff, cfg.persistDays.toDouble(), cfg.crpFactor,
+    var v by rememberSaveable { mutableStateOf(listOf(cfg.calproHigh, cfg.calproStrong, cfg.zOn, cfg.zOff, cfg.persistDays.toDouble(), cfg.crpFactor,
         cfg.crpMin, cfg.crpPrevDays.toDouble(), cfg.labDays.toDouble(), cfg.bloodDays.toDouble(), cfg.symptomIntensity.toDouble(),
         cfg.symptomMinDays.toDouble()).map { fmtCfg(it) }) }
     val labels = listOf(stringResource(R.string.trends_cfg_calpro_high), stringResource(R.string.trends_cfg_calpro_strong), stringResource(R.string.trends_cfg_z_on), stringResource(R.string.trends_cfg_z_off),
@@ -801,4 +801,4 @@ private fun ConfigDialog(cfg: SignalConfig, onClose: () -> Unit, onSave: (Signal
     ) }
 }
 
-private fun fmtCfg(x: Double): String = if (x == Math.floor(x)) x.toLong().toString() else x.toString()
+private fun fmtCfg(x: Double): String = if (x == Math.floor(x)) x.toLong().toString() else shownNumber(x.toString())

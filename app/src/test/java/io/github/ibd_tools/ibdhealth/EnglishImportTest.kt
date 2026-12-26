@@ -31,7 +31,8 @@ class EnglishImportTest {
             "Neutrophils|%|40-74|Neutrophile Anteil|1", "Neutrophils (Absolute)|x10E3/uL|1.4-7.0|Neutrophile absolut|1", "Absolute Lymphocytes|cells/uL|850-3900|Lymphozyten absolut|0.001",
             "Hemoglobin A1c|% of total Hgb|<5.7|HbA1c|1", "Sodium|mEq/L|135-146|Natrium|1", "Creatinine, Serum|mg/dL|0.60-1.35|Kreatinin|1", "ALT (SGPT)|IU/L|0-44|GPT (ALT)|1",
             "Alkaline Phosphatase|IU/L|44-121|Alkalische Phosphatase|1", "Protein, Total|g/dL|6.1-8.1|Gesamteiweiß|10", "Calcium|mg/dL|8.6-10.3|Calcium|0.2495",
-            "Vitamin D, 25-Hydroxy|ng/mL|30.0-100.0|25-OH-Vitamin D|2.496", "C-Reactive Protein, Quant|mg/L|0-10|?|1", "Cholesterol, Total|mg/dL|<200|Cholesterin gesamt|1",
+            "Vitamin D, 25-Hydroxy|ng/mL|30.0-100.0|25-OH-Vitamin D|2.496", "C-Reactive Protein, Quant|mg/L|0-10|CRP|1", "VITAMIN D,25-OH,TOTAL,IA|ng/mL|30-100|25-OH-Vitamin D|2.496", "MCHC|g/L|315 - 345|MCHC|0.1",
+            "Glucose (Fasting)|mmol/L|4.1 - 6.0|Glukose|18.016", "Glycated Hb (HbA1c)|mmol/mol|20 - 41|HbA1c (IFCC)|1", "LDL (Calculation)|mmol/L|<3.0|LDL-Cholesterin|38.67", "Cholesterol, Total|mg/dL|<200|Cholesterin gesamt|1",
             "eGFR|mL/min/1.73|>59|eGFR|1", "Iron, Serum|ug/dL|38-169|Eisen|1",
         )
         val bad = rows.mapNotNull { r ->
@@ -118,4 +119,41 @@ class EnglishImportTest {
         assertEquals(listOf("Haemoglobin|11.4|-|12.0 - 15.6", "White Blood Cell Count|11.8|+|4.0 - 10.0", "Platelet Count|412|+|150 - 400", "Albumin|38||35 - 52", "C-Reactive Protein|18.2|+|< 5.0"),
             p.rows.map { "${it.name}|${it.wert}|${it.flag}|${it.referenz}" })
     }
+
+    private fun ocr(text: String, x: Float, y: Float, h: Float = 20f) = OcrWord(text, x, y, x + 0.6f * h * text.length, y + h)
+    private val header = listOf("Test" to 60f, "Current" to 700f, "Result" to 790f, "and" to 870f, "Flag" to 915f, "Units" to 1100f, "Reference" to 1350f, "Interval" to 1470f)
+
+    /** Raised number of the performing laboratory behind the name, “Not Estab.” instead of a range. */
+    @Test fun readsReportWithLabNumbersAndMissingRanges() {
+        val rows = listOf(listOf("WBC", "6.4", "", "x10E3/uL", "3.4-10.8"), listOf("Hemoglobin", "11.2", "Low", "g/dL", "11.6-15.9"), listOf("Vitamin B12", "455", "", "pg/mL", "232-1245"),
+            listOf("Platelets", "468", "High", "x10E3/uL", "150-450"), listOf("Neutrophils", "61", "", "%", "Not Estab."), listOf("C-Reactive Protein, Quant", "14", "High", "mg/L", "0-10"))
+        val w = header.map { (t, x) -> ocr(t, x, 100f) } + rows.flatMapIndexed { i, (name, value, flag, unit, ref) ->
+            val y = 150f + 40 * i; var x = 60f
+            val n = name.split(' ').map { t -> ocr(t, x, y).also { x = it.right + 10f } }
+            n + ocr("02", n.last().right + 4f, y - 6f, 10f) + ocr(value, 700f, y) + (if (flag.isEmpty()) emptyList() else listOf(ocr(flag, 915f, y))) + ocr(unit, 1100f, y) +
+                ref.split(' ').mapIndexed { k, t -> ocr(t, 1350f + 60 * k, y) }
+        }
+        val pages = listOf(EnglishLayout.clean(w + ocr("Collected:", 60f, 40f) + ocr("03/14/2026", 200f, 40f)))
+        val old = BefundParser.parseDocument(pages); val a = AnchorParser(m)
+        val p = BefundOcr.finish(ExperimentalRowAssociation.withLinePrimary(old, pages, a), BefundParser.withAnchor(old, pages, a), emptyList(), emptySet(), m).single()
+        assertEquals(listOf("WBC|6.4||Leukozyten", "Hemoglobin|11.2|-|Hämoglobin", "Vitamin B12|455||Vitamin B12", "Platelets|468|+|Thrombozyten", "Neutrophils|61||Neutrophile Anteil",
+            "C-Reactive Protein, Quant|14|+|CRP"), p.rows.map { "${it.name}|${it.wert}|${it.flag}|${m.match(it.name, it.einheit, it.referenz, it.wert).best?.ziel}" })
+    }
+
+    @Test fun layoutCleaningTouchesOnlyTheNameColumnOfEnglishTables() {
+        val head = header.map { (t, x) -> ocr(t, x, 100f) }
+        fun line(vararg w: Pair<String, Float>) = w.map { (t, x) -> ocr(t, x, 150f) }
+        fun clean(l: List<OcrWord>) = EnglishLayout.clean(head + l).drop(head.size).map { it.text }
+        assertEquals(listOf("WBC", "05", "xyz"), clean(line("WBC01" to 60f, "05" to 700f, "xyz" to 1100f)))
+        assertEquals(listOf("B12", "T4", "19-9", "D3", "52", "%", "x10E3/uL"), clean(line("B12" to 60f, "T4" to 120f, "19-9" to 160f, "D3" to 230f, "52" to 700f, "o/o" to 1100f, "xl0E3/uL" to 1200f)))
+        val german = listOf("Test" to 60f, "Ergebnis" to 700f, "Einheit" to 900f, "Referenzbereich" to 1100f).map { (t, x) -> ocr(t, x, 100f) } + line("Faktor" to 60f, "02" to 160f, "7" to 700f)
+        assertEquals(german, EnglishLayout.clean(german))
+    }
+
+    @Test fun explanationsOfAResultAreNoRows() {
+        val p = read("Collected: 03/14/2026", "Test|Result|Units|Reference Range", "Vitamin D, 25-Hydroxy|36|ng/mL|30 - 100", "Deficiency:|<20|ng/mL|")
+        assertEquals(listOf("36"), p.rows.map { it.wert })
+    }
+
+    @Test fun lowerLimitWithoutUnitIsAskedNotDropped() = assertEquals(MatchStatus.UNSICHER, match("eGFR", "", "", ">90").status)
 }

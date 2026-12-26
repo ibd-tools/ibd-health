@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,8 +73,8 @@ fun FlareScreen() {
     val flares = store.periods().sortedWith(compareByDescending<Flare> { it.start }.thenBy { it.id })
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var adding by remember { mutableStateOf(false) }
-    var edit by remember { mutableStateOf<Flare?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    var edit by rememberSaveable { mutableStateOf<Flare?>(null) }
     var endPick by remember { mutableStateOf<Flare?>(null) }
     val today = LocalDate.now()
 
@@ -160,7 +161,7 @@ fun FlareScreen() {
 fun FlareAddButton(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
     val store = remember { FlareStore(ctx) }
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     Button({ open = true }, modifier) { Text(stringResource(R.string.flare_add)) }
     if (open) FlareEditDialog(null, { open = false }) { s, e, sev, k, n -> store.add(s, e, sev, k, n); open = false }
 }
@@ -172,13 +173,13 @@ private fun FlareEditDialog(
     initial: Flare?, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null,
     onSave: (start: LocalDate, end: LocalDate?, severity: Int, kinds: Set<FlareKind>, note: String) -> Unit,
 ) {
-    var start by remember { mutableStateOf(initial?.start ?: LocalDate.now()) }
-    var end by remember { mutableStateOf(initial?.end ?: LocalDate.now()) }
-    var running by remember { mutableStateOf(initial?.isOpen ?: false) }
-    var severity by remember { mutableStateOf(initial?.severity ?: 2) }
+    var start by rememberSaveable { mutableStateOf(initial?.start ?: LocalDate.now()) }
+    var end by rememberSaveable { mutableStateOf(initial?.end ?: LocalDate.now()) }
+    var running by rememberSaveable { mutableStateOf(initial?.isOpen ?: false) }
+    var severity by rememberSaveable { mutableStateOf(initial?.severity ?: 2) }
     // Nothing preselected: a second kind left on by mistake would be wrong, e.g. endoscopic only while there are no symptoms
-    var kinds by remember { mutableStateOf(initial?.kinds.orEmpty()) }
-    var note by remember { mutableStateOf(initial?.note ?: "") }
+    var kinds by rememberSaveable { mutableStateOf(initial?.kinds.orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     var pick by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
     if (!pick) AlertDialog(

@@ -76,6 +76,7 @@
     <string name="import_choose_other">choose another</string>
     <string name="import_undo_choice">Undo choice</string>
     <string name="import_known">Known: %1$s</string>
+    <string name="import_unsure_specimen">This test also exists for other specimens, e.g. urine. Is it “%1$s”?</string>
     <string name="import_unsure_confirm">Unknown name. Only the unit and reference range match “%1$s”. Is it the same test?</string>
     <string name="import_unsure_yes">Yes, it is %1$s</string>
     <string name="import_ambiguous_choose">Ambiguous – please choose:</string>

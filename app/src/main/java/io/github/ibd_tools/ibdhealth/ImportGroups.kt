@@ -13,12 +13,12 @@ object ImportGroups {
         var lastAb = ""; var lastLab = ""; var guessed = false
         val out = ArrayList<BefundRow>()
         for ((pi, p) in pages.withIndex()) {
-            val ab = p.abnahme.ifEmpty { lastAb }
+            val ab = if (p.rowDates) p.abnahme else p.abnahme.ifEmpty { lastAb }
             val lab = p.labor.ifEmpty { lastLab.ifEmpty { defaultLab } }
             val geerbt = p.abnahme.isEmpty() || p.labor.isEmpty()
             if (p.abnahme.isNotEmpty()) { lastAb = p.abnahme; guessed = p.abnahmeGeraten }
             if (p.labor.isNotEmpty()) lastLab = p.labor
-            if (only == null || only == pi) out += p.rows.map { it.copy(abnahme = ab, labor = lab, quelle = si, kopfGeerbt = geerbt, datumGeraten = guessed) }
+            if (only == null || only == pi) out += p.rows.map { it.copy(abnahme = it.abnahme.ifEmpty { ab }, labor = lab, quelle = si, kopfGeerbt = geerbt, datumGeraten = guessed) }
         }
         return out
     }

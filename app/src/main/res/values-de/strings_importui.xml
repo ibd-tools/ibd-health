@@ -76,6 +76,7 @@
     <string name="import_choose_other">anderen wählen</string>
     <string name="import_undo_choice">Wahl zurücknehmen</string>
     <string name="import_known">Bekannt: %1$s</string>
+    <string name="import_unsure_specimen">Den Test gibt es auch aus anderem Material, z. B. Urin. Ist es „%1$s“?</string>
     <string name="import_unsure_confirm">Unbekannter Name. Nur Einheit und Referenzbereich passen zu „%1$s“. Ist es derselbe Test?</string>
     <string name="import_unsure_yes">Ja, es ist %1$s</string>
     <string name="import_ambiguous_choose">Mehrdeutig – bitte wählen:</string>

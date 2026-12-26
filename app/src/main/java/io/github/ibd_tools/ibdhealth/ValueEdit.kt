@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,18 +47,19 @@ fun PointActionHost(
 ) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var mode by remember { mutableStateOf(Mode.MENU) }
+    // Only the open form is kept: a run that was cut off must not come back as “busy”
+    var mode by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<Mode, Boolean>({ it == Mode.EDIT }, { if (it) Mode.EDIT else Mode.MENU })) { mutableStateOf(Mode.MENU) }
     var message by remember { mutableStateOf("") }
     var changed by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var wert by remember { mutableStateOf(point.display) }
-    var unit by remember { mutableStateOf(series.unit) }
-    var ref by remember { mutableStateOf(ManualEntry.refString(point)) }
-    var date by remember { mutableStateOf(ValueEdit.dateText(point)) }
+    var wert by rememberSaveable { mutableStateOf(point.display) }
+    var unit by rememberSaveable { mutableStateOf(series.unit) }
+    var ref by rememberSaveable { mutableStateOf(ManualEntry.refString(point)) }
+    var date by rememberSaveable { mutableStateOf(ValueEdit.dateText(point)) }
     var pendingAction by remember { mutableStateOf<(suspend () -> Unit)?>(null) }
     val own = point.own && point.hcRef != null
     val summary = stringResource(R.string.value_edit_summary,
-        "${displayName(series)}: ${point.display} ${series.shownUnit}".trim(), point.date.format(DATE_LONG))
+        "${displayName(series)}: ${point.shown} ${series.shownUnit}".trim(), point.date.format(DATE_LONG))
 
     suspend fun finish(text: String, ok: Boolean) {
         // Reload on close: deleting the last value removes the page that shows this message

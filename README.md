@@ -38,7 +38,8 @@ All values shown are invented.
 - **Statistics** on trends and jumps, a lab matrix, correlations and your own sets of parameters.
 - **Import of lab reports** from PDF, photo or the built-in scanner. Text recognition runs offline (PaddleOCR on ONNX
   Runtime). Every row is shown for review before it is saved. The import is made for German-language reports;
-  English-language reports are supported since 1.2, with more rows to confirm by hand.
+  English-language reports are supported since 1.2, screenshots of some patient portals (NHS App, Patients Know Best,
+  HealtheLife, MyChart) since 1.3, with more rows to confirm by hand.
 
 **Tracking**
 
