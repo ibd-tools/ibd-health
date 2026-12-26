@@ -68,6 +68,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /** Raw data of the sources; filled step by step (body cache, lab, therapies). */
@@ -111,7 +112,7 @@ internal object TrendsPrefs {
             .putInt("sym_int", s.symptomIntensity).putInt("sym_days", s.symptomMinDays).apply()
     }
     fun order(c: Context): List<String> = sp(c).getString("order", "").orEmpty().split(',').filter { it.isNotBlank() }
-    fun hidden(c: Context): Set<String> = sp(c).getString("hidden", null)?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: setOf("SDNN_MORNING")
+    fun hidden(c: Context): Set<String> = sp(c).getString("hidden", null)?.split(',')?.filter { it.isNotBlank() }?.toSet() .orEmpty()
     fun custom(c: Context): List<CustomDef> = decodeCustom(sp(c).getString("custom", "").orEmpty())
     fun saveCustom(c: Context, l: List<CustomDef>) { sp(c).edit().putString("custom", encodeCustom(l)).apply() }
     fun saveTracks(c: Context, order: List<String>, hidden: Set<String>) {
@@ -237,8 +238,9 @@ fun InsightsTab(
         val labOf = { key: String -> (data ?: LabCache.data)?.series?.firstOrNull { it.key == key }?.let { it.unit to labSamplesOf(it) } }
         val s = src ?: run { if (model == null) model = withContext(Dispatchers.Default) {
             buildModel(null, stools, symptoms, threshold, emptyList(), emptyList(), emptyList(), hrv, emptyList(), today, cfg, flares, customs, labOf, marks) }; return@LaunchedEffect }
+        val weightOn = BodyRepo.weightOn(ctx)
         val m = withContext(Dispatchers.Default) {
-            buildModel(s.bodyAll, stools, symptoms, threshold, s.calpro, s.crp, s.others, hrv, s.therapies, today, cfg, flares, customs, labOf, marks)
+            buildModel(if (weightOn) s.bodyAll else s.bodyAll?.copy(weight = emptyList()), stools, symptoms, threshold, s.calpro, s.crp, s.others, hrv, s.therapies, today, cfg, flares, customs, labOf, marks)
         }
         model = m; TrendsCache.model = m
     }
@@ -259,6 +261,7 @@ fun InsightsTab(
                 onPageChange = onPageChange,
                 onOpen = onOpen,
                 onMulti = onMulti,
+                stools = stools, symptoms = symptoms, marks = marks,
                 cfg = cfg,
                 onCfg = { cfg = it; TrendsPrefs.save(ctx, it) },
                 customs = customs,
@@ -283,6 +286,7 @@ private fun InsightsContent(
     onPageChange: (Int) -> Unit,
     onOpen: (LabSeries) -> Unit,
     onMulti: (String, List<String>) -> Unit,
+    stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks,
     cfg: SignalConfig,
     onCfg: (SignalConfig) -> Unit,
     customs: List<CustomDef>,
@@ -370,6 +374,7 @@ private fun InsightsContent(
                         if (model.metrics.isEmpty()) {
                             item { Text(stringResource(R.string.trends_empty_overview)) }
                         } else {
+                            item { GoalCard(stools, symptoms, marks, model.today) }
                             item { StatusCard(model) }
                         }
                         item {
@@ -614,6 +619,13 @@ private fun StatusCard(model: TrendModel) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.trends_status_title), style = MaterialTheme.typography.titleSmall)
             Text(stringResource(R.string.trends_status_help), style = MaterialTheme.typography.bodySmall)
+            model.daily[TrendMetric.BLOOD]?.filterValues { it > 0 }?.keys?.maxOrNull()?.let { d ->
+                val n = ChronoUnit.DAYS.between(d, model.today).toInt().coerceAtLeast(0)
+                Row {
+                    Text(stringResource(R.string.trends_last_blood), Modifier.weight(1f), fontSize = 13.sp)
+                    Text(if (n == 0) stringResource(R.string.trends_date_today, d.format(DATE_SHORT)) else pluralStringResource(R.plurals.trends_days_ago, n, d.format(DATE_SHORT), n), fontSize = 12.sp)
+                }
+            }
             for (m in model.metrics.filter { !it.isLab }) {
                 val st = model.statuses.firstOrNull { it.metric == m }
                 Row(verticalAlignment = Alignment.CenterVertically) {

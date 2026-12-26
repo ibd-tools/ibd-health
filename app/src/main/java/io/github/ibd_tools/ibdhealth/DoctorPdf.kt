@@ -126,26 +126,26 @@ object DoctorPdf {
             }
             if (x.parts.stools) {
                 section(R.string.pdf_stools)
-                val l = DoctorSummary.stools(x.stools, x.from, x.to, x.marks.noStool)
+                val l = DoctorSummary.stools(x.stools, x.from, x.to, x.marks.noStool, x.symptoms)
                 if (l.isEmpty()) text(s(R.string.pdf_none)) else {
                     val extras = l.any { it.nightDays + it.urgentDays + it.lateDays > 0 }
                     val w = listOf(3f, 2f, 3f, 2f, 3f) + if (extras) List(3) { 2.8f } else emptyList()
                     row(listOf(R.string.pdf_month, R.string.pdf_logged_days, R.string.pdf_per_day, R.string.pdf_blood_days, R.string.pdf_loose).plus(
                         if (extras) listOf(R.string.week_col_night, R.string.week_col_urgent, R.string.week_col_late) else emptyList()).map { s(it) to bold }, w)
                     val mf = DateTimeFormatter.ofPattern("LLLL yyyy")
-                    for (m in l) row(listOf(mf.format(m.month), "${m.loggedDays}", "%.1f".format(m.perDay), "${m.bloodDays}", "${m.loose} / ${m.total}").plus(
+                    for (m in l) row(listOf(mf.format(m.month), "${m.loggedDays}", m.perDay?.let { "%.1f".format(it) } ?: "–", "${m.bloodDays}", "${m.loose} / ${m.total}").plus(
                         if (extras) listOf(m.nightDays, m.urgentDays, m.lateDays).map { if (it == 0) "–" else "$it" } else emptyList()).map { it to normal }, w)
                     if (extras) text(s(R.string.week_month_note), p.small)
                 }
             }
             if (x.parts.symptoms) {
                 section(R.string.pdf_symptoms)
-                val l = DoctorSummary.symptoms(x.symptoms, x.from, x.to)
+                val l = DoctorSummary.symptoms(x.symptoms, x.from, x.to, x.stools)
                 val free = x.marks.symptomFree.count { !it.isBefore(x.from) && !it.isAfter(x.to) }
                 if (free > 0) text(s(R.string.week_free_total, free))
                 if (l.isEmpty()) { if (free == 0) text(s(R.string.pdf_none)) } else {
                     row(listOf(R.string.pdf_symptom, R.string.pdf_days, R.string.pdf_intensity).map { s(it) to bold }, listOf(4f, 2f, 4f))
-                    for (r in l) row(listOf(StoolDefaults.label(ctx, r.category), "${r.days}", "%.1f".format(r.meanIntensity)).map { it to normal }, listOf(4f, 2f, 4f))
+                    for (r in l) row(listOf(StoolDefaults.label(ctx, r.category), "${r.days}", r.meanIntensity?.let { "%.1f".format(it) } ?: "–").map { it to normal }, listOf(4f, 2f, 4f))
                 }
             }
             p.finish()

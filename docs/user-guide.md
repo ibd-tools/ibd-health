@@ -47,7 +47,8 @@ Four pages, swipe sideways:
 
 - **Bowel movements**: one tap on the Bristol type saves the entry. Days without a bowel movement can be marked, so that they do not
   count as “not recorded”.
-- **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings.
+- **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings. Blood and mucus can be recorded here
+  without a bowel movement, or ticked on the bowel movement. Both count the same, once per day.
 - **Medications** with form, rhythm and an optional induction. The app only calculates with what you enter and suggests no intervals.
 - **Flares** with start, end, severity and type. Several types can apply at once.
 
@@ -57,8 +58,9 @@ Two **widgets** log a bowel movement from the home screen.
 
 ## Insights
 
-- **Overview**: alerts and longer-term changes. Single outliers are left out on purpose.
-- **History**: lab, body and diary series on one time axis.
+- **Overview**: alerts, longer-term changes and the days since the last blood. Single outliers are left out on purpose. Choose Crohn’s
+  disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target.
+- **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
 - **Weeks**, **Lab matrix** and **Correlations** for looking more closely.
 
 These are calculated hints, not a diagnosis. The methods and their sources are linked in the app.

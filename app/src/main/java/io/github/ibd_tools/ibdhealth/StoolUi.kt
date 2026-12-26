@@ -192,7 +192,7 @@ fun StoolPage(symptomPage: Boolean) {
     val markEntries = DayMark.LIST.entries(ctx)
     val marks = remember(markEntries, stools, symptoms) { DayMarks.of(markEntries, stools, symptoms) }
     val stoolDays = remember(stools) { stools.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) } }
-    val symptomDays = remember(symptoms) { symptoms.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) } }
+    val symptomDays = remember(stools, symptoms) { symptoms.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) }.also { it += FindingDays.of(stools, symptoms).any } }
     val stats = remember(stools, symptoms, marks, period, threshold, today) {
         val all = StoolStats.aggregate(stools, symptoms, period, today, threshold, marks = marks)
         // The time range starts at the first entry; without entries the list stays empty
@@ -295,7 +295,7 @@ fun StoolPage(symptomPage: Boolean) {
                     ChartTitle(stringResource(R.string.stool_ui_dots_title), stringResource(R.string.stool_ui_dots_sub))
                     SymptomDotChart(stats, period, shownCats)
                     MarksLegend()
-                    if (shownCats.isEmpty()) Text(stringResource(R.string.stool_ui_no_symptoms), style = MaterialTheme.typography.bodySmall,
+                    if (shownCats.isEmpty() && stats.none { it.bloodDays + it.mucusDays > 0 }) Text(stringResource(R.string.stool_ui_no_symptoms), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

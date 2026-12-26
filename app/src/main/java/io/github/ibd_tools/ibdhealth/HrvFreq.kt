@@ -6,33 +6,19 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Frequency domain of the RR series via Lomb-Scargle periodogram. It works directly on the unevenly spaced,
- * kept beats: no interpolation, artifact gaps do no harm. Power in ms² (the band's share of variance).
- * LF 0.04–0.15 Hz, HF 0.15–0.40 Hz (Task Force, Eur Heart J 1996;17:354-381). The Task Force asks for at least ten
- * wavelengths of the lower limit, gives about 2 min for LF and prefers 5 min; ten LF wavelengths (250 s) are used as the limit here.
+ * Breathing rate from the RR series via Lomb-Scargle periodogram. It works directly on the unevenly spaced,
+ * kept beats: no interpolation, artifact gaps do no harm.
  */
 object HrvFreq {
-    const val LF_LO = 0.04; const val LF_HI = 0.15; const val HF_HI = 0.40
-    const val MIN_SPAN_S = 90.0
-    const val MIN_BEATS = 60
-    const val STANDARD_SPAN_S = 300.0
     /** Frequency grid spacing: fine enough relative to the spectral resolution 1/T (otherwise the line width is undersampled). */
     private fun df(span: Double) = (1.0 / (5 * span)).coerceIn(0.0005, 0.005)
 
-    class Bands(val lf: Double, val hf: Double, val spanS: Double) {
-        val ratio: Double get() = if (hf > 0) lf / hf else Double.NaN
-        /** Below ~250 s of usable recording, LF and LF/HF are only marked as approximations. */
-        val approximate: Boolean get() = spanS < RELIABLE_LF_SPAN_S
-    }
-
-    const val RELIABLE_LF_SPAN_S = 250.0   // about ten times the longest LF period (25 s)
-
-    /** Breathing rate from the spectral peak. [inHfBand] = peak lies in 0.15–0.40 Hz (9–24/min), otherwise the HF band is unreliable. */
+    /** [reliable] = 9–24/min, the HF band of 0.15–0.40 Hz (Task Force, Eur Heart J 1996;17:354-381). */
     class Breathing(val perMin: Double) {
-        val inHfBand: Boolean get() = perMin >= LF_HI * 60 - 1e-9 && perMin <= HF_HI * 60 + 1e-9
+        val reliable: Boolean get() = perMin >= 9 - 1e-9 && perMin <= 24 + 1e-9
         fun label(): UiText = when {
-            inHfBand -> UiText(R.string.hrv_freq_breathing_approx, perMin.toInt())
-            perMin < LF_HI * 60 -> UiText(R.string.hrv_freq_breathing_below)
+            reliable -> UiText(R.string.hrv_freq_breathing_approx, perMin.toInt())
+            perMin < 9 -> UiText(R.string.hrv_freq_breathing_below)
             else -> UiText(R.string.hrv_freq_breathing_above)
         }
     }
@@ -65,21 +51,6 @@ object HrvFreq {
             yc += s.y[i] * c; ys += s.y[i] * sn; cc += c * c; ss += sn * sn
         }
         return 0.5 * ((if (cc > 0) yc * yc / cc else 0.0) + (if (ss > 0) ys * ys / ss else 0.0))
-    }
-
-    /** Variance in the band [lo, hi): (2/N)·T·Δf·ΣP. A sine oscillation of amplitude A yields A²/2. */
-    private fun band(s: Series, lo: Double, hi: Double): Double {
-        val d = df(s.span)
-        var sum = 0.0; var f = lo + d / 2
-        while (f < hi) { sum += ls(s, f); f += d }
-        return 2.0 / s.t.size * s.span * d * sum
-    }
-
-    /** Null with fewer than [MIN_BEATS] valid beats or less than [MIN_SPAN_S] of recording time. */
-    fun bands(rr: List<Double>, keep: BooleanArray): Bands? {
-        val s = series(rr, keep) ?: return null
-        if (s.t.size < MIN_BEATS || s.span < MIN_SPAN_S) return null
-        return Bands(band(s, LF_LO, LF_HI), band(s, LF_HI, HF_HI), s.span)
     }
 
     /** Spectral peak within 0.10–0.50 Hz; null with too little data (< 30 s, < 20 beats). */

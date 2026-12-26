@@ -83,4 +83,21 @@
         <item quantity="one">Wert %1$s %2$s; Basis-Median %3$s (%4$d Woche); z = %5$s</item>
         <item quantity="other">Wert %1$s %2$s; Basis-Median %3$s (%4$d Wochen); z = %5$s</item>
     </plurals>
+    <string name="trends_last_blood">Zuletzt Blut</string>
+    <string name="goal_title">Beschwerden und Therapieziel</string>
+    <string name="goal_crohn">Morbus Crohn</string>
+    <string name="goal_uc">Colitis ulcerosa</string>
+    <string name="goal_pain">Bauchschmerz (0–3), Mittel</string>
+    <string name="goal_loose">Weiche Stühle pro Tag (Bristol 6–7)</string>
+    <string name="goal_blood">Tage mit Blut</string>
+    <string name="goal_stools">Stuhlgänge pro Tag</string>
+    <string name="goal_at_most">%1$s (Ziel ≤ %2$s)</string>
+    <string name="goal_none">%1$s (Ziel 0)</string>
+    <string name="goal_usual">%1$s (Ziel: wie für dich normal)</string>
+    <string name="goal_note">Letzte 7 Tage ohne heute, für Erwachsene. Wenig Beschwerden heißen nicht sicher, dass keine Entzündung da ist.</string>
+    <string name="trends_date_today">%1$s (heute)</string>
+    <plurals name="trends_days_ago">
+        <item quantity="one">%1$s (vor %2$d Tag)</item>
+        <item quantity="other">%1$s (vor %2$d Tagen)</item>
+    </plurals>
 </resources>

@@ -9,8 +9,8 @@
     <string name="trends_signals_lab_below">%1$s %2$s %3$s am %4$s (unter Referenz)</string>
     <string name="trends_signals_stat">%1$s: 7-Tage-Mittel %2$s %3$s, Basis %4$s (z %5$s)</string>
     <string name="trends_signals_stat_since">%1$s: 7-Tage-Mittel %2$s %3$s, Basis %4$s (z %5$s), seit %6$s</string>
-    <string name="trends_signals_blood">Blut beim Stuhlgang am %1$s (letzte %2$d Tage)</string>
-    <string name="trends_signals_mucus">Schleim beim Stuhlgang am %1$s (letzte %2$d Tage)</string>
+    <string name="trends_signals_blood">Blut am %1$s (letzte %2$d Tage)</string>
+    <string name="trends_signals_mucus">Schleim am %1$s (letzte %2$d Tage)</string>
     <string name="trends_signals_symptoms">Symptome mit Stärke ≥ %1$d an %2$d der letzten 7 Tage</string>
     <string name="trends_signals_hrv_morning_low">HRV (Morgen) niedrig</string>
     <string name="trends_signals_hrv_night_low">HRV (nachts) niedrig</string>

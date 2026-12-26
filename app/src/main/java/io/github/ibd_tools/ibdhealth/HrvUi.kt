@@ -235,7 +235,7 @@ fun HrvMeasureScreen(onBack: () -> Unit) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Kpi("${p.hr}", stringResource(R.string.hrv_pulse), "bpm", Modifier.weight(1f), compact = true)
                         Kpi(live?.let { f(it, 0) } ?: "…", "RMSSD", "ms", Modifier.weight(1f), compact = true)
-                        Kpi(breath?.takeIf { it.inHfBand }?.let { "${it.perMin.toInt()}" } ?: "…", stringResource(R.string.hrv_breathing), "/min", Modifier.weight(1f), compact = true)
+                        Kpi(breath?.takeIf { it.reliable }?.let { "${it.perMin.toInt()}" } ?: "…", stringResource(R.string.hrv_breathing), "/min", Modifier.weight(1f), compact = true)
                         Kpi(stringResource(HrvCore.signalLabelRes(artPct)), stringResource(R.string.hrv_signal), null, Modifier.weight(1f), compact = true)
                     }
                     OutlinedButton({ ble.stop(); phase = Phase.Idle }, Modifier.align(Alignment.CenterHorizontally)) { Text(stringResource(R.string.hrv_cancel)) }
@@ -263,7 +263,6 @@ fun HrvMeasureScreen(onBack: () -> Unit) {
                         Kpi(f(s.artifactPct, 1), stringResource(R.string.hrv_artifacts), "%", Modifier.weight(1f))
                         Kpi("${s.usedBeats}", stringResource(R.string.hrv_beats), null, Modifier.weight(1f))
                     }
-                    HrvFrequencyCard(s)
                     SectionCard(stringResource(R.string.hrv_trace_title)) {
                         HrvLegend(down = stringResource(R.string.hrv_slower), up = stringResource(R.string.hrv_faster), bad = stringResource(R.string.hrv_skipped))
                         HrvHrCurve(p.trace, keep, fromS = 0.0, toS = p.trace.sum() / 1000.0, shadeUntilS = r.discardedS.toDouble())
@@ -333,11 +332,11 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 
 /** Tile like the Körper cards: large value, label below. */
 @Composable
-private fun Kpi(value: String, label: String, unit: String?, modifier: Modifier = Modifier, dim: Boolean = false, compact: Boolean = false) {
+private fun Kpi(value: String, label: String, unit: String?, modifier: Modifier = Modifier, compact: Boolean = false) {
     Card(modifier) {
         Column(Modifier.padding(if (compact) 10.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(value, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, color = if (dim) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface)
+                Text(value, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                 if (unit != null) Text(" $unit", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 3.dp))
             }
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -359,26 +358,5 @@ private fun HrvLegend(down: String, up: String, bad: String? = null) {
             Box(Modifier.size(10.dp).border(2.dp, cs.error, CircleShape))
             Text(" $bad", style = MaterialTheme.typography.labelSmall)
         }
-    }
-}
-
-/** LF/HF only in the view and the CSV (not to Health Connect, no trend signal). Below ~250 s, LF and LF/HF are only approximate. */
-@Composable
-private fun HrvFrequencyCard(s: HrvStats) {
-    SectionCard(stringResource(R.string.hrv_freq_title)) {
-        val lf = s.lf; val hf = s.hf
-        if (lf == null || hf == null) { Text(stringResource(R.string.hrv_freq_too_short), style = MaterialTheme.typography.bodySmall); return@SectionCard }
-        val approx = s.durationS < HrvFreq.RELIABLE_LF_SPAN_S
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kpi(if (approx) stringResource(R.string.hrv_approx_value, f(lf, 0)) else f(lf, 0), stringResource(R.string.hrv_lf_band), "ms²", Modifier.weight(1f), dim = approx)
-            Kpi(f(hf, 0), stringResource(R.string.hrv_hf_band), "ms²", Modifier.weight(1f))
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Kpi(if (hf > 0) f(Math.log(hf), 2) else "–", "ln HF", null, Modifier.weight(1f))
-            Kpi(s.lfHfRatio?.let { if (approx) stringResource(R.string.hrv_approx_value, f(it, 1)) else f(it, 1) } ?: "–", stringResource(R.string.hrv_lf_hf_extra), null, Modifier.weight(1f), dim = approx)
-        }
-        if (approx) Text(stringResource(R.string.hrv_lf_approx_hint, f(s.durationS, 0), HrvCore.DEFAULT_TOTAL_S / 60), style = MaterialTheme.typography.bodySmall)
-        Text(stringResource(R.string.hrv_lf_hf_caveat), style = MaterialTheme.typography.bodySmall)
-        SourcesLink()
     }
 }

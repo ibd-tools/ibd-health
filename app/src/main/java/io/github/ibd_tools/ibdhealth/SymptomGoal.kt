@@ -1,0 +1,101 @@
+package io.github.ibd_tools.ibdhealth
+
+import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import java.time.LocalDate
+
+enum class IbdKind(@StringRes val label: Int) { CROHN(R.string.goal_crohn), UC(R.string.goal_uc) }
+
+/**
+ * The two items of the PRO2 next to their targets for clinical remission in adults (STRIDE-II, Turner et al., Gastroenterology
+ * 2021;160:1570-1583, doi:10.1053/j.gastro.2020.12.031, table 2). Crohn's disease: abdominal pain ≤ 1 and stool frequency ≤ 3, both as
+ * 7-day means, counting liquid or very soft stools (Khanna et al., doi:10.1111/apt.13001). Ulcerative colitis: no bleeding, and as many
+ * stools as normal for the person, which only the user can judge. No score and no statement about remission.
+ */
+object SymptomGoal {
+    const val K = "ibd_kind"
+    const val DAYS = 7
+    /** Fewer recorded days give no figure (own choice). */
+    const val MIN_DAYS = 4
+    const val MAX_PAIN = 1.0
+    const val MAX_LOOSE = 3.0
+    /** Bristol types that count as liquid or very soft; independent of the threshold in the settings. */
+    private const val LOOSE_FROM = 6
+
+    /** Each figure is null with fewer than [MIN_DAYS] recorded days. */
+    data class Figures(val pain: Double?, val loosePerDay: Double?, val bloodDays: Int?, val stoolsPerDay: Double?)
+
+    /** The [DAYS] days before [today], which is not over yet. */
+    fun of(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate): Figures {
+        val from = today.minusDays(DAYS.toLong())
+        fun inside(d: LocalDate) = !d.isBefore(from) && d.isBefore(today)
+        val st = stools.filter { !it.deleted }.map { StoolStats.localDate(it.time, it.zoneId) to it }.filter { inside(it.first) }
+        val sy = symptoms.filter { !it.deleted }.map { StoolStats.localDate(it.time, it.zoneId) to it }.filter { inside(it.first) }
+        val blood = FindingDays.of(stools, symptoms).blood.filter(::inside)
+        val withStool = st.map { it.first }.toSet()
+        val stoolDays = withStool + marks.noStool.filter(::inside)
+        val painDays = withStool + sy.map { it.first } + marks.symptomFree.filter(::inside)
+        val pain = sy.filter { it.second.category.equals(WeekSummary.PAIN, true) }.groupBy({ it.first }, { it.second.intensity }).values.sumOf { it.max() }
+        fun perDay(n: Int, days: Set<LocalDate>) = if (days.size < MIN_DAYS) null else n.toDouble() / days.size
+        return Figures(perDay(pain, painDays), perDay(st.count { it.second.bristol >= LOOSE_FROM }, stoolDays),
+            // Blood is known even if little else was recorded; "none" needs enough days
+            blood.size.takeIf { it > 0 || stoolDays.size >= MIN_DAYS }, perDay(st.size, stoolDays))
+    }
+}
+
+/** Nothing preselected: the app does not know the diagnosis. One tap, then it is remembered. */
+@Composable
+internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate) {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.applicationContext.getSharedPreferences("ui", Context.MODE_PRIVATE) }
+    var kind by remember { mutableStateOf(IbdKind.entries.firstOrNull { it.name == prefs.getString(SymptomGoal.K, null) }) }
+    val f = remember(stools, symptoms, marks, today) { SymptomGoal.of(stools, symptoms, marks, today) }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.goal_title), style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (k in IbdKind.entries) FilterChip(kind == k, { kind = k; prefs.edit().putString(SymptomGoal.K, k.name).apply() }, label = { Text(stringResource(k.label)) })
+            }
+            when (kind) {
+                IbdKind.CROHN -> {
+                    GoalRow(R.string.goal_pain, f.pain?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "1") }, (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
+                    GoalRow(R.string.goal_loose, f.loosePerDay?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "3") }, (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
+                }
+                IbdKind.UC -> {
+                    GoalRow(R.string.goal_blood, f.bloodDays?.let { stringResource(R.string.goal_none, "$it") }, (f.bloodDays ?: 0) > 0)
+                    GoalRow(R.string.goal_stools, f.stoolsPerDay?.let { stringResource(R.string.goal_usual, fmtNum(it, 1)) }, false)
+                }
+                null -> {}
+            }
+            if (kind != null) {
+                Text(stringResource(R.string.goal_note), style = MaterialTheme.typography.bodySmall)
+                SourcesLink()
+            }
+        }
+    }
+}
+
+@Composable
+private fun GoalRow(@StringRes label: Int, value: String?, missed: Boolean) = Column(Modifier.fillMaxWidth()) {
+    Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
+    Text(value ?: stringResource(R.string.trends_too_little_data), style = MaterialTheme.typography.bodyMedium,
+        color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+}

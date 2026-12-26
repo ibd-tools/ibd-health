@@ -11,9 +11,10 @@ object DoctorSummary {
     data class StoolMonth(val month: YearMonth, val loggedDays: Int, val total: Int, val bloodDays: Int, val loose: Int,
                           val nightDays: Int = 0, val urgentDays: Int = 0, val lateDays: Int = 0) {
         /** Per day with an entry or marked as one without a bowel movement: other days may simply not have been logged. */
-        val perDay: Double get() = total.toDouble() / loggedDays
+        val perDay: Double? get() = if (loggedDays == 0) null else total.toDouble() / loggedDays
     }
-    data class SymptomRow(val category: String, val days: Int, val meanIntensity: Double)
+    /** [meanIntensity] is null if blood or mucus was only ticked on bowel movements, which have no intensity. */
+    data class SymptomRow(val category: String, val days: Int, val meanIntensity: Double?)
 
     private val DEFAULTS = listOf("crp", "c-reaktives", "calprotectin", "hämoglobin", "haemoglobin", "ferritin", "albumin", "leukozyten", "thrombozyten")
 
@@ -40,19 +41,30 @@ object DoctorSummary {
 
     private fun day(time: Long, zone: String): LocalDate = Instant.ofEpochMilli(time).atZone(runCatching { ZoneId.of(zone) }.getOrDefault(ZoneId.systemDefault())).toLocalDate()
 
-    fun stools(l: List<StoolEntry>, from: LocalDate, to: LocalDate, noStool: Set<LocalDate> = emptySet()): List<StoolMonth> {
+    fun stools(l: List<StoolEntry>, from: LocalDate, to: LocalDate, noStool: Set<LocalDate> = emptySet(), symptoms: List<SymptomEntry> = emptyList()): List<StoolMonth> {
         val entries = l.filter { !it.deleted }.map { day(it.time, it.zoneId) to it }.filter { inRange(it.first, from, to) }.groupBy { YearMonth.from(it.first) }
         val zero = noStool.filter { inRange(it, from, to) }.groupBy { YearMonth.from(it) }
-        return (entries.keys + zero.keys).sorted().map { m ->
+        val blood = FindingDays.of(l, symptoms).blood.filter { inRange(it, from, to) }.groupBy { YearMonth.from(it) }
+        return (entries.keys + zero.keys + blood.keys).sorted().map { m ->
             val e = entries[m].orEmpty()
-            StoolMonth(m, e.distinctBy { it.first }.size + zero[m].orEmpty().size, e.size, e.filter { it.second.blood }.distinctBy { it.first }.size,
+            StoolMonth(m, e.distinctBy { it.first }.size + zero[m].orEmpty().size, e.size, blood[m].orEmpty().size,
                 e.count { it.second.bristol >= 6 }, tickedDays(e) { it.night }, tickedDays(e) { it.urgent }, tickedDays(e) { it.late })
         }
     }
 
-    fun symptoms(l: List<SymptomEntry>, from: LocalDate, to: LocalDate): List<SymptomRow> =
-        l.filter { !it.deleted }.map { day(it.time, it.zoneId) to it }.filter { inRange(it.first, from, to) }.groupBy { it.second.category }
-            .map { (c, e) -> SymptomRow(c, e.distinctBy { it.first }.size, e.map { it.second.intensity }.average()) }.sortedByDescending { it.days }
+    /** Blood and mucus: one row each, with the days ticked on a bowel movement included. */
+    fun symptoms(l: List<SymptomEntry>, from: LocalDate, to: LocalDate, stools: List<StoolEntry> = emptyList()): List<SymptomRow> {
+        val live = l.filter { !it.deleted }.map { day(it.time, it.zoneId) to it }.filter { inRange(it.first, from, to) }
+        val found = FindingDays.of(stools, l)
+        fun row(f: Finding, category: String, days: Set<LocalDate>): SymptomRow? {
+            val n = days.count { inRange(it, from, to) }
+            val own = live.filter { Finding.of(it.second.category) == f }.map { it.second.intensity }
+            return if (n == 0) null else SymptomRow(category, n, if (own.isEmpty()) null else own.average())
+        }
+        return (live.filter { Finding.of(it.second.category) == null }.groupBy { it.second.category }
+            .map { (c, e) -> SymptomRow(c, e.distinctBy { it.first }.size, e.map { it.second.intensity }.average()) } +
+            listOfNotNull(row(Finding.BLOOD, "Blut", found.blood), row(Finding.MUCUS, "Schleim", found.mucus))).sortedByDescending { it.days }
+    }
 
     fun flares(l: List<Flare>, from: LocalDate, to: LocalDate): List<Flare> =
         l.filter { !it.deleted && !it.start.isAfter(to) && !(it.end ?: to).isBefore(from) }.sortedByDescending { it.start }

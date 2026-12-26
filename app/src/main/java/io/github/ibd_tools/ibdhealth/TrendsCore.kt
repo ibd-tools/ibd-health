@@ -34,15 +34,19 @@ enum class TrendMetric(
     RHR(R.string.trends_core_metric_rhr, "bpm", MetricGroup.KOERPER, +1, 1.5, 0),
     HRV(R.string.trends_core_metric_hrv, "ms", MetricGroup.KOERPER, -1, 3.0, 0),
     HRV_MORNING(R.string.trends_core_metric_hrv_morning, "ms", MetricGroup.KOERPER, -1, 3.0, 0, 2),
-    SDNN_MORNING(R.string.trends_core_metric_sdnn_morning, "ms", MetricGroup.KOERPER, -1, 3.0, 0, 2),
     STEPS(R.string.trends_core_metric_steps, "", MetricGroup.KOERPER, -1, 800.0, 0, unitRes = R.string.trends_core_unit_per_day),
     SLEEP(R.string.trends_core_metric_sleep, "", MetricGroup.KOERPER, 0, 0.4, 1, unitRes = R.string.trends_core_unit_h_per_night),
     STOOLS(R.string.trends_core_metric_stools, "", MetricGroup.STUHL, +1, 0.5, 1, unitRes = R.string.trends_core_unit_per_day),
     HIGH_SHARE(R.string.trends_core_metric_high_share, "%", MetricGroup.STUHL, +1, 10.0, 0),
-    BRISTOL(R.string.trends_core_metric_bristol, "", MetricGroup.STUHL, +1, 0.4, 1),
     BLOOD(R.string.trends_core_metric_blood, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
     MUCUS(R.string.trends_core_metric_mucus, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
-    SYMPTOMS(R.string.trends_core_metric_symptoms, "", MetricGroup.STUHL, +1, 2.0, 0, unitRes = R.string.trends_core_unit_sum_intensity);
+    SYMPTOMS(R.string.trends_core_metric_symptoms, "", MetricGroup.STUHL, +1, 0.5, 1),
+    /** Ticked additions ([StoolExtras]): shown, no signal. */
+    NIGHT(R.string.trends_core_metric_night, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
+    URGENT(R.string.trends_core_metric_urgent, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
+    LATE(R.string.trends_core_metric_late, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
+    /** Often measured only once a week, so a single value per week is enough. Shown, no signal. */
+    WEIGHT(R.string.trends_core_metric_weight, "kg", MetricGroup.KOERPER, -1, 0.5, 1, 1);
 
     val isLab get() = group == MetricGroup.LABOR
 
@@ -65,12 +69,9 @@ object TrendParams {
      * (Hirten et al., Gastroenterology 2025;168(5):939-951.e5, doi:10.1053/j.gastro.2024.12.024).
      */
     const val FLARE_PRE_DAYS = 49
-    /** Mean curve in the event chart only from this many lines on. */
-    const val EVENT_MIN_N = 3
     /** Period around an abnormal inflammation value that is excluded from the baseline (own choice). */
     const val INFLAM_BEFORE_DAYS = 14L
     const val INFLAM_AFTER_DAYS = 28L
-    const val EVENT_WEEKS = 7
     const val HISTORY_DAYS = 180
 }
 
@@ -348,7 +349,7 @@ fun buildTrackN(
         sdBand = r.mapNotNull { (d, m, sd) -> sd?.let { BandPt(x(d) + 0.5, tr(m - it), tr(m + it)) } }
     } else {
         // Incomplete weeks/months only as faint dots, not in the line
-        val minN = if (res == Res.WEEK) 3 else 10
+        val minN = if (minRecent == 1) 1 else if (res == Res.WEEK) 3 else 10
         val bs = resample(daily, from, to, res)
         fun c(b: Bucket) = Pt((x(b.start) + x(b.endExcl)) / 2.0, tr(b.mean))
         dots = bs.filter { it.n < minN }.map { c(it) }
@@ -430,34 +431,6 @@ fun axisTicks(from: LocalDate, to: LocalDate): List<LocalDate> {
     return out
 }
 
-// ---- Event-aligned: weeks before a calprotectin measurement ----
-
-/** A measurement or flare onset; [values] = offset in weeks (−7…0, 0 = week of the measurement; for flares up to +2) → unfavourable deviation (z, direction taken into account). */
-class EventLine(val date: LocalDate, val high: Boolean, val values: Map<Int, Double>)
-
-fun eventWindows(
-    m: TrendMetric, daily: Map<LocalDate, Double>, samples: List<LabSample>, excluded: Set<LocalDate>,
-    weeks: Int = TrendParams.EVENT_WEEKS, after: Int = 0,
-): List<EventLine> = samples.sortedBy { it.date }.mapNotNull { s ->
-    val v = LinkedHashMap<Int, Double>()
-    for (k in -after..weeks) currentStatus(m, daily, s.date.minusWeeks(k.toLong()), excluded)?.let { v[-k] = it.unfav }
-    if (v.isEmpty()) null else EventLine(s.date, s.high, v)
-}
-
-/** Mean, sample SD (null for < 2) and count per offset of a group (elevated/normal). */
-fun eventStats(lines: List<EventLine>, high: Boolean): Map<Int, Triple<Double, Double?, Int>> =
-    lines.filter { it.high == high }.flatMap { l -> l.values.entries }.groupBy({ it.key }, { it.value })
-        .mapValues { (_, v) ->
-            val m = v.average()
-            val sd = if (v.size >= 2) Math.sqrt(v.sumOf { (it - m) * (it - m) } / (v.size - 1)) else null
-            Triple(m, sd, v.size)
-        }.toSortedMap()
-
-/** Mean and count per offset of a group (elevated/normal). */
-fun eventMeans(lines: List<EventLine>, high: Boolean): Map<Int, Pair<Double, Int>> =
-    eventStats(lines, high).mapValues { (_, v) -> v.first to v.third }
-
-
 // ---- Weekly overview (heatmap): weekly mean against the preceding weeks ----
 
 class ZCell(val week: LocalDate, val value: Double, val median: Double, val sigma: Double, val z: Double, val nBase: Int)
@@ -521,36 +494,44 @@ fun buildDaily(
         w[TrendMetric.RHR] = body.rhr.associate { it.date to it.v }
         w[TrendMetric.HRV] = body.hrvNight.associate { it.date to it.v }
         w[TrendMetric.STEPS] = body.steps.associate { it.date to it.v }
+        if (body.weight.isNotEmpty()) w[TrendMetric.WEIGHT] = body.weight.associate { it.date to it.v }
         w[TrendMetric.SLEEP] = body.sleep.associate { it.date to it.totalMin / 60.0 }
     }
     val am = morning.filter { it.type == HrvType.MORGEN }.groupBy {
         java.time.Instant.ofEpochMilli(it.epochMs).atZone(zoneOrDefault(it.zoneId)).toLocalDate()
     }
     w[TrendMetric.HRV_MORNING] = am.mapValues { (_, l) -> exp(l.map { it.s.lnRmssd }.average()) }
-    w[TrendMetric.SDNN_MORNING] = am.mapValues { (_, l) -> l.map { it.s.sdnn }.average() }
     val days = StoolStats.perDay(stools, threshold, noStool = marks.noStool)
     val withStool = days.filterValues { it.stools > 0 }   // shares and means have no value on a day without a bowel movement
     w[TrendMetric.STOOLS] = days.mapValues { it.value.stools.toDouble() }
     w[TrendMetric.HIGH_SHARE] = withStool.mapValues { 100.0 * it.value.high / it.value.stools }
-    w[TrendMetric.BRISTOL] = withStool.mapValues { it.value.bristolSum.toDouble() / it.value.stools }
-    w[TrendMetric.BLOOD] = days.mapValues { if (it.value.blood) 100.0 else 0.0 }
-    w[TrendMetric.MUCUS] = days.mapValues { if (it.value.mucus) 100.0 else 0.0 }
-    // Symptoms are recorded irregularly: days with a stool entry but no symptom and days marked as symptom-free count as 0 load, otherwise only days with a symptom
+    // Also on days with blood or mucus but no bowel movement; those days add nothing to the stool figures
+    val found = FindingDays.of(stools, symptoms)
+    w[TrendMetric.BLOOD] = days.mapValues { 0.0 } + found.blood.associateWith { 100.0 }
+    w[TrendMetric.MUCUS] = days.mapValues { 0.0 } + found.mucus.associateWith { 100.0 }
+    // Only ever ticked, never denied: before the first tick nothing is known, from then on a day with a bowel movement and no tick counts as 0
+    fun ticked(m: TrendMetric, of: (StoolExtras) -> Boolean?) {
+        val on = stools.filter { !it.deleted && of(it.extras) == true }.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) }
+        val first = on.minOrNull() ?: return
+        w[m] = withStool.keys.filter { !it.isBefore(first) }.associateWith { if (it in on) 100.0 else 0.0 }
+    }
+    ticked(TrendMetric.NIGHT) { it.night }; ticked(TrendMetric.URGENT) { it.urgent }; ticked(TrendMetric.LATE) { it.late }
+    // Symptoms are recorded irregularly: days with a stool entry but no symptom and days marked as symptom-free count as 0, otherwise only days with a symptom
     val sym = HashMap<LocalDate, Double>()
     for (d in withStool.keys + marks.symptomFree) sym[d] = 0.0
-    for (e in symptoms) if (!e.deleted) {
+    for (e in symptoms) if (!e.deleted && Finding.of(e.category) == null) {   // blood and mucus have their own series
         val d = StoolStats.localDate(e.time, e.zoneId)
-        sym[d] = (sym[d] ?: 0.0) + e.intensity
+        sym[d] = max(sym[d] ?: 0.0, e.intensity.toDouble())   // strongest of the day: a sum would grow with the number of entries
     }
     w[TrendMetric.SYMPTOMS] = sym
-    // For sums (steps, stools, symptoms) the current day is only a partial value and is left out
+    // For sums and the strongest symptom the current day is only a partial value and is left out
     return w.mapValues { (m, d) -> java.util.TreeMap(if (m.cumulative) d.filterKeys { it.isBefore(today) } else d) }
         .filterValues { it.isNotEmpty() }
 }
 
-/** Strongest symptom per day. */
+/** Strongest symptom per day, without blood and mucus: these have their own signals. */
 fun symptomMax(symptoms: List<SymptomEntry>): Map<LocalDate, Int> =
-    symptoms.filter { !it.deleted }.groupBy { StoolStats.localDate(it.time, it.zoneId) }.mapValues { l -> l.value.maxOf { it.intensity } }
+    symptoms.filter { !it.deleted && Finding.of(it.category) == null }.groupBy { StoolStats.localDate(it.time, it.zoneId) }.mapValues { l -> l.value.maxOf { it.intensity } }
 
 /** Everything the tab draws; computed on a background thread. */
 class TrendModel(
@@ -563,11 +544,9 @@ class TrendModel(
     val signals: List<Signal>,
     val phases: List<Pair<LocalDate, LocalDate>>,
     val therapies: List<Therapy>,
-    val events: Map<TrendMetric, List<EventLine>>,
     val weeks: List<LocalDate> = emptyList(),
     val weekly: Map<TrendMetric, Map<LocalDate, ZCell>> = emptyMap(),
     val flares: List<Flare> = emptyList(),
-    val flareEvents: Map<TrendMetric, List<EventLine>> = emptyMap(),
     /** Oldest data day (panning left is limited here). */
     val earliest: LocalDate? = null,
     /** All tracks (fixed and custom) by track ID. */
@@ -595,24 +574,15 @@ fun buildModel(
     if (calproC.isNotEmpty()) labs[TrendMetric.CALPRO] = calproC.sortedBy { it.date }
     if (crp.isNotEmpty()) labs[TrendMetric.CRP] = crp.sortedBy { it.date }
     val excluded = inflammationDays(calproC, crp) + flareDays(flares, today)
-    // Pooled: share of soft stools and mean Bristol weighted by the number of stools per day
+    // Pooled: share of soft stools weighted by the number of stools per day
     val perDay = StoolStats.perDay(stools, threshold)
     val stoolW = perDay.mapValues { it.value.stools.toDouble() }
-    val weights = mapOf(TrendMetric.HIGH_SHARE to stoolW, TrendMetric.BRISTOL to stoolW)
+    val weights = mapOf(TrendMetric.HIGH_SHARE to stoolW)
     val baselines = HashMap<TrendMetric, Baseline>()
     for ((m, d) in daily) baselineAt(m, d, today.minusDays(TrendParams.RECENT_DAYS.toLong()), excluded, weights[m])?.let { baselines[m] = it }
     for ((m, l) in labs) labBaseline(l, today, m.minScale)?.let { baselines[m] = it }
     val statuses = daily.mapNotNull { (m, d) -> currentStatus(m, d, today, excluded, weights[m]) }
     val labStatuses = labs.map { (m, l) -> l.last().let { LabStatus(m, it, ChronoUnit.DAYS.between(it.date, today)) } }
-    val evMetrics = listOf(TrendMetric.RHR, TrendMetric.HRV, TrendMetric.STEPS, TrendMetric.STOOLS)
-    val events = if (calproC.isEmpty()) emptyMap() else evMetrics.mapNotNull { m ->
-        daily[m]?.let { d -> eventWindows(m, d, calproC, excluded).takeIf { it.isNotEmpty() }?.let { m to it } }
-    }.toMap()
-    // Aligned to flare onset (−7 … +2 weeks): 7 weeks before as in Hirten et al. 2025 (see [TrendParams.FLARE_PRE_DAYS]), 2 weeks after are an own choice
-    val starts = flares.filter { !it.start.isAfter(today) }.map { LabSample(it.start, it.severity.toDouble(), true) }
-    val flareEvents = if (starts.isEmpty()) emptyMap() else evMetrics.mapNotNull { m ->
-        daily[m]?.let { d -> eventWindows(m, d, starts, excluded, TrendParams.EVENT_WEEKS, 2).takeIf { it.isNotEmpty() }?.let { m to it } }
-    }.toMap()
     val fixedSignals = computeSignals(daily, labs, otherLabs, symptomMax(symptoms), excluded, today, cfg, weights)
     val custom = buildCustom(customs, body, labOf, excluded, today, cfg)
     val signals = fixedSignals + custom.signals
@@ -628,8 +598,8 @@ fun buildModel(
     val changes = specs.values.flatMap(::detectTrendChanges)
     val weeks = weekAxis(today, SHOW_WEEKS)
     val earliest = (daily.values.mapNotNull { it.keys.minOrNull() } + labs.values.mapNotNull { l -> l.minOfOrNull { it.date } }).minOrNull()
-    return TrendModel(today, daily, labs, baselines, statuses, labStatuses, signals, inflammationPhases(calproC, crp), therapies, events,
-        weeks, weeklyCells(daily, labs, excluded, weeks), flares, flareEvents, earliest, specs, custom.rows, changes)
+    return TrendModel(today, daily, labs, baselines, statuses, labStatuses, signals, inflammationPhases(calproC, crp), therapies,
+        weeks, weeklyCells(daily, labs, excluded, weeks), flares, earliest, specs, custom.rows, changes)
 }
 
 /** Order of the tracks: saved ones first (unknown names are dropped), new ones at the end. */

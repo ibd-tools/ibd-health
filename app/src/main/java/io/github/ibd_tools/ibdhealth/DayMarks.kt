@@ -40,11 +40,15 @@ data class DayMark(
 data class DayMarks(val noStool: Set<LocalDate> = emptySet(), val symptomFree: Set<LocalDate> = emptySet()) {
     companion object {
         val NONE = DayMarks()
+        /** Blood or mucus ends a symptom-free day too, whichever way it was recorded. */
         fun of(marks: List<DayMark>, stools: List<StoolEntry>, symptoms: List<SymptomEntry>): DayMarks {
             fun days(kind: String) = marks.filter { !it.deleted && it.kind == kind }.mapTo(HashSet()) { it.day }
             return DayMarks(
                 days(DayMark.NO_STOOL).also { d -> for (e in stools) if (!e.deleted) d -= StoolStats.localDate(e.time, e.zoneId) },
-                days(DayMark.SYMPTOM_FREE).also { d -> for (e in symptoms) if (!e.deleted) d -= StoolStats.localDate(e.time, e.zoneId) })
+                days(DayMark.SYMPTOM_FREE).also { d ->
+                    for (e in symptoms) if (!e.deleted) d -= StoolStats.localDate(e.time, e.zoneId)
+                    d -= FindingDays.of(stools, symptoms).any
+                })
         }
     }
 }

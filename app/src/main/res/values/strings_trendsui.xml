@@ -83,4 +83,21 @@
         <item quantity="one">Value %1$s %2$s; baseline median %3$s (%4$d week); z = %5$s</item>
         <item quantity="other">Value %1$s %2$s; baseline median %3$s (%4$d weeks); z = %5$s</item>
     </plurals>
+    <string name="trends_last_blood">Last blood</string>
+    <string name="goal_title">Symptoms and treatment target</string>
+    <string name="goal_crohn">Crohn’s disease</string>
+    <string name="goal_uc">Ulcerative colitis</string>
+    <string name="goal_pain">Abdominal pain (0–3), mean</string>
+    <string name="goal_loose">Loose stools per day (Bristol 6–7)</string>
+    <string name="goal_blood">Days with blood</string>
+    <string name="goal_stools">Bowel movements per day</string>
+    <string name="goal_at_most">%1$s (target ≤ %2$s)</string>
+    <string name="goal_none">%1$s (target 0)</string>
+    <string name="goal_usual">%1$s (target: normal for you)</string>
+    <string name="goal_note">Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation.</string>
+    <string name="trends_date_today">%1$s (today)</string>
+    <plurals name="trends_days_ago">
+        <item quantity="one">%1$s (%2$d day ago)</item>
+        <item quantity="other">%1$s (%2$d days ago)</item>
+    </plurals>
 </resources>

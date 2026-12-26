@@ -151,7 +151,7 @@ class StoolDataTest {
     }
 
     @Test fun defaultCategories() {
-        assertEquals(listOf("Bauchschmerz", "Blähungen", "Stuhldrang", "Übelkeit", "Müdigkeit", "Gelenkschmerz", "Fieber"),
+        assertEquals(listOf("Bauchschmerz", "Blähungen", "Stuhldrang", "Übelkeit", "Müdigkeit", "Gelenkschmerz", "Fieber", "Blut", "Schleim"),
             StoolDefaults.SYMPTOM_CATEGORIES)
         assertEquals(7, BristolHelp.TYPES.distinct().size)
         // Every built-in category has a text in the app's language; own ones are shown as typed

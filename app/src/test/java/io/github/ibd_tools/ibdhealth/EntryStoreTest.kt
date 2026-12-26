@@ -86,7 +86,7 @@ class EntryStoreTest {
         fun t(s: String) = d(s).atTime(12, 0).toInstant(ZoneOffset.UTC).toEpochMilli()
         fun st(s: String, b: Int, blood: Boolean = false, del: Boolean = false) = StoolEntry("$s$b$del", t(s), "UTC", b, blood, "", 1, del)
         val m = DoctorSummary.stools(listOf(st("2030-01-02", 4), st("2030-01-02", 6, true), st("2030-01-03", 7, true), st("2030-01-04", 7, del = true), st("2029-12-31", 7)), from, to).single()
-        assertEquals(DoctorSummary.StoolMonth(YearMonth.of(2030, 1), 2, 3, 2, 2), m); assertEquals(1.5, m.perDay, 1e-9)
+        assertEquals(DoctorSummary.StoolMonth(YearMonth.of(2030, 1), 2, 3, 2, 2), m); assertEquals(1.5, m.perDay!!, 1e-9)
         fun p(s: String, v: Double, f: String? = null) = LabPoint(d(s), v, null, "$v", null, 5.0, f)
         val crp = LabSeries("c", "CRP", null, "mg/l", emptyList(), listOf(p("2029-01-01", 9.0), p("2030-01-05", 2.0)))
         val other = LabSeries("n", "Natrium", null, "mmol/l", emptyList(), listOf(p("2030-01-05", 2.0)))

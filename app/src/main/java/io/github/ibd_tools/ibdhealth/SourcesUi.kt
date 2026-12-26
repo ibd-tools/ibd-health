@@ -49,6 +49,10 @@ object Sources {
         Group(R.string.sources_stool_title, R.string.sources_stool_text, listOf(
             Ref(R.string.sources_ref_lewis, "10.3109/00365529709011203"),
         )),
+        Group(R.string.sources_goal_title, R.string.sources_goal_text, listOf(
+            Ref(R.string.sources_ref_stride, "10.1053/j.gastro.2020.12.031"),
+            Ref(R.string.sources_ref_khanna, "10.1111/apt.13001"),
+        )),
         Group(R.string.sources_statistics_title, R.string.sources_statistics_text, listOf(
             Ref(R.string.sources_ref_mann, "10.2307/1907187"),
             Ref(R.string.sources_ref_kendall, "10.1093/biomet/30.1-2.81"),
@@ -60,7 +64,6 @@ object Sources {
         Group(R.string.sources_hrv_title, R.string.sources_hrv_text, listOf(
             Ref(R.string.sources_ref_taskforce, "10.1161/01.CIR.93.5.1043"),
             Ref(R.string.sources_ref_munoz, "10.1371/journal.pone.0138921"),
-            Ref(R.string.sources_ref_billman, "10.3389/fphys.2013.00026"),
         )),
         Group(R.string.sources_energy_title, R.string.sources_energy_text, listOf(
             Ref(R.string.sources_ref_tanaka, "10.1016/S0735-1097(00)01054-8"),

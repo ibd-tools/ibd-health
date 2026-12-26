@@ -41,7 +41,9 @@ class FlagLab(val label: String, val unit: String, val wantHigh: Boolean, val sa
 private fun num(x: Double, dec: Int) = String.format(Locale.getDefault(), "%.${dec}f", x)
 private fun sgn(x: Double) = signedNum(x, 1)
 /** Short day.month, ordered by the resource (args: day, month). */
-internal fun signalDate(d: LocalDate) = UiText(R.string.trends_signals_day_month, d.dayOfMonth, d.monthValue)
+/** German uses the number of the month, English its name: never digits only, 12/11 could be read both ways. */
+internal fun signalDate(d: LocalDate) = UiText(R.string.trends_signals_day_month, d.dayOfMonth, d.monthValue,
+    d.month.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.UK))
 
 /**
  * On/off with hysteresis over a daily sequence of unfavourable deviations (null = no statement, state stays):

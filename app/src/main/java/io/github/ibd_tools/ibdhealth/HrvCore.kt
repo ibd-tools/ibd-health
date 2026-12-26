@@ -111,12 +111,10 @@ object HrvCore {
         val mean = kept.average()
         val sdnn = sqrt(kept.sumOf { (it - mean) * (it - mean) } / (kept.size - 1))
         val removed = rr.size - kept.size
-        val bands = HrvFreq.bands(rr, keep)
         return HrvStats(
             rmssd = rmssd, lnRmssd = ln(rmssd), sdnn = sdnn, meanHr = 60000.0 / mean,
             artifactPct = 100.0 * removed / rr.size, beats = rr.size, usedBeats = kept.size,
             durationS = rr.sum() / 1000.0,
-            lf = bands?.lf, hf = bands?.hf,
         )
     }
 }
@@ -159,10 +157,9 @@ object HrvSeries {
 data class HrvStats(
     val rmssd: Double, val lnRmssd: Double, val sdnn: Double, val meanHr: Double,
     val artifactPct: Double, val beats: Int, val usedBeats: Int, val durationS: Double,
-    /** LF (0.04–0.15 Hz) and HF (0.15–0.40 Hz) power in ms²; null if the recording is too short. */
+    /** LF and HF power in ms² of measurements by app versions up to 1.3: no longer calculated or shown, only kept in the file. */
     val lf: Double? = null, val hf: Double? = null,
 ) {
-    val lfHfRatio: Double? get() = if (lf != null && hf != null && hf > 0) lf / hf else null
     /** Good < 2 % artifacts, moderate < 5 %, otherwise poor. */
     @get:StringRes
     val signalRes: Int get() = HrvCore.signalLabelRes(artifactPct)

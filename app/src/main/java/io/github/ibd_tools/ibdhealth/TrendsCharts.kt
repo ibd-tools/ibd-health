@@ -44,7 +44,6 @@ import kotlin.math.ceil
 import kotlin.math.exp
 import kotlin.math.floor
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.platform.LocalContext
 
 /** With sign, and with a real minus instead of a hyphen. */
@@ -326,92 +325,5 @@ internal fun Heatmap(
                 }
             }
         }
-    }
-}
-
-// ---- Before lab values ----
-
-@Composable
-internal fun EventChart(
-    m: TrendMetric, lines: List<EventLine>, minK: Int = -TrendParams.EVENT_WEEKS, maxK: Int = 0, endLabel: String = stringResource(R.string.trends_charts_measurement),
-    flare: Boolean = false, groupHigh: String = stringResource(R.string.trends_charts_group_high),
-    groupNorm: String = stringResource(R.string.trends_charts_group_normal),
-) {
-    val bad = MaterialTheme.colorScheme.error
-    val ok = MaterialTheme.colorScheme.primary
-    val grid = MaterialTheme.colorScheme.outlineVariant
-    val nHigh = lines.count { it.high }; val nNorm = lines.size - nHigh
-    val nHighBy = eventMeans(lines, true); val nNormBy = eventMeans(lines, false)
-    Column {
-        Text(
-            stringResource(m.labelRes) + "  (" + (if (flare) pluralStringResource(R.plurals.trends_charts_n_flares, lines.size, lines.size)
-                else stringResource(R.string.trends_charts_n_groups, nHigh, groupHigh, nNorm, groupNorm)) + ")",
-            fontSize = 12.sp,
-        )
-        Canvas(Modifier.fillMaxWidth().height(110.dp)) {
-            val w = size.width; val h = size.height
-            val lo = -3.0; val hi = 3.0
-            fun px(k: Int) = ((k - minK) / (maxK - minK).toDouble() * w).toFloat()
-            fun py(z: Double) = (h - (z.coerceIn(lo, hi) - lo) / (hi - lo) * h).toFloat()
-            drawLine(grid, Offset(0f, py(0.0)), Offset(w, py(0.0)), 1.5f)
-            drawLine(grid.copy(alpha = 0.5f), Offset(0f, py(1.0)), Offset(w, py(1.0)), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f)))
-            for (k in minK..maxK) drawLine(grid.copy(alpha = 0.3f), Offset(px(k), 0f), Offset(px(k), h), 1f)
-            fun poly(v: Map<Int, Double>, c: Color, sw: Float) {
-                val pts = v.entries.sortedBy { it.key }
-                var i = 0
-                while (i < pts.size) {   // connect contiguous offsets, do not bridge gaps
-                    var j = i
-                    while (j + 1 < pts.size && pts[j + 1].key == pts[j].key + 1) j++
-                    if (j > i) {
-                        val p = Path()
-                        for (q in i..j) if (q == i) p.moveTo(px(pts[q].key), py(pts[q].value)) else p.lineTo(px(pts[q].key), py(pts[q].value))
-                        drawPath(p, c, style = Stroke(sw))
-                    } else drawCircle(c, sw * 1.5f, Offset(px(pts[i].key), py(pts[i].value)))
-                    i = j + 1
-                }
-            }
-            for (l in lines) poly(l.values, (if (l.high) bad else ok).copy(alpha = 0.35f), 2f)
-            for (high in listOf(false, true)) {
-                val stats = eventStats(lines, high).filterValues { it.third >= TrendParams.EVENT_MIN_N }
-                val col = if (high) bad else ok
-                val pts = stats.entries.sortedBy { it.key }
-                var i = 0
-                while (i < pts.size) {
-                    var j = i
-                    while (j + 1 < pts.size && pts[j + 1].key == pts[j].key + 1) j++
-                    if (j > i) {
-                        val band = Path()
-                        for (q in i..j) {
-                            val (m, sd, _) = pts[q].value
-                            val p = Offset(px(pts[q].key), py(m + (sd ?: 0.0)))
-                            if (q == i) band.moveTo(p.x, p.y) else band.lineTo(p.x, p.y)
-                        }
-                        for (q in j downTo i) {
-                            val (m, sd, _) = pts[q].value
-                            band.lineTo(px(pts[q].key), py(m - (sd ?: 0.0)))
-                        }
-                        band.close()
-                        drawPath(band, col.copy(alpha = 0.16f))
-                    } else {
-                        val (m, sd, _) = pts[i].value
-                        if (sd != null) drawLine(col.copy(alpha = 0.3f), Offset(px(pts[i].key), py(m + sd)), Offset(px(pts[i].key), py(m - sd)), strokeWidth = 6f)
-                    }
-                    i = j + 1
-                }
-                val mean = stats.mapValues { it.value.first }
-                if (mean.isNotEmpty()) poly(mean, col, 6f)
-            }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            Text(pluralStringResource(R.plurals.trends_charts_weeks, kotlin.math.abs(minK), minK), fontSize = 9.sp, modifier = Modifier.weight(1f))
-            Text(endLabel, fontSize = 9.sp)
-        }
-        val nTxt = (minK..maxK).joinToString(" ") { k -> (nHighBy[k]?.second ?: 0).toString() }
-        val highLabel = if (flare) stringResource(R.string.trends_charts_flares) else groupHigh
-        Text(stringResource(R.string.trends_charts_n_per_week, highLabel, nTxt), fontSize = 9.sp)
-        if (!flare && nNormBy.isNotEmpty()) Text(
-            stringResource(R.string.trends_charts_n_per_week, groupNorm, (minK..maxK).joinToString(" ") { k -> (nNormBy[k]?.second ?: 0).toString() }),
-            fontSize = 9.sp,
-        )
     }
 }

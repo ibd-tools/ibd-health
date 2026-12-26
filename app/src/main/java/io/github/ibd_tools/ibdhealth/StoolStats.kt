@@ -20,6 +20,7 @@ data class SymptomAgg(val count: Int, val maxIntensity: Int)
 
 /**
  * Key figures of a period (day, ISO week Mon–Sun, calendar month), over recorded days only.
+ * [bloodDays] and [mucusDays] also count days on which they were recorded as a symptom ([FindingDays]).
  * [totalDays] = days of the period, for the current period only up to today.
  */
 data class PeriodStat(
@@ -35,6 +36,7 @@ data class PeriodStat(
     val bloodDays: Int,
     val mucusDays: Int = 0,
     val symptomDays: Int,
+    /** Without blood and mucus, which have their own counts above. */
     val symptoms: Map<String, SymptomAgg>,
     val sdStoolsPerRecordedDay: Double? = null,
     val sdHighPerRecordedDay: Double? = null,
@@ -96,6 +98,7 @@ object StoolStats {
     ): List<PeriodStat> {
         val live = stools.filter { !it.deleted }
         val days = perDay(live, threshold, fallback, marks.noStool)
+        val found = FindingDays.of(stools, symptoms, fallback)
         // Individual values per period for mean/SD (over all bowel movements of the recorded days)
         val bristolsByStart = HashMap<LocalDate, MutableList<Int>>()
         for (e in live) {
@@ -121,6 +124,7 @@ object StoolStats {
             val sy = symByStart[s].orEmpty()
             val agg = LinkedHashMap<String, SymptomAgg>()
             for ((_, e) in sy) {
+                if (Finding.of(e.category) != null) continue
                 val c = agg[e.category]
                 agg[e.category] = SymptomAgg((c?.count ?: 0) + 1, maxOf(c?.maxIntensity ?: 0, e.intensity))
             }
@@ -135,9 +139,9 @@ object StoolStats {
                 meanBristol = mean, sdBristol = sd,
                 stoolsPerRecordedDay = meanStools,
                 highPerRecordedDay = meanHigh,
-                bloodDays = recorded.count { it.blood },
-                mucusDays = recorded.count { it.mucus },
-                symptomDays = sy.map { it.first }.distinct().size,
+                bloodDays = found.blood.count { it in s..end },
+                mucusDays = found.mucus.count { it in s..end },
+                symptomDays = (sy.map { it.first } + found.any.filter { it in s..end }).distinct().size,
                 symptoms = agg,
                 sdStoolsPerRecordedDay = sdStools,
                 sdHighPerRecordedDay = sdHigh,

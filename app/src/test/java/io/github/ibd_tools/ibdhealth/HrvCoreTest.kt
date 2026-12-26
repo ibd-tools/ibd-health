@@ -164,54 +164,29 @@ class HrvFreqTest {
     }
     private fun keepAll(rr: List<Double>) = BooleanArray(rr.size) { true }
 
-    @Test fun hfSineGivesAmplitudeSquaredHalf() {
-        val rr = synth(0.25, 50.0, 180.0)
-        val b = HrvFreq.bands(rr, keepAll(rr))!!
-        assertEquals(1250.0, b.hf, 1250.0 * 0.2)
-        assertTrue(b.lf < 0.1 * b.hf)
-    }
-
-    @Test fun lfSineGivesAmplitudeSquaredHalf() {
-        val rr = synth(0.09, 40.0, 240.0)
-        val b = HrvFreq.bands(rr, keepAll(rr))!!
-        assertEquals(800.0, b.lf, 800.0 * 0.25)
-        assertTrue(b.hf < 0.1 * b.lf)
-        assertTrue(b.approximate)
-    }
-
-    @Test fun tooShortGivesNull() {
-        val rr = synth(0.25, 50.0, 60.0)
-        assertNull(HrvFreq.bands(rr, keepAll(rr)))
-    }
-
     @Test fun breathingRateFromDominantFrequency() {
         val rr = synth(0.25, 50.0, 90.0)
         val b = HrvFreq.breathing(rr, keepAll(rr))!!
-        assertEquals(15.0, b.perMin, 0.8); assertTrue(b.inHfBand)
+        assertEquals(15.0, b.perMin, 0.8); assertTrue(b.reliable)
     }
 
     @Test fun gapsFromRemovedBeatsDoNotBreakIt() {
         val rr = synth(0.25, 50.0, 180.0)
         val keep = BooleanArray(rr.size) { it % 11 != 5 }
-        assertEquals(1250.0, HrvFreq.bands(rr, keep)!!.hf, 1250.0 * 0.25)
+        assertEquals(15.0, HrvFreq.breathing(rr, keep)!!.perMin, 0.8)
     }
 
-    @Test fun csvKeepsLfHf() {
-        val rr = synth(0.25, 50.0, 200.0)
-        val s = HrvCore.compute(rr)!!
-        assertNotNull(s.lf)
-        val back = HrvCsv.parse(HrvCsv.write(listOf(HrvRecord(1_800_000_000_000L, "Europe/Berlin", 60, s)))).first[0].s
-        assertEquals(s.hf!!, back.hf!!, 0.1)
+    @Test fun csvKeepsLfHfOfOlderVersions() {
+        val s = HrvCore.compute(synth(0.25, 50.0, 200.0))!!
+        assertNull(s.lf); assertNull(s.hf)   // no longer calculated
+        fun back(x: HrvStats) = HrvCsv.parse(HrvCsv.write(listOf(HrvRecord(1_800_000_000_000L, "Europe/Berlin", 60, x)))).first.single().s
+        assertNull(back(s).hf)
+        val old = back(s.copy(lf = 812.5, hf = 1250.0)); assertEquals(812.5, old.lf!!, 0.1); assertEquals(1250.0, old.hf!!, 0.1)
     }
 
     @Test fun slowBreathingIsFlagged() {
         val rr = synth(0.10, 50.0, 120.0)
         val b = HrvFreq.breathing(rr, keepAll(rr))!!
-        assertFalse(b.inHfBand); assertEquals(UiText(R.string.hrv_freq_breathing_below), b.label())
-    }
-
-    @Test fun lfApproximateBelow250s() {
-        val a = synth(0.1, 40.0, 150.0); assertTrue(HrvFreq.bands(a, keepAll(a))!!.approximate)
-        val b = synth(0.1, 40.0, 280.0); assertFalse(HrvFreq.bands(b, keepAll(b))!!.approximate)
+        assertFalse(b.reliable); assertEquals(UiText(R.string.hrv_freq_breathing_below), b.label())
     }
 }

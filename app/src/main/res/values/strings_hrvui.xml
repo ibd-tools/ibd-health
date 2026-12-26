@@ -20,7 +20,7 @@
     <string name="hrv_instructions">Moisten and put on the chest strap, lie or sit still, do not talk. The measurement takes %1$d min, the first %2$d s (settling time) are discarded, %3$d s are analysed.</string>
     <string name="hrv_settle_time">Settling time %1$d s</string>
     <string name="hrv_settle_hint">30 s is the default. If you have just sat up or put on the strap, choose rather 60 s.</string>
-    <string name="hrv_duration_hint">The default is %1$d min; that is enough for RMSSD (see Sources). LF and LF/HF need around 250 s of usable data, i.e. 5 min with 30 s settling time, and are only approximate with shorter measurements. SDNN is the standard deviation of the intervals between heartbeats.</string>
+    <string name="hrv_duration_hint">The default is %1$d min; that is enough for RMSSD (see Sources). SDNN is the standard deviation of the intervals between heartbeats.</string>
     <string name="hrv_start_morning">Start morning measurement</string>
     <string name="hrv_start_spot">Spot measurement (any time)</string>
     <string name="hrv_spot_hint">Spot measurements are saved and shown, but do not count towards the morning statistics and are not sent to Health Connect.</string>
@@ -60,12 +60,4 @@
     <string name="hrv_recent_title">Recent measurements</string>
     <string name="hrv_spot">Spot</string>
     <string name="hrv_morning">Morning</string>
-    <string name="hrv_freq_title">Frequency domain</string>
-    <string name="hrv_freq_too_short">Too short for frequency analysis (at least 90 s and 60 valid beats).</string>
-    <string name="hrv_approx_value">approx. %1$s</string>
-    <string name="hrv_lf_band">LF 0.04–0.15 Hz</string>
-    <string name="hrv_hf_band">HF 0.15–0.40 Hz</string>
-    <string name="hrv_lf_hf_extra">LF/HF (additional figure)</string>
-    <string name="hrv_lf_approx_hint">LF needs about 250 s of usable recording; for that, set 5 min (default: %2$d min). From %1$s s, LF and therefore LF/HF are only approximate.</string>
-    <string name="hrv_lf_hf_caveat">LF/HF is not a clean measure of sympathetic balance. HF is only correct if breathing is between 9 and 24 per minute.</string>
 </resources>

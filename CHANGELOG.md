@@ -2,7 +2,16 @@
 
 The same texts as in the release notes. Versions follow the tags in this repository.
 
-## 1.3
+## 1.4
+
+- Blood and mucus can also be recorded as symptoms, without a bowel movement; both ways count the same
+- Symptoms next to the treatment target for Crohn’s disease or ulcerative colitis
+- New in History: weight, woken at night, strong urge, not in time
+- Days since the last blood
+- Strongest symptom per day instead of a sum
+- Removed: LF/HF, SDNN and mean Bristol as trends
+
+## 1.3 (2026-12-26)
 
 - Import reads screenshots of the NHS App, Patients Know Best, HealtheLife and MyChart
 - Labcorp and Quest reports: test names and percentages are recognised

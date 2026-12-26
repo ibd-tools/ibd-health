@@ -133,7 +133,7 @@ class PrefsCore(private val store: PrefsStore) {
         val c = name.replace('\n', ' ').replace('\r', ' ').trim().take(MAX_CATEGORY_LENGTH).trim()
         if (c.isEmpty()) return null
         val known = StoolDefaults.SYMPTOM_CATEGORIES + symptomCategories()
-        return if (known.any { it.equals(c, ignoreCase = true) }) null else c
+        return if (Finding.of(c) != null || known.any { it.equals(c, ignoreCase = true) }) null else c
     }
 
     /** Adds a category; false if empty or already present. */
@@ -182,7 +182,7 @@ class UserPrefs(context: Context) {
     var symptomCategories by mutableStateOf(core.symptomCategories())
         private set
 
-    val allSymptomCategories: List<String> get() = StoolDefaults.SYMPTOM_CATEGORIES + symptomCategories
+    val allSymptomCategories: List<String> get() = StoolDefaults.SYMPTOM_CATEGORIES + symptomCategories.filter { Finding.of(it) == null }
 
     fun hide(keys: Collection<String>) {
         hiddenKeys = hiddenKeys + keys

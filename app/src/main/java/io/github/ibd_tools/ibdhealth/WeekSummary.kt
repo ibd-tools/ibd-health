@@ -14,7 +14,7 @@ object WeekSummary {
     data class Week(
         val from: LocalDate, val to: LocalDate, val stoolDays: Int, val stools: Int, val loose: Int, val bloodDays: Int,
         val nightDays: Int, val urgentDays: Int, val lateDays: Int,
-        /** Days with a symptom or marked as symptom-free. */
+        /** Days with a symptom, blood or mucus, or marked as symptom-free. */
         val symptomDays: Int,
         /** Days whose strongest abdominal pain had intensity 1, 2, 3. */
         val painDays: List<Int>, val freeDays: Int,
@@ -29,10 +29,11 @@ object WeekSummary {
         val st = stools.filter { !it.deleted }.map { StoolStats.localDate(it.time, it.zoneId) to it }.filter { inside(it.first) }
         val sy = symptoms.filter { !it.deleted }.map { StoolStats.localDate(it.time, it.zoneId) to it }.filter { inside(it.first) }
         val pain = sy.filter { it.second.category.equals(PAIN, true) }.groupBy({ it.first }, { it.second.intensity }).values.map { it.max() }
+        val found = FindingDays.of(stools, symptoms)
         val free = marks.symptomFree.count(::inside)
         return Week(from, to, st.distinctBy { it.first }.size + marks.noStool.count(::inside), st.size, st.count { it.second.bristol >= 6 },
-            st.filter { it.second.blood }.distinctBy { it.first }.size, tickedDays(st) { it.night }, tickedDays(st) { it.urgent }, tickedDays(st) { it.late },
-            sy.distinctBy { it.first }.size + free, StoolDefaults.INTENSITY_RANGE.map { k -> pain.count { it == k } }, free)
+            found.blood.count(::inside), tickedDays(st) { it.night }, tickedDays(st) { it.urgent }, tickedDays(st) { it.late },
+            (sy.map { it.first } + found.any.filter(::inside)).distinct().size + free, StoolDefaults.INTENSITY_RANGE.map { k -> pain.count { it == k } }, free)
     }
 
     /** Label, last seven days, seven days before; the first row is the heading. Ends the day before [today], which is not over yet. */
@@ -51,7 +52,7 @@ object WeekSummary {
             row(R.string.week_stool_days) { s(R.string.week_of, it.stoolDays, DAYS) },
             row(R.string.week_per_day) { w -> w.perDay?.let { "%.1f".format(it) } },
             row(R.string.week_loose) { stool(it, s(R.string.week_of, it.loose, it.stools)) },
-            row(R.string.week_blood) { stool(it, "${it.bloodDays}") },
+            row(R.string.week_blood) { w -> "${w.bloodDays}".takeIf { w.stoolDays > 0 || w.bloodDays > 0 } },
             row(R.string.diary_night) { ticked(it.nightDays) },
             row(R.string.diary_urgent) { ticked(it.urgentDays) },
             row(R.string.diary_late) { ticked(it.lateDays) },

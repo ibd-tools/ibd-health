@@ -1,6 +1,7 @@
 package io.github.ibd_tools.ibdhealth
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -57,8 +58,8 @@ data class SymptomEntry(
 }
 
 object StoolDefaults {
-    val SYMPTOM_CATEGORIES = listOf("Bauchschmerz", "Blähungen", "Stuhldrang", "Übelkeit", "Müdigkeit", "Gelenkschmerz", "Fieber")
-    private val LABELS = listOf(R.string.symptom_pain, R.string.symptom_bloating, R.string.symptom_urge, R.string.symptom_nausea, R.string.symptom_fatigue, R.string.symptom_joints, R.string.symptom_fever)
+    val SYMPTOM_CATEGORIES = listOf("Bauchschmerz", "Blähungen", "Stuhldrang", "Übelkeit", "Müdigkeit", "Gelenkschmerz", "Fieber", "Blut", "Schleim")
+    private val LABELS = listOf(R.string.symptom_pain, R.string.symptom_bloating, R.string.symptom_urge, R.string.symptom_nausea, R.string.symptom_fatigue, R.string.symptom_joints, R.string.symptom_fever, R.string.stool_ui_blood, R.string.stool_ui_mucus)
     /** Text for a stored category, or null for one the user added. The stored names never change: diary, CSV and backups depend on them. */
     fun labelRes(category: String): Int? = LABELS.getOrNull(SYMPTOM_CATEGORIES.indexOf(category))
     fun label(ctx: android.content.Context, category: String): String = labelRes(category)?.let(ctx::getString) ?: category
@@ -67,6 +68,38 @@ object StoolDefaults {
     const val CSV_DIR = "ibd"
     val BRISTOL_RANGE = 1..7
     val INTENSITY_RANGE = 1..3
+}
+
+/** Blood and mucus: ticked on a bowel movement or recorded as a symptom of their own. Both ways count the same, once per day. */
+enum class Finding(private vararg val names: String) {
+    BLOOD("Blut", "Blood"), MUCUS("Schleim", "Mucus");
+
+    companion object {
+        /** null for every other symptom. Also recognises categories the user added before these became defaults. */
+        fun of(category: String): Finding? = entries.firstOrNull { f -> f.names.any { it.equals(category.trim(), ignoreCase = true) } }
+    }
+}
+
+/** Days with blood and with mucus, from both sources. */
+data class FindingDays(val blood: Set<LocalDate>, val mucus: Set<LocalDate>) {
+    val any: Set<LocalDate> get() = blood + mucus
+
+    companion object {
+        fun of(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, fallback: ZoneId = ZoneId.systemDefault()): FindingDays {
+            val blood = HashSet<LocalDate>(); val mucus = HashSet<LocalDate>()
+            for (e in stools) if (!e.deleted && (e.blood || e.mucus)) {
+                val d = StoolStats.localDate(e.time, e.zoneId, fallback)
+                if (e.blood) blood += d
+                if (e.mucus) mucus += d
+            }
+            for (e in symptoms) if (!e.deleted) when (Finding.of(e.category)) {
+                Finding.BLOOD -> blood += StoolStats.localDate(e.time, e.zoneId, fallback)
+                Finding.MUCUS -> mucus += StoolStats.localDate(e.time, e.zoneId, fallback)
+                null -> {}
+            }
+            return FindingDays(blood, mucus)
+        }
+    }
 }
 
 /** Time zone from the entry; an unknown/empty ID falls back to [fallback]. */

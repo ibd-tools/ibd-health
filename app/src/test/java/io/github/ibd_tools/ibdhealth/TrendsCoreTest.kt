@@ -190,22 +190,6 @@ class TrendsCoreTest {
         assertTrue(y.all { it.dayOfYear == 1 })
     }
 
-    @Test fun eventWindowShowsSpikeBeforeMeasurement() {
-        val d = series(10.5).toMutableMap()
-        for (k in 0..6) d[day(k)] = 40.0                // rise in the week of the measurement
-        val lines = eventWindows(TrendMetric.RHR, d, listOf(LabSample(end, 300.0, true)), emptySet())
-        val l = lines.single()
-        assertTrue(l.high)
-        assertTrue(l.values.getValue(0) > 5)
-        assertTrue(l.values.getValue(-3) < 2)
-        assertTrue(l.values.keys.all { it in -7..0 })
-        val mean = eventMeans(lines, true)
-        assertEquals(1, mean.getValue(0).second)
-        assertTrue(eventMeans(lines, false).isEmpty())
-        // no wearable data before the measurement: no line
-        assertTrue(eventWindows(TrendMetric.RHR, emptyMap(), listOf(LabSample(end, 300.0, true)), emptySet()).isEmpty())
-    }
-
     @Test fun buildDailyFromSources() {
         val zone = java.time.ZoneId.systemDefault()
         val mon = LocalDate.of(2026, 1, 5)
@@ -219,14 +203,12 @@ class TrendsCoreTest {
         val m = buildDaily(null, e, sym, 6, listOf(hrv(mon, 40.0, HrvType.MORGEN), hrv(mon.plusDays(1), 5.0, HrvType.SPOT)))
         assertEquals(2.0, m.getValue(TrendMetric.STOOLS).getValue(mon), 1e-9)
         assertEquals(50.0, m.getValue(TrendMetric.HIGH_SHARE).getValue(mon), 1e-9)
-        assertEquals(5.5, m.getValue(TrendMetric.BRISTOL).getValue(mon), 1e-9)
         assertEquals(100.0, m.getValue(TrendMetric.BLOOD).getValue(mon), 1e-9)
         assertEquals(0.0, m.getValue(TrendMetric.BLOOD).getValue(mon.plusDays(1)), 1e-9)
         assertEquals(0.0, m.getValue(TrendMetric.SYMPTOMS).getValue(mon), 1e-9)   // recorded day without a symptom
         assertEquals(2.0, m.getValue(TrendMetric.SYMPTOMS).getValue(mon.plusDays(3)), 1e-9)
         assertEquals(1, m.getValue(TrendMetric.HRV_MORNING).size)                  // spot does not count
         assertEquals(40.0, m.getValue(TrendMetric.HRV_MORNING).getValue(mon), 1e-9)
-        assertEquals(48.0, m.getValue(TrendMetric.SDNN_MORNING).getValue(mon), 1e-9)
         assertFalse(m.containsKey(TrendMetric.RHR))
     }
 
@@ -288,7 +270,7 @@ class TrendsCoreTest {
         assertEquals(listOf("A", "B", "C"), moveItem(listOf("A", "B", "C"), 0, -1))
     }
 
-    @Test fun flareDaysAndFlareEvents() {
+    @Test fun flareDaysDoNotCountTowardsTheBaseline() {
         val f = Flare("f1", day(10), null, 2, setOf(FlareKind.LABOR), "", 1L)
         val days = flareDays(listOf(f), end)
         assertTrue(day(10) in days && day(0) in days && day(59) in days && day(60) !in days)   // 49 days of lead time
@@ -297,9 +279,7 @@ class TrendsCoreTest {
         val m = buildModel(BodyData(rhr = spiky.map { DayVal(it.key, it.value) }), emptyList(), emptyList(), 6,
             emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), end, flares = listOf(f))
         assertEquals(listOf(f), m.flares)
-        val l = m.flareEvents.getValue(TrendMetric.RHR).single()
-        assertTrue(l.values.keys.all { it in -7..2 })
-        assertTrue(l.values.containsKey(-3))
+        assertEquals(10.5, m.baselines.getValue(TrendMetric.RHR).median, 1.0)
     }
 
     @Test fun baselineNeedsSixFullWeeksAndFallsBack() {
@@ -370,20 +350,12 @@ class TrendsCoreTest {
         assertEquals(110.0, e, 1e-9)   // from = earliest
     }
 
-    @Test fun eventMeansPerOffset() {
-        val l = listOf(EventLine(day(5), true, mapOf(0 to 2.0, -1 to 1.0)), EventLine(day(50), true, mapOf(0 to 4.0)))
-        val m = eventMeans(l, true)
-        assertEquals(3.0, m.getValue(0).first, 1e-9)
-        assertEquals(2, m.getValue(0).second)
-        assertEquals(1, m.getValue(-1).second)
-    }
-
     @Test fun calproGroupsFollowConfiguredThreshold() {
         val cal = listOf(LabSample(day(150), 60.0, false), LabSample(day(140), 40.0, true), LabSample(day(10), 30.0, false))   // lab flag is ignored
         val long = (0..300).associate { day(it) to 10.0 + it % 2 }
         val body = BodyData(rhr = long.map { DayVal(it.key, it.value) })
         val m = buildModel(body, emptyList(), emptyList(), 6, cal, emptyList(), emptyList(), emptyList(), emptyList(), end)
-        val g = m.events.getValue(TrendMetric.RHR).associate { it.date to it.high }
+        val g = m.labs.getValue(TrendMetric.CALPRO).associate { it.date to it.high }
         assertEquals(true, g[day(150)])
         assertEquals(false, g[day(140)])
     }

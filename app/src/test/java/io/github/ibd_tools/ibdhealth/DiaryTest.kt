@@ -57,7 +57,7 @@ class DiaryTest {
 
         val daily = buildDaily(null, stools, emptyList(), 6, emptyList(), d("2030-02-01"), marks); val zero = d("2030-01-12")
         assertEquals(0.0, daily.getValue(TrendMetric.STOOLS).getValue(zero), 0.0)
-        assertFalse(zero in daily.getValue(TrendMetric.HIGH_SHARE)); assertFalse(zero in daily.getValue(TrendMetric.BRISTOL))
+        assertFalse(zero in daily.getValue(TrendMetric.HIGH_SHARE))
         // "No bowel movement" says nothing about symptoms, "symptom-free" does
         assertFalse(zero in daily.getValue(TrendMetric.SYMPTOMS)); assertEquals(0.0, daily.getValue(TrendMetric.SYMPTOMS).getValue(d("2030-01-11")), 0.0)
         // Days without entry and mark never become 0
