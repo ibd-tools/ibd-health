@@ -11,6 +11,10 @@ Android app that brings lab results, a bowel movement diary and body data togeth
 [![License: AGPL-3.0-only](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE)
 [![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84)](#install)
 
+[![Download the APK from GitHub](https://img.shields.io/badge/Download-APK-24292f?style=for-the-badge&logo=github)](https://github.com/ibd-tools/ibd-health/releases/latest)
+[![Add to Obtainium](https://img.shields.io/badge/Add_to-Obtainium-6750a4?style=for-the-badge&logo=obtainium)](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/ibd-tools/ibd-health)
+[![Add our repository to an F-Droid client](https://img.shields.io/badge/Add_our_repo_to-F--Droid-1976d2?style=for-the-badge&logo=fdroid)](https://fdroid.link/#https://ibd-tools.github.io/fdroid/repo?fingerprint=7115C36390DFF0DEDC5D27395BC1A62A4AB7719FCBB677F55C7A89AC8F50EC14)
+
 </div>
 
 Everything is processed on the device: no network permission, no Google Play Services, no tracking.
