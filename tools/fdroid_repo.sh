@@ -4,7 +4,8 @@
 #   tools/fdroid_repo.sh init      once: creates the key of the repository; keytool asks for a password
 #   tools/fdroid_repo.sh build     downloads the latest releases and builds the repository, publishes nothing
 #   tools/fdroid_repo.sh publish   build, then asks once and pushes to github.com/ibd-tools/fdroid
-# Run it after tools/release.sh. Needs fdroidserver (pipx install fdroidserver).
+# Run it after tools/release.sh. Needs fdroidserver (pipx install fdroidserver) and
+# rsvg-convert (sudo apt install librsvg2-bin).
 # Never lose or replace the key: everyone who added the repository would have to add it again.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -37,6 +38,7 @@ init() {
 
 build() {
     command -v "$FDROID" >/dev/null || die "fdroidserver is missing: pipx install fdroidserver"
+    command -v rsvg-convert >/dev/null || die "rsvg-convert is missing: sudo apt install librsvg2-bin"
     [ -f "$KEYSTORE" ] || die "$KEYSTORE is missing: tools/fdroid_repo.sh init"
     if [ -z "${FDROID_KEY_STORE_PASS:-}" ]; then
         read -rsp "Password of $KEYSTORE: " FDROID_KEY_STORE_PASS; echo
@@ -75,6 +77,13 @@ for tag, name, digest, url in rows[:int(sys.argv[1])]:
     # Texts and screenshots as they were in the latest release, not what is being worked on
     read -r tag _ < "$WORK/releases"
     git archive "$tag" fastlane/metadata/android | tar -x -C "$WORK/site/metadata/$APP_ID" --strip-components=3
+    # The app only has a vector icon, which F-Droid clients cannot take from the APK
+    rsvg-convert -w 512 -h 512 -o "$WORK/site/icon.png" docs/icon.svg
+    local l
+    for l in en-US de-DE; do
+        mkdir -p "$WORK/site/metadata/$APP_ID/$l/images"
+        cp "$WORK/site/icon.png" "$WORK/site/metadata/$APP_ID/$l/images/icon.png"
+    done
     cat > "$WORK/site/metadata/$APP_ID.yml" <<YML
 AntiFeatures:
   NonFreeAssets:
@@ -94,6 +103,7 @@ YML
 sdk_path: $ANDROID_HOME
 repo_url: $URL
 repo_name: IBD Health
+repo_icon: icon.png
 repo_description: The releases of IBD Health, signed by the developer. Not run by f-droid.org.
 archive_older: 0
 repo_keyalias: $KEY_ALIAS
@@ -126,7 +136,8 @@ app = json.load(open(sys.argv[1], encoding="utf-8"))["packages"][sys.argv[2]]
 names = [v["manifest"]["versionName"] for v in app["versions"].values()]
 print("Versions:", ", ".join(names), "| languages:", ", ".join(app["metadata"]["summary"]),
       "| screenshots:", sum(map(len, app["metadata"].get("screenshots", {}).get("phone", {}).values())))
-sys.exit(len(names) != int(sys.argv[3]))
+print("Icon:", ", ".join(app["metadata"].get("icon", {})) or "missing")
+sys.exit(len(names) != int(sys.argv[3]) or not app["metadata"].get("icon"))
 PY
     # Everything here becomes public: nothing may point to this computer
     if grep -rIlF -e "$HOME" -e "$(hostname)" -e "$(id -un)" "$WORK/public"; then die "The files above name this computer or user"; fi
