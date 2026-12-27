@@ -28,10 +28,15 @@ echo "$OUT"
 grep -q "OK (1 test)" <<<"$OUT" || exit 1
 
 a shell cmd locale set-app-locales "$APP" --locales "$LANG_TAG"
+# Warm Material You palette; the app takes its colours from the system. Before the status bar, which a new palette resets.
+SEED="${DEMO_SEED:-B5651D}"
+K=android.theme.customization
+a shell "settings put secure theme_customization_overlay_packages '{\"$K.system_palette\":\"$SEED\",\"$K.accent_color\":\"$SEED\",\"$K.color_source\":\"preset\",\"$K.theme_style\":\"TONAL_SPOT\"}'"
+a shell cmd uimode night "${DEMO_NIGHT:-yes}" > /dev/null   # DEMO_NIGHT=no for the light theme
+sleep 5
 # Neutral status bar: fixed time, full battery, no notifications
 a shell settings put global sysui_demo_allowed 1
 demo() { a shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
 demo enter; demo clock -e hhmm 1000; demo battery -e level 100 -e plugged false; demo notifications -e visible false
 demo network -e wifi show -e level 4 -e fully true
-a shell cmd uimode night "${DEMO_NIGHT:-yes}" > /dev/null   # DEMO_NIGHT=no for the light theme
 a shell am start -n "$APP/.MainActivity" > /dev/null
