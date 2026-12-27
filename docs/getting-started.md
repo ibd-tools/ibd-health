@@ -6,6 +6,8 @@ You need Android 14 or newer on a 64-bit ARM device. Download the APK from the
 [latest release](https://github.com/ibd-tools/ibd-health/releases/latest) and open it on the phone. Android asks once whether
 your browser or file manager may install apps.
 
+To be told about new versions, install the app through [Obtainium or an F-Droid client](../README.md#install) instead.
+
 ## 2. Log your first bowel movement
 
 Open **Tracking** and tap a number from 1 to 7 on the Bristol scale. That is all; the entry is saved. Blood, mucus and other

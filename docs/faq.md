@@ -30,7 +30,8 @@ Export a backup on the old phone, copy the file, install the app on the new one 
 automatic backup again.
 
 **Is it on Google Play or F-Droid?**
-No. An F-Droid submission is planned. Whether the bundled LOINC table is accepted there is still open.
+Not on Google Play and not in the main F-Droid catalogue. F-Droid clients can use [our own repository](../README.md#install).
+A submission to the main catalogue is planned; whether the bundled LOINC table is accepted there is still open.
 
 **Does it work on an iPhone?**
 No.

@@ -76,6 +76,7 @@ records.
 |---|---|
 | GitHub | Download the APK from the [latest release](https://github.com/ibd-tools/ibd-health/releases/latest) and open it on the phone |
 | [Obtainium](https://github.com/ImranR98/Obtainium) | Tap **Add app** and enter `https://github.com/ibd-tools/ibd-health`. Obtainium tells you about new versions and installs them |
+| F-Droid client | In F-Droid or Droid-ify, add the repository `https://ibd-tools.github.io/fdroid/repo?fingerprint=7115C36390DFF0DEDC5D27395BC1A62A4AB7719FCBB677F55C7A89AC8F50EC14`, then search for IBD Health |
 | Source code | See [Development](docs/development.md) |
 
 The app has no network permission, so it cannot tell you about updates. New versions appear under
@@ -83,6 +84,9 @@ The app has no network permission, so it cannot tell you about updates. New vers
 
 Obtainium is a separate open-source app and not part of this project. It connects to GitHub to look for new versions; it has
 no access to your data in IBD Health.
+
+The F-Droid repository is run by this project, not by f-droid.org. It offers the latest versions, the same APKs as on GitHub, and
+is hosted on GitHub Pages. You can switch between GitHub, Obtainium and the repository without uninstalling.
 
 ## Documentation
 
