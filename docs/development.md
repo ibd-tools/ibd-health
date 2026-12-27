@@ -48,7 +48,7 @@ British spelling.
 ## Demo data and screenshots
 
 `tools/demo_emulator.sh en` installs the debug app on a running emulator and fills it with invented data (`DemoData.kt`). It never touches a
-connected phone. Screenshots must only show this data.
+connected phone. Screenshots must only show this data. Cut off the status bar (the top 66 px at 1080 x 2400).
 
 ## LOINC table
 

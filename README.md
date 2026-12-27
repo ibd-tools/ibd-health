@@ -32,7 +32,7 @@ Everything is processed on the device: no network permission, no Google Play Ser
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_lab_matrix.png" width="24%" alt="Lab matrix: values by date, coloured by reference range">
 </p>
 
-All values shown are invented.
+The screenshots use synthetic data.
 
 ## Features
 
