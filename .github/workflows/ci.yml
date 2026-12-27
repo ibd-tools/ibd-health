@@ -2,7 +2,20 @@ name: ci
 on:
   push:
     branches: [main]
+    # Documentation only: nothing to build. THIRD_PARTY_NOTICES.md and LICENSES/ are packaged and tested, so they are not listed.
+    paths-ignore: &docs
+      - README.md
+      - ACCESSIBILITY.md
+      - CHANGELOG.md
+      - CODE_OF_CONDUCT.md
+      - CONTRIBUTING.md
+      - PRIVACY.md
+      - SECURITY.md
+      - "docs/**"
+      - "fastlane/**"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
+    paths-ignore: *docs
 
 permissions:
   contents: read
