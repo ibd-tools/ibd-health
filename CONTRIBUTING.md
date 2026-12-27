@@ -26,5 +26,6 @@ Please keep to these rules:
 - Texts in English (British spelling) and German; code comments in English.
 - Medical statements, thresholds and formulas need a source: authors, title, year and DOI or guideline number.
 - Keep entries short: one tap where possible.
+- Changes to the interface must work with a screen reader and large text, see [Accessibility](ACCESSIBILITY.md).
 
 By contributing you agree that your work is published under the [AGPL-3.0-only](LICENSE).
