@@ -75,10 +75,14 @@ records.
 | Source | How |
 |---|---|
 | GitHub | Download the APK from the [latest release](https://github.com/ibd-tools/ibd-health/releases/latest) and open it on the phone |
+| [Obtainium](https://github.com/ImranR98/Obtainium) | Tap **Add app** and enter `https://github.com/ibd-tools/ibd-health`. Obtainium tells you about new versions and installs them |
 | Source code | See [Development](docs/development.md) |
 
 The app has no network permission, so it cannot tell you about updates. New versions appear under
 [Releases](https://github.com/ibd-tools/ibd-health/releases). Install them over the old version; your data stays.
+
+Obtainium is a separate open-source app and not part of this project. It connects to GitHub to look for new versions; it has
+no access to your data in IBD Health.
 
 ## Documentation
 
