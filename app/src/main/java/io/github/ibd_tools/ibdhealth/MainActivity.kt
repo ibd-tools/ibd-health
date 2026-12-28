@@ -128,6 +128,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CsvMirror.adoptMisplaced(this)
         enableEdgeToEdge()
         // Launched from the Health Connect permission dialog („Datenschutzerklärung“)
         val rationale = isRationale()

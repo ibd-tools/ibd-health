@@ -3,6 +3,7 @@ package io.github.ibd_tools.ibdhealth
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.annotation.StringRes
 import kotlin.reflect.KClass
 
 /**
@@ -26,13 +27,34 @@ object PrefSchema {
         "import" to mapOf("write_hc" to B, "lab" to S, "selftest_legacy" to B, "selftest_anchor_comp" to B, "selftest_paddle" to B),
     )
 
-    /** The settings that can be taken over, and the names of the others. */
+    /** The settings that can be taken over, and the names of the others. NaN and Infinity would pass every later limit. */
     fun check(prefs: Map<String, Map<String, Any>>): Pair<Map<String, Map<String, Any>>, List<String>> {
         val skipped = ArrayList<String>()
         val ok = prefs.mapValues { (f, m) -> m.filter { (k, v) ->
-            k in BackupExport.SKIPPED_KEYS || (KEYS[f]?.get(k)?.isInstance(v) == true).also { if (!it) skipped += "$f/$k" }
+            k in BackupExport.SKIPPED_KEYS || (KEYS[f]?.get(k)?.isInstance(v) == true && (v !is Float || v.isFinite())).also { if (!it) skipped += "$f/$k" }
         } }
         return ok to skipped
+    }
+}
+
+/** What the user has built up in the settings. Taking over the settings of a backup replaces it as a whole. */
+enum class OwnData(val file: String, val key: String, @StringRes val label: Int) {
+    PARAMS("user_params_store", UserParamCore.KEY, R.string.backup_own_params),
+    PACKAGES("viewer_prefs", PackageCore.K_PACKAGES, R.string.backup_own_packages),
+    CATEGORIES("viewer_prefs", PrefsCore.K_SYMPTOM_CATS, R.string.backup_own_categories),
+    LOINC("loinc_assign_store", LoincAssignmentCore.KEY, R.string.backup_own_loinc),
+    LABS("viewer_prefs", LabCore.K_LEARNED, R.string.backup_own_labs),
+    TRACKS("trends", "custom", R.string.backup_own_tracks);
+
+    companion object {
+        /** What [stored] (file, key) holds. */
+        fun held(stored: (String, String) -> String?): Set<OwnData> = entries.filterTo(LinkedHashSet()) { d -> stored(d.file, d.key)?.trim().let { !it.isNullOrEmpty() && it != "[]" } }
+        fun held(ctx: Context) = held { f, k -> stored(ctx, f, k) }
+        private fun stored(ctx: Context, f: String, k: String) = ctx.getSharedPreferences(f, Context.MODE_PRIVATE).all[k] as? String
+        /** What would be lost: held here and different in the backup. What the backup does not mention stays. */
+        fun replaced(backup: Map<String, Map<String, Any>>, stored: (String, String) -> String?): List<OwnData> =
+            held(stored).filter { d -> (backup[d.file]?.get(d.key) as? String).let { it != null && it != stored(d.file, d.key) } }
+        fun replaced(ctx: Context, backup: Map<String, Map<String, Any>>) = replaced(backup) { f, k -> stored(ctx, f, k) }
     }
 }
 
@@ -138,16 +160,9 @@ object BackupRestore {
 
         var written = 0; var batches = d.batches; var copies = emptyList<HcRef>()
         if (healthConnect) try {
-            val w = HealthWriter(app)
-            val r = w.upsertWithIds(freeValues)
-            // Medications have no comparison of contents: existing ones stay, new ones are added
-            val medIds = w.readOwnMedications().mapTo(HashSet()) { idOf(it) }
-            val meds = d.hcMeds.filter { idOf(it) !in medIds }
-            if (meds.isNotEmpty()) w.upsertWithIds(meds).let { m -> written += m.written; if (m.failed.isNotEmpty()) problems += UiText(R.string.backup_hc_failed, m.failed.size, m.failed.first()) }
-            val other = r.failed.filter { it.substringBefore(":").trim() !in r.changed }
+            val r = toHealthConnect(HealthWriter(app), freeValues, d.hcMeds)
             h = Held(h.stools, h.symptoms, h.flares, h.batches, h.reports, h.values, freeValues.filter { idOf(it) in r.changed })
-            written += r.written
-            if (other.isNotEmpty()) problems += UiText(R.string.backup_hc_failed, other.size, other.first())
+            written = r.written; problems += r.problems
             // The copies belong to this app: the log must point to them, otherwise its entries could not be deleted
             copies = r.refs
             val own = r.refs.associateBy { it.resourceId }
@@ -159,6 +174,23 @@ object BackupRestore {
         catch (e: ImportLogException) { problems += e.parts }
         catch (e: Exception) { problems += UiText(R.string.backup_step_failed, UiText(R.string.backup_part_log), e.message ?: e.javaClass.simpleName) }
         return Result(reports, written, problems, h)
+    }
+
+    class HcOutcome(val written: Int, /** Of the lab values. */ val refs: List<HcRef>, val changed: Set<String>, val problems: List<UiText>)
+
+    /** Lab values and medications, each on its own: what one of them cannot do, for example for lack of a permission, must not cost the other its result. */
+    internal suspend fun toHealthConnect(w: HcStore, labs: List<String>, meds: List<String>): HcOutcome {
+        val problems = ArrayList<UiText>(); var written = 0
+        suspend fun <T> part(name: Int, block: suspend () -> T): T? = try { block() } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { problems += UiText(R.string.backup_step_failed, UiText(name), e.message ?: e.javaClass.simpleName); null }
+        fun failed(l: List<String>) { if (l.isNotEmpty()) problems += UiText(R.string.backup_hc_failed, l.size, l.first()) }
+        // Medications have no comparison of contents: existing ones stay, new ones are added. Read before anything is written, while a new device has no source yet
+        val present = if (meds.isEmpty()) null else part(R.string.therapy_title) { w.readOwnMedications().mapTo(HashSet()) { idOf(it) } }
+        val r = if (labs.isEmpty()) null else part(R.string.pdf_labs) { w.upsertWithIds(labs) }
+        if (r != null) { written += r.written; failed(r.failed.filter { it.substringBefore(":").trim() !in r.changed }) }
+        val new = if (present == null) emptyList() else meds.filter { idOf(it) !in present }
+        if (new.isNotEmpty()) part(R.string.therapy_title) { w.upsertWithIds(new, compare = false) }?.let { written += it.written; failed(it.failed) }
+        return HcOutcome(written, r?.refs.orEmpty(), r?.changed.orEmpty(), problems)
     }
 
     private fun writePrefs(ctx: Context, prefs: Map<String, Map<String, Any>>) {

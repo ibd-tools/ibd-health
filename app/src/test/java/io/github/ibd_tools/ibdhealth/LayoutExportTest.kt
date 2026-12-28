@@ -77,6 +77,50 @@ class LayoutExportTest {
         assertFalse(t.toString(), t.any { "Muster" in it || "DRB" in it || "example" in it || "positiv" in it })
     }
 
+    private val head = "Untersuchung | Ergebnis | Einheit | Referenzbereich"
+
+    @Test fun nothingIsLeftOfANameThatTellsTooMuch() {
+        val rows = listOf("PSA | 1,2 | ng/ml", "Prostataspezifisches Antigen | 1,2 | ng/ml", "HIV 1/2-Antikörper + Antigen | negativ", "Hepatitis C-Ak | negativ", "Hepatitis-B Oberflächen Antigen | negativ", "Hepatitis B IgG | 5 | IU/l",
+            "Adalimumab Spiegel | 8,4 | µg/ml", "Infliximab-Ak (ADA) | 12 | U/ml", "QuantiFERON-TB Gold Test (TBC) | negativ", "CMV IgG | 5 | U/ml", "Epstein-Barr-Virus IgM | 5 | U/ml", "HFE Gen C282Y | normal", "Masern IgG | 5 | U/ml", "Testosteron frei | 5 | pg/ml")
+        val t = texts(page(head, "CRP | 5 | mg/l | < 5", *rows.toTypedArray(), "Ferritin | 5 | µg/l | 1 - 2"))
+        for (w in "PSA Antigen Antikörper C-Ak Oberflächen IgG IgM Spiegel ADA Gold TBC Virus Gen frei".split(' ')) assertFalse("$w in $t", t.any { l -> w.lowercase() in l.lowercase().split(Regex("[\\s|]+")) })
+        // Released, the whole name is back
+        val p = page(head, "Hepatitis IgG | 5 | U/ml", "PSA | 5 | ng/ml"); assertTrue("PSA" in LayoutExport.lines(listOf(p), vocabulary).flatMap { it.hidden })
+        assertEquals(listOf("Hepatitis IgG|#|U/ml", "PSA|#|ng/ml"), texts(p, setOf("hepatitis", "psa")).drop(1))
+    }
+
+    /** Everything that is sent, with positions. */
+    private fun sent(vararg rows: String) = LayoutExport.lines(listOf(page(*rows)), vocabulary).map { it.text }
+    @Test fun markedAndNormalValuesLookTheSame() {
+        for (h in listOf(head, "Leukozyten | 5 | G/l | 4 - 10")) {
+            fun sent(v: String) = sent(h, "Kalium | $v | mmol/l | 3,5 - 5,1", "Ferritin | 5 | µg/l | 1 - 2")
+            for (v in listOf("5,8H", "5,8h", "5,8L", "5,8+", "5,8*", "5,8!", "5,8HH", "5,8(H)", "5,8↑", "5,8 H", "5,8 h", "5,8 l", "5,8 HH", "5,8 LL", "5,8 (H)", "5,8 HI", "5,8 ++", "5,8 ↑↑", "5,8 ▲", "5,8 !!", "5,8 erhöht", "5,8 high", "5,8 Krit.", "5,8 seltsam", "5,8 Alarm", ">5,8", "< 5,8", "H 5,8", "↑ 5,8", "H5,8", "erhöht 5,8"))
+                assertEquals(v, sent("4,2"), sent(v))
+        }
+        // Without a unit, and with a date in the row
+        assertEquals(sent(head, "INR | 1,1", "CRP | 5 | mg/l"), sent(head, "INR | 1,1H", "CRP | 5 | mg/l"))
+        assertEquals(sent(head, "CRP | 5 | mg/l", "03.04.2030 | 5 | mg/l"), sent(head, "CRP | 5 | mg/l", "03.04.2030 | 5 H | mg/l"))
+        assertEquals(sent(head, "CRP | 5 | mg/l", "Ferritin | 9 | µg/l"), sent(head, "CRP | 5 | mg/l", "erhöht", "Ferritin | 9 | µg/l"))
+    }
+
+    @Test fun resultsInWordsLookTheSame() {
+        fun sent(v: String) = sent(head, "Ferritin | 5 | µg/l | 1 - 2", "ANCA | $v |  | negativ")
+        for (v in listOf("positiv", "nicht nachweisbar", "nachweisbar", "schwach positiv", "+", "++", "(+)", "1+", "-", "grenzwertig", "positiv H", "positiv auffällig")) assertEquals(v, sent("negativ"), sent(v))
+    }
+
+    @Test fun surnamesThatAreAlsoKnownWordsStayHidden() {
+        val names = listOf("Max Eisen", "Eisen, Max", "Eisen", "Patient-ID 98765 Anna Gold", "Patient-ID 98765 Anna Eisen", "Patientenname Eisen", "Eisen Max 98765", "Eisen 98765", "DOB: Eisen", "Ward 5 Eisen", "Eisen Max 98765 Stuhl")
+        val table = arrayOf(head, "CRP | 2,1 | mg/l | < 5,0", "Kalium | 4,2 | mmol/l | 3 - 5")
+        for (n in names) {
+            for (p in listOf(page(n, *table), page(*table, n))) assertFalse("$n: ${texts(p)}", texts(p).any { "Eisen" in it || "Gold" in it })
+        }
+        for (n in listOf("Max Eisen", "Eisen Max 98765")) texts(page(table[0], table[1], n, table[2])).let { t -> assertFalse("$n: $t", t.any { "Eisen" in it }) }
+        // Whoever signed a value
+        assertFalse(texts(page(*table, "Ferritin | 5 | µg/l | 1 - 2 Eisen")).any { "Eisen" in it })
+        // The parameter itself stays
+        assertTrue("Eisen|#|µg/dl|# - #" in texts(page(*table, "Eisen | 90 | µg/dl | 60 - 150")))
+    }
+
     @Test fun partsFitIntoTheForm() {
         val l = List(400) { LayoutExport.Line(it / 200, it % 200, "5:Leukozyten|45:#,#|60:G/l|72:#,# - #,#", emptyList()) }; val p = LayoutExport.parts(listOf("Seite 1: A", "Seite 2: B"), l)
         assertTrue(p.size > 1); assertTrue(p.all { it.length <= LayoutExport.PART }); assertEquals(400, p.sumOf { it.lines().count { x -> "Leukozyten" in x } })

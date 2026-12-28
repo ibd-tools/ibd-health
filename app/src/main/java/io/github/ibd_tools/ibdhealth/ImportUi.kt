@@ -233,10 +233,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
 
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            ctx.contentResolver.takePersistableUriPermission(
-                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            prefs.edit().putString("tree", uri.toString()).apply()
-            FolderAccess.releaseUnused(ctx)
+            CsvMirror.setTree(ctx, uri)
             tree = uri
         }
     }

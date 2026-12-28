@@ -21,6 +21,13 @@
     <string name="backup_summary">Bowel movements: %1$d, symptoms: %2$d, flares: %3$d, HRV: %4$d, lab reports: %5$d, Health Connect: %6$d lab values and %7$d medications.</string>
     <string name="backup_merge_note">The data is added to what is there. For the same diary entry the newer change wins. What you deleted or changed here stays that way; you will be asked about it.</string>
     <string name="backup_option_settings">Import settings (replaces the current ones)</string>
+    <string name="backup_option_settings_own">This replaces what you set up here: %1$s.</string>
+    <string name="backup_own_params">own lab parameters</string>
+    <string name="backup_own_packages">parameter packages</string>
+    <string name="backup_own_categories">symptom categories</string>
+    <string name="backup_own_loinc">LOINC assignments</string>
+    <string name="backup_own_labs">learned laboratories</string>
+    <string name="backup_own_tracks">own trend tracks</string>
     <string name="backup_option_hc">Copy %1$d lab values and medications into Health Connect (needed to see them if they are not there yet)</string>
     <string name="backup_hc_denied">Health Connect is not available or writing is not allowed.</string>
     <string name="backup_hc_failed">Health Connect: %1$d entries not written, first: %2$s</string>

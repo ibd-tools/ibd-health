@@ -70,4 +70,10 @@
     <string name="marks_flare">Flare</string>
     <string name="marks_report">Report, tap to open</string>
     <string name="pdf_weight_unread">Could not be read.</string>
+    <string name="pdf_weight_lowest">Lowest: %1$s</string>
+    <string name="pdf_weight_highest">Highest: %1$s</string>
+    <string name="pdf_chart_note">In the charts: grey area = reference range, ringed point = outside the reference range or flagged by the laboratory, open triangle = the true value lies above (▲) or below (▼) what could be measured.</string>
+    <string name="pdf_weight_no_access">Not read: no permission for weight in Health Connect.</string>
+    <string name="pdf_lab_change">Laboratory changed.</string>
+    <string name="pdf_lab_change_line">Laboratory changed: the line is interrupted there.</string>
 </resources>

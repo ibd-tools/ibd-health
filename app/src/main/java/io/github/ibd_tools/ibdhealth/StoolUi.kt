@@ -178,9 +178,7 @@ fun StoolPage(symptomPage: Boolean) {
     }
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
-            ctx.contentResolver.takePersistableUriPermission(
-                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-            ctx.getSharedPreferences("befund", android.content.Context.MODE_PRIVATE).edit().putString("tree", uri.toString()).apply()
+            CsvMirror.setTree(ctx, uri)
             hasTree = CsvMirror.hasTree(ctx)
             if (hasTree) CsvMirror.schedule(ctx)
         }

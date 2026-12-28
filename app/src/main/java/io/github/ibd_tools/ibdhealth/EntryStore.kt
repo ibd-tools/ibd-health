@@ -125,6 +125,9 @@ object DocumentFiles {
     fun mime(name: String) = when (name.substringAfterLast('.')) { "pdf" -> "application/pdf"; "png" -> "image/png"; "webp" -> "image/webp"; else -> "image/jpeg" }
     fun dir(ctx: Context) = File(ctx.filesDir, DIR)
 
+    /** Files a backup holds and a restore writes: also those of reports in „Kürzlich gelöscht“, which stay there and can be brought back only from there. */
+    fun wanted(entries: List<DocEntry>, now: Long): Set<String> = entries.filter { !it.deleted || !Trash.expired(it.modified, now) }.flatMapTo(LinkedHashSet()) { it.files }
+
     /**
      * Files that may be removed: those of entries deleted more than [Trash.DAYS] days ago, and leftovers without an entry
      * (interrupted save) of the same age. Files used by any other entry stay. [leftovers] false: a damaged list was replaced

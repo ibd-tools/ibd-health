@@ -1,6 +1,7 @@
 package io.github.ibd_tools.ibdhealth
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -111,8 +112,25 @@ object CsvMirror {
     var status by mutableStateOf<List<UiText>?>(null)
         private set
 
-    fun treeUri(ctx: Context): Uri? =
-        ctx.applicationContext.getSharedPreferences("import", Context.MODE_PRIVATE).getString("tree", null)?.let { Uri.parse(it) }
+    private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("import", Context.MODE_PRIVATE)
+    fun treeUri(ctx: Context): Uri? = prefs(ctx).getString("tree", null)?.let { Uri.parse(it) }
+
+    /** Keeps the folder the user has just chosen, with lasting access, and gives back the access to the one before. */
+    fun setTree(ctx: Context, uri: Uri) {
+        ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        prefs(ctx).edit().putString("tree", uri.toString()).apply()
+        FolderAccess.releaseUnused(ctx)
+    }
+
+    /** Up to version 1.5 a folder chosen in the diary was stored where nothing reads it. [misplaced] is taken over if there is no other and access is still there. */
+    fun adopted(misplaced: String?, current: String?, writable: Collection<String>): String? = misplaced?.takeIf { current == null && it in writable }
+    /** Once, before anything asks for the folder. */
+    fun adoptMisplaced(ctx: Context) {
+        val old = ctx.applicationContext.getSharedPreferences("befund", Context.MODE_PRIVATE); val s = old.getString("tree", null) ?: return
+        val writable = ctx.contentResolver.persistedUriPermissions.filter { it.isReadPermission && it.isWritePermission }.map { it.uri.toString() }
+        adopted(s, prefs(ctx).getString("tree", null), writable)?.let { prefs(ctx).edit().putString("tree", it).apply() }
+        old.edit().remove("tree").apply()
+    }
 
     fun hasTree(ctx: Context): Boolean = treeUri(ctx) != null
 

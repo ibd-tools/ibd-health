@@ -39,6 +39,12 @@ class PrivacyGuardsTest {
         assertEquals(BackupExport.PREF_FILES.toSet(), PrefSchema.KEYS.keys)
     }
 
+    @Test fun numbersThatAreNoneAreLeftOut() {
+        val p = mapOf("ui" to mapOf("trends_span" to Float.NaN), "energy_calib" to mapOf("weight_kg" to Float.POSITIVE_INFINITY), "trends" to mapOf("crp_min" to Float.NEGATIVE_INFINITY, "crp_factor" to 2f))
+        val (ok, skipped) = PrefSchema.check(Backup.decode(Backup.encode(Backup.Data(prefs = p), "app", 1)).data.prefs)
+        assertEquals(setOf("ui/trends_span", "energy_calib/weight_kg", "trends/crp_min"), skipped.toSet()); assertEquals(mapOf("crp_factor" to 2f), ok["trends"])
+    }
+
     @Test fun settingsSurviveTheBackupWithTheirTypes() {
         val p = mapOf("energy_calib" to mapOf("birth_year" to 1990, "weight_kg" to 70.5f, "sex" to "F"), "ui" to mapOf("language_notice_dismissed" to true))
         assertEquals(p to emptyList<String>(), PrefSchema.check(Backup.decode(Backup.encode(Backup.Data(prefs = p), "app", 1)).data.prefs))
@@ -57,6 +63,51 @@ class PrivacyGuardsTest {
         var got = 0L
         assertThrows(Backup.BackupException::class.java) { BackupArchive.read(a.inputStream(), 100_000) { _, i -> val b = ByteArray(8192); while (true) { val r = i.read(b); if (r < 0) break; got += r } } }
         assertTrue(got <= 100_000)
+    }
+
+    @Test fun ownDataThatABackupWouldReplaceIsNamed() {
+        fun prefs(vararg p: Pair<OwnData, String>) = p.groupBy { it.first.file }.mapValues { (_, l) -> l.associate { it.first.key to it.second } }
+        fun of(p: Map<String, Map<String, String>>) = { f: String, k: String -> p[f]?.get(k) }
+        // A fresh device holds nothing, also after everything was removed again
+        assertEquals(emptySet<OwnData>(), OwnData.held(of(emptyMap()))); assertEquals(emptySet<OwnData>(), OwnData.held(of(prefs(OwnData.PACKAGES to "[]", OwnData.TRACKS to ""))))
+        val here = prefs(OwnData.PARAMS to "[{\"name\":\"Testwert\"}]", OwnData.CATEGORIES to "Schwindel", OwnData.LOINC to "[1]", OwnData.PACKAGES to "[2]")
+        assertEquals(setOf(OwnData.PARAMS, OwnData.CATEGORIES, OwnData.LOINC, OwnData.PACKAGES), OwnData.held(of(here)))
+        // Older list, emptied list, the same, not in the backup
+        assertEquals(listOf(OwnData.PARAMS, OwnData.CATEGORIES), OwnData.replaced(prefs(OwnData.PARAMS to "[]", OwnData.CATEGORIES to "Ausschlag", OwnData.LOINC to "[1]", OwnData.LABS to "[3]"), of(here)))
+        for (d in OwnData.entries) assertEquals(String::class, PrefSchema.KEYS[d.file]!![d.key])
+    }
+
+    @Test fun reportsInTheBinTravelWithTheirFilesUntilTheyExpire() {
+        val now = 1_900_000_000_000L; val day = 86_400_000L
+        fun doc(id: String, f: String, deleted: Boolean, days: Long) = DocEntry(id, java.time.LocalDate.of(2030, 1, 1), DocCategory.OTHER, "Testbericht", "", listOf(f), now - days * day, deleted)
+        val l = listOf(doc("a", "a.pdf", false, 400), doc("b", "b.pdf", true, 5), doc("c", "c.pdf", true, 31), doc("d", "d.pdf", true, 31).emptied())
+        assertEquals(setOf("a.pdf", "b.pdf"), DocumentFiles.wanted(l, now))
+        // The entry itself stays deleted
+        assertEquals(listOf(true), mergeByLatestModified(emptyList(), listOf(l[1]), now) { 0 }.map { it.deleted })
+    }
+
+    private fun zip(entries: Sequence<Pair<String, Int>>) = ByteArrayOutputStream().also { o ->
+        java.util.zip.ZipOutputStream(o).use { z -> val blank = ByteArray(1 shl 20) { ' '.code.toByte() }
+            for ((n, mb) in entries) { z.putNextEntry(java.util.zip.ZipEntry(n)); repeat(mb) { z.write(blank) }; z.closeEntry() } }
+    }.toByteArray()
+    private fun refused(b: ByteArray, free: Long = BackupArchive.FREE_TOTAL) =
+        assertEquals(Backup.Reason.DAMAGED, assertThrows(Backup.BackupException::class.java) { BackupArchive.read(b.inputStream(), freeTotal = free) }.reason)
+
+    @Test fun smallPreparedBackupsCannotFillTheMemory() {
+        val b = zip((0 until 9).asSequence().map { "x/lists/l$it.json" to 5 }); assertTrue(b.size < 100_000); refused(b)
+        // Lists this version does not know are not even kept
+        assertEquals(emptyMap<String, String>(), BackupArchive.read(b.inputStream(), known = ExtraLists.names).lists)
+        refused(zip(sequenceOf("x/lists/l.json" to 17))); refused(zip(sequenceOf("x/gaps.txt" to 1))); refused(zip(sequenceOf("diary.json" to 65)))
+        refused(zip((0..BackupArchive.MAX_ENTRIES).asSequence().map { "x/$it" to 0 }))
+    }
+
+    @Test fun theTotalSizeDependsOnTheSizeOfTheFile() {
+        val names = List(8) { DocumentFiles.newName("pdf") }
+        // Files that nobody would keep count as well
+        refused(zip(names.asSequence().map { "x/files/$it" to 1 }), 4L shl 20); refused(zip(List(8) { "x/other$it" to 1 }.asSequence()), 4L shl 20)
+        // Scans hardly shrink: any number of them may be larger than the allowance
+        val rnd = java.util.Random(1); val scans = archive(*names.map { n -> n to ByteArray(1 shl 20).also(rnd::nextBytes) }.toTypedArray())
+        assertEquals(names.toSet(), BackupArchive.read(scans.inputStream(), freeTotal = 1L shl 20).files)
     }
 
     @Test fun onlyListedAndMissingFilesNeedSpace() {

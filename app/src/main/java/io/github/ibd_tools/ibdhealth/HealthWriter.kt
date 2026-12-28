@@ -16,12 +16,18 @@ import androidx.health.connect.client.request.CreateMedicalDataSourceRequest
 import androidx.health.connect.client.request.UpsertMedicalResourceRequest
 import kotlinx.coroutines.CancellationException
 
+/** What a restore needs of [HealthWriter]. */
+interface HcStore {
+    suspend fun upsertWithIds(jsons: List<String>, allowOverwrite: Set<String> = emptySet(), compare: Boolean = true): HealthWriter.UpsertResult
+    suspend fun readOwnMedications(): List<String>
+}
+
 /**
  * Writes reviewed report rows as FHIR Observations to Health Connect (Medical Records), into the viewer app's own
  * data source (Health Connect only allows writing to one's own sources). Resource IDs are
  * deterministic, so repeated imports cause no duplicates (HealthRepo prefers the app version for the same ID).
  */
-class HealthWriter(private val context: Context) {
+class HealthWriter(private val context: Context) : HcStore {
     companion object {
         val WRITE = HealthPermission.PERMISSION_WRITE_MEDICAL_DATA
         private const val NAME = "IBD Health"
@@ -37,9 +43,10 @@ class HealthWriter(private val context: Context) {
 
     suspend fun hasPermission(): Boolean = WRITE in client.permissionController.getGrantedPermissions()
 
-    private suspend fun dataSource(): MedicalDataSource {
+    /** The source and whether it was only just created. */
+    private suspend fun dataSource(): Pair<MedicalDataSource, Boolean> {
         prefs.getString("source_id", null)?.let { id ->
-            client.getMedicalDataSources(listOf(id)).firstOrNull()?.let { return it }
+            client.getMedicalDataSources(listOf(id)).firstOrNull()?.let { return it to false }
         }
         val src = try {
             client.createMedicalDataSource(CreateMedicalDataSourceRequest(BASE, NAME, FhirVersion(4, 0, 1)))
@@ -48,7 +55,7 @@ class HealthWriter(private val context: Context) {
             client.createMedicalDataSource(CreateMedicalDataSourceRequest(BASE, "$NAME ${System.currentTimeMillis() / 1000}", FhirVersion(4, 0, 1)))
         }
         prefs.edit().putString("source_id", src.id).apply()
-        return src
+        return src to true
     }
 
     data class UpsertResult(val written: Int, val failed: List<String>, val refs: List<HcRef>, /** IDs in [failed] whose stored value differs. */ val changed: Set<String> = emptySet())
@@ -60,14 +67,15 @@ class HealthWriter(private val context: Context) {
     /**
      * Like [upsert], additionally returns the references (resource ID + source ID) of the written resources,
      * e.g. for deleting them later. An existing value of the same parameter and day that differs is never replaced silently:
-     * it is reported in [UpsertResult.failed] unless its ID is in [allowOverwrite]. The ID is the FHIR ID from the JSON (adopted unchanged by Health Connect).
+     * it is reported in [UpsertResult.failed] unless its ID is in [allowOverwrite]. [compare] false: the caller has already left out what exists. The ID is the FHIR ID from the JSON (adopted unchanged by Health Connect).
      */
-    suspend fun upsertWithIds(jsons: List<String>, allowOverwrite: Set<String> = emptySet()): UpsertResult {
-        val src = dataSource()
+    override suspend fun upsertWithIds(jsons: List<String>, allowOverwrite: Set<String>, compare: Boolean): UpsertResult {
+        val (src, fresh) = dataSource()
         var ok = 0
         val failed = ArrayList<String>()
         // ID = parameter + date: a value from another lab on the same day would overwrite the existing one
-        val existing = try { readOwnObservations() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+        // A new source is empty: nothing to read, and no permission needed for it
+        val existing = if (fresh || !compare) emptyList() else try { readOwnObservations() } catch (e: CancellationException) { throw e } catch (e: Exception) {
             // Without the existing values an overwrite would go unnoticed: write nothing
             throw IllegalStateException(context.getString(R.string.health_writer_check_failed, e.message ?: e.javaClass.simpleName), e)
         }
@@ -121,7 +129,16 @@ class HealthWriter(private val context: Context) {
      * Empty if no source has been created yet (never written); resources of other apps are never read.
      */
     suspend fun readOwnObservations(): List<String> = readOwn(MedicalResource.MEDICAL_RESOURCE_TYPE_LABORATORY_RESULTS)
-    suspend fun readOwnMedications(): List<String> = readOwn(MedicalResource.MEDICAL_RESOURCE_TYPE_MEDICATIONS)
+    override suspend fun readOwnMedications(): List<String> = readOwn(MedicalResource.MEDICAL_RESOURCE_TYPE_MEDICATIONS)
+
+    /** Read permissions without which this device does not show the app its own entries; usually none, as writing implies reading them. */
+    suspend fun missingReads(labs: Boolean, meds: Boolean): Set<String> {
+        val granted = client.permissionController.getGrantedPermissions(); val out = HashSet<String>()
+        suspend fun probe(p: String, read: suspend () -> Unit) { if (p !in granted) try { read() } catch (e: SecurityException) { out += p } catch (e: CancellationException) { throw e } catch (e: Exception) { } }
+        if (labs) probe(HealthRepo.LAB) { readOwnObservations() }
+        if (meds) probe(HealthRepo.MEDS) { readOwnMedications() }
+        return out
+    }
 
     private suspend fun readOwn(type: Int): List<String> {
         val id = prefs.getString("source_id", null) ?: return emptyList()

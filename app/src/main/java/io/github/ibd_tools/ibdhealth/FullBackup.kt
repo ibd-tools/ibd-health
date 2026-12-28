@@ -59,10 +59,10 @@ object FullBackup {
         val th = TherapyRepo.core(app); val docs = DocRepo.core(app)
         val therapies = th.all(); val documents = docs.all()
         val extraError = th.loadError != null || docs.loadError != null || ExtraLists.all.any { it.core(app).loadError != null }
-        val wanted = documents.filter { !it.deleted }.flatMap { it.files }.distinct()
-        val files = wanted.map { File(DocumentFiles.dir(app), it) }.filter { it.isFile && it.length() <= BackupArchive.MAX_FILE }
+        val files = DocumentFiles.wanted(documents, System.currentTimeMillis()).map { File(DocumentFiles.dir(app), it) }.filter { it.isFile && it.length() <= BackupArchive.MAX_FILE }
+        val stored = files.mapTo(HashSet()) { it.name }; val missing = documents.filter { !it.deleted }.flatMap { it.files }.distinct().count { it !in stored }
         val withoutMeds = runCatching { HealthRepo.MEDS !in HealthRepo(app).granted() }.getOrDefault(false)
-        val gaps = r.gaps.map { it.name } + listOfNotNull("DOCUMENTS".takeIf { extraError || files.size < wanted.size }, "MEDICATIONS".takeIf { withoutMeds })
+        val gaps = r.gaps.map { it.name } + listOfNotNull("DOCUMENTS".takeIf { extraError || missing > 0 }, "MEDICATIONS".takeIf { withoutMeds })
         val out = app.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("openOutputStream")
         out.use {
             BackupArchive.write(BackupCrypto.encrypt(it, password), Backup.encode(r.data, app.packageName, System.currentTimeMillis()),
@@ -70,10 +70,10 @@ object FullBackup {
                 ExtraLists.all.associate { it.file to ExtraLists.json(it, app) })
         }
         val sizes = HashMap<String, Long>()
-        val back = stream(app, uri, password).use { s -> BackupArchive.read(s) { n, i -> sizes[n] = i.copyTo(java.io.OutputStream.nullOutputStream()) } }
+        val back = stream(app, uri, password).use { s -> BackupArchive.read(s, known = ExtraLists.names) { n, i -> sizes[n] = i.copyTo(java.io.OutputStream.nullOutputStream()) } }
         Backup.decode(back.core); ExtraLists.parse(back.lists)
         if (files.any { sizes[it.name] != it.length() }) throw IOException("read-back differs")
-        return Exported(r.data, r.gaps, therapies.count { !it.deleted }, documents.count { !it.deleted }, wanted.size - files.size, extraError, withoutMeds)
+        return Exported(r.data, r.gaps, therapies.count { !it.deleted }, documents.count { !it.deleted }, missing, extraError, withoutMeds)
     }
 
     private fun raw(ctx: Context, uri: Uri) = ctx.contentResolver.openInputStream(uri) ?: throw IOException("openInputStream")
@@ -83,7 +83,7 @@ object FullBackup {
 
     /** Reads and checks everything without changing anything. [password] null for unencrypted files (older app versions). */
     fun open(ctx: Context, uri: Uri, password: String?): Opened {
-        val c = try { stream(ctx, uri, password).use { BackupArchive.read(it) } }
+        val c = try { stream(ctx, uri, password).use { BackupArchive.read(it, known = ExtraLists.names) } }
             catch (e: BackupCrypto.Damaged) { throw Backup.BackupException(Backup.Reason.DAMAGED, e.message.orEmpty()) }
             catch (e: java.util.zip.ZipException) { throw Backup.BackupException(Backup.Reason.DAMAGED, e.message.orEmpty()) }
         val documents = parse(c.documents, DocEntry::fromJson)
@@ -105,11 +105,11 @@ object FullBackup {
         step(R.string.doc_title) {
             // Files first: the list must never point to a file that is not there yet
             val dir = DocumentFiles.dir(app).apply { mkdirs() }
-            val wanted = o.documents.flatMapTo(HashSet()) { it.files }
+            val wanted = DocumentFiles.wanted(o.documents, System.currentTimeMillis())
             val need = BackupArchive.bytesToWrite(o.sizes, wanted) { File(dir, it).exists() }
             if (need > 0 && need + RESERVE > dir.usableSpace) throw IOException(app.getString(R.string.backup_no_space, (need + RESERVE) / 1_000_000))
             if (wanted.isNotEmpty()) stream(app, o.uri, o.password).use { s ->
-                BackupArchive.read(s) { n, i ->
+                BackupArchive.read(s, known = ExtraLists.names) { n, i ->
                     val f = File(dir, n)
                     if (n in wanted && !f.exists()) { val tmp = File(dir, "$n.tmp"); try { tmp.outputStream().use { i.copyTo(it) }; if (!tmp.renameTo(f)) throw IOException(n) } finally { tmp.delete() } }
                 }

@@ -22,7 +22,20 @@ object BackupArchive {
     /** Names of the parts that could not be read when the backup was made, one per line. */
     const val GAPS = EXTRA + "gaps.txt"
     private const val MAX_CORE = 256L * 1024 * 1024
+    /** [Backup.decode] refuses larger ones anyway. */
+    private const val MAX_CORE_ENTRY = 64L * 1024 * 1024
     private const val MAX_JSON = 16L * 1024 * 1024
+    /** All [LISTS] together; they are kept in memory. */
+    private const val MAX_LISTS = 32L * 1024 * 1024
+    private const val MAX_GAPS = 64L * 1024
+    /** Far more than stored reports have: one file per scanned page. */
+    const val MAX_ENTRIES = 50_000
+    /**
+     * Unpacked size of everything: this much is always allowed, beyond it only [MAX_RATIO] times what was read. PDFs and photos hardly
+     * shrink when packed, so a real backup may have any size, while a small file cannot keep the device busy for hours.
+     */
+    const val FREE_TOTAL = 1024L * 1024 * 1024
+    private const val MAX_RATIO = 20
     /** Largest document file, when storing it as well as in a backup: what can be stored can also be restored. */
     const val MAX_FILE = 512L * 1024 * 1024
 
@@ -39,6 +52,21 @@ object BackupArchive {
         override fun read(): Int = super.read().also { if (it >= 0) add(1) }
         override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) add(it) }
         override fun close() {}   // the zip goes on
+    }
+
+    private class Counting(s: InputStream) : FilterInputStream(s) {
+        var count = 0L; private set
+        override fun read(): Int = super.read().also { if (it >= 0) count++ }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { if (it > 0) count += it }
+    }
+
+    /** The unpacked zip, counted over all entries, also those that are skipped. */
+    private class Unpacked(private val raw: Counting, private val free: Long) : ZipInputStream(raw) {
+        private var total = 0L; private var entries = 0
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also {
+            if (it > 0) { total += it; if (total > free + MAX_RATIO * raw.count) throw Backup.BackupException(Backup.Reason.DAMAGED, "too large") }
+        }
+        override fun getNextEntry(): ZipEntry? = super.getNextEntry()?.also { if (++entries > MAX_ENTRIES) throw Backup.BackupException(Backup.Reason.DAMAGED, "too many entries") }
     }
 
     /** Space needed for the [wanted] files that are not there yet. */
@@ -60,13 +88,14 @@ object BackupArchive {
     /**
      * Reads [input] to its very end (so that a missing last part is noticed). [onFile] gets each document file; file names that this
      * app would not have created are skipped, so that no path outside the target folder can be addressed. Throws if a file is larger than [maxFile].
+     * Only the lists named in [known] are kept (null = all); others come from a newer version of the app.
      */
-    fun read(input: InputStream, maxFile: Long = MAX_FILE, onFile: (String, InputStream) -> Unit = { _, _ -> }): Content {
+    fun read(input: InputStream, maxFile: Long = MAX_FILE, known: Set<String>? = null, freeTotal: Long = FREE_TOTAL, onFile: (String, InputStream) -> Unit = { _, _ -> }): Content {
         val core = ByteArrayOutputStream(); var therapies: String? = null; var documents: String? = null
         val sizes = LinkedHashMap<String, Long>(); var gaps = emptyList<String>(); val lists = HashMap<String, String>()
         ZipOutputStream(core).use { z ->
-            val zin = ZipInputStream(input)
-            var any = false; var coreSize = 0L
+            val zin = Unpacked(Counting(input), freeTotal)
+            var any = false; var coreSize = 0L; var listSize = 0L
             while (true) {
                 val e = zin.nextEntry ?: break
                 if (e.isDirectory) continue
@@ -74,11 +103,11 @@ object BackupArchive {
                 when {
                     e.name == THERAPIES -> therapies = String(limited(zin, MAX_JSON), Charsets.UTF_8)
                     e.name == DOCUMENTS -> documents = String(limited(zin, MAX_JSON), Charsets.UTF_8)
-                    e.name == GAPS -> gaps = String(limited(zin, MAX_JSON), Charsets.UTF_8).lines().filter { it.isNotBlank() }
+                    e.name == GAPS -> gaps = String(limited(zin, MAX_GAPS), Charsets.UTF_8).lines().filter { it.isNotBlank() }
                     e.name.startsWith(FILES) -> e.name.removePrefix(FILES).let { n -> if (DocumentFiles.valid(n)) { val l = Limited(zin, maxFile); onFile(n, l); l.copyTo(OutputStream.nullOutputStream()); sizes[n] = l.count } }
-                    e.name.startsWith(LISTS) -> lists[e.name.removePrefix(LISTS)] = String(limited(zin, MAX_JSON), Charsets.UTF_8)
+                    e.name.startsWith(LISTS) -> e.name.removePrefix(LISTS).let { n -> if (known == null || n in known) { val b = limited(zin, minOf(MAX_JSON, MAX_LISTS - listSize)); listSize += b.size; lists[n] = String(b, Charsets.UTF_8) } }
                     e.name.startsWith(EXTRA) -> {}
-                    else -> { val b = limited(zin, MAX_CORE - coreSize); coreSize += b.size; z.putNextEntry(ZipEntry(e.name)); z.write(b); z.closeEntry() }
+                    else -> { val b = limited(zin, minOf(MAX_CORE_ENTRY, MAX_CORE - coreSize)); coreSize += b.size; z.putNextEntry(ZipEntry(e.name)); z.write(b); z.closeEntry() }
                 }
             }
             if (!any) throw Backup.BackupException(Backup.Reason.NOT_A_BACKUP)

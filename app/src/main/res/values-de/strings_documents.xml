@@ -70,4 +70,10 @@
     <string name="marks_flare">Schub</string>
     <string name="marks_report">Bericht, antippen öffnet ihn</string>
     <string name="pdf_weight_unread">Konnte nicht gelesen werden.</string>
+    <string name="pdf_weight_lowest">Niedrigster Wert: %1$s</string>
+    <string name="pdf_weight_highest">Höchster Wert: %1$s</string>
+    <string name="pdf_chart_note">In den Diagrammen: graue Fläche = Referenzbereich, Punkt mit Ring = außerhalb des Referenzbereichs oder vom Labor markiert, offenes Dreieck = der wahre Wert liegt über (▲) oder unter (▼) dem Messbereich.</string>
+    <string name="pdf_weight_no_access">Nicht gelesen: keine Berechtigung für das Gewicht in Health Connect.</string>
+    <string name="pdf_lab_change">Laborwechsel.</string>
+    <string name="pdf_lab_change_line">Laborwechsel: Die Linie ist dort unterbrochen.</string>
 </resources>

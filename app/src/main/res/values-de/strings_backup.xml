@@ -21,6 +21,13 @@
     <string name="backup_summary">Stuhlgänge: %1$d, Symptome: %2$d, Schübe: %3$d, HRV: %4$d, Befunde: %5$d, Health Connect: %6$d Laborwerte und %7$d Medikamente.</string>
     <string name="backup_merge_note">Die Daten kommen zu den vorhandenen dazu. Beim selben Tagebucheintrag gilt die neuere Änderung. Was du hier gelöscht oder geändert hast, bleibt so; du wirst danach gefragt.</string>
     <string name="backup_option_settings">Einstellungen übernehmen (ersetzt die jetzigen)</string>
+    <string name="backup_option_settings_own">Dabei wird ersetzt, was du hier angelegt hast: %1$s.</string>
+    <string name="backup_own_params">eigene Laborparameter</string>
+    <string name="backup_own_packages">Parameter-Pakete</string>
+    <string name="backup_own_categories">Symptomkategorien</string>
+    <string name="backup_own_loinc">LOINC-Zuordnungen</string>
+    <string name="backup_own_labs">gelernte Labore</string>
+    <string name="backup_own_tracks">eigene Auswertungsspuren</string>
     <string name="backup_option_hc">%1$d Laborwerte und Medikamente nach Health Connect kopieren (nötig, wenn sie dort noch fehlen, sonst siehst du sie nicht)</string>
     <string name="backup_hc_denied">Health Connect ist nicht verfügbar oder Schreiben ist nicht erlaubt.</string>
     <string name="backup_hc_failed">Health Connect: %1$d Einträge nicht geschrieben, erster: %2$s</string>

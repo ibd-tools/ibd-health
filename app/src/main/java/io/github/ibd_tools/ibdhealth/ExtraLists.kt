@@ -77,6 +77,8 @@ object ExtraLists {
         WeightNote.LIST,
     )
 
+    val names: Set<String> get() = all.mapTo(HashSet()) { it.file }
+
     fun <T : Stamped> json(l: ExtraList<T>, ctx: Context) = l.toBackup(l.core(ctx).all())
     /** The known lists of a backup. */
     fun parse(json: Map<String, String>, known: List<ExtraList<*>> = all): List<ExtraList<*>.Incoming> = known.mapNotNull { l -> json[l.file]?.let(l::fromBackup) }

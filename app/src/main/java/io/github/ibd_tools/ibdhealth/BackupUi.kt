@@ -235,7 +235,9 @@ private fun time(millis: Long) = DateTimeFormatter.ofLocalizedDateTime(FormatSty
 private fun ImportDialog(o: FullBackup.Opened, busy: Boolean, onCancel: () -> Unit, onImport: (Boolean, Boolean, Int) -> Unit) {
     val ctx = LocalContext.current
     val l = o.loaded
-    var settings by remember { mutableStateOf(true) }
+    // Own parameters, packages and so on would be replaced as a whole: only on request
+    var settings by remember(o) { mutableStateOf(OwnData.held(ctx).isEmpty()) }
+    val replaced = remember(o) { OwnData.replaced(ctx, l.data.prefs) }
     var hc by remember { mutableStateOf(false) }
     // null while Health Connect is being checked
     var missing by remember(o) { mutableStateOf<Int?>(null) }
@@ -269,7 +271,8 @@ private fun ImportDialog(o: FullBackup.Opened, busy: Boolean, onCancel: () -> Un
                 }, color = MaterialTheme.colorScheme.error)
                 if (o.missing.isNotEmpty()) Text(stringResource(R.string.backup_missing_files, o.missing.joinToString { it.title.ifBlank { it.date.toString() } }), color = MaterialTheme.colorScheme.error)
                 Text(stringResource(R.string.backup_merge_note), style = MaterialTheme.typography.bodySmall)
-                Option(settings, stringResource(R.string.backup_option_settings)) { settings = it }
+                Option(settings, stringResource(R.string.backup_option_settings) + if (replaced.isEmpty()) "" else
+                    "\n" + stringResource(R.string.backup_option_settings_own, replaced.map { stringResource(it.label) }.joinToString())) { settings = it }
                 if (hcCount > 0) Option(hc, stringResource(R.string.backup_option_hc, hcCount)) { hc = it; hcDenied = false }
                 missing?.let { n -> if (n > 0 && !hc) Text(stringResource(R.string.backup_left_out, n), color = MaterialTheme.colorScheme.error) }
                 if (hcDenied) Text(stringResource(R.string.backup_hc_denied), color = MaterialTheme.colorScheme.error)
@@ -282,7 +285,7 @@ private fun ImportDialog(o: FullBackup.Opened, busy: Boolean, onCancel: () -> Un
                     val w = HealthWriter(ctx)
                     when {
                         !w.available() -> hcDenied = true
-                        w.hasPermission() -> onImport(settings, true, 0)
+                        w.hasPermission() -> w.missingReads(l.data.hcLabs.isNotEmpty(), l.data.hcMeds.isNotEmpty()).let { if (it.isEmpty()) onImport(settings, true, 0) else perm.launch(it + HealthWriter.WRITE) }
                         else -> perm.launch(setOf(HealthWriter.WRITE))
                     }
                 }
