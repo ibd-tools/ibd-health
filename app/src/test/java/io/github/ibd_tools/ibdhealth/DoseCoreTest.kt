@@ -255,4 +255,32 @@ class DoseCoreTest {
         assertEquals(listOf("2030-03-04", "2030-04-23"), DoseCore.preview(q, emptyList(), null, 2, DoseCore.firstDate(q, scheme.start, d("2030-02-28"))).map { it.date.toString() })
         assertEquals(p, DosePlan.fromJson(DosePlan.toJson(p)))
     }
+
+    @Test fun firstDoseAfterTheInductionInItsOwnWeek() {
+        val i = Induction(d("2030-01-01"), listOf(0, 4, 8), Route.IV, 12); val p = plan(Repeat(8, RepeatUnit.WEEKS), induction = i)
+        val all = listOf(dose("a", "2030-01-01", 0), dose("b", "2030-01-29", 4), dose("c", "2030-02-26", 8))
+        // Week 12, then every 8 weeks; the whole series is known from the first dose on
+        assertEquals(DoseCore.Next(d("2030-03-26")), next(p, *all.toTypedArray()))
+        assertEquals(listOf("2030-01-29", "2030-02-26", "2030-03-26", "2030-05-21"), DoseCore.preview(p, all.take(1), null, 4).map { it.date.toString() })
+        assertEquals(listOf("2030-03-26", "2030-05-21"), DoseCore.preview(p, all, null, 2).map { it.date.toString() })
+        // From its dose on the rhythm counts, also if it was given early or late
+        assertEquals(d("2030-05-23"), next(p, *(all + dose("e", "2030-03-28")).toTypedArray())!!.date)
+        assertEquals(d("2030-05-14"), next(p, *(all + dose("e", "2030-03-19")).toTypedArray())!!.date)
+        assertNull(DoseCore.propose(p, all, d("2030-03-25")))
+        // Without the entry as before
+        assertEquals(d("2030-04-23"), next(p.copy(induction = i.copy(then = null)), *all.toTypedArray())!!.date)
+        assertEquals(i, Induction.read(Induction.write(i))); assertNull(Induction.read(Induction.write(i.copy(then = 8)))!!.then)
+        // A weekly rhythm on fixed days starts with it, not before
+        val w = plan(DosePlan.WEEKLY, induction = i).copy(days = setOf(java.time.DayOfWeek.MONDAY))
+        assertEquals(false, DoseCore.byClock(w, all, d("2030-03-10"))); assertEquals(true, DoseCore.byClock(w, all, d("2030-03-27")))
+        // … and is reminded of on its own date, a Tuesday
+        fun due(p: DosePlan, l: List<Dose>, day: String) = DoseCore.dues(listOf(p), l, mapOf("p" to Period(i.start, null)), d(day)).map { it.at.toLocalDate().toString() }
+        assertEquals(listOf("2030-03-26"), due(w, all, "2030-03-26")); assertEquals(listOf("2030-04-01"), due(w, all + dose("e", "2030-03-26"), "2030-03-26"))
+        // Daily afterwards, begun a week early: nothing is open, it goes by the clock
+        val daily = plan(Repeat(1, RepeatUnit.DAYS), induction = i); val early = all + dose("e", "2030-03-19")
+        assertEquals(true, DoseCore.byClock(daily, early, d("2030-03-24"))); assertEquals(emptyList<Any>(), DoseCore.open(daily, early, i.start, null, d("2030-03-24")))
+        // The last point entered twice, by two devices, is not the first dose after it
+        val twice = all.dropLast(1) + dose("c", "2030-02-27", 8) + dose("c2", "2030-02-27", 8)
+        assertEquals(d("2030-03-26"), next(p, *twice.toTypedArray())!!.date)
+    }
 }

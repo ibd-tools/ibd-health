@@ -29,7 +29,7 @@ class TrendsCustomTest {
     }
 
     private fun bodyWith(last: Double): BodyData =
-        BodyData(spo2 = (0..120).map { DayVal(day(it), if (it < 7) last else 96.0 + it % 2) })
+        BodyData(spo2 = (0..180).map { DayVal(day(it), if (it < 29) last else 96.0 + it % 2) })
 
     @Test fun bodyFieldAvailability() {
         assertTrue(BodyFields.available(null).isEmpty())
@@ -63,6 +63,9 @@ class TrendsCustomTest {
         assertTrue(low.rows[0].signal)
         val high = buildCustom(listOf(CustomDef("body", "spo2", "SpO2", "%", false, 1)), body, { null }, emptySet(), today, cfg)
         assertTrue(high.signals.isEmpty())
+        // A single week is no signal
+        val week = BodyData(spo2 = (0..180).map { DayVal(day(it), if (it < 8) 90.0 else 96.0 + it % 2) })
+        assertTrue(buildCustom(listOf(CustomDef("body", "spo2", "SpO2", "%", false, -1)), week, { null }, emptySet(), today, cfg).signals.isEmpty())
     }
 
     @Test fun cumulativeDropsToday() {

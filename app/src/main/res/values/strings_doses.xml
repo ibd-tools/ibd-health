@@ -32,6 +32,9 @@
     <string name="scheme_switch">With induction</string>
     <string name="scheme_label">Weeks of the first doses</string>
     <string name="scheme_example">Separated by commas; the first dose is 0.</string>
+    <string name="scheme_then">First dose after that in week (optional)</string>
+    <string name="scheme_then_bad">Must be later than the last of the first doses.</string>
+    <string name="scheme_then_hint">Counted from the very first dose. Leave empty if the usual interval applies straight away.</string>
     <string name="scheme_start">First dose</string>
     <string name="scheme_week">Week %1$d</string>
     <string name="scheme_no_point">None of these</string>

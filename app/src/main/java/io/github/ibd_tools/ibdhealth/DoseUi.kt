@@ -252,17 +252,18 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
     private var days by mutableStateOf(old.days)
     private var induction by mutableStateOf(old.induction != null)
     private var list by mutableStateOf(old.induction?.weeks?.joinToString(", ") ?: "")
+    private var then by mutableStateOf(old.induction?.then?.toString() ?: "")
     private var first by mutableStateOf(old.induction?.route)
     private var from by mutableStateOf(old.induction?.start)
     private var remind by mutableStateOf(old.remind)
     private var calendar by mutableStateOf(old.calendar)
     private var times by mutableStateOf(old.times)
 
-    private fun save(): ArrayList<Any?> = arrayListOf(kind, n, HashSet(days), induction, list, first, from, remind, calendar, ArrayList(times))
+    private fun save(): ArrayList<Any?> = arrayListOf(kind, n, HashSet(days), induction, list, first, from, remind, calendar, ArrayList(times), then)
     @Suppress("UNCHECKED_CAST")
     private fun restore(l: List<Any?>) = apply {
         kind = l[0] as Rhythm; n = l[1] as String; days = l[2] as Set<DayOfWeek>; induction = l[3] as Boolean; list = l[4] as String
-        first = l[5] as Route?; from = l[6] as LocalDate?; remind = l[7] as Boolean; calendar = l[8] as Boolean; times = l[9] as List<LocalTime>
+        first = l[5] as Route?; from = l[6] as LocalDate?; remind = l[7] as Boolean; calendar = l[8] as Boolean; times = l[9] as List<LocalTime>; then = l.getOrNull(10) as String? ?: ""
     }
     companion object {
         /** Keeps the input when Android ends the app in the background. */
@@ -272,13 +273,15 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
 
     private val number get() = n.toIntOrNull()?.takeIf { it in 1..kind.max }
 
+    private fun thenBad(weeks: List<Int>) = number != null && then.isNotEmpty() && then.toIntOrNull()?.let { it > (weeks.lastOrNull() ?: 0) && it <= Repeat.MAX } != true
+
     /** null while something is not usable. [start] of the medication = first dose of the induction unless another day is chosen. */
     fun plan(route: Route?, start: LocalDate): DosePlan? {
         val k = number; if (k == null && n.isNotEmpty()) return null
-        val (weeks, problem) = Induction.parse(list); if (induction && problem != null) return null
+        val (weeks, problem) = Induction.parse(list); if (induction && (problem != null || thenBad(weeks))) return null
         val every = when { k == null -> Repeat(); kind == Rhythm.PER_DAY -> Repeat(1, RepeatUnit.DAYS); kind == Rhythm.PER_WEEK -> DosePlan.WEEKLY; else -> Repeat(k, kind.unit!!) }
         return old.copy(route = route, every = every, perDay = if (k != null && kind == Rhythm.PER_DAY) k else 1, days = if (k != null && kind == Rhythm.PER_WEEK) days else emptySet(),
-            induction = if (induction) Induction(from ?: start, weeks, first) else null, times = times).let { it.copy(remind = remind && it.scheduled, calendar = calendar && it.dated) }
+            induction = if (induction) Induction(from ?: start, weeks, first, then.toIntOrNull()?.takeIf { k != null }) else null, times = times).let { it.copy(remind = remind && it.scheduled, calendar = calendar && it.dated) }
     }
 
     /** „every 2 weeks“, „twice a week“: a number and what it counts. */
@@ -310,6 +313,12 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
         val bad = Induction.parse(list).second?.takeIf { list.isNotBlank() }
         OutlinedTextField(list, { list = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.scheme_label)) },
             isError = bad != null, supportingText = { Text(stringResource(bad?.text ?: R.string.scheme_example)) })
+        // Only of use with a rhythm afterwards
+        if (number != null) {
+            val wrong = bad == null && list.isNotBlank() && thenBad(Induction.parse(list).first)
+            OutlinedTextField(then, { t -> then = t.filter { it.isDigit() }.take(3) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(stringResource(R.string.scheme_then)) }, isError = wrong,
+                supportingText = { Text(stringResource(if (wrong) R.string.scheme_then_bad else R.string.scheme_then_hint)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+        }
         DateButton(stringResource(R.string.scheme_start), from ?: start) { from = it }
         RouteChips(R.string.route_induction, first) { first = it }
         val new = plan(route, start) ?: return

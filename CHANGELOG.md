@@ -8,6 +8,23 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - TalkBack: charts also say when the lowest and highest values were, the reference range and the course of the values
 - English: categories of lab values are translated
 - The PDF summary for a visit is no longer stored among the reports; share it or save it after creating it
+- Treatment target and trends: days with only a bowel movement no longer count as pain-free if no symptoms are being recorded; assumed days are named
+- A high calprotectin or CRP, or a low haemoglobin or albumin, stays visible as a hint for up to a year if no newer value follows
+- Weight hint also for a loss of more than 10 % over more than 6 months
+- Week overview: a week with blood on one day is highlighted
+- Lab matrix: “<50” with a limit of 50 is green, “>50” is marked as too high
+- Iron values: shown side by side with a mark beyond a limit, no longer with a conclusion; other units are converted
+- Alerts for pulse, HRV, steps and bowel movements only for shifts over several weeks
+- Medications: optional week for the first dose after the induction
+- Lab values by therapy: median and range only, no calculated effect
+- Links between lab values and long-term trends: far fewer chance findings
+- The time between two raised calprotectin or CRP values counts as inflamed, so that a slow relapse does not become the usual state
+- A value that is back within its range is no longer listed as a lab alert; the card also says how many lab values are out of range
+- Labs: far-off values are highlighted only if the details say the same
+- Days since the last blood: also shows on how many days something was recorded
+- An intended weight loss is no longer shown in red anywhere; a slip in the first entry no longer causes a hint
+- Lab values below 0.1 can be told apart in the history
+- If lab changes are not ignored, baseline and trend use only the current lab for every value
 
 ## 1.5
 

@@ -21,6 +21,9 @@ object LabSpecs {
     val ALBUMIN = LabSpec("Albumin", setOf("1751-7", "2862-1"), listOf("albumin"), COMMON + listOf("mikro", "globulin", "präalbumin", "prealbumin", "elektro"))
     val HB = LabSpec("Hämoglobin", setOf("718-7", "20509-6"), listOf("hämoglobin", "haemoglobin", "hemoglobin", "hb"),
         COMMON + listOf("a1c", "hba", "glyk", "mch", "fetal", "hbf", "hbe", "hba2", "variant"))
+    val FERRITIN = LabSpec("Ferritin", setOf("2276-4", "20567-4"), listOf("ferritin"), COMMON + listOf("log", "rezeptor", "receptor"), "ug/L")
+    val TSAT = LabSpec("Transferrinsättigung", setOf("2502-3", "14801-5"),
+        listOf("transferrinsättigung", "transferrin-sättigung", "transferrinsaettigung", "transferrin saturation", "eisensättigung", "iron saturation", "tsat"), COMMON, "%")
 }
 
 /** Does the series match the specification? LOINC takes precedence; otherwise name prefix (lowercased) without exclusion words. */

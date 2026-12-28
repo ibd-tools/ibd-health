@@ -79,6 +79,31 @@ object Stats {
         return betai(df / 2, 0.5, df / (df + t2))
     }
 
+    private const val PERMUTATIONS = 50_000
+
+    /**
+     * Two-sided p-value of Spearman's ρ. The t approximation of [corrPValue] is far too small in the tail for few dates and for
+     * ties (several „<x“), which is just where many pairs are compared. So up to 30 dates a small p is taken from random
+     * permutations with a fixed seed (same data, same result), stopped once enough are at least as extreme
+     * (Besag & Clifford, Biometrika 1991;78(2):301-304, doi:10.1093/biomet/78.2.301).
+     */
+    fun spearmanP(x: List<Double>, y: List<Double>): Double {
+        val rx = ranks(x); val ry = ranks(y); val n = rx.size
+        val p = corrPValue(pearson(rx, ry) ?: return 1.0, n)
+        if (n < 3 || n > 30 || p > 0.2) return p
+        val mean = (n + 1) / 2.0
+        for (i in 0 until n) { rx[i] -= mean; ry[i] -= mean }
+        fun cov(): Double { var s = 0.0; for (i in 0 until n) s += rx[i] * ry[i]; return abs(s) }
+        val seen = cov() - 1e-9
+        val r = java.util.Random(1)
+        var hits = 0
+        for (k in 1..PERMUTATIONS) {
+            for (i in n - 1 downTo 1) { val j = r.nextInt(i + 1); val t = ry[i]; ry[i] = ry[j]; ry[j] = t }
+            if (cov() >= seen && ++hits == 50) return hits / k.toDouble()
+        }
+        return (hits + 1.0) / (PERMUTATIONS + 1)
+    }
+
     /** Two-sided p-value of a standard normal quantity. */
     fun normTwoSided(z: Double): Double = erfc(abs(z) / sqrt(2.0))
 
@@ -155,13 +180,14 @@ object Stats {
     /** Mann-Kendall test (with tie correction): Kendall's τ and two-sided p-value. x sorted by time. */
     fun mannKendall(x: List<Double>): Pair<Double, Double> {
         val n = x.size
+        if (n < 2) return 0.0 to 1.0
         var s = 0.0
         for (i in 0 until n) for (j in i + 1 until n) s += sign(x[j] - x[i])
         val ties = x.groupingBy { it }.eachCount().values.filter { it > 1 }
         val v = (n * (n - 1.0) * (2 * n + 5) - ties.sumOf { it * (it - 1.0) * (2 * it + 5) }) / 18
         val z = if (v <= 0) 0.0 else (s - sign(s)) / sqrt(v)
         // Small n without ties: exact (the normal approximation is inaccurate there)
-        val p = if (ties.isEmpty() && n in 3..12) mannKendallExactP(n, s) else normTwoSided(z)
+        val p = if (ties.isEmpty() && n in 3..12) mannKendallExactP(n, s) else normTwoSided(z).coerceAtMost(1.0)
         return s / (n * (n - 1) / 2.0) to p
     }
 
@@ -206,7 +232,7 @@ object Stats {
             n * (n - 1.0) * (2 * n + 5) -
                 ties.sumOf { it * (it - 1.0) * (2 * it + 5) }
             ) / 18.0
-        if (variance <= 0.0) return slopes.first() to slopes.last()
+        if (variance <= 0.0) return null   // all values the same: nothing to estimate from
 
         val critical = 1.96 * sqrt(variance)
         val lowerRank = floor((slopes.size - critical) / 2.0).toInt().coerceIn(1, slopes.size)
@@ -225,19 +251,6 @@ object Stats {
             val reducedSlope = theilSen(reducedT, reducedX) ?: return@all false
             sign(reducedSlope) == direction
         }
-    }
-
-    /**
-     * Hodges-Lehmann shift (median of all differences x−y) with a distribution-free ~95 % interval
-     * from the order statistics of the differences (Mann-Whitney, normal approximation). Interval null if too small.
-     */
-    fun hodgesLehmann(x: List<Double>, y: List<Double>): Triple<Double, Double?, Double?> {
-        val d = ArrayList<Double>(x.size * y.size)
-        for (a in x) for (b in y) d += a - b
-        d.sort()
-        val m = x.size.toDouble(); val n = y.size.toDouble(); val mn = d.size
-        val c = (mn / 2.0 - 1.96 * sqrt(m * n * (m + n + 1) / 12.0)).toInt()   // rounded down → rather conservative
-        return if (c >= 1) Triple(median(d), d[c - 1], d[mn - c]) else Triple(median(d), null, null)
     }
 
     private fun years(a: LocalDate, b: LocalDate) = ChronoUnit.DAYS.between(a, b) / 365.25
@@ -356,13 +369,6 @@ object Stats {
     /** [name] is null for the values without any therapy. */
     data class TherapyStat(val name: String?, val n: Int, val median: Double, val q1: Double, val q3: Double)
 
-    /** Difference on therapy (without induction phase) compared with times without therapy. */
-    data class TherapyEffect(
-        val name: String, val nTherapy: Int, val nWithout: Int,
-        val shift: Double, val low: Double?, val high: Double?,  // relative (0,2 = +20 %) or absolute
-        val relative: Boolean,
-    )
-
     data class SeriesStats(
         val n: Int,
         val median: Double,
@@ -374,13 +380,12 @@ object Stats {
         val jump: Jump?,
         val baseline: Baseline?,
         val therapies: List<TherapyStat>,
-        val effects: List<TherapyEffect> = emptyList(),
         val nextLow: Double? = null,   // expected range of the next value (≈95 %), if the situation is stable
         val nextHigh: Double? = null,
         val labChanges: Int = 0,       // lab changes in the series (excluded from the variation)
     )
 
-    const val INDUCTION_DAYS = 84L     // induction phase that does not count in the therapy comparison
+    const val INDUCTION_DAYS = 84L     // induction phase that does not count towards the baseline
 
     /** „Labor X (ohne Bogen)“ and „Labor X / Laborgemeinschaft …“ are the same lab. */
     fun labKey(s: String): String = LabDetect.labKey(s)
@@ -388,9 +393,9 @@ object Stats {
     /** Calprotectin assays differ up to 5-fold on the same samples (Labaere 2014, Whitehead 2013): lab changes always count there. */
     private fun optsFor(s: LabSeries, opts: Opts): Opts =
         if (matchesSpec(s.name, s.loinc, LabSpecs.CALPRO)) opts.copy(ignoreLabChanges = false) else opts
-    /** For calprotectin only the values from the same source as the last one, otherwise all. */
-    private fun comparable(s: LabSeries, pp: List<LabPoint>): List<LabPoint> =
-        if (matchesSpec(s.name, s.loinc, LabSpecs.CALPRO)) pp.filter { sameSource(it, pp.last(), Opts(ignoreLabChanges = false)) } else pp
+    /** Only the values from the same source as the last one; all of them if lab changes are ignored (see [optsFor]). */
+    private fun comparable(pp: List<LabPoint>, opts: Opts): List<LabPoint> =
+        if (opts.ignoreLabChanges || pp.isEmpty()) pp else pp.filter { sameSource(it, pp.last(), opts) }
 
     /** Analysis options: ignore lab changes (default) and length of the baseline period in months. */
     data class Opts(val ignoreLabChanges: Boolean = true, val baselineMonths: Long = BASELINE_MONTHS)
@@ -405,6 +410,12 @@ object Stats {
         a.lab != null && b.lab != null -> labKey(a.lab) == labKey(b.lab)
         !a.hasRef || !b.hasRef -> true
         else -> a.refLow == b.refLow && a.refHigh == b.refHigh
+    }
+
+    /** The last value is back within its range and the one before was not: an unusual change, but no reason for an alert. */
+    fun backInRange(s: LabSeries): Boolean {
+        val (a, b) = s.points.filter { it.value != null }.takeLast(2).takeIf { it.size == 2 } ?: return false
+        return a.abnormal && !b.abnormal && (b.hasRef || b.flag == "N")
     }
 
     const val TREND_MONTHS = 12L
@@ -463,7 +474,7 @@ object Stats {
         val sigmaAll = if (diffs.size >= 5) 1.4826 * median(diffs.map { abs(it) }) / sqrt(2.0) else null
 
         // Trend and baseline only from measured values: a substitute value for "<x" or ">x" would create a direction or distance of its own
-        val measured = comparable(s, pp).filter { !it.censored }.map { it.date to statValue(it)!! }
+        val measured = comparable(pp, opts).filter { !it.censored }.map { it.date to statValue(it)!! }
 
         // Trend of the last 12 months
         val lastDate = pts.last().first
@@ -518,26 +529,12 @@ object Stats {
             TherapyStat(name, v.size, median(v), quantile(v, 0.25), quantile(v, 0.75))
         }
 
-        // Effect estimate per therapy versus "without therapy", induction phase (first 12 weeks) excluded
-        fun onAny(d: LocalDate) = therapies.any { !d.isBefore(it.start) && (it.end == null || !d.isAfter(it.end)) }
-        val tr: (Double) -> Double = { if (positive) ln(it) else it }
-        val without = pts.filter { !onAny(it.first) }.map { tr(it.second) }
-        val effects = if (without.size < 4) emptyList() else therapies.groupBy { it.name }.mapNotNull { (name, list) ->
-            val on = pts.filter { (d, _) ->
-                list.any { !d.isBefore(it.start.plusDays(INDUCTION_DAYS)) && (it.end == null || !d.isAfter(it.end)) }
-            }.map { tr(it.second) }
-            if (on.size < 4) return@mapNotNull null
-            val (hl, lo, hi) = hodgesLehmann(on, without)
-            val back: (Double?) -> Double? = { v -> v?.let { if (positive) exp(it) - 1 else it } }
-            TherapyEffect(name, on.size, without.size, back(hl)!!, back(lo), back(hi), positive)
-        }
-
         return SeriesStats(
             n = xs.size, median = median(xs), q1 = quantile(xs, 0.25), q3 = quantile(xs, 0.75),
             cvIndividual = if (positive) sigmaAll?.let { exp(it) - 1 } else null,
             sdIndividual = if (!positive) sigmaAll else null,
             trend = trend, jump = jump, baseline = baseline, therapies = therapyStats,
-            effects = effects, nextLow = nextLow, nextHigh = nextHigh, labChanges = nLabChanges,
+            nextLow = nextLow, nextHigh = nextHigh, labChanges = nLabChanges,
         )
     }
 
@@ -582,7 +579,14 @@ object Stats {
         val a: LabSeries, val b: LabSeries, val n: Int,
         val rho: Double, val p: Double, val q: Double,
         val rhoDiff: Double?,   // Spearman of the changes between successive shared dates
-    )
+    ) {
+        /** Worth naming: holds after correction, and the steps go the same way. Otherwise a shared drift over time is enough. */
+        val notable: Boolean get() = q < 0.10 && rhoDiff != null && rhoDiff * sign(rho) >= MIN_RHO_DIFF
+    }
+    /** Own choice. */
+    const val MIN_RHO_DIFF = 0.3
+    /** Fewer shared dates give no pair (own choice). */
+    const val MIN_PAIRS = 8
 
     /** Stool markers (Calprotectin, iFOBT) are often handed in later than the blood sample: larger tolerance there. */
     const val TOL_DEFAULT = 3L
@@ -590,20 +594,18 @@ object Stats {
     fun isStool(name: String) = name.contains("Calprotectin", true) || name.contains("iFOBT", true)
     fun tolerance(a: String, b: String): Long = if (isStool(a) || isStool(b)) TOL_STOOL else TOL_DEFAULT
 
-    /** Values of two series on the same date (± [tolDays]; for each value the nearest date of the other series, each used at most once). */
+    /** Values of two series on the same date (± [tolDays]; closest dates first, each used at most once, so that the order of the series does not matter). */
     fun paired(a: LabSeries, b: LabSeries, tolDays: Long = tolerance(a.name, b.name)): List<Triple<LocalDate, Double, Double>> {
-        val bs = b.points.mapNotNull { p -> statValue(p)?.let { p.date to it } }
-        val used = HashSet<LocalDate>()
-        return a.points.mapNotNull { p ->
-            val va = statValue(p) ?: return@mapNotNull null
-            val near = bs.filter { abs(ChronoUnit.DAYS.between(p.date, it.first)) <= tolDays && it.first !in used }
-                .minByOrNull { abs(ChronoUnit.DAYS.between(p.date, it.first)) } ?: return@mapNotNull null
-            used += near.first
-            Triple(p.date, va, near.second)
-        }
+        fun values(s: LabSeries) = s.points.mapNotNull { p -> statValue(p)?.let { p.date to it } }.distinctBy { it.first }
+        val xs = values(a); val ys = values(b)
+        val near = xs.flatMap { x -> ys.map { y -> x to y } }.map { (x, y) -> Triple(abs(x.first.toEpochDay() - y.first.toEpochDay()), x, y) }
+            .filter { it.first <= tolDays }.sortedWith(compareBy({ it.first }, { it.second.first.toEpochDay() + it.third.first.toEpochDay() }))
+        val usedX = HashSet<LocalDate>(); val usedY = HashSet<LocalDate>()
+        return near.filter { (_, x, y) -> x.first !in usedX && y.first !in usedY && usedX.add(x.first) && usedY.add(y.first) }
+            .map { (_, x, y) -> Triple(x.first, x.second, y.second) }.sortedBy { it.first }
     }
 
-    fun correlations(series: List<LabSeries>, minN: Int = 8): List<Correlation> {
+    fun correlations(series: List<LabSeries>, minN: Int = MIN_PAIRS): List<Correlation> {
         val num = series.filter { s -> !redundant(s.name) && s.points.count { it.value != null } >= minN }
         val raw = ArrayList<Triple<LabSeries, LabSeries, List<Triple<LocalDate, Double, Double>>>>()
         for (i in num.indices) for (j in i + 1 until num.size) {
@@ -619,12 +621,12 @@ object Stats {
             val dx = (1 until x.size).map { x[it] - x[it - 1] }
             val dy = (1 until y.size).map { y[it] - y[it - 1] }
             val rd = if (dx.size >= 6) spearman(dx, dy) else null
-            Triple(Triple(a, b, pr.size), rho, rd)
+            Triple(Triple(a, b, pr.size), rho, rd) to spearmanP(x, y)
         }
-        val ps = tested.map { corrPValue(it.second, it.first.third) }
+        val ps = tested.map { it.second }
         val qs = bh(ps)
         return tested.indices.map { k ->
-            val (ab, rho, rd) = tested[k]
+            val (ab, rho, rd) = tested[k].first
             Correlation(ab.first, ab.second, ab.third, rho, ps[k], qs[k], rd)
         }.sortedBy { it.p }
     }
@@ -639,7 +641,7 @@ object Stats {
      *    log scale for positive values).
      *  - Direction: Theil-Sen slope of the last [TREND_MONTHS] months, strength = change over the window in σ;
      *    only if Mann-Kendall p < 0,2, otherwise "→".
-     * Lab changes are ignored (raw values of all labs, [Opts.ignoreLabChanges] has no effect here), except for calprotectin.
+     * With [Opts.ignoreLabChanges] raw values of all labs, otherwise and for calprotectin only those of the current lab.
      */
     data class Indicator(val arrow: String, val pct: Double?, val z: Double?, val strongTrend: Boolean,
                          val basis: UiText? = null,
@@ -647,14 +649,14 @@ object Stats {
                          val relPerYear: Double? = null,  // relative slope per year (0,5 = +50 %/year)
                          val trendP: Double? = null,      // Mann-Kendall p of the trend (≥ 0,2: arrow faded)
                          val median: Double? = null,      // baseline median in original unit
-                         val sigmaAbs: Double? = null)    // σ in original unit (on log scale ≈ median·σ)
+                         val sigmaAbs: Double? = null,    // σ in original unit (on log scale ≈ median·σ)
+                         val far: Boolean = false)        // same rule as [Baseline.far], so that list and details agree
 
     fun indicator(s: LabSeries, therapies: List<Therapy> = emptyList(), opts: Opts = Opts()): Indicator? {
-        val pp = comparable(s, s.points.filter { statValue(it) != null })
+        val pp = comparable(s.points.filter { statValue(it) != null }, optsFor(s, opts))
         if (pp.size < 3) return null
         val last = pp.last()
         if (last.censored) return null
-        // Lab changes are deliberately ignored here (raw values of all labs), the display should stay simple
         val positive = pp.all { statValue(it)!! > 0 }
         fun y(p: LabPoint): Double = statValue(p)!!.let { v -> if (positive) ln(v) else v }
 
@@ -677,7 +679,7 @@ object Stats {
         var angle = 0f
         var relPerYear: Double? = null
         var trendP: Double? = null
-        // Trend: lab changes don't matter – raw values of all labs (Theil-Sen/Mann-Kendall are rank-based and robust enough)
+        // Trend over the same values as the level (Theil-Sen/Mann-Kendall are rank-based and robust enough)
         val tw = pp.filter { !it.censored && !it.date.isBefore(last.date.minusMonths(TREND_MONTHS)) }
         if (tw.size >= 4 && ChronoUnit.DAYS.between(tw.first().date, tw.last().date) >= MIN_TREND_DAYS) {
             val t = tw.map { years(tw.first().date, it.date) }
@@ -706,69 +708,62 @@ object Stats {
         }
         val medOrig = if (positive) exp(med) else med
         val sigAbs = sigma?.takeIf { it > 0 }?.let { if (positive) medOrig * (exp(it) - 1) else it }
-        return Indicator(arrow, pct, z, strong, bas.label, angle, relPerYear, trendP, medOrig, sigAbs)
+        return Indicator(arrow, pct, z, strong, bas.label, angle, relPerYear, trendP, medOrig, sigAbs,
+            madSigma(base.map(::y), med).let { it > 0 && abs(yl - med) / it >= farLimit(base.size) })
     }
 
-    // ------------------------------------------------------------ Iron status
+    // ------------------------------------------------------------ Iron values
 
-    /**
-     * Classification following the ECCO consensus on iron deficiency and anaemia in IBD
-     * (Dignass et al., J Crohns Colitis 2015;9(3):211-222, doi:10.1093/ecco-jcc/jju009, statements 1D and 1E): without inflammation ferritin < 30 µg/l → iron deficiency; with inflammation ferritin up to 100 µg/l can still mean
-     * iron deficiency; ferritin > 100 µg/l with TSAT < 20 % during inflammation → anaemia of chronic disease,
-     * 30–100 µg/l with inflammation → probably a mixed form. 1E describes an anaemia, so it needs a low Hb.
-     * Inflammation here: CRP above the upper limit, calprotectin above [CALPRO_ACTIVE] or a recorded flare; a normal CRP
-     * alone does not rule it out.
-     */
-    data class IronFinding(
-        val date: LocalDate, val ferritin: Double, val tsat: Double?, val crp: Double?, val inflamed: Boolean?,
-        val hbLow: Boolean?, val verdict: List<UiText>, val alert: Boolean, val ferritinComparator: String? = null, val crpComparator: String? = null,
-        val calpro: LabSample? = null, val flare: Boolean = false,
-    )
+    enum class IronKind { FERRITIN, TSAT, HB, CRP, CALPRO }
+    /** [mark]: which limit the value is beyond, as a text resource; null = none, or a measuring limit leaves it open. */
+    data class IronValue(val kind: IronKind, val value: LabSample, val unit: String, val mark: Int?)
+    data class IronDate(val date: LocalDate, val values: List<IronValue>, val flare: Boolean)
 
     /** Decision limit of the AGA guidelines on biomarkers (doi:10.1053/j.gastro.2022.12.007, doi:10.1053/j.gastro.2023.09.029), µg/g. */
     const val CALPRO_ACTIVE = 150.0
 
-    fun ironStatus(data: LabData, flares: List<Flare> = emptyList(), today: LocalDate = LocalDate.now()): List<IronFinding> {
-        val fer = Presets.find("Ferritin", data.series) ?: return emptyList()
-        val crp = Presets.find("CRP", data.series)
-        val tsat = Presets.find("Transferrinsättigung", data.series)
-        val hb = Presets.find("Hämoglobin", data.series)
-        val calpro = pickLab(data.series, LabSpecs.CALPRO)?.second.orEmpty()
-        fun near(s: LabSeries?, d: LocalDate): LabPoint? = s?.points?.filter { it.value != null }
-            ?.filter { abs(ChronoUnit.DAYS.between(d, it.date)) <= 3 }
+    /**
+     * The values around each ferritin date, newest first, each marked if it is beyond a limit. Deliberately no conclusion from
+     * them together: that is for the doctor. Limits from the ECCO consensus on iron deficiency and anaemia in IBD (Dignass et al.,
+     * J Crohns Colitis 2015;9(3):211-222, doi:10.1093/ecco-jcc/jju009, statements 1D and 1E): ferritin < 30 µg/l, up to 100 µg/l
+     * with inflammation, TSAT < 20 %. Signs of inflammation here: CRP above the upper limit, calprotectin above
+     * [CALPRO_ACTIVE] or a recorded flare.
+     */
+    fun ironStatus(data: LabData, flares: List<Flare> = emptyList(), today: LocalDate = LocalDate.now()): List<IronDate> {
+        // By LOINC or name and converted to the units of the limits; without a convertible unit nothing is compared
+        val fer = pickLab(data.series, LabSpecs.FERRITIN) ?: return emptyList()
+        val crp = pickLab(data.series, LabSpecs.CRP); val tsat = pickLab(data.series, LabSpecs.TSAT)
+        val hb = pickLab(data.series, LabSpecs.HB); val calpro = pickLab(data.series, LabSpecs.CALPRO)
+        fun near(s: Pair<LabSeries, List<LabSample>>?, d: LocalDate, days: Long = 3): LabSample? = s?.second
+            ?.filter { abs(ChronoUnit.DAYS.between(d, it.date)) <= days }
             ?.minByOrNull { abs(ChronoUnit.DAYS.between(d, it.date)) }
-        return fer.points.filter { it.value != null }.map { f ->
-            val c = near(crp, f.date)
-            val t = near(tsat, f.date)?.takeIf { !it.censored }?.value
-            val h = near(hb, f.date)
-            val crpHigh = c?.let { p -> (p.refHigh ?: crp?.latestRef?.refHigh)?.let { hi -> if (p.comparator?.startsWith(">") == true && p.value!! < hi) null else isHigh(p.value!!, p.comparator, hi) } }
-            val cal = calpro.filter { abs(ChronoUnit.DAYS.between(f.date, it.date)) <= TOL_STOOL }
-                .minByOrNull { abs(ChronoUnit.DAYS.between(f.date, it.date)) }
-            val calHigh = cal?.let { if (it.above && it.value < CALPRO_ACTIVE) null else isHigh(it.value, it.comparator, CALPRO_ACTIVE) }
+        /** Own reference range, for lack of one the latest of the series; [f] converts it to the unit of the sample. */
+        fun ref(s: Pair<LabSeries, List<LabSample>>?, x: LabSample, f: Double = 1.0): Int? {
+            val last = s?.first?.latestRef?.takeIf { x.refLow == null && x.refHigh == null }
+            val lo = x.refLow ?: last?.refLow?.times(f); val hi = x.refHigh ?: last?.refHigh?.times(f)
+            // Without a range the marking of the lab counts
+            return if (if (hi != null) isHigh(x.value, x.comparator, hi) else x.high) R.string.iron_above_ref
+                else if (if (lo != null) isLow(x.value, x.comparator, lo) else x.low) R.string.iron_below_ref else null
+        }
+        fun factor(s: Pair<LabSeries, List<LabSample>>?, unit: String) = s?.let { Ucum.convertFactor(it.first.unit, unit) } ?: 1.0
+        return fer.second.map { f ->
+            val c = near(crp, f.date); val cal = near(calpro, f.date, TOL_STOOL)
+            val crpMark = c?.let { ref(crp, it, factor(crp, "mg/L")) }
+            val calHigh = cal != null && isHigh(cal.value, cal.comparator, CALPRO_ACTIVE)
             val flare = flares.any { !it.deleted && it.contains(f.date, today) }
-            val inflamed = if (crpHigh == true || calHigh == true || flare) true else if (crpHigh == null) null else false
-            val hbLow = h?.let { p -> (p.refLow ?: hb?.latestRef?.refLow)?.let { lo -> isLow(p.value!!, p.comparator, lo) } }
-            val fv0 = f.value!!
-            val lowT = t != null && t < 20
-            // Beyond a measuring limit only the clear cases count: „<x“ up to 30, „>x“ from 100 on
-            val unclear = f.comparator != null && !(if (f.comparator.startsWith("<")) fv0 <= 30 else fv0 >= 100)
-            val fv = if (f.comparator?.startsWith("<") == true) fv0 - 1e-6 else if (f.comparator != null) fv0 + 1e-6 else fv0
-            val (verdict, alert) = when {
-                unclear -> listOf(UiText(R.string.stats_verdict_unclear)) to false
-                fv < 30 -> listOf(UiText(R.string.stats_verdict_deficiency)) to true
-                inflamed == true && fv <= 100 -> when (hbLow) {
-                    true -> listOf(UiText(R.string.stats_verdict_mixed)) to true
-                    false -> listOf(UiText(R.string.stats_verdict_possible), UiText(R.string.stats_verdict_hb_not_low)) to false
-                    null -> listOf(UiText(R.string.stats_verdict_possible), UiText(R.string.stats_verdict_hb_missing)) to true
-                }
-                inflamed == true && lowT -> listOfNotNull(UiText(R.string.stats_verdict_chronic),
-                    when (hbLow) { true -> null; false -> UiText(R.string.stats_verdict_hb_not_low); null -> UiText(R.string.stats_verdict_hb_missing) }) to (hbLow == true)
-                inflamed == null && fv <= 100 -> listOf(UiText(R.string.stats_verdict_no_crp)) to false
-                lowT -> listOf(UiText(R.string.stats_verdict_low_tsat)) to false
-                fv <= 100 && calHigh != false -> listOf(UiText(R.string.stats_verdict_none_if_inactive)) to false
-                else -> listOf(UiText(R.string.stats_verdict_none)) to false
+            val inflamed = crpMark == R.string.iron_above_ref || calHigh || flare
+            val ferMark = when {
+                isLow(f.value, f.comparator, 30.0) -> R.string.iron_below_30
+                inflamed && f.comparator?.startsWith(">") != true && f.value <= 100 -> R.string.iron_up_to_100
+                else -> ref(fer, f, factor(fer, "ug/L"))
             }
-            IronFinding(f.date, fv0, t, c?.value, inflamed, hbLow, verdict, alert, f.comparator, c?.comparator, cal, flare)
+            IronDate(f.date, listOfNotNull(
+                IronValue(IronKind.FERRITIN, f, "µg/l", ferMark),
+                near(tsat, f.date)?.let { IronValue(IronKind.TSAT, it, "%", if (isLow(it.value, it.comparator, 20.0)) R.string.iron_below_20 else null) },
+                near(hb, f.date)?.let { IronValue(IronKind.HB, it, hb!!.first.shownUnit, ref(hb, it)) },
+                c?.let { IronValue(IronKind.CRP, it, "mg/l", crpMark) },
+                cal?.let { IronValue(IronKind.CALPRO, it, "µg/g", if (calHigh) R.string.iron_above_150 else null) },
+            ), flare)
         }.sortedByDescending { it.date }
     }
 

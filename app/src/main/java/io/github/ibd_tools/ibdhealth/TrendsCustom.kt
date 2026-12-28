@@ -95,7 +95,7 @@ fun buildCustom(
             specs += TrackSpec(d.id, d.label, f.unit, f.decimals, false, false, daily, emptyList(), base, 3, true, scale,
                 labelRes = f.labelRes)
             val st = statCore(daily, today, excluded, null, 3, scale)
-            val sig = if (d.signalDir != 0) statSignal(d.id, UiText(f.labelRes), f.unit, f.decimals, daily, null, excluded, today, cfg, false, 3, scale, d.signalDir, null, d.id) else null
+            val sig = if (d.signalDir != 0) statSignal(d.id, UiText(f.labelRes), f.unit, f.decimals, daily, null, excluded, today, false, 3, scale, d.signalDir, null, d.id) else null
             sig?.let { sigs += it }
             rows += StatusRow(d.id, d.label, f.unit, f.decimals, st, null, sig != null, f.labelRes)
         } else {

@@ -52,6 +52,21 @@ class TrendsCoreTest {
         assertEquals(LocalDate.of(2026, 4, 7), p.single().second)
     }
 
+    @Test fun smallCountsAreNotFlattened() {
+        fun s(vararg v: Double) = v.mapIndexed { i, x -> LabSample(LocalDate.of(2026, 1, 1).plusDays(i * 30L), x, false) }
+        val low = customLabBaseline(s(0.02, 0.02, 0.02), LocalDate.of(2026, 6, 1), true)!!.median
+        assertEquals(kotlin.math.ln(4.0), customLabBaseline(s(0.08, 0.08, 0.08), LocalDate.of(2026, 6, 1), true)!!.median - low, 1e-9)
+    }
+
+    @Test fun inflammationGoesOnBetweenTwoElevatedValues() {
+        fun s(d: String, v: Double) = LabSample(LocalDate.parse(d), v, v > 50)
+        val slow = listOf(s("2025-01-10", 40.0), s("2025-06-10", 220.0), s("2025-09-10", 480.0), s("2025-12-10", 790.0))
+        assertEquals(LocalDate.parse("2025-06-10") to LocalDate.parse("2026-01-07"), inflammationPhases(slow).single())
+        // more than half a year apart, or normal in between: two phases
+        assertEquals(2, inflammationPhases(listOf(s("2025-01-10", 220.0), s("2025-09-10", 480.0))).size)
+        assertEquals(2, inflammationPhases(listOf(s("2025-01-10", 220.0), s("2025-03-10", 30.0), s("2025-05-10", 480.0))).size)
+    }
+
     @Test fun inflammationDoesNotSpanLongGapsBetweenLabResults() {
         val p = inflammationPhases(listOf(
             LabSample(LocalDate.of(2023, 1, 1), 500.0, true),
@@ -213,7 +228,7 @@ class TrendsCoreTest {
     }
 
     @Test fun modelEndToEnd() {
-        val d = series(30.0)
+        val d = (0..180).associate { day(it) to if (it < 29) 30.0 else 10.0 + it % 2 }   // four full weeks higher
         val body = BodyData(rhr = d.map { DayVal(it.key, it.value) })
         val calpro = listOf(LabSample(day(10), 300.0, true, 50.0), LabSample(day(200), 20.0, false, 50.0))
         val m = buildModel(body, emptyList(), emptyList(), 6, calpro, emptyList(), emptyList(), emptyList(), emptyList(), end)

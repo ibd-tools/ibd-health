@@ -39,8 +39,11 @@ enum class Route(val token: String, @StringRes val label: Int) {
     companion object { /** null for an unknown one (newer version). */ fun of(t: String) = entries.firstOrNull { it.token == t } }
 }
 
-/** First doses at fixed distances from [start]: [weeks], e.g. 0, 2, 6; ascending, beginning with 0. */
-data class Induction(val start: LocalDate, val weeks: List<Int>, val route: Route? = null) {
+/**
+ * First doses at fixed distances from [start]: [weeks], e.g. 0, 2, 6; ascending, beginning with 0. [then]: week of the first dose
+ * after them, if its distance is not that of the rhythm; null = rhythm from the last one on.
+ */
+data class Induction(val start: LocalDate, val weeks: List<Int>, val route: Route? = null, val then: Int? = null) {
     fun date(week: Int): LocalDate = start.plusWeeks(week.toLong())
 
     enum class Problem(@StringRes val text: Int) {
@@ -65,9 +68,9 @@ data class Induction(val start: LocalDate, val weeks: List<Int>, val route: Rout
         fun read(o: JSONObject?): Induction? = runCatching {
             val a = o!!.getJSONArray("w"); val weeks = (0 until a.length()).map { a.getInt(it) }
             require(problem(weeks) == null)
-            Induction(LocalDate.parse(o.getString("s")), weeks, Route.of(o.optString("r")))
+            Induction(LocalDate.parse(o.getString("s")), weeks, Route.of(o.optString("r")), o.optInt("t").takeIf { it > weeks.last() && it <= Repeat.MAX })
         }.getOrNull()
-        fun write(i: Induction): JSONObject = JSONObject().put("s", i.start.toString()).put("w", JSONArray(i.weeks)).put("r", i.route?.token ?: "")
+        fun write(i: Induction): JSONObject = JSONObject().put("s", i.start.toString()).put("w", JSONArray(i.weeks)).put("r", i.route?.token ?: "").also { o -> i.then?.let { o.put("t", it) } }
     }
 }
 
@@ -202,6 +205,13 @@ object DoseCore {
         else -> p.every.nextAfter(start, today.minusDays(1))
     }
 
+    /** A dose after the induction is recorded; a second entry for one of its points is none. */
+    private fun DosePlan.begun(doses: List<Dose>) = induction?.let { i -> doses.any { !it.extra && it.point == null && it.date.isAfter(i.date(i.weeks.last())) } } == true
+
+    /** Date of the first dose after the induction, as long as that one is still to come; null = goes by the rhythm. */
+    private fun DosePlan.firstAfter(last: LocalDate?, doses: List<Dose>): LocalDate? =
+        induction?.takeIf { every.on && last != null && !begun(doses) }?.let { i -> i.then?.let(i::date)?.takeIf { it.isAfter(last) } }
+
     /**
      * The next point of the induction: after the last recorded one, and not one passed over by a later dose without a point. Then the last dose plus interval.
      * None after the [end] of the medication. [first]: date to assume while no dose is recorded and there is no induction, see [firstDate].
@@ -212,7 +222,7 @@ object DoseCore {
         val other = doses.filter { it.id !in used }.maxOfOrNull { it.date }
         val open = points.drop(points.indexOfLast { it.given != null } + 1).firstOrNull { other == null || it.planned.isAfter(other) }
         val last = doses.maxOfOrNull { it.date }
-        val n = if (open != null) Next(open.planned, open.week) else if (p.every.on && last != null) Next(p.nth(last, 1)) else if (p.every.on && first != null) Next(first) else null
+        val n = if (open != null) Next(open.planned, open.week) else if (p.every.on && last != null) Next(p.firstAfter(last, doses) ?: p.nth(last, 1)) else if (p.every.on && first != null) Next(first) else null
         return n?.let { p.placed(it) }?.takeIf { end == null || !it.date.isAfter(end) }
     }
 
@@ -222,6 +232,7 @@ object DoseCore {
         yield(last)
         val point = last.point
         if (point != null) for (w in p.induction!!.weeks) if (w > point) { last = p.placed(Next(p.induction.date(w), w)); yield(last) }
+        if (point != null) p.firstAfter(last.date, doses)?.let { last = p.placed(Next(it)); yield(last) }
         // Several dates without a dose keep to the grid; an appointment moves only its own
         val anchor = if (point == null && doses.none { !it.extra }) last.planned else last.date
         if (p.every.on) { var k = 1L; while (true) yield(p.placed(Next(p.nth(anchor, k++)))) }
@@ -251,14 +262,18 @@ object DoseCore {
      */
     fun propose(p: DosePlan, doses: List<Dose>, date: LocalDate): Int? {
         val i = p.induction ?: return null
-        val after = if (p.every.on) listOf(null to p.nth(i.date(i.weeks.last()), 1)) else emptyList()
+        val after = if (p.every.on) listOf(null to (i.then?.let(i::date) ?: p.nth(i.date(i.weeks.last()), 1))) else emptyList()
         val best = (i.weeks.map { it to i.date(it) } + after).minBy { (_, d) -> abs(ChronoUnit.DAYS.between(d, date)) }.first
         return best?.takeIf { b -> doses.none { it.point == b } }
     }
 
-    /** A rhythm by the calendar (daily or on days of the week) needs no log: once the induction is over, it goes by the clock alone. */
+    /**
+     * A rhythm by the calendar (daily or on days of the week) needs no log: once the induction is over, it goes by the clock alone.
+     * The first dose after it in its own week ([Induction.then]) still has its date, which need not be one of the days of the week.
+     */
     fun byClock(p: DosePlan, doses: List<Dose>, today: LocalDate): Boolean =
-        (p.daily || p.days.isNotEmpty()) && (p.induction == null || today.isAfter(p.induction.date(p.induction.weeks.last())) || next(p, doses, null)?.point == null)
+        (p.daily || p.days.isNotEmpty()) && (p.induction == null || p.induction.then?.let(p.induction::date)?.let { p.begun(doses) || (if (p.daily) !today.isBefore(it) else today.isAfter(it)) }
+            ?: (today.isAfter(p.induction.date(p.induction.weeks.last())) || next(p, doses, null)?.point == null))
 
     /** The next of the fixed days of the week, today included as long as nothing is recorded for today; null for every other rhythm. */
     fun nextWeekday(p: DosePlan, doses: List<Dose>, today: LocalDate, start: LocalDate, end: LocalDate?): LocalDate? {

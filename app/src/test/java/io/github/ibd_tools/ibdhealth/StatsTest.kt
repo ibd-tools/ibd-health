@@ -55,13 +55,6 @@ class StatsTest {
         assertEquals(1.0, Stats.mannKendallExactP(4, 0.0), 1e-12)
     }
 
-    @Test fun hodgesLehmannShift() {
-        val y = listOf(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
-        val (hl, lo, hi) = Stats.hodgesLehmann(y.map { it + 10 }, y)
-        assertEquals(10.0, hl, 1e-12)
-        assertTrue(lo!! < 10 && hi!! > 10 && lo > 0)
-    }
-
     @Test fun labChangeExcludedFromVariation() {
         val d0 = LocalDate.of(2025, 1, 1)
         // same lab (ref 0–50) with small fluctuation, then switch to a lab with ref 0–100 and doubled values
@@ -138,6 +131,33 @@ class StatsTest {
         val i = Stats.indicator(LabSeries("D", "25-OH-Vitamin D", null, "ng/mL", listOf("X"), pts))!!
         assertTrue(i.pct!! < -0.4)
         assertEquals("↓", i.arrow)
+    }
+
+    @Test fun listMarksAValueOnlyIfTheDetailsDo() {
+        // eight usual values and one a little outside: |z| over 2, but nothing special for so few values
+        val s = series("A", listOf(10.0, 10.6, 9.7, 10.3, 9.9, 10.5, 9.6, 10.2, 11.6))
+        assertEquals(Stats.seriesStats(s, emptyList())!!.baseline!!.far, Stats.indicator(s)!!.far); assertFalse(Stats.indicator(s)!!.far)
+        val out = series("A", listOf(10.0, 10.6, 9.7, 10.3, 9.9, 10.5, 9.6, 10.2, 40.0))
+        assertTrue(Stats.indicator(out)!!.far); assertTrue(Stats.seriesStats(out, emptyList())!!.baseline!!.far)
+    }
+
+    @Test fun edgeCasesStayInRange() {
+        assertEquals(0.0 to 1.0, Stats.mannKendall(listOf(5.0)))
+        assertTrue(Stats.mannKendall(List(20) { 5.0 }).second <= 1.0)
+        assertNull(Stats.theilSenConfidenceInterval(listOf(0.0, 1.0, 2.0, 3.0, 4.0), List(5) { 5.0 }))
+    }
+
+    @Test fun pairingDoesNotDependOnTheOrder() {
+        fun s(n: String, vararg p: Pair<Long, Double>) = LabSeries(n, n, null, "x", emptyList(), p.map { (d, v) -> LabPoint(LocalDate.of(2026, 1, 1).plusDays(d), v, null, "$v", null, null, null) })
+        val a = s("A", 0L to 1.0, 10L to 2.0); val b = s("B", 9L to 3.0, 30L to 4.0)
+        val ab = Stats.paired(a, b, 28).map { it.second to it.third }.toSet()
+        assertEquals(ab, Stats.paired(b, a, 28).map { it.third to it.second }.toSet()); assertTrue(2.0 to 3.0 in ab)
+    }
+
+    @Test fun recoveryIsNoAlert() {
+        fun p(v: Double, day: Long) = LabPoint(LocalDate.of(2026, 1, 1).plusDays(day), v, null, "$v", null, 5.0, null)
+        fun s(vararg v: Double) = LabSeries("CRP", "CRP", null, "mg/L", emptyList(), v.mapIndexed { i, x -> p(x, i * 20L) })
+        assertTrue(Stats.backInRange(s(2.0, 48.0, 2.0))); assertFalse(Stats.backInRange(s(2.0, 48.0))); assertFalse(Stats.backInRange(s(48.0, 9.0)))
     }
 
     @Test fun trendInLastYear() {
@@ -283,29 +303,31 @@ class StatsTest {
         LabSeries(name, name, null, unit, emptyList(), listOf(LabPoint(date, v, null, "", lo, hi, null)))
     private fun iron(ferritin: Double, vararg other: LabSeries, flares: List<Flare> = emptyList()) =
         Stats.ironStatus(LabData(listOf(one("Ferritin", "ug/L", ferritin, 30.0, 400.0)) + other, emptyList(), 0), flares, day.plusDays(60)).single()
-    private fun texts(f: Stats.IronFinding) = f.verdict.map { it.res }
     private val crpLow = one("CRP", "mg/L", 2.0, null, 5.0)
     private val crpHigh = one("CRP", "mg/L", 40.0, null, 5.0)
+    private fun marks(f: Stats.IronDate) = f.values.associate { it.kind to it.mark }
 
-    @Test fun ironNormalCrpDoesNotRuleOutInflammation() {
-        val active = iron(60.0, crpLow, one("Calprotectin", "ug/g", 900.0, null, 50.0, day.plusDays(6)))
-        assertEquals(true, active.inflamed)
-        assertEquals(R.string.stats_verdict_possible, texts(active).first())
-        val flare = Flare("f", day.minusDays(5), null, 2, setOf(FlareKind.SYMPTOMATISCH), "", 1)
-        assertEquals(true, iron(60.0, crpLow, flares = listOf(flare)).inflamed)
-        assertEquals(listOf(R.string.stats_verdict_none_if_inactive), texts(iron(60.0, crpLow)))
-        assertEquals(listOf(R.string.stats_verdict_none), texts(iron(60.0, crpLow, one("Calprotectin", "ug/g", 40.0, null, 50.0))))
-        assertEquals(listOf(R.string.stats_verdict_none), texts(iron(150.0, crpLow)))
+    @Test fun ironMarksLimitsWithoutAVerdict() {
+        val tsat = one("Transferrinsättigung", "%", 12.0, 16.0, 45.0); val hb = one("Hämoglobin", "g/dL", 10.0, 12.0, 16.0)
+        assertEquals(mapOf(Stats.IronKind.FERRITIN to R.string.iron_below_30, Stats.IronKind.TSAT to R.string.iron_below_20, Stats.IronKind.HB to R.string.iron_below_ref, Stats.IronKind.CRP to R.string.iron_above_ref),
+            marks(iron(20.0, crpHigh, tsat, hb)))
+        assertEquals(mapOf(Stats.IronKind.FERRITIN to null, Stats.IronKind.CRP to null), marks(iron(150.0, crpLow)))
+        assertEquals(R.string.iron_above_ref, marks(iron(500.0, crpLow))[Stats.IronKind.FERRITIN])
+        assertEquals(null, marks(iron(30.0, crpLow))[Stats.IronKind.FERRITIN])
     }
 
-    @Test fun ironStatementsOnHbNeedAnHbValue() {
-        val tsat = one("Transferrinsättigung", "%", 12.0, 16.0, 45.0)
-        fun hb(v: Double) = one("Hämoglobin", "g/dL", v, 12.0, 16.0)
-        assertEquals(listOf(R.string.stats_verdict_chronic, R.string.stats_verdict_hb_missing), texts(iron(150.0, crpHigh, tsat)))
-        assertEquals(listOf(R.string.stats_verdict_chronic, R.string.stats_verdict_hb_not_low), texts(iron(150.0, crpHigh, tsat, hb(14.0))))
-        assertEquals(listOf(R.string.stats_verdict_chronic), texts(iron(150.0, crpHigh, tsat, hb(10.0))))
-        assertEquals(listOf(R.string.stats_verdict_possible, R.string.stats_verdict_hb_not_low), texts(iron(60.0, crpHigh, hb(14.0))))
-        assertEquals(listOf(R.string.stats_verdict_mixed), texts(iron(60.0, crpHigh, hb(10.0))))
+    @Test fun ironUpperLimitOnlyWithSignsOfInflammation() {
+        fun f(x: Stats.IronDate) = marks(x)[Stats.IronKind.FERRITIN]
+        assertEquals(null, f(iron(60.0, crpLow)))
+        assertEquals(R.string.iron_up_to_100, f(iron(60.0, crpHigh)))
+        // A normal CRP alone does not settle it: calprotectin or a recorded flare count as well
+        assertEquals(R.string.iron_up_to_100, f(iron(60.0, crpLow, one("Calprotectin", "ug/g", 900.0, null, 50.0, day.plusDays(6)))))
+        val flare = Flare("f", day.minusDays(5), null, 2, setOf(FlareKind.SYMPTOMATISCH), "", 1)
+        assertEquals(R.string.iron_up_to_100, f(iron(60.0, crpLow, flares = listOf(flare))))
+        assertEquals(null, f(iron(150.0, crpHigh)))
+        // No range, but marked by the lab
+        val flagged = one("CRP", "mg/L", 40.0, null, null).let { s -> s.copy(points = s.points.map { it.copy(flag = "H") }) }
+        assertEquals(mapOf(Stats.IronKind.FERRITIN to R.string.iron_up_to_100, Stats.IronKind.CRP to R.string.iron_above_ref), marks(iron(60.0, flagged)))
     }
 
     @Test fun everySourceHasItsOwnDoi() {
@@ -313,5 +335,51 @@ class StatsTest {
         assertEquals(refs.size, refs.map { it.doi }.distinct().size)
         assertEquals(refs.size, refs.map { it.citation }.distinct().size)
         assertTrue(refs.all { it.doi.matches(Regex("10\\.\\d{4,}/\\S+")) })
+    }
+
+    // ---- Limits, links, lab changes ----
+
+    private fun ref(v: Double, cmp: String?, lo: Double?, hi: Double?) = refScore(LabPoint(day, v, cmp, "$v", lo, hi, null), null)
+
+    @Test fun matrixTreatsMeasuringLimitsLikeTheList() {
+        assertEquals(0.0, ref(50.0, "<", null, 50.0)!!, 0.0)
+        assertEquals("▲>50", heatCellText(">50", ref(50.0, ">", null, 50.0)))
+        assertEquals("▼<4", heatCellText("<4", ref(4.0, "<", 4.0, 10.0)))
+        assertNull(ref(60.0, "<", null, 50.0)); assertNull(ref(20.0, ">", null, 50.0)); assertNull(ref(3.0, "<", 2.0, 10.0))   // open
+        assertEquals("▲51", heatCellText("51", ref(51.0, null, null, 50.0))); assertEquals("50", heatCellText("50", ref(50.0, null, null, 50.0)))
+    }
+
+    @Test fun spearmanPIsNotTooSmallForFewDates() {
+        val x = (1..8).map { it.toDouble() }
+        // Exact: 2 of 8! orders give |ρ| = 1; the t distribution says 0
+        assertTrue(Stats.spearmanP(x, x) in 1e-5..2e-4)
+        // Exact for ρ = 0.976 (two neighbours swapped): 16 of 40320 = 0.0004, the t distribution says 0.00003
+        assertEquals(4e-4, Stats.spearmanP(x, listOf(2.0, 1.0) + x.drop(2)), 2.5e-4)
+        assertEquals(Stats.spearmanP(x, x.reversed()), Stats.spearmanP(x, x), 1e-12)
+        assertTrue(Stats.spearmanP(x, listOf(3.0, 8.0, 1.0, 6.0, 2.0, 7.0, 4.0, 5.0)) > 0.2)
+    }
+
+    @Test fun linkNeedsTheSameDirectionStepByStep() {
+        fun link(rho: Double, q: Double, diff: Double?) = Stats.Correlation(one("A", "g/L", 1.0, null, null), one("B", "g/L", 1.0, null, null), 12, rho, q, q, diff).notable
+        assertTrue(link(0.9, 0.01, 0.5)); assertTrue(link(-0.9, 0.01, -0.5))
+        assertFalse(link(0.9, 0.01, 0.1)); assertFalse(link(0.9, 0.01, -0.5)); assertFalse(link(0.9, 0.01, null)); assertFalse(link(0.9, 0.2, 0.5))
+    }
+
+    @Test fun baselineRespectsLabChangesForEveryValue() {
+        val v = listOf(10.0, 10.4, 9.7, 10.2, 9.9, 10.1, 10.3, 9.8, 10.0, 10.2)
+        val pts = v.mapIndexed { i, x -> LabPoint(day.plusDays(i * 30L), x, null, "$x", null, 10.0, null, "Lab A") } + LabPoint(day.plusDays(300), 15.0, null, "15", null, 15.0, null, "Lab B")
+        val s = LabSeries("X", "X", null, "g/L", emptyList(), pts)
+        assertTrue(Stats.seriesStats(s, emptyList())!!.baseline!!.far)
+        assertNull(Stats.seriesStats(s, emptyList(), Stats.Opts(ignoreLabChanges = false))!!.baseline)
+    }
+
+    @Test fun ironConvertsUnitsAndKnowsLoinc() {
+        // 5 µg/dl = 50 µg/l; CRP 4 mg/dl = 40 mg/l
+        fun status(vararg s: LabSeries) = Stats.ironStatus(LabData(s.toList(), emptyList(), 0), today = day)
+        val f = status(one("Ferritin", "ug/dL", 5.0, 3.0, 40.0), one("C-reaktives Protein", "mg/dL", 4.0, null, 0.5)).single()
+        assertEquals(50.0, f.values.first().value.value, 1e-9); assertEquals(R.string.iron_up_to_100, marks(f)[Stats.IronKind.FERRITIN])
+        assertEquals(1, status(one("Speichereisen", "ng/mL", 20.0, 30.0, 400.0).copy(loinc = "2276-4")).size)
+        assertTrue(status(one("Ferritin", "pmol/L", 60.0, 60.0, 900.0)).isEmpty())
+        assertTrue(status(one("sTFR/log(Ferritin)", "", 1.0, null, null)).isEmpty())
     }
 }

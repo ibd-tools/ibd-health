@@ -28,7 +28,7 @@
     <string name="trends_legend_ongoing">laufend</string>
     <string name="trends_legend_inflammation">Entzündungsphase (Labor)</string>
     <string name="trends_legend_flare">erfasster Schub</string>
-    <string name="trends_timeline_help">Zwei Finger = zoomen, horizontal wischen = verschieben. Auflösung jetzt: %1$s. Graues Band = Basis (Median ± σ der Wochenmittel, 13 Wochen ohne Entzündungsphasen und Schübe; im z-Modus dieselbe Skala wie bei Stand jetzt), farbige Streifen oben = Therapiezeitraum, gestrichelt = Therapiebeginn, Labor als Punkte an den Messtagen (gestrichelt verbunden, Zwischenzeit unbekannt, Skala logarithmisch, rot gestrichelt = Referenz).</string>
+    <string name="trends_timeline_help">Zwei Finger = zoomen, horizontal wischen = verschieben. Auflösung jetzt: %1$s. Graues Band = Basis (Median ± σ der Wochenmittel, 13 Wochen ohne Entzündungsphasen und Schübe; im z-Modus dieselbe Skala wie bei Stand jetzt), farbige Streifen oben = Therapiezeitraum, gestrichelt = Therapiebeginn, Labor als Punkte an den Messtagen (gestrichelt verbunden, Zwischenzeit unbekannt, Skala logarithmisch, grün gestrichelt = Referenz, bei Calprotectin deine Schwelle).</string>
     <string name="trends_empty_weeks">Noch keine Daten für die Wochenübersicht.</string>
     <string name="trends_week_title">%1$s, Woche ab %2$s</string>
     <string name="trends_show_in_timeline">Im Verlauf zeigen</string>
@@ -49,6 +49,7 @@
     <string name="trends_status_help" formatted="false">7-Tage-Mittel gegen die Wochenmittel der 13 Wochen davor (Δ%, z); rot = ausgelöstes Signal</string>
     <string name="trends_too_little_data">zu wenige Daten</string>
     <string name="trends_above_reference">über Referenz</string>
+    <string name="trends_above_limit">über Schwelle (%1$s)</string>
     <string name="trends_done">Fertig</string>
     <string name="trends_close">Schließen</string>
     <string name="trends_add_track_title">Spur hinzufügen</string>
@@ -65,9 +66,7 @@
     <string name="trends_add_track_help">Signal nur, wenn eingeschaltet. Körper: 7-Tage-Mittel gegen Wochenblöcke wie bei den festen Spuren; Labor: Punkte mit Referenzflag.</string>
     <string name="trends_cfg_calpro_high">Calprotectin über (µg/g)</string>
     <string name="trends_cfg_calpro_strong">Calprotectin deutlich über (µg/g)</string>
-    <string name="trends_cfg_z_on">Wearable/Stuhl: Signal ab z</string>
-    <string name="trends_cfg_z_off">Signal aus unter z (Hysterese)</string>
-    <string name="trends_cfg_persist">… an mindestens so vielen der letzten 7 Tage</string>
+    <string name="trends_cfg_z_on">Wochenübersicht: markiert ab z</string>
     <string name="trends_cfg_crp_factor">CRP-Anstieg ab Faktor</string>
     <string name="trends_cfg_crp_min">… und CRP mindestens (mg/l)</string>
     <string name="trends_cfg_crp_prev_days">… Vorwert höchstens so alt (Tage)</string>
@@ -75,7 +74,7 @@
     <string name="trends_cfg_blood_days">Blut zählt für (Tage)</string>
     <string name="trends_cfg_symptom_intensity">Symptomstärke ab</string>
     <string name="trends_cfg_symptom_min_days">… an mindestens (von 7 Tagen)</string>
-    <string name="trends_cfg_help">Bei z ≥ 1 und sechs Kennzahlen ist rein zufällig oft mindestens ein Signal aktiv; deshalb Standard z ≥ 1,5 und an 5 von 7 Tagen.</string>
+    <string name="trends_cfg_help">Puls, HRV, Schritte und Stuhl melden sich nur, wenn die Wochenmittel über mehrere Wochen verschoben sind. Diese Grenze ist fest.</string>
     <string name="trends_save">Speichern</string>
     <string name="trends_cancel">Abbrechen</string>
     <plurals name="trends_week_value">
@@ -87,14 +86,22 @@
     <string name="goal_crohn">Morbus Crohn</string>
     <string name="goal_uc">Colitis ulcerosa</string>
     <string name="goal_pain">Bauchschmerz (0–3), Mittel</string>
-    <string name="goal_loose">Weiche Stühle pro Tag (Bristol 6–7)</string>
+    <string name="goal_loose">Breiige oder flüssige Stühle pro Tag (Bristol 6–7)</string>
     <string name="goal_blood">Tage mit Blut</string>
     <string name="goal_stools">Stuhlgänge pro Tag</string>
     <string name="goal_at_most">%1$s (Ziel ≤ %2$s)</string>
     <string name="goal_none">%1$s (Ziel 0)</string>
     <string name="goal_usual">%1$s (Ziel: wie für dich normal)</string>
-    <string name="goal_note">Letzte 7 Tage ohne heute, für Erwachsene. Wenig Beschwerden heißen nicht sicher, dass keine Entzündung da ist.</string>
+    <string name="goal_note">Letzte 7 Tage ohne heute, für Erwachsene. Wenig Beschwerden heißen nicht sicher, dass keine Entzündung da ist. Bei Stoma oder Pouch, nach einer Darm-OP oder wenn nur der Enddarm entzündet ist, zählt dein eigenes, mit der Praxis vereinbartes Ziel.</string>
+    <plurals name="goal_pain_assumed">
+        <item quantity="one">%1$d Tag ohne Symptomeintrag als 0 gezählt.</item>
+        <item quantity="other">%1$d Tage ohne Symptomeintrag als 0 gezählt.</item>
+    </plurals>
     <string name="trends_date_today">%1$s (heute)</string>
+    <plurals name="trends_days_kept">
+        <item quantity="one">seitdem an %1$d Tag eingetragen</item>
+        <item quantity="other">seitdem an %1$d Tagen eingetragen</item>
+    </plurals>
     <plurals name="trends_days_ago">
         <item quantity="one">%1$s (vor %2$d Tag)</item>
         <item quantity="other">%1$s (vor %2$d Tagen)</item>

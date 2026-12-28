@@ -32,6 +32,9 @@
     <string name="scheme_switch">Mit Induktion</string>
     <string name="scheme_label">Wochen der ersten Gaben</string>
     <string name="scheme_example">Mit Komma getrennt; die erste Gabe ist 0.</string>
+    <string name="scheme_then">Erste Gabe danach in Woche (freiwillig)</string>
+    <string name="scheme_then_bad">Muss nach der letzten der ersten Gaben liegen.</string>
+    <string name="scheme_then_hint">Gezählt ab der allerersten Gabe. Leer lassen, wenn gleich der normale Abstand gilt.</string>
     <string name="scheme_start">Erste Gabe</string>
     <string name="scheme_week">Woche %1$d</string>
     <string name="scheme_no_point">Keine davon</string>

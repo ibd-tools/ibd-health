@@ -21,7 +21,7 @@
     <string name="stats_next_range_note" formatted="false">Letzter Wert ± übliche Schwankung (≈ 95 %), gleiches Labor vorausgesetzt. Ein Wert außerhalb spricht für eine echte Änderung.</string>
     <string name="stats_lab_changes">Laborwechsel</string>
     <string name="stats_lab_changes_value">%1$d× (anderes Labor oder anderer Referenzbereich)</string>
-    <string name="stats_lab_changes_note">Schritte über einen Wechsel zählen nicht zur üblichen Schwankung, weil Methodenunterschiede darin stecken. Bei Calprotectin wichen Tests an denselben Proben bis zu 5-fach voneinander ab (siehe Quellen); Basiswert und Trend nutzen dort nur Werte des aktuellen Labors.</string>
+    <string name="stats_lab_changes_note">Schritte über einen Wechsel zählen nicht zur üblichen Schwankung, weil Methodenunterschiede darin stecken. Bei Calprotectin wichen Tests an denselben Proben bis zu 5-fach voneinander ab (siehe Quellen); Basiswert und Trend nutzen deshalb nur Werte des aktuellen Labors.</string>
     <string name="stats_baseline_distance">Abstand zum persönlichen Basiswert</string>
     <string name="stats_baseline_distance_value">%1$s σ gegenüber Median %2$s %3$s</string>
     <string name="stats_on_log_scale">" auf Log-Skala"</string>
@@ -30,47 +30,52 @@
     <string name="stats_trend_note_not_significant">Theil-Sen-Steigung, Mann-Kendall-Test: kein belastbarer Trend.</string>
     <string name="stats_trend_note_autocorrelation">" Das approximative KI und der p-Wert berücksichtigen zeitliche Autokorrelation nicht. "</string>
     <string name="stats_by_therapy">Nach Therapie</string>
-    <string name="stats_effect_ci">" (95 %%-KI %1$s bis %2$s)"</string>
-    <string name="stats_effect_ci_too_few">" (zu wenige Werte für ein Intervall)"</string>
-    <string name="stats_vs_no_therapy">%1$s vs. ohne Therapie</string>
-    <string name="stats_as_ratio">" (als Verhältnis)"</string>
-    <string name="stats_effect_note">Hodges-Lehmann-Verschiebung%1$s, n = %2$d vs. %3$d, ohne die ersten %4$d Wochen nach Start.</string>
-    <string name="stats_therapy_caveat">Median (IQR). Beobachtungsdaten: Unterschiede können an Krankheitsphase, Zeit oder Einleitungsphase liegen, nicht nur an der Therapie.</string>
-    <string name="stats_censored_note">Werte unter der Bestimmungsgrenze („&lt;x“) zählen bei Verteilung, Therapievergleich und Korrelationen als x/2. Übliche Schwankung, Änderung, Basiswert und Trend rechnen nur mit Werten ohne „&lt;“ oder „&gt;“.</string>
+    <string name="stats_therapy_caveat">Median (IQR). Beobachtungsdaten: Unterschiede können an Krankheitsphase, Zeit, Einleitungsphase oder einem anderen Labor liegen, nicht nur an der Therapie. Bei mehreren Medikamenten zugleich zählt ein Wert bei jedem mit.</string>
+    <string name="stats_censored_note">Werte unter der Bestimmungsgrenze („&lt;x“) zählen bei Verteilung, Therapievergleich und Korrelationen als x/2, „&gt;x“ als x. In Verlauf und Wochenübersicht zählen beide als x. Übliche Schwankung, Änderung, Basiswert und Trend rechnen nur mit Werten ohne „&lt;“ oder „&gt;“.</string>
     <string name="stats_far_value">%1$s %2$s: %3$s σ vs. Median %4$s (n = %5$d)</string>
     <string name="stats_trends_title">Trends der letzten %1$d Monate</string>
-    <string name="stats_not_robust">" – nach Korrektur nicht belastbar"</string>
-    <string name="stats_iron_title">Eisenstatus (ECCO-Kriterien)</string>
-    <string name="stats_hb_low">", Hb erniedrigt"</string>
+    <string name="stats_iron_title">Eisenwerte</string>
     <string name="stats_general_notes">Hinweise: kleine Stichproben, unregelmäßige Abstände, Beobachtungsdaten. Zeitliche Autokorrelation kann p/q-Werte zu klein und Konfidenzintervalle zu schmal erscheinen lassen. Auffälligkeiten sind Anlass zum Nachsehen, keine Diagnose. Robuste Verfahren (Median/MAD, Theil-Sen, Mann-Kendall, Spearman); Werte „&lt;x“ zählen bei Verteilung, Therapievergleich und Korrelationen als x/2, sonst bleiben sie außen vor.</string>
     <string name="stats_alerts_computing">Labor-Auffälligkeiten werden berechnet …</string>
     <string name="stats_alerts_none">Keine Labor-Auffälligkeiten (RCV / Basiswert)</string>
+    <string name="stats_alerts_too_few">Noch zu wenige Messungen für einen Vergleich mit früheren Werten</string>
     <string name="stats_alerts_count">Labor-Auffälligkeiten (%1$d)</string>
     <string name="stats_alerts_jumps_header">Ungewöhnliche Änderung zum Vorwert (RCV 95 %%, ~%1$s Zufallstreffer erwartet)</string>
     <string name="stats_alerts_far_header">Weit vom persönlichen Basiswert (≥ 2,5 σ, bei wenigen Werten mehr; ~%1$s Zufallstreffer erwartet)</string>
     <string name="stats_corr_computing">Korrigierte Korrelationen werden berechnet …</string>
     <string name="stats_nothing_notable">Nichts auffällig.</string>
+    <string name="iron_below_30">unter 30</string>
+    <string name="iron_up_to_100">höchstens 100, Grenze bei Entzündung</string>
+    <string name="iron_below_20" formatted="false">unter 20 %</string>
+    <string name="iron_above_150">über 150</string>
+    <string name="iron_below_ref">unter Referenz</string>
+    <string name="iron_above_ref">über Referenz</string>
     <string name="stats_iron_none">Keine passenden Ferritin-Termine vorhanden.</string>
+    <string name="stats_iron_unit">Die Einheit deiner Ferritinwerte lässt sich nicht mit µg/l vergleichen.</string>
     <string name="stats_trends_computing">Langzeittrends werden berechnet …</string>
     <plurals name="stats_baseline_note">
         <item quantity="one">Basis: %1$s, %2$d Wert ab %3$s, Median/MAD%4$s.</item>
         <item quantity="other">Basis: %1$s, %2$d Werte ab %3$s, Median/MAD%4$s.</item>
     </plurals>
     <plurals name="stats_trends_explain">
-        <item quantity="one">Mann-Kendall p &lt; 0,05, nur Reihen mit ≥ 5 Werten über mindestens 90 Tage im Zeitraum. q = Benjamini-Hochberg über %1$d getestete Reihe; erst q &lt; 0,10 ist nach Mehrfachtest-Korrektur belastbar. Approximatives KI und p-Wert berücksichtigen zeitliche Autokorrelation nicht.</item>
-        <item quantity="other">Mann-Kendall p &lt; 0,05, nur Reihen mit ≥ 5 Werten über mindestens 90 Tage im Zeitraum. q = Benjamini-Hochberg über %1$d getestete Reihen; erst q &lt; 0,10 ist nach Mehrfachtest-Korrektur belastbar. Approximatives KI und p-Wert berücksichtigen zeitliche Autokorrelation nicht.</item>
+        <item quantity="one">Mann-Kendall p &lt; 0,05 und q &lt; 0,10, nur Reihen mit ≥ 5 Werten über mindestens 90 Tage im Zeitraum. q = Benjamini-Hochberg über %1$d getestete Reihe (Korrektur für viele Tests). Approximatives KI und p-Wert berücksichtigen zeitliche Autokorrelation nicht.</item>
+        <item quantity="other">Mann-Kendall p &lt; 0,05 und q &lt; 0,10, nur Reihen mit ≥ 5 Werten über mindestens 90 Tage im Zeitraum. q = Benjamini-Hochberg über %1$d getestete Reihen (Korrektur für viele Tests). Approximatives KI und p-Wert berücksichtigen zeitliche Autokorrelation nicht.</item>
     </plurals>
     <plurals name="stats_iron_explain">
-        <item quantity="one">ECCO-Konsens 2015 (Dignass et al., vollständig unter Quellen): ohne Entzündung Ferritin &lt; 30 µg/l → Eisenmangel (1D); bei Entzündung (hier: CRP erhöht, Calprotectin über 150 µg/g oder ein eingetragener Schub) Ferritin 30–100 → Eisenmangel trotzdem möglich, bei niedrigem Hb wahrscheinlich Mischform aus Eisenmangel und Anämie der chronischen Erkrankung, Ferritin > 100 mit TSAT &lt; 20 %% → Anämie der chronischen Erkrankung (1E). Letzter %1$d Ferritin-Termin; CRP/TSAT/Hb vom selben Termin (±3 Tage), Calprotectin ±4 Wochen.</item>
-        <item quantity="other">ECCO-Konsens 2015 (Dignass et al., vollständig unter Quellen): ohne Entzündung Ferritin &lt; 30 µg/l → Eisenmangel (1D); bei Entzündung (hier: CRP erhöht, Calprotectin über 150 µg/g oder ein eingetragener Schub) Ferritin 30–100 → Eisenmangel trotzdem möglich, bei niedrigem Hb wahrscheinlich Mischform aus Eisenmangel und Anämie der chronischen Erkrankung, Ferritin > 100 mit TSAT &lt; 20 %% → Anämie der chronischen Erkrankung (1E). Letzte %1$d Ferritin-Termine; CRP/TSAT/Hb vom selben Termin (±3 Tage), Calprotectin ±4 Wochen.</item>
+        <item quantity="one">Letzter %1$d Ferritin-Termin. Markiert wird, was außerhalb einer Grenze liegt: Ferritin unter 30 µg/l, bei Zeichen einer Entzündung bis 100 µg/l, TSAT unter 20 %% (ECCO-Konsens 2015, siehe Quellen), Calprotectin über 150 µg/g, sonst der Referenzbereich. Das ist keine Diagnose; was die Werte zusammen bedeuten, klärst du mit deiner Praxis.</item>
+        <item quantity="other">Letzte %1$d Ferritin-Termine. Markiert wird, was außerhalb einer Grenze liegt: Ferritin unter 30 µg/l, bei Zeichen einer Entzündung bis 100 µg/l, TSAT unter 20 %% (ECCO-Konsens 2015, siehe Quellen), Calprotectin über 150 µg/g, sonst der Referenzbereich. Das ist keine Diagnose; was die Werte zusammen bedeuten, klärst du mit deiner Praxis.</item>
     </plurals>
     <plurals name="stats_corr_significant_explain">
-        <item quantity="one">Spearman auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen), n ≥ 8, Benjamini-Hochberg über %1$d Paar. Rechnerisch verknüpfte Paare sind ausgeschlossen. „Δ“: Korrelation der Änderungen zwischen Terminen – bleibt sie, liegt es nicht nur an einem gemeinsamen Zeittrend. Aufeinanderfolgende Werte können zusammenhängen; dann wirken p und q zu klein und Zufallstreffer werden häufiger.</item>
-        <item quantity="other">Spearman auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen), n ≥ 8, Benjamini-Hochberg über %1$d Paare. Rechnerisch verknüpfte Paare sind ausgeschlossen. „Δ“: Korrelation der Änderungen zwischen Terminen – bleibt sie, liegt es nicht nur an einem gemeinsamen Zeittrend. Aufeinanderfolgende Werte können zusammenhängen; dann wirken p und q zu klein und Zufallstreffer werden häufiger.</item>
+        <item quantity="one">Spearman auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen), n ≥ 8, Benjamini-Hochberg über %1$d Paar. Rechnerisch verknüpfte Paare sind ausgeschlossen. „Δ“: Korrelation der Änderungen zwischen Terminen – sie muss mindestens 0,3 in dieselbe Richtung betragen, sonst kann ein gemeinsamer Zeittrend genügen. Aufeinanderfolgende Werte können zusammenhängen; dann wirken p und q zu klein und Zufallstreffer werden häufiger.</item>
+        <item quantity="other">Spearman auf Werten vom selben Termin (±3 Tage, bei Calprotectin/iFOBT ±4 Wochen), n ≥ 8, Benjamini-Hochberg über %1$d Paare. Rechnerisch verknüpfte Paare sind ausgeschlossen. „Δ“: Korrelation der Änderungen zwischen Terminen – sie muss mindestens 0,3 in dieselbe Richtung betragen, sonst kann ein gemeinsamer Zeittrend genügen. Aufeinanderfolgende Werte können zusammenhängen; dann wirken p und q zu klein und Zufallstreffer werden häufiger.</item>
+    </plurals>
+    <plurals name="stats_alerts_out_of_range">
+        <item quantity="one">%1$d Laborwert ist zuletzt außerhalb des Referenzbereichs, siehe Reiter „Labor“.</item>
+        <item quantity="other">%1$d Laborwerte sind zuletzt außerhalb des Referenzbereichs, siehe Reiter „Labor“.</item>
     </plurals>
     <plurals name="stats_alerts_checked">
         <item quantity="one">Geprüft: %1$d Reihe auf RCV-Sprünge (95 %%), %2$d auf ungewöhnlichen Abstand vom persönlichen Basiswert.</item>
         <item quantity="other">Geprüft: %1$d Reihen auf RCV-Sprünge (95 %%), %2$d auf ungewöhnlichen Abstand vom persönlichen Basiswert.</item>
     </plurals>
-    <string name="stats_iron_flare">", eingetragener Schub"</string>
+    <string name="stats_iron_flare">" · eingetragener Schub"</string>
 </resources>

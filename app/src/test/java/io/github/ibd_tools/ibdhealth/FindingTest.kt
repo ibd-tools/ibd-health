@@ -29,7 +29,7 @@ class FindingTest {
         val daily = buildDaily(null, stools, symptoms, 6, emptyList(), d(20))
         assertEquals(listOf(100.0, 100.0, 100.0, 0.0), (7..10).map { daily.getValue(TrendMetric.MUCUS).getValue(d(it)) })
         // Not counted a second time as symptom load
-        assertEquals(setOf(0.0), daily.getValue(TrendMetric.SYMPTOMS).values.toSet()); assertEquals(emptyMap<LocalDate, Int>(), symptomMax(symptoms))
+        assertFalse(TrendMetric.SYMPTOMS in daily); assertEquals(emptyMap<LocalDate, Int>(), symptomMax(symptoms))
     }
 
     @Test fun bloodWithoutBowelMovementLeavesStoolFiguresAlone() {

@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
@@ -40,8 +41,8 @@ object SymptomGoal {
     /** Bristol types that count as liquid or very soft; independent of the threshold in the settings. */
     private const val LOOSE_FROM = 6
 
-    /** Each figure is null with fewer than [MIN_DAYS] recorded days. */
-    data class Figures(val pain: Double?, val loosePerDay: Double?, val bloodDays: Int?, val stoolsPerDay: Double?)
+    /** Each figure is null with fewer than [MIN_DAYS] recorded days. [painAssumed]: days in [pain] that only have a bowel movement and count as 0. */
+    data class Figures(val pain: Double?, val loosePerDay: Double?, val bloodDays: Int?, val stoolsPerDay: Double?, val painAssumed: Int = 0)
 
     /** The [DAYS] days before [today], which is not over yet. */
     fun of(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate): Figures {
@@ -52,12 +53,17 @@ object SymptomGoal {
         val blood = FindingDays.of(stools, symptoms).blood.filter(::inside)
         val withStool = st.map { it.first }.toSet()
         val stoolDays = withStool + marks.noStool.filter(::inside)
-        val painDays = withStool + sy.map { it.first } + marks.symptomFree.filter(::inside)
+        // Without any symptom entry or mark in these days nobody knows about pain: a bowel movement alone does not say "no pain"
+        // (blood and mucus are findings of the stool and do not count here either)
+        val asked = sy.filter { Finding.of(it.second.category) == null }.map { it.first }.toSet() + marks.symptomFree.filter(::inside)
+        val painDays = if (asked.isEmpty()) asked else withStool + asked
         val pain = sy.filter { it.second.category.equals(WeekSummary.PAIN, true) }.groupBy({ it.first }, { it.second.intensity }).values.sumOf { it.max() }
         fun perDay(n: Int, days: Set<LocalDate>) = if (days.size < MIN_DAYS) null else n.toDouble() / days.size
-        return Figures(perDay(pain, painDays), perDay(st.count { it.second.bristol >= LOOSE_FROM }, stoolDays),
+        val painMean = perDay(pain, painDays)
+        return Figures(painMean, perDay(st.count { it.second.bristol >= LOOSE_FROM }, stoolDays),
             // Blood is known even if little else was recorded; "none" needs enough days
-            blood.size.takeIf { it > 0 || stoolDays.size >= MIN_DAYS }, perDay(st.size, stoolDays))
+            blood.size.takeIf { it > 0 || stoolDays.size >= MIN_DAYS }, perDay(st.size, stoolDays),
+            if (painMean == null) 0 else (painDays - asked).size)
     }
 }
 
@@ -77,6 +83,8 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
             when (kind) {
                 IbdKind.CROHN -> {
                     GoalRow(R.string.goal_pain, f.pain?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "1") }, (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
+                    if (f.painAssumed > 0) Text(pluralStringResource(R.plurals.goal_pain_assumed, f.painAssumed, f.painAssumed), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     GoalRow(R.string.goal_loose, f.loosePerDay?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "3") }, (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
                 }
                 IbdKind.UC -> {

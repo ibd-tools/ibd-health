@@ -20,7 +20,7 @@
     <string name="week_of">%1$d von %2$d</string>
     <string name="week_stool_days">Tage mit Angabe zum Stuhlgang</string>
     <string name="week_per_day">Stuhlgänge pro erfasstem Tag</string>
-    <string name="week_loose">Weiche Stühle (Bristol 6–7)</string>
+    <string name="week_loose">Breiige oder flüssige Stühle (Bristol 6–7)</string>
     <string name="week_blood">Tage mit Blut</string>
     <string name="week_symptom_days">Tage mit Angabe zu Beschwerden</string>
     <string name="week_pain">Tage mit Bauchschmerz, Stärke 1 / 2 / 3</string>

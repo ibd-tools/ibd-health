@@ -3,6 +3,7 @@ package io.github.ibd_tools.ibdhealth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
@@ -47,5 +48,27 @@ class SymptomGoalTest {
         // One value a week still gives a line in the long view
         assertEquals(13, buildTrack(TrendMetric.WEIGHT, w, today.minusDays(200), today, null, false).line.count { !it.y.isNaN() })
         assertNull(buildDaily(BodyData(), emptyList(), emptyList(), 6, emptyList(), today)[TrendMetric.WEIGHT])
+    }
+
+    @Test fun bowelMovementsAloneSayNothingAboutPain() {
+        val stools = (1..7).map { st(it) }
+        assertNull(SymptomGoal.of(stools, emptyList(), DayMarks.NONE, today).pain)
+        assertNull(SymptomGoal.of(stools, listOf(sy(2, "Blut")), DayMarks.NONE, today).pain)
+        assertFalse(TrendMetric.SYMPTOMS in buildDaily(null, stools, emptyList(), 6, emptyList(), today))
+        // Symptoms are being recorded: the other days count as 0, and the card says how many
+        val f = SymptomGoal.of(stools, listOf(sy(2, i = 2)), DayMarks(symptomFree = setOf(today.minusDays(3))), today)
+        assertEquals(2.0 / 7, f.pain!!, 1e-9); assertEquals(5, f.painAssumed)
+    }
+
+    @Test fun stoolDaysFarFromAnySymptomEntryStayOpen() {
+        val d = buildDaily(null, listOf(st(40), st(10)), listOf(sy(5)), 6, emptyList(), today).getValue(TrendMetric.SYMPTOMS)
+        assertEquals(setOf(today.minusDays(10), today.minusDays(5)), d.keys)
+    }
+
+    @Test fun oneDayWithBloodInAWeekStandsOut() {
+        val monday = weekOf(today); val days = (1..120).map { monday.minusDays(it.toLong()) }
+        val blood = mapOf(TrendMetric.BLOOD to days.associateWith { if (it == monday.minusDays(3)) 100.0 else 0.0 })
+        val cell = weeklyCells(blood, emptyMap(), emptySet(), weekAxis(today, 26)).getValue(TrendMetric.BLOOD).getValue(monday.minusDays(7))
+        assertTrue(cell.z >= SignalConfig().zOn)
     }
 }

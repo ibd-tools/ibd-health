@@ -61,7 +61,7 @@ fun recentTrendChanges(changes: List<TrendChange>, today: LocalDate): List<Trend
 fun detectTrendChanges(spec: TrackSpec): List<TrendChange> {
     val raw = if (spec.lab) {
         spec.samples.filterNot { it.censored }.map { sample ->
-            sample.date to if (spec.log) ln(max(sample.value, 0.1)) else sample.value
+            sample.date to if (spec.log) logOf(sample.value) else sample.value
         }
     } else {
         spec.daily.entries.map { it.key to it.value }
@@ -107,7 +107,9 @@ private fun change(
     from: LocalDate,
     to: LocalDate,
     delta: Double,
-) = TrendChange(spec.id, spec.label, spec.unit, spec.log, pattern, from, to, delta, spec.labelRes, spec.unitRes)
+) = TrendChange(spec.id, spec.label, spec.unit, spec.log, pattern, from, to,
+    // A share cannot change by more than 100 points, the fitted lines can
+    if (spec.unit == "%" && !spec.log) delta.coerceIn(-100.0, 100.0) else delta, spec.labelRes, spec.unitRes)
 
 private const val ISOLATED_SIGMA_MULTIPLIER = 4.0
 private const val EXCURSION_SIGMA_MULTIPLIER = 3.5

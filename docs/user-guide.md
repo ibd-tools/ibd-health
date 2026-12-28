@@ -49,7 +49,7 @@ Four pages, swipe sideways:
   count as “not recorded”.
 - **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings. Blood and mucus can be recorded here
   without a bowel movement, or ticked on the bowel movement. Both count the same, once per day.
-- **Medications** with form, rhythm and an optional induction. The app only calculates with what you enter and suggests no intervals.
+- **Medications** with form, rhythm and an optional induction, if needed with its own week for the first dose after it. The app only calculates with what you enter and suggests no intervals.
 - **Flares** with start, end, severity and type. Several types can apply at once.
 
 Press and hold an entry to delete it. **Undo** brings it back.

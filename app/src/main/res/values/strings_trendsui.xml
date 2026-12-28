@@ -28,7 +28,7 @@
     <string name="trends_legend_ongoing">ongoing</string>
     <string name="trends_legend_inflammation">Inflammation phase (lab)</string>
     <string name="trends_legend_flare">recorded flare</string>
-    <string name="trends_timeline_help">Two fingers = zoom, swipe horizontally = pan. Current resolution: %1$s. Grey band = baseline (median ± σ of weekly means, 13 weeks excluding inflammation phases and flares; in z mode the same scale as for Current status), coloured stripes at the top = therapy period, dashed = therapy start, lab values as points on the measurement days (joined by dashed lines, values in between unknown, logarithmic scale, red dashed = reference).</string>
+    <string name="trends_timeline_help">Two fingers = zoom, swipe horizontally = pan. Current resolution: %1$s. Grey band = baseline (median ± σ of weekly means, 13 weeks excluding inflammation phases and flares; in z mode the same scale as for Current status), coloured stripes at the top = therapy period, dashed = therapy start, lab values as points on the measurement days (joined by dashed lines, values in between unknown, logarithmic scale, green dashed = reference, for calprotectin your limit).</string>
     <string name="trends_empty_weeks">No data for the weekly overview yet.</string>
     <string name="trends_week_title">%1$s, week from %2$s</string>
     <string name="trends_show_in_timeline">Show in history</string>
@@ -49,6 +49,7 @@
     <string name="trends_status_help" formatted="false">7-day mean against the weekly means of the 13 weeks before (Δ%, z); red = triggered signal</string>
     <string name="trends_too_little_data">too little data</string>
     <string name="trends_above_reference">above reference</string>
+    <string name="trends_above_limit">above limit (%1$s)</string>
     <string name="trends_done">Done</string>
     <string name="trends_close">Close</string>
     <string name="trends_add_track_title">Add track</string>
@@ -65,9 +66,7 @@
     <string name="trends_add_track_help">Signal only if enabled. Body: 7-day mean against weekly blocks as for the fixed tracks; lab: points with reference flag.</string>
     <string name="trends_cfg_calpro_high">Calprotectin above (µg/g)</string>
     <string name="trends_cfg_calpro_strong">Calprotectin well above (µg/g)</string>
-    <string name="trends_cfg_z_on">Wearable/bowel movements: signal from z</string>
-    <string name="trends_cfg_z_off">Signal off below z (hysteresis)</string>
-    <string name="trends_cfg_persist">… on at least this many of the last 7 days</string>
+    <string name="trends_cfg_z_on">Week overview: marked from z</string>
     <string name="trends_cfg_crp_factor">CRP rise from factor</string>
     <string name="trends_cfg_crp_min">… and CRP at least (mg/l)</string>
     <string name="trends_cfg_crp_prev_days">… previous value at most this old (days)</string>
@@ -75,7 +74,7 @@
     <string name="trends_cfg_blood_days">Blood counts for (days)</string>
     <string name="trends_cfg_symptom_intensity">Symptom intensity from</string>
     <string name="trends_cfg_symptom_min_days">… on at least (of 7 days)</string>
-    <string name="trends_cfg_help">With z ≥ 1 and six metrics, at least one signal is often active purely by chance; hence the default z ≥ 1.5 on 5 of 7 days.</string>
+    <string name="trends_cfg_help">Pulse, HRV, steps and bowel movements only give an alert if the weekly means have shifted over several weeks. This limit is fixed.</string>
     <string name="trends_save">Save</string>
     <string name="trends_cancel">Cancel</string>
     <plurals name="trends_week_value">
@@ -93,8 +92,16 @@
     <string name="goal_at_most">%1$s (target ≤ %2$s)</string>
     <string name="goal_none">%1$s (target 0)</string>
     <string name="goal_usual">%1$s (target: normal for you)</string>
-    <string name="goal_note">Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation.</string>
+    <string name="goal_note">Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation. With a stoma or pouch, after bowel surgery or with inflammation of the rectum only, your own target agreed with your doctor applies.</string>
+    <plurals name="goal_pain_assumed">
+        <item quantity="one">%1$d day without a symptom entry counted as 0.</item>
+        <item quantity="other">%1$d days without a symptom entry counted as 0.</item>
+    </plurals>
     <string name="trends_date_today">%1$s (today)</string>
+    <plurals name="trends_days_kept">
+        <item quantity="one">entries on %1$d day since</item>
+        <item quantity="other">entries on %1$d days since</item>
+    </plurals>
     <plurals name="trends_days_ago">
         <item quantity="one">%1$s (%2$d day ago)</item>
         <item quantity="other">%1$s (%2$d days ago)</item>

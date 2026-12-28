@@ -3,7 +3,7 @@
     <string name="time_heatmap_too_little_data">Zu wenig Daten.</string>
     <string name="time_heatmap_clear_selection">Aufheben</string>
     <string name="time_heatmap_selection_title">Auswahl</string>
-    <string name="time_heatmap_help">Jede Zelle ein Messwert. Grün: Mitte des Referenzbereichs; zum oberen Rand hin färbt es sich schon rot, zum unteren blau. Darüber/darunter kräftiger (volle Farbe ab dem 4-Fachen der Grenze), dazu ▲ (darüber) oder ▼ (darunter). Grau: kein Referenzbereich, leer: nicht gemessen. Fehlt beim Wert ein eigener Bereich, gilt der jüngste bekannte. Tippen öffnet den Verlauf; lang drücken wählt mehrere aus.</string>
+    <string name="time_heatmap_help">Jede Zelle ein Messwert. Grün: Mitte des Referenzbereichs; zum oberen Rand hin färbt es sich schon rot, zum unteren blau. Darüber/darunter kräftiger (volle Farbe ab dem 4-Fachen der Grenze), dazu ▲ (darüber) oder ▼ (darunter). Grau: kein Referenzbereich oder wegen „&lt;“ oder „&gt;“ nicht einzuordnen, leer: nicht gemessen. Fehlt beim Wert ein eigener Bereich, gilt der jüngste bekannte. Tippen öffnet den Verlauf; lang drücken wählt mehrere aus. Die Dreiecke meinen hier immer den Referenzbereich. Ein Wert unter der Bestimmungsgrenze hat ein „&lt;“ vor der Zahl; in den Diagrammen ist er als ▽ gezeichnet.</string>
     <plurals name="time_heatmap_selected">
         <item quantity="one">%1$d ausgewählt</item>
         <item quantity="other">%1$d ausgewählt</item>

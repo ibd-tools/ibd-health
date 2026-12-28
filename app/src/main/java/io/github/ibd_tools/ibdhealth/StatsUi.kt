@@ -89,14 +89,16 @@ private fun recordedFlares(): List<Flare> {
     return FlareRepo.periods
 }
 
+/** One value of an iron date; beyond a limit it says so in words, not only by colour. */
 @Composable
-private fun ironText(f: Stats.IronFinding): String =
-    "Ferritin ${f.ferritinComparator.orEmpty()}${sig(f.ferritin)}" + (f.tsat?.let { ", TSAT ${sig(it)} %" } ?: "") +
-        (f.crp?.let { ", CRP ${f.crpComparator.orEmpty()}${sig(it)}" } ?: "") +
-        (f.calpro?.let { ", Calprotectin ${it.comparator.orEmpty()}${sig(it.value)}" } ?: "") +
-        (if (f.flare) stringResource(R.string.stats_iron_flare) else "") +
-        (if (f.hbLow == true) stringResource(R.string.stats_hb_low) else "") +
-        " – " + f.verdict.map { it.text() }.joinToString("")
+private fun IronLine(v: Stats.IronValue) {
+    val name = when (v.kind) {
+        Stats.IronKind.FERRITIN -> ParamNames.label("Ferritin"); Stats.IronKind.TSAT -> "TSAT"; Stats.IronKind.HB -> ParamNames.label("Hämoglobin")
+        Stats.IronKind.CRP -> "CRP"; Stats.IronKind.CALPRO -> ParamNames.label("Calprotectin")
+    }
+    Text("$name ${v.value.comparator.orEmpty()}${sig(v.value.value)} ${v.unit}" + (v.mark?.let { " · " + stringResource(it) } ?: ""),
+        style = MaterialTheme.typography.bodyMedium, color = if (v.mark == null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
+}
 
 @Composable
 private fun trendStabilityText(t: Stats.Trend): String = stringResource(
@@ -171,18 +173,6 @@ fun StatsCard(s: LabSeries, therapies: List<Therapy>) {
                         style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            st.effects.forEach { e ->
-                val v = if (e.relative) pct(e.shift) else "${signed(e.shift)} $u"
-                val ci = if (e.low != null && e.high != null)
-                    stringResource(R.string.stats_effect_ci,
-                        if (e.relative) pct(e.low) else signed(e.low), if (e.relative) pct(e.high) else signed(e.high))
-                else stringResource(R.string.stats_effect_ci_too_few)
-                val clear = e.low != null && e.high != null && (e.low > 0 || e.high < 0)
-                StatRow(stringResource(R.string.stats_vs_no_therapy, e.name), v + ci, highlight = clear,
-                    note = stringResource(R.string.stats_effect_note,
-                        if (e.relative) stringResource(R.string.stats_as_ratio) else "",
-                        e.nTherapy, e.nWithout, Stats.INDUCTION_DAYS / 7))
-            }
             Text(stringResource(R.string.stats_therapy_caveat),
                 Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -212,13 +202,17 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
             }
             val byKey = remember(data) { data.series.associateBy { it.key } }
             val st = remember(data, analysis) { analysis.stats.mapNotNull { (k, v) -> byKey[k]?.let { it to v } } }
-            val jumps = st.filter { it.second.jump?.significant == true }.sortedByDescending { it.second.jump!!.ratio }
+            val jumps = st.filter { it.second.jump?.significant == true && !Stats.backInRange(it.first) }.sortedByDescending { it.second.jump!!.ratio }
             val far = st.filter { it.second.baseline?.far == true }.sortedByDescending { abs(it.second.baseline!!.z) }
             val nJ = st.count { it.second.jump != null }
             val nB = st.count { it.second.baseline != null }
+            // Few values allow no comparison with earlier ones, but may well be out of range
+            val ctx = LocalContext.current
+            val out = remember(data) { data.series.count(recentAbnormal(data, UserPrefs(ctx).recentDays.toLong())) }
+            if (out > 0) Text(pluralStringResource(R.plurals.stats_alerts_out_of_range, out, out), style = MaterialTheme.typography.bodyMedium)
             if (jumps.isEmpty() && far.isEmpty()) {
-                Text(stringResource(R.string.stats_alerts_none), style = MaterialTheme.typography.titleSmall)
-                Text(
+                Text(stringResource(if (nJ + nB == 0) R.string.stats_alerts_too_few else R.string.stats_alerts_none), style = MaterialTheme.typography.titleSmall)
+                if (nJ + nB > 0) Text(
                     pluralStringResource(R.plurals.stats_alerts_checked, nJ, nJ, nB),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -275,11 +269,10 @@ fun LongTermAndIronContent(
 ) {
     val flares = recordedFlares()
     val iron = remember(data, flares) { Stats.ironStatus(data, flares).take(4) }
-    val hasIronAlert = remember(iron) { iron.any { it.alert } }
     val byKey = remember(data) { data.series.associateBy { it.key } }
     val trends = remember(data, analysis) {
         analysis?.stats?.mapNotNull { (k, v) -> byKey[k]?.let { it to v } }
-            ?.filter { (it.second.trend?.p ?: 1.0) < 0.05 }
+            ?.filter { (it.second.trend?.p ?: 1.0) < 0.05 && (analysis.trendQ[it.first.key] ?: 1.0) < 0.10 }
             ?.sortedBy { it.second.trend!!.p }
             .orEmpty()
     }
@@ -289,17 +282,7 @@ fun LongTermAndIronContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "iron") {
-            ElevatedCard(
-                Modifier.fillMaxWidth(),
-                colors = if (hasIronAlert) {
-                    androidx.compose.material3.CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    )
-                } else {
-                    androidx.compose.material3.CardDefaults.elevatedCardColors()
-                },
-            ) {
+            ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.stats_iron_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(
@@ -308,24 +291,19 @@ fun LongTermAndIronContent(
                     )
                     SourcesLink()
                     if (iron.isEmpty()) {
-                        Text(stringResource(R.string.stats_iron_none), style = MaterialTheme.typography.bodyMedium)
+                        val otherUnit = data.series.any { it.numeric && matchesSpec(it.name, it.loinc, LabSpecs.FERRITIN) }
+                        Text(stringResource(if (otherUnit) R.string.stats_iron_unit else R.string.stats_iron_none), style = MaterialTheme.typography.bodyMedium)
                     } else {
                         for (f in iron) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
                             Column(
                                 Modifier.fillMaxWidth()
-                                    .clickable { Presets.find("Ferritin", data.series)?.let(onOpen) }
+                                    .clickable { pickLab(data.series, LabSpecs.FERRITIN)?.let { onOpen(it.first) } }
                                     .padding(vertical = 4.dp),
                             ) {
-                                Text(
-                                    f.date.format(DATE_SHORT) + if (f.alert) " ⚠" else "",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                                Text(
-                                    ironText(f),
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
+                                Text(f.date.format(DATE_SHORT) + (if (f.flare) stringResource(R.string.stats_iron_flare) else ""),
+                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                for (v in f.values) IronLine(v)
                             }
                         }
                     }
@@ -363,8 +341,7 @@ fun LongTermAndIronContent(
                                 ) {
                                     Text(displayName(s), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                     Text(
-                                        trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}" +
-                                            (if (q >= 0.10) stringResource(R.string.stats_not_robust) else ""),
+                                        trendText(x.trend!!, s.shownUnit) + ", q = ${pFmt(q)}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )

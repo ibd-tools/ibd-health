@@ -102,14 +102,14 @@ internal object TrendsPrefs {
         fun i(k: String, def: Int) = p.getInt(k, def)
         // z thresholds: new keys (1.5/0.75), so that old default values 1.0/0.5 do not stick
         return d.copy(calproHigh = f("calpro_high", d.calproHigh), calproStrong = f("calpro_strong", d.calproStrong),
-            zOn = f("z_on2", d.zOn), zOff = f("z_off2", d.zOff), persistDays = i("persist", d.persistDays),
+            zOn = f("z_on2", d.zOn),
             crpFactor = f("crp_factor", d.crpFactor), crpMin = f("crp_min", d.crpMin), crpPrevDays = i("crp_prev", d.crpPrevDays),
             labDays = i("lab_days", d.labDays), bloodDays = i("blood_days", d.bloodDays),
             symptomIntensity = i("sym_int", d.symptomIntensity), symptomMinDays = i("sym_days", d.symptomMinDays))
     }
     fun save(c: Context, s: SignalConfig) {
         sp(c).edit().putFloat("calpro_high", s.calproHigh.toFloat()).putFloat("calpro_strong", s.calproStrong.toFloat())
-            .putFloat("z_on2", s.zOn.toFloat()).putFloat("z_off2", s.zOff.toFloat()).putInt("persist", s.persistDays)
+            .putFloat("z_on2", s.zOn.toFloat())
             .putFloat("crp_factor", s.crpFactor.toFloat()).putFloat("crp_min", s.crpMin.toFloat()).putInt("crp_prev", s.crpPrevDays)
             .putInt("lab_days", s.labDays).putInt("blood_days", s.bloodDays)
             .putInt("sym_int", s.symptomIntensity).putInt("sym_days", s.symptomMinDays).apply()
@@ -376,7 +376,7 @@ private fun InsightsContent(
                             item { Text(stringResource(R.string.trends_empty_overview)) }
                         } else {
                             item { GoalCard(stools, symptoms, marks, model.today) }
-                            item { StatusCard(model) }
+                            item { StatusCard(model, cfg.calproHigh) }
                         }
                         item {
                             Column {
@@ -522,13 +522,17 @@ private fun InsightsContent(
     }
 }
 
+private fun Signal.weightKind(notes: List<WeightNote>): String? = weightLoss?.let { WeightNote.of(notes, it)?.kind }
+
 @Composable
 private fun SignalsCard(all: List<Signal>, onJump: (String?) -> Unit) {
     val ctx = LocalContext.current
     val notes = WeightNote.LIST.entries(ctx)
     var error by remember { mutableStateOf<UiText?>(null) }
     // An intended weight loss is no alert, but stays visible so that the answer can be changed
-    val (intended, signals) = all.partition { s -> s.weightLoss?.let { WeightNote.of(notes, it)?.kind } == WeightNote.INTENDED }
+    val (intended, open) = all.partition { it.weightKind(notes) == WeightNote.INTENDED }
+    // Confirmed as unintended: no longer just a question
+    val signals = open.map { s -> if (s.weightKind(notes) == WeightNote.UNINTENDED) Signal(s.id, s.metric, s.text, s.since, customTrack = s.customTrack, weightLoss = s.weightLoss) else s }
     @Composable fun line(s: Signal, color: Color) {
         Text((if (s.weak) "◦ " else "• ") + s.text.text(), style = MaterialTheme.typography.bodyMedium, color = color,
             modifier = Modifier.fillMaxWidth().clickable { onJump(s.trackId) }.tapHeight())
@@ -610,7 +614,8 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
 }
 
 @Composable
-private fun StatusCard(model: TrendModel) {
+private fun StatusCard(model: TrendModel, calproHigh: Double) {
+    val weightNotes = WeightNote.LIST.entries(LocalContext.current)
     Card(Modifier.fillMaxWidth()) {
         val noticeable = stringResource(R.string.a11y_noticeable)
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -620,7 +625,10 @@ private fun StatusCard(model: TrendModel) {
                 val n = ChronoUnit.DAYS.between(d, model.today).toInt().coerceAtLeast(0)
                 Row(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(stringResource(R.string.trends_last_blood), Modifier.weight(1f), fontSize = 13.sp)
-                    Text(if (n == 0) stringResource(R.string.trends_date_today, d.format(DATE_SHORT)) else pluralStringResource(R.plurals.trends_days_ago, n, d.format(DATE_SHORT), n), fontSize = 12.sp)
+                    // Days without any entry say nothing about blood
+                    val kept = (model.daily[TrendMetric.STOOLS].orEmpty().keys + model.daily[TrendMetric.SYMPTOMS].orEmpty().keys).count { it.isAfter(d) && !it.isAfter(model.today) }
+                    Text(if (n == 0) stringResource(R.string.trends_date_today, d.format(DATE_SHORT)) else pluralStringResource(R.plurals.trends_days_ago, n, d.format(DATE_SHORT), n) +
+                        if (kept < n) "\n" + pluralStringResource(R.plurals.trends_days_kept, kept, kept) else "", fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 }
             }
             for (m in model.metrics.filter { !it.isLab }) {
@@ -629,7 +637,7 @@ private fun StatusCard(model: TrendModel) {
                     Text(stringResource(m.labelRes), Modifier.weight(1f), fontSize = 13.sp, maxLines = 1)
                     if (st == null) Text(stringResource(R.string.trends_too_little_data), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     else {
-                        val bad = model.signals.any { it.metric == m }
+                        val bad = model.signals.any { it.metric == m && it.weightKind(weightNotes) != WeightNote.INTENDED }
                         val arrow = if (kotlin.math.abs(st.z) < 0.3) "→" else if (st.z > 0) "↑" else "↓"
                         Text(
                             "${fmtNum(st.recent, m.decimals)} ${resOr(m.unitRes, m.unit)}  $arrow " +
@@ -660,7 +668,7 @@ private fun StatusCard(model: TrendModel) {
                     Text(stringResource(l.metric.labelRes), Modifier.weight(1f), fontSize = 13.sp)
                     Text(
                         "${l.last.comparator.orEmpty()}${fmtNum(l.last.value, l.metric.decimals)} ${resOr(l.metric.unitRes, l.metric.unit)} · ${l.last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}" +
-                            if (l.last.high) " · " + stringResource(R.string.trends_above_reference) else "",
+                            if (!l.last.high) "" else " · " + if (l.metric == TrendMetric.CALPRO) stringResource(R.string.trends_above_limit, fmtNum(calproHigh, 0)) else stringResource(R.string.trends_above_reference),
                         fontSize = 12.sp, color = if (l.last.high) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -778,11 +786,11 @@ private fun AddTrackDialog(existing: List<CustomDef>, body: BodyData?, onClose: 
 @Composable
 private fun ConfigDialog(cfg: SignalConfig, onClose: () -> Unit, onSave: (SignalConfig) -> Unit) {
     val d = SignalConfig()
-    var v by rememberSaveable { mutableStateOf(listOf(cfg.calproHigh, cfg.calproStrong, cfg.zOn, cfg.zOff, cfg.persistDays.toDouble(), cfg.crpFactor,
+    var v by rememberSaveable(key = "limits2") { mutableStateOf(listOf(cfg.calproHigh, cfg.calproStrong, cfg.zOn, cfg.crpFactor,
         cfg.crpMin, cfg.crpPrevDays.toDouble(), cfg.labDays.toDouble(), cfg.bloodDays.toDouble(), cfg.symptomIntensity.toDouble(),
         cfg.symptomMinDays.toDouble()).map { fmtCfg(it) }) }
-    val labels = listOf(stringResource(R.string.trends_cfg_calpro_high), stringResource(R.string.trends_cfg_calpro_strong), stringResource(R.string.trends_cfg_z_on), stringResource(R.string.trends_cfg_z_off),
-        stringResource(R.string.trends_cfg_persist), stringResource(R.string.trends_cfg_crp_factor), stringResource(R.string.trends_cfg_crp_min), stringResource(R.string.trends_cfg_crp_prev_days),
+    val labels = listOf(stringResource(R.string.trends_cfg_calpro_high), stringResource(R.string.trends_cfg_calpro_strong), stringResource(R.string.trends_cfg_z_on),
+        stringResource(R.string.trends_cfg_crp_factor), stringResource(R.string.trends_cfg_crp_min), stringResource(R.string.trends_cfg_crp_prev_days),
         stringResource(R.string.trends_cfg_lab_days), stringResource(R.string.trends_cfg_blood_days), stringResource(R.string.trends_cfg_symptom_intensity), stringResource(R.string.trends_cfg_symptom_min_days))
     fun p(s: String, def: Double) = s.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: def
     PickerSwap { AlertDialog(
@@ -800,11 +808,10 @@ private fun ConfigDialog(cfg: SignalConfig, onClose: () -> Unit, onSave: (Signal
         },
         confirmButton = {
             TextButton({
-                val x = v.mapIndexed { i, t -> p(t, listOf(d.calproHigh, d.calproStrong, d.zOn, d.zOff, d.persistDays.toDouble(), d.crpFactor, d.crpMin,
+                val x = v.mapIndexed { i, t -> p(t, listOf(d.calproHigh, d.calproStrong, d.zOn, d.crpFactor, d.crpMin,
                     d.crpPrevDays.toDouble(), d.labDays.toDouble(), d.bloodDays.toDouble(), d.symptomIntensity.toDouble(), d.symptomMinDays.toDouble())[i]) }
-                val on = x[2]
-                onSave(SignalConfig(x[0], x[1], on, minOf(x[3], on), x[4].toInt().coerceIn(1, 7), x[5], x[6], x[7].toInt(), x[8].toInt(),
-                    x[9].toInt(), x[10].toInt().coerceIn(1, 3), x[11].toInt().coerceIn(1, 7)))
+                onSave(SignalConfig(x[0], x[1], x[2], x[3], x[4], x[5].toInt(), x[6].toInt(),
+                    x[7].toInt(), x[8].toInt().coerceIn(1, 3), x[9].toInt().coerceIn(1, 7)))
             }) { Text(stringResource(R.string.trends_save)) }
         },
         dismissButton = { TextButton(onClose) { Text(stringResource(R.string.trends_cancel)) } },

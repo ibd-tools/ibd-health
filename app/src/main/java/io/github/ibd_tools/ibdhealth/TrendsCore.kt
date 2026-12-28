@@ -38,7 +38,7 @@ enum class TrendMetric(
     SLEEP(R.string.trends_core_metric_sleep, "", MetricGroup.KOERPER, 0, 0.4, 1, unitRes = R.string.trends_core_unit_h_per_night),
     STOOLS(R.string.trends_core_metric_stools, "", MetricGroup.STUHL, +1, 0.5, 1, unitRes = R.string.trends_core_unit_per_day),
     HIGH_SHARE(R.string.trends_core_metric_high_share, "%", MetricGroup.STUHL, +1, 10.0, 0),
-    BLOOD(R.string.trends_core_metric_blood, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
+    BLOOD(R.string.trends_core_metric_blood, "", MetricGroup.STUHL, +1, 5.0, 0, unitRes = R.string.trends_core_unit_percent_days),   // 5: one day with blood in a full week (14 %) must stand out
     MUCUS(R.string.trends_core_metric_mucus, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
     SYMPTOMS(R.string.trends_core_metric_symptoms, "", MetricGroup.STUHL, +1, 0.5, 1),
     /** Ticked additions ([StoolExtras]): shown, no signal. */
@@ -72,6 +72,10 @@ object TrendParams {
     /** Period around an abnormal inflammation value that is excluded from the baseline (own choice). */
     const val INFLAM_BEFORE_DAYS = 14L
     const val INFLAM_AFTER_DAYS = 28L
+    /** Two elevated values of a marker in a row, at most this far apart: the time between them counts as inflamed too (own choice). */
+    const val INFLAM_BRIDGE_DAYS = 183L
+    /** A day with a bowel movement but no symptom entry counts as symptom-free only with a symptom entry or mark this close (own choice). */
+    const val SYMPTOM_USE_DAYS = 14L
     const val HISTORY_DAYS = 180
 }
 
@@ -112,6 +116,7 @@ fun flareDays(flares: List<Flare>, today: LocalDate, preDays: Int = TrendParams.
 
 /**
  * Up to the next normal value of the same marker, at most 28 days after an elevated value; overlapping phases merged.
+ * If the next value is elevated as well, the phase goes on until then: otherwise a slow relapse becomes the usual state.
  * One list per marker: a normal CRP does not end a phase shown by calprotectin.
  */
 fun inflammationPhases(vararg markers: List<LabSample>): List<Pair<LocalDate, LocalDate>> {
@@ -121,8 +126,9 @@ fun inflammationPhases(vararg markers: List<LabSample>): List<Pair<LocalDate, Lo
         for ((i, s) in all.withIndex()) {
             if (!s.high) continue
             val maxEnd = s.date.plusDays(TrendParams.INFLAM_AFTER_DAYS)
-            val next = all.drop(i + 1).firstOrNull { !it.high && !it.undecided }?.date
-            raw += s.date to (next?.takeIf { !it.isAfter(maxEnd) } ?: maxEnd)
+            val next = all.drop(i + 1).firstOrNull { !it.undecided }
+            val limit = if (next?.high == true) s.date.plusDays(TrendParams.INFLAM_BRIDGE_DAYS) else maxEnd
+            raw += s.date to (next?.date?.takeIf { !it.isAfter(limit) } ?: maxEnd)
         }
     }
     val out = ArrayList<Pair<LocalDate, LocalDate>>()
@@ -162,16 +168,19 @@ fun robustBaseline(values: List<Double>, minScale: Double): Baseline? {
     return Baseline(med, max(1.4826 * mad, minScale), values.size)
 }
 
-/** Baseline of a lab value on ln scale from normal values of the last 365 days before/up to [end]. */
+/** ln with a floor, so that a value printed as 0.00 does not end up infinitely far away; small counts such as basophils stay distinct. */
+internal fun logOf(v: Double): Double = ln(max(v, 0.01))
+
+/** Baseline of a lab value on ln scale (“<x” counts as x here: half of it would make a normal value just below x look raised) from normal values of the last 365 days before/up to [end]. */
 fun labBaseline(samples: List<LabSample>, end: LocalDate, minScale: Double): Baseline? {
     val v = samples.filter { !it.high && !it.above && !it.date.isAfter(end) && it.date.isAfter(end.minusDays(TrendParams.BASE_DAYS_LAB)) }
-        .map { ln(max(it.value, 0.1)) }
+        .map { logOf(it.value) }
     return if (v.size < TrendParams.MIN_BASE_LAB) null else robustBaseline(v, minScale)
 }
 
 /** Baseline of a custom lab track: normal values of the last 365 days (without enough of them, all values); ln scale optional. */
 fun customLabBaseline(samples: List<LabSample>, end: LocalDate, log: Boolean): Baseline? {
-    fun t(v: Double) = if (log) ln(max(v, 0.1)) else v
+    fun t(v: Double) = if (log) logOf(v) else v
     val win = samples.filter { !it.above && !it.date.isAfter(end) && it.date.isAfter(end.minusDays(TrendParams.BASE_DAYS_LAB)) }
     val normal = win.filter { !it.high && !it.low }
     val use = if (normal.size >= TrendParams.MIN_BASE_LAB) normal else win
@@ -183,7 +192,7 @@ fun customLabBaseline(samples: List<LabSample>, end: LocalDate, log: Boolean): B
 private fun asTree(m: Map<LocalDate, Double>): java.util.NavigableMap<LocalDate, Double> =
     (m as? java.util.NavigableMap<LocalDate, Double>) ?: java.util.TreeMap(m)
 
-private fun wmean(entries: Collection<Map.Entry<LocalDate, Double>>, weights: Map<LocalDate, Double>?): Double {
+internal fun wmean(entries: Collection<Map.Entry<LocalDate, Double>>, weights: Map<LocalDate, Double>?): Double {
     if (weights == null) return entries.map { it.value }.average()
     val sw = entries.sumOf { weights[it.key] ?: 1.0 }
     return if (sw <= 0.0) entries.map { it.value }.average() else entries.sumOf { it.value * (weights[it.key] ?: 1.0) } / sw
@@ -374,7 +383,7 @@ fun withGaps(pts: List<Pt>, maxGap: Double): List<Pt> {
 fun buildLabTrack(
     samples: List<LabSample>, from: LocalDate, to: LocalDate, baseline: Baseline?, zMode: Boolean, log: Boolean = true,
 ): TrackData {
-    fun lv(v: Double) = if (log) ln(max(v, 0.1)) else v
+    fun lv(v: Double) = if (log) logOf(v) else v
     fun tr(v: Double) = if (zMode) (lv(v) - (baseline?.median ?: 0.0)) / (baseline?.sigma ?: 1.0) else lv(v)
     val inView = samples.filter { !it.date.isBefore(from) && !it.date.isAfter(to) }.sortedBy { it.date }
     val pts = inView.map { Pt(it.date.toEpochDay() + 0.5, tr(it.value)) }
@@ -446,7 +455,7 @@ fun weeklyMeans(daily: Map<LocalDate, Double>, minDays: Int): Map<LocalDate, Dou
 fun robustZ(
     weekly: Map<LocalDate, Double>, excluded: Set<LocalDate>, windowDays: Long, minBase: Int, minScale: Double, log: Boolean = false,
 ): Map<LocalDate, ZCell> {
-    fun t(x: Double) = if (log) ln(max(x, 0.1)) else x
+    fun t(x: Double) = if (log) logOf(x) else x
     val out = java.util.TreeMap<LocalDate, ZCell>()
     for ((w, v) in weekly) {
         val from = w.minusDays(windowDays)
@@ -516,9 +525,12 @@ fun buildDaily(
         w[m] = withStool.keys.filter { !it.isBefore(first) }.associateWith { if (it in on) 100.0 else 0.0 }
     }
     ticked(TrendMetric.NIGHT) { it.night }; ticked(TrendMetric.URGENT) { it.urgent }; ticked(TrendMetric.LATE) { it.late }
-    // Symptoms are recorded irregularly: days with a stool entry but no symptom and days marked as symptom-free count as 0, otherwise only days with a symptom
+    // Symptoms are recorded irregularly: days marked as symptom-free count as 0, days with only a stool entry just while symptoms are being recorded at all
     val sym = HashMap<LocalDate, Double>()
-    for (d in withStool.keys + marks.symptomFree) sym[d] = 0.0
+    val used = java.util.TreeSet(marks.symptomFree)
+    for (e in symptoms) if (!e.deleted && Finding.of(e.category) == null) used += StoolStats.localDate(e.time, e.zoneId)
+    for (d in withStool.keys) if (used.subSet(d.minusDays(TrendParams.SYMPTOM_USE_DAYS), true, d.plusDays(TrendParams.SYMPTOM_USE_DAYS), true).isNotEmpty()) sym[d] = 0.0
+    for (d in marks.symptomFree) sym[d] = 0.0
     for (e in symptoms) if (!e.deleted && Finding.of(e.category) == null) {   // blood and mucus have their own series
         val d = StoolStats.localDate(e.time, e.zoneId)
         sym[d] = max(sym[d] ?: 0.0, e.intensity.toDouble())   // strongest of the day: a sum would grow with the number of entries
@@ -569,7 +581,7 @@ fun buildModel(
 ): TrendModel {
     val daily = buildDaily(body, stools, symptoms, threshold, morning, today, marks)
     // Calprotectin limit from the settings instead of the lab flag (uniform for phases, signals and event groups)
-    val calproC = calpro.map { it.copy(high = isHigh(it.value, it.comparator ?: "<".takeIf { _ -> it.censored }, cfg.calproHigh)) }
+    val calproC = calpro.map { it.copy(high = isHigh(it.value, it.comparator ?: "<".takeIf { _ -> it.censored }, cfg.calproHigh), refHigh = cfg.calproHigh) }
     val labs = LinkedHashMap<TrendMetric, List<LabSample>>()
     if (calproC.isNotEmpty()) labs[TrendMetric.CALPRO] = calproC.sortedBy { it.date }
     if (crp.isNotEmpty()) labs[TrendMetric.CRP] = crp.sortedBy { it.date }

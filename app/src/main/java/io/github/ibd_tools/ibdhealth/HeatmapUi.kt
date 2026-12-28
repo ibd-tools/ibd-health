@@ -56,15 +56,18 @@ import kotlin.math.abs
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 
-private class HCell(val rho: Double?, val n: Int, val p: Double?, val trivial: Boolean)
+private class HCell(val rho: Double?, val n: Int, val trivial: Boolean, p: () -> Double? = { null }) {
+    val p by lazy(p)   // only needed for the tapped cell
+}
 
 private fun hCell(a: LabSeries, b: LabSeries): HCell {
-    if (a.key == b.key) return HCell(1.0, a.points.count { it.value != null }, null, false)
-    if (Stats.definitional(a.name, b.name)) return HCell(null, 0, null, true)
+    if (a.key == b.key) return HCell(1.0, a.points.count { it.value != null }, false)
+    if (Stats.definitional(a.name, b.name)) return HCell(null, 0, true)
     val pr = Stats.paired(a, b)
-    if (pr.size < 5) return HCell(null, pr.size, null, false)
-    val rho = Stats.spearman(pr.map { it.second }, pr.map { it.third }) ?: return HCell(null, pr.size, null, false)
-    return HCell(rho, pr.size, Stats.corrPValue(rho, pr.size), false)
+    if (pr.size < 5) return HCell(null, pr.size, false)
+    val x = pr.map { it.second }; val y = pr.map { it.third }
+    val rho = Stats.spearman(x, y) ?: return HCell(null, pr.size, false)
+    return HCell(rho, pr.size, false) { Stats.spearmanP(x, y) }
 }
 
 /** Heatmap series: no relative shares/unit duplicates and no series with < 6 values (e.g. BSG). */
@@ -109,7 +112,7 @@ fun CorrelationsScreen(data: LabData, analysis: Stats.Analysis?, minN: Int, onMu
                 }
                 return@Column
             }
-            val found = remember(analysis) { analysis.correlations.filter { it.q < 0.10 }.sortedByDescending { abs(it.rho) } }
+            val found = remember(analysis) { analysis.correlations.filter { it.notable }.sortedByDescending { abs(it.rho) } }
             if (found.isEmpty()) Text(stringResource(R.string.stats_nothing_notable), Modifier.padding(16.dp), style = MaterialTheme.typography.bodyMedium)
             for (c in found) {
                 val a = displayName(c.a); val b = displayName(c.b)

@@ -151,10 +151,10 @@ class RowCheckTest {
 
     @Test fun ironStatusUsesLimits() {
         val d = LocalDate.of(2026, 3, 1)
-        fun verdict(f: LabSeries, c: LabSeries) = Stats.ironStatus(LabData(listOf(f, c), emptyList(), 0)).single().verdict.first()
+        fun verdict(f: LabSeries, c: LabSeries) = Stats.ironStatus(LabData(listOf(f, c), emptyList(), 0)).single().values.first().mark
         val crpHigh = series("CRP", "mg/L", d, 200.0, ">", null, 5.0); val crpLow = series("CRP", "mg/L", d, 1.0, null, null, 5.0)
-        assertEquals(UiText(R.string.stats_verdict_deficiency), verdict(series("Ferritin", "ug/L", d, 5.0, "<", 30.0, 400.0), crpLow))
-        assertEquals(UiText(R.string.stats_verdict_possible), verdict(series("Ferritin", "ug/L", d, 80.0, null, 30.0, 400.0), crpHigh))
-        assertEquals(UiText(R.string.stats_verdict_unclear), verdict(series("Ferritin", "ug/L", d, 50.0, "<", 30.0, 400.0), crpLow))
+        assertEquals(R.string.iron_below_30, verdict(series("Ferritin", "ug/L", d, 5.0, "<", 30.0, 400.0), crpLow))
+        assertEquals(R.string.iron_up_to_100, verdict(series("Ferritin", "ug/L", d, 80.0, null, 30.0, 400.0), crpHigh))
+        assertEquals(null, verdict(series("Ferritin", "ug/L", d, 50.0, "<", 30.0, 400.0), crpLow))
     }
 }
