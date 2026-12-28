@@ -71,8 +71,8 @@ https://github.com/TomRoush/PdfBox-Android. Based on Apache PDFBox, Copyright 20
 **Liberation Sans Regular 2.1.5** (inside PDFBox-Android), SIL Open Font License 1.1: `OFL-LiberationFonts.txt`
 Digitized data copyright (c) 2010 Google Corporation. Copyright (c) 2012 Red Hat, Inc.
 
-**Bouncy Castle 1.72** (via PDFBox-Android), Bouncy Castle Licence: `BouncyCastle.txt`
-Copyright (c) 2000-2022 The Legion of the Bouncy Castle Inc.
+**Bouncy Castle 1.87** (via PDFBox-Android), Bouncy Castle Licence: `BouncyCastle.txt`
+Copyright (c) 2000-2023 The Legion of the Bouncy Castle Inc.
 
 **ONNX Runtime Android 1.24.3**, MIT: `MIT-ONNXRuntime.txt`, its own third-party list:
 `ONNXRuntime-ThirdPartyNotices.txt`

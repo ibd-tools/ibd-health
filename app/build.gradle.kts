@@ -73,6 +73,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     // Reads the text layer of PDFs directly (Apache-2.0, offline); scanned PDFs go through OCR
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // PDFBox-Android asks for Bouncy Castle 1.72 (encrypted PDFs); same API, newer security fixes
+    constraints { for (m in listOf("bcprov", "bcpkix", "bcutil")) implementation("org.bouncycastle:$m-jdk15to18:1.87") }
     // Offline OCR: PaddleOCR PP-OCRv5 mobile on ONNX Runtime (MIT / Apache-2.0)
     // Do not bump to >= 1.29 unchecked: those AARs add Microsoft telemetry and the INTERNET permission
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.24.3")
