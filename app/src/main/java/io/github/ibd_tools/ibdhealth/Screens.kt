@@ -350,6 +350,8 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             onImport = { push(Screen.Import) },
             onSettings = { push(Screen.Settings()) },
             onBackup = { push(Screen.Settings(backup = true)) },
+            onDeleted = { push(Screen.Deleted) },
+            allSeries = rawData.series,
             onHide = { prefs.hide(it) },
             recentDays = prefs.recentDays.toLong(),
             onRefresh = onRefresh,
@@ -473,6 +475,9 @@ private fun ListScreen(
     onImport: () -> Unit,
     onSettings: () -> Unit,
     onBackup: () -> Unit,
+    onDeleted: () -> Unit,
+    /** Also the hidden ones, for the names and units when a value is entered by hand. */
+    allSeries: List<LabSeries>,
     onHide: (List<String>) -> Unit,
     recentDays: Long,
     onRefresh: () -> Unit,
@@ -481,6 +486,8 @@ private fun ListScreen(
     var query by ui::query
     var filter by ui::filter
     var selected by remember { mutableStateOf(listOf<String>()) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    if (adding) AddValueHost(null, allSeries, onRefresh) { adding = false }
     fun toggle(s: LabSeries) {
         selected = if (s.key in selected) selected - s.key else selected + s.key
     }
@@ -605,14 +612,13 @@ private fun ListScreen(
             }
             if (data.series.isEmpty()) {
                 var details by rememberSaveable { mutableStateOf(false) }
-                var adding by rememberSaveable { mutableStateOf(false) }
-                if (adding) AddValueHost(null, emptyList(), onRefresh) { adding = false }
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.screens_no_values), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.screens_no_values_start))
                     Button(onImport) { Text(stringResource(R.string.screens_import_report)) }
                     OutlinedButton({ adding = true }) { Text(stringResource(R.string.screens_enter_value)) }
                     OutlinedButton(onBackup) { Text(stringResource(R.string.screens_restore_backup)) }
+                    TextButton(onDeleted) { Text(stringResource(R.string.deleted_title)) }
                     TextButton(onRefresh) { Text(stringResource(R.string.screens_reload)) }
                     TextButton({ details = !details }) { Text(stringResource(R.string.screens_no_values_details)) }
                     if (details) {
@@ -685,6 +691,12 @@ private fun ListScreen(
                     )
                 },
                 state = ui.listState, userScrollEnabled = !dragSelecting, contentPadding = PaddingValues(bottom = 88.dp)) {
+                item(key = "h|actions") {
+                    FlowRow(Modifier.padding(horizontal = 4.dp)) {
+                        TextButton({ adding = true }) { Text(stringResource(R.string.screens_enter_value)) }
+                        TextButton(onDeleted) { Text(stringResource(R.string.deleted_title)) }
+                    }
+                }
                 if (abnormal.isNotEmpty()) {
                     stickyHeader(key = "h|abn") {
                         Text(

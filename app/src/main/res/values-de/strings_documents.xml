@@ -76,7 +76,7 @@
     <string name="pdf_weight_no_access">Nicht gelesen: keine Berechtigung für das Gewicht in Health Connect.</string>
     <string name="pdf_lab_change">Laborwechsel.</string>
     <string name="pdf_lab_change_line">Laborwechsel: Die Linie ist dort unterbrochen.</string>
-    <string name="exam_add">Ergebnis eintragen (freiwillig)</string>
+    <string name="exam_add">Ergebnis eintragen (optional)</string>
     <string name="exam_title">Ergebnis laut Bericht</string>
     <string name="exam_remission">Remission</string>
     <string name="exam_response">Ansprechen</string>

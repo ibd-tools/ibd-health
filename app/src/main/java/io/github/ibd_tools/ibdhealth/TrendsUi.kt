@@ -798,11 +798,12 @@ private fun ConfigDialog(cfg: SignalConfig, onClose: () -> Unit, onSave: (Signal
         stringResource(R.string.trends_cfg_crp_factor), stringResource(R.string.trends_cfg_crp_min), stringResource(R.string.trends_cfg_crp_prev_days),
         stringResource(R.string.trends_cfg_lab_days), stringResource(R.string.trends_cfg_blood_days), stringResource(R.string.trends_cfg_symptom_intensity), stringResource(R.string.trends_cfg_symptom_min_days))
     fun p(s: String, def: Double) = s.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 } ?: def
+    val leave = rememberLeave(rememberChanged(v), onClose)
     PickerSwap { AlertDialog(
-        onDismissRequest = onClose,
+        onDismissRequest = leave,
         title = { Text(stringResource(R.string.trends_thresholds_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LeaveColumn(leave, 6.dp) {
                 labels.forEachIndexed { i, l ->
                     OutlinedTextField(v[i], { t -> v = v.toMutableList().also { it[i] = t } }, label = { Text(l) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))

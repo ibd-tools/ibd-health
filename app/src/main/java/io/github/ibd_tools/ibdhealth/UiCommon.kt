@@ -1,7 +1,19 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -162,5 +174,43 @@ fun StepRow(steps: List<Int>, chosen: Int?, said: (Int) -> String, word: ((Int) 
                 if (word != null) Text(word(k), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.labelSmall, color = color, textAlign = TextAlign.Center)
             }
         }
+    }
+}
+
+/**
+ * Closes a dialog, but asks inside it first if something was entered: the back gesture must not lose the input. A second one, or „Discard“,
+ * closes it. For [onDismissRequest]; a „Cancel“ button says what it does and needs no question. Show the content in [LeaveColumn].
+ */
+class Leave internal constructor(private val dirty: Boolean, private val asked: MutableState<Boolean>, internal val close: () -> Unit) : () -> Unit {
+    internal val asking get() = dirty && asked.value
+    override fun invoke() { if (!dirty || asked.value) close() else asked.value = true }
+}
+
+@Composable
+fun rememberLeave(dirty: Boolean, close: () -> Unit): Leave {
+    val asked = remember { mutableStateOf(false) }
+    LaunchedEffect(dirty) { if (!dirty) asked.value = false }
+    return Leave(dirty, asked, close)
+}
+
+/** True once one of [values] is no longer as it was when the dialog opened. Compared as text, which also survives a restart by Android. */
+@Composable
+fun rememberChanged(vararg values: Any?): Boolean {
+    val now = values.contentToString()
+    return rememberSaveable { now } != now
+}
+
+/** Content of a dialog that scrolls, with the question of [leave] always visible below it. */
+@Composable
+fun LeaveColumn(leave: Leave, spacing: Dp = 8.dp, content: @Composable ColumnScope.() -> Unit) = Column {
+    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), Arrangement.spacedBy(spacing), content = content)
+    LeaveQuestion(leave)
+}
+
+@Composable
+fun LeaveQuestion(leave: Leave) {
+    if (leave.asking) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.checkin_unsaved), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
+        TextButton(leave.close) { Text(stringResource(R.string.doc_discard)) }
     }
 }

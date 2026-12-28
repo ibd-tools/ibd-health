@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -140,12 +139,12 @@ fun AddValueDialog(
     val errColor = MaterialTheme.colorScheme.error
 
     // One dialog at a time: a picker or a sub-form takes the place of this one, the entered values stay
+    val leave = rememberLeave(rememberChanged(date, lab, query, wert, unitEdited, refEdited), onDismiss)
     if (!showPicker && !showNewLab && !showNewParam) AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = wert.isBlank()),   // a tap beside it must not lose the input
+        onDismissRequest = leave,
         title = { Text(stringResource(R.string.add_value_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     OutlinedTextField(date, { date = it }, label = { Text(stringResource(R.string.add_value_date_label)) }, singleLine = true,
                         modifier = Modifier.weight(1f))

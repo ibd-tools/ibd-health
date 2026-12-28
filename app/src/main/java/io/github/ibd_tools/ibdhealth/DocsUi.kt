@@ -116,18 +116,20 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     val ctx = LocalContext.current
     val core = remember { DocRepo.core(ctx) }
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
-    var filter by remember { mutableStateOf<DocCategory?>(null) }
-    var adding by remember { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf<DocCategory?>(null) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var scanning by remember { mutableStateOf(false) }
-    var incoming by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    // Copies in the cache of the app, which may be gone by the time Android restores the form
+    var incoming by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<List<Uri>, ArrayList<String>>({ l -> l.mapTo(ArrayList()) { it.toString() } },
+        { l -> l.map(Uri::parse).filter { File(it.path.orEmpty()).exists() } })) { mutableStateOf<List<Uri>>(emptyList()) }
     // Only the ID: the recognised text of a long report is too large for the saved state
     var edit by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<DocEntry?, String>({ it?.id.orEmpty() }, { id -> DocRepo.entries.firstOrNull { it.id == id } })) {
         mutableStateOf<DocEntry?>(null)
     }
-    var view by remember { mutableStateOf<String?>(null) }
+    var view by rememberSaveable { mutableStateOf<String?>(null) }
     var history by rememberSaveable { mutableStateOf<DocCategory?>(null) }
     val historyList = rememberSaveable(history, saver = LazyListState.Saver) { LazyListState() }   // keeps its place while a report is open
-    var summary by remember { mutableStateOf(false) }
+    var summary by rememberSaveable { mutableStateOf(false) }
     var made by rememberSaveable { mutableStateOf<String?>(null) }   // path of the PDF summary being shown
     var question by rememberSaveable { mutableStateOf<Question?>(null) }
     var profile by rememberSaveable { mutableStateOf(false) }
@@ -284,12 +286,14 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
         dismissButton = { TextButton({ adding = false; scanning = true }) { Text(stringResource(R.string.import_scan_camera)) } })
     if (incoming.isNotEmpty()) {
         // Date and category are only placeholders here: the dialog asks for them
-        val fresh = remember(incoming) { DocEntry(UUID.randomUUID().toString(), LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), 0) }
+        val id = rememberSaveable(incoming) { UUID.randomUUID().toString() }
+        val fresh = remember(id) { DocEntry(id, LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), 0) }
         // Scanned pages exist only here: a tap beside the dialog must not throw them away
         var discard by remember(incoming) { mutableStateOf(false) }
+        val scanned = incoming.any { File(it.path.orEmpty()).parentFile?.name != CaptureCache.INCOMING }
         DocDialog(fresh, busy, onDismiss = {
-            if (incoming.any { File(it.path.orEmpty()).parentFile?.name != CaptureCache.INCOMING }) discard = true else { CaptureCache.delete(ctx, incoming); incoming = emptyList() }
-        }, onDelete = null, start = NewDoc(filter), hidden = discard, reading = reading) { save(it.copy(text = reading?.full), incoming) }
+            if (scanned) discard = true else { CaptureCache.delete(ctx, incoming); incoming = emptyList() }
+        }, onDelete = null, start = NewDoc(filter), hidden = discard, reading = reading, ownQuestion = scanned) { save(it.copy(text = reading?.full), incoming) }
         if (discard) AlertDialog({ discard = false }, title = { Text(stringResource(R.string.doc_discard_title)) }, text = { Text(pluralStringResource(R.plurals.doc_files, incoming.size, incoming.size)) },
             confirmButton = { TextButton({ CaptureCache.delete(ctx, incoming); incoming = emptyList() }) { Text(stringResource(R.string.doc_discard)) } },
             dismissButton = { TextButton({ discard = false }) { Text(stringResource(R.string.flare_back)) } })
@@ -322,7 +326,7 @@ private val indexedTexts = java.util.WeakHashMap<DocEntry, String>()
 private fun indexed(e: DocEntry): String = indexedTexts.getOrPut(e) { DocSearch.index(listOf(e.title, e.note, e.text.orEmpty()).joinToString("\n")) }
 
 @Composable
-private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelete: (() -> Unit)?, start: NewDoc? = null, hidden: Boolean = false, reading: DocReading? = null, onSave: (DocEntry) -> Unit) {
+private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelete: (() -> Unit)?, start: NewDoc? = null, hidden: Boolean = false, reading: DocReading? = null, ownQuestion: Boolean = false, onSave: (DocEntry) -> Unit) {
     var c by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.category else start.category) }
     var date by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.date else null) }
     var title by rememberSaveable(e.id) { mutableStateOf(e.title) }; var note by rememberSaveable(e.id) { mutableStateOf(e.note) }
@@ -331,9 +335,11 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
     var rejected by rememberSaveable(e.id) { mutableStateOf(ArrayList(e.rejected)) }
     val result = c?.let { ExamResult.of(it, assessment, scores) }
     // While hidden (question whether to discard) the entered values stay
-    if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
+    // New scans have their own question, see [onDismiss]
+    val leave = rememberLeave(rememberChanged(c, date, title, note, assessment, scores.toSortedMap(), rejected) && !ownQuestion, onDismiss)
+    if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) leave() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (k in DocCategory.entries) FilterChip(c == k, { c = k }, label = { Text(stringResource(k.labelRes)) }) }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DateButton(stringResource(R.string.doc_date), date) { date = it }
@@ -362,8 +368,8 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
 @Composable
 private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, onCreate: (DoctorPdf.Input) -> Unit) {
     val ctx = LocalContext.current
-    var months by remember { mutableStateOf(6) }
-    var name by remember { mutableStateOf("") }
+    var months by rememberSaveable { mutableStateOf(6) }
+    var name by rememberSaveable { mutableStateOf("") }
     val weightOn = remember { BodyRepo.weightOn(ctx) }
     var parts by remember { mutableStateOf(DoctorPdf.Parts(weight = weightOn)) }
     val to = LocalDate.now(); val from = to.minusMonths(months.toLong())

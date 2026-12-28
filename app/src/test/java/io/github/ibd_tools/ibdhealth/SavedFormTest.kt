@@ -22,6 +22,7 @@ class SavedFormTest {
             TherapyEntry("c", "Example", "10 mg", day, null, 4, longTerm = true, form = Route.SC),
             Reminder("d", "Check-up", day, LocalTime.of(8, 30), Repeat(3, RepeatUnit.MONTHS), calendar = true),
             Flare("e", day, null, 2, setOf(FlareKind.SYMPTOMATISCH), "", 5),
+            Dose("g", "p", day, Route.SC, 2, extra = true),
             Question("f", "Text?", 1, false, 6),
             Fatigue.of(day, 3), Answers(mapOf("Bauchschmerz" to 2) + ("Blut" to 1) - "Blut", 0, false), Answers(),
             LabPoint(day, 1.5, null, "1.5", 0.5, 2.0, "N", "Lab", HcRef("r", "s"), true),

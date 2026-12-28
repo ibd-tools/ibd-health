@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
@@ -194,12 +192,13 @@ private fun FlareEditDialog(
     var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     var pick by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Int?>(null) }
+    val leave = rememberLeave(rememberChanged(start, end, running, severity, kinds.sorted(), note), onDismiss)
     if (!pick) AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         properties = DialogProperties(dismissOnClickOutside = false),   // a tap beside it must not lose the input
         title = { Text(stringResource(if (initial == null) R.string.flare_add else R.string.flare_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 OutlinedButton({ pick = true }) {
                     Text(DATE_LONG.format(start) + " – " + if (running) stringResource(R.string.flare_running) else DATE_LONG.format(end))
                 }

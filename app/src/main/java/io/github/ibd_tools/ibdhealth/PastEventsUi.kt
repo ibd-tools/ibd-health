@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
@@ -80,10 +78,11 @@ private fun PastEventDialog(old: PastEvent?, onClose: () -> Unit, onDelete: (() 
     val badYear = year.isNotEmpty() && year.toInt() !in 1900..now
     // "Other" says nothing without a note
     val needsNote = known == PastKind.OTHER || known == PastKind.OTHER_SURGERY
-    AlertDialog(onDismissRequest = { if (kind == old?.kind.orEmpty() && note == old?.note.orEmpty()) onClose() },
+    val leave = rememberLeave(rememberChanged(kind, year, ongoing, note), onClose)
+    AlertDialog(onDismissRequest = leave,
         title = { Text(stringResource(if (old == null) R.string.past_add_title else R.string.past_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 for (surgery in listOf(true, false)) {
                     Text(stringResource(if (surgery) R.string.past_surgeries else R.string.past_complications), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

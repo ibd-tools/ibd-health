@@ -11,7 +11,7 @@ a category or **Currently abnormal**.
 - **Tap a parameter** for the chart with reference range, therapy periods and flares, statistics and all values.
 - **Press and hold** to select several parameters. They can be shown together or hidden.
 - **Packages** are sets of parameters, such as red blood count or liver. You can change them and add your own.
-- **Add value** enters a single value by hand. While the list is empty, **Enter a value by hand** does the same.
+- **Add value** on the page of a parameter enters a single value by hand. **Enter a value by hand** above the list does the same for any parameter; **Recently deleted** is next to it.
 
 ### Importing lab reports
 
@@ -63,6 +63,7 @@ Four pages, swipe sideways:
   recorded with a bowel movement is shown and can only be changed there. You can choose which symptoms appear straight away, and open
   the form at any time from the symptoms page.
 - **Medications** with form, rhythm and an optional induction, if needed with its own week for the first dose after it. The app only calculates with what you enter and suggests no intervals.
+  For tablets you can enter the date on which the dose changes; the app reminds you on that day.
 - **Flares** with start, end, severity and type. Several types can apply at once, for example only endoscopy, histology or imaging.
 
 Press and hold an entry to delete it. **Undo** brings it back.
@@ -105,4 +106,4 @@ These are statistical observations by fixed rules of thumb, not a diagnosis, and
 ## Settings
 
 Profile, app lock, backup, language, thresholds, hidden parameters, LOINC codes, and **Recently deleted**, where items can be restored for
-30 days (also on the Reports tab).
+30 days (also on the Labs and Reports tabs).

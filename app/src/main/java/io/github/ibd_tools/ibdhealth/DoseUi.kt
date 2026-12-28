@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -208,10 +209,11 @@ internal fun RouteChips(@StringRes label: Int, route: Route?, onChange: (Route?)
 /** Corrects a recorded dose. A new date also proposes the point of the induction anew. */
 @Composable
 private fun DoseDialog(d: Dose, log: DoseCore.Log, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Dose) -> Unit) {
-    var x by remember { mutableStateOf(d) }; var pick by remember { mutableStateOf(false) }
-    if (!pick) AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.dose_edit)) },
+    var x by rememberSaveable { mutableStateOf(d) }; var pick by remember { mutableStateOf(false) }
+    val leave = rememberLeave(x != d, onDismiss)
+    if (!pick) AlertDialog(onDismissRequest = leave, title = { Text(stringResource(R.string.dose_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 OutlinedButton({ pick = true }) { Text(stringResource(R.string.reminder_date) + ": " + DATE_LONG.format(x.date)) }
                 if (log.plan?.scheduled == true || x.extra) SwitchRow(x.extra, stringResource(R.string.dose_extra)) { on -> x = log.dated(x.copy(extra = on), x.date).copy(route = x.route) }
                 if (!x.extra) log.plan?.induction?.let { i ->
@@ -260,6 +262,8 @@ class PlanInput(private val old: DosePlan, private val doses: List<Dose>) {
     private var times by mutableStateOf(old.times)
 
     private fun save(): ArrayList<Any?> = arrayListOf(kind, n, HashSet(days), induction, list, first, from, remind, calendar, ArrayList(times), then)
+    /** All input as text, to see whether something was changed. */
+    val entered: String get() = save().also { it[2] = days.sorted() }.toString()
     @Suppress("UNCHECKED_CAST")
     private fun restore(l: List<Any?>) = apply {
         kind = l[0] as Rhythm; n = l[1] as String; days = l[2] as Set<DayOfWeek>; induction = l[3] as Boolean; list = l[4] as String
@@ -359,7 +363,7 @@ fun DoseScreen(target: DoseTarget, meds: List<Med>, onBack: () -> Unit) {
     val med = target.med
     val log = if (med != null) DoseLog.log(ctx, med, meds) else DoseCore.log(target.planId, DoseLog.plans.entries(ctx), DoseLog.doses.entries(ctx))
     var assign by remember { mutableStateOf(false) }; var pick by remember { mutableStateOf<Boolean?>(null) }   // value: outside the plan
-    var edit by remember { mutableStateOf<Dose?>(null) }
+    var edit by rememberSaveable { mutableStateOf<Dose?>(null) }
     fun say(e: UiText) { scope.launch { snack.showSnackbar(e.resolveNested(ctx), duration = SnackbarDuration.Long) } }
     fun remove(d: Dose) {
         val e = DoseLog.doses.delete(ctx, d.id)

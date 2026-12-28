@@ -1,0 +1,7 @@
+• Berichte: Verlauf je Untersuchungsart; Scores aus dem Text werden vorgeschlagen, nie selbst eingetragen
+• Tagesabfrage: auf Wunsch eine tägliche Erinnerung mit kurzem Fragebogen
+• Fatigue von 0 bis 4, ein Wert je Tag
+• Tabletten: an den Dosiswechsel erinnern lassen
+• Labor: Wert von Hand eintragen und „Kürzlich gelöscht“ direkt über der Liste
+• Zurück-Geste verwirft Eingaben nicht mehr ohne Rückfrage
+• Seltener Absturz beim Öffnen behoben

@@ -57,7 +57,7 @@ fun ProfileScreen(onBack: () -> Unit) {
     var input by rememberSaveable { mutableStateOf(saved?.values.orEmpty()) }
     var birth by rememberSaveable { mutableStateOf(saved?.birth?.let(Profile::birthText).orEmpty()) }
     val birthDate = Profile.birthOf(birth, LocalDate.now()); val badBirth = birth.isNotBlank() && birthDate == null
-    var kind by remember { mutableStateOf(IbdKind.saved(ctx)) }
+    var kind by rememberSaveable { mutableStateOf(IbdKind.saved(ctx)) }
     var discard by remember { mutableStateOf(false) }
     val changed = Profile.of(input, LocalDate.EPOCH).values != saved?.values.orEmpty() || birth != saved?.birth?.let(Profile::birthText).orEmpty()
     fun leave() { if (changed) discard = true else onBack() }

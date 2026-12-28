@@ -2,9 +2,9 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
-## [Unreleased]
+## [1.7] — 2026-12-28
 
-Reports show how examinations of one kind developed, and an optional daily check-in asks about symptoms.
+Reports show how examinations of one kind developed, an optional daily check-in asks about symptoms, and fatigue has its own scale. Forms no longer lose what you entered, and a rare crash when opening the app is fixed.
 
 ### Added
 
@@ -12,10 +12,13 @@ Reports show how examinations of one kind developed, and an optional daily check
 - **Suggestions from the text of a report.** The app looks for named scores, such as “SES-CD 4”, and shows them with the passage they come from. Nothing is entered without a tap, and unclear or earlier values are left out.
 - **An optional daily check-in.** A notification at a time you choose opens a short form for symptoms; before 12:00 it asks about the day before. It does not come on days marked as symptom-free or already answered. It is off until you turn it on under Reminders.
 - **Fatigue from 0 to 4,** one value per day, with its own row in the symptom chart, its own track in History and a line in the PDF summary.
+- **A date for a change of dose** in the form of a tablet, for example after the first weeks. It becomes a reminder; the daily rhythm stays as it is.
+- **“Enter a value by hand” and “Recently deleted” at the top of the lab list.** Before, a value of a new parameter could be entered by hand only while the list was empty, and deleted values were found only under Reports and in the settings.
 
 ### Changed
 
 - **Fatigue is no longer recorded from 1 to 3.** Earlier entries stay as they are, are labelled “Fatigue (1–3)” and are not converted.
+- **The back gesture asks before it discards what you entered.** The question appears inside the form; a second back gesture or “Discard” closes it. Before, most forms closed at once.
 - **The Bristol types are in one row** when recording a bowel movement with details, no longer in two.
 - **Notes such as “not a diagnosis” take less room.** They are shorter, in small italics and below what they are about.
 
@@ -23,6 +26,8 @@ Reports show how examinations of one kind developed, and an optional daily check
 
 - **The app icon marks both values outside the reference range.** Before, only the one above it was marked.
 - **A rare crash when opening the app is fixed.** It could happen when reports or flares were loaded in the background at the very moment the first screen was drawn; it was seen with the app lock on.
+- **Changing the language or the font size keeps the open page and what you entered.** Before, some open forms were closed.
+- **German: optional fields are labelled “optional”** and no longer “freiwillig”.
 
 ## [1.6] — 2026-12-28
 
@@ -134,6 +139,7 @@ Results of endoscopy, ultrasound, MRI and histology can be entered with a report
 
 First release.
 
+[1.7]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.7
 [1.6]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.6
 [1.5]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.5
 [1.4]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.4

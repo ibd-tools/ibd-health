@@ -224,9 +224,10 @@ private fun ReminderDialog(r: Reminder, known: Boolean, onDismiss: () -> Unit, o
     var n by rememberSaveable { mutableStateOf(if (r.repeat.on) r.repeat.n.toString() else "") }; var unit by rememberSaveable { mutableStateOf(if (r.repeat.on) r.repeat.unit else RepeatUnit.MONTHS) }
     var calendar by rememberSaveable { mutableStateOf(r.calendar) }
     val repeat = Repeat.parse(n, unit)
-    PickerSwap { AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (known) R.string.reminder_edit else R.string.reminder_add)) },
+    val leave = rememberLeave(rememberChanged(title, date, time, n, unit, calendar), onDismiss)
+    PickerSwap { AlertDialog(onDismissRequest = leave, title = { Text(stringResource(if (known) R.string.reminder_edit else R.string.reminder_add)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.reminder_name)) }, singleLine = true)
                 DateButton(stringResource(R.string.reminder_date), date) { date = it }
                 TimeButton(stringResource(R.string.reminder_time), time) { time = it }

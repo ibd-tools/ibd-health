@@ -1,12 +1,9 @@
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -83,10 +80,11 @@ fun QuestionDialog(q: Question, snack: SnackbarHostState, scope: CoroutineScope,
     val new = q.text.isEmpty()
     var text by rememberSaveable(q.id) { mutableStateOf(q.text) }
     fun say(e: UiText?) { if (e != null) scope.launch { snack.showSnackbar(e.resolveNested(ctx)) } }
-    AlertDialog(onDismissRequest = { if (text == q.text) onClose() },
+    val leave = rememberLeave(text != q.text, onClose)
+    AlertDialog(onDismissRequest = leave,
         title = { Text(stringResource(if (new) R.string.questions_add else R.string.questions_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.questions_field)) })
                 if (!new) TextButton({
                     deleteQuestion(ctx, q, snack, scope); onClose()

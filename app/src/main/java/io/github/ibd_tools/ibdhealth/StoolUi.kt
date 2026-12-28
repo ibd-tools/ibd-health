@@ -24,9 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -445,12 +443,13 @@ private fun StoolEntryDialog(
     var mucus by rememberSaveable { mutableStateOf(initial?.mucus ?: false) }
     var extras by rememberSaveable { mutableStateOf(initial?.extras ?: StoolExtras()) }
     var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
+    val leave = rememberLeave(rememberChanged(date, time, bristol, blood, mucus, extras, note), onDismiss)
     PickerSwap { AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         properties = DialogProperties(dismissOnClickOutside = false),   // a tap beside it must not lose the input
         title = { Text(if (initial == null) stringResource(R.string.stool_ui_record_bm) else stringResource(R.string.stool_ui_edit_bm)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 DateTimeFields(date, time, { date = it }, { time = it })
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.stool_ui_bristol_type), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
@@ -491,12 +490,13 @@ private fun SymptomDialog(
     var intensity by rememberSaveable { mutableStateOf(initial?.intensity ?: 1) }
     var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     val labels = listOf(stringResource(R.string.stool_ui_level_1), stringResource(R.string.stool_ui_level_2), stringResource(R.string.stool_ui_level_3))
+    val leave = rememberLeave(rememberChanged(date, time, intensity, note), onDismiss)
     PickerSwap { AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(StoolDefaults.entryLabel(LocalContext.current, category)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 Text(stringResource(R.string.stool_ui_intensity), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (k in 1..3) FilterChip(intensity == k, { intensity = k }, label = { Text(labels[k - 1]) })

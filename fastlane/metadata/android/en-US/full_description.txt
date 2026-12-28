@@ -20,7 +20,8 @@ IBD Health brings lab results, a bowel movement diary and body data together in 
 * Log bowel movements on the Bristol scale, with blood, mucus and notes
 * Mark days without a bowel movement or without symptoms with one tap
 * Two home screen widgets
-* Record symptoms with severity, and flare periods
+* Record symptoms with severity, fatigue from 0 to 4, and flare periods
+* Optionally be asked about symptoms once a day
 * Summaries by day, week and month
 * CSV backup to the chosen folder
 
@@ -32,6 +33,7 @@ IBD Health brings lab results, a bowel movement diary and body data together in 
 
 <b>Reports and doctor's visits</b>
 * Store doctor's letters, endoscopy, imaging and other documents
+* History for each type of examination with the results you entered
 * Create and share a PDF summary for a visit
 * Note questions for the next visit and a short profile of your illness
 

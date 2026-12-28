@@ -5,7 +5,7 @@
     <string name="diary_symptom_free">Beschwerdefrei</string>
     <string name="diary_today">Heute</string>
     <string name="diary_yesterday">Gestern</string>
-    <string name="diary_marks_hint">Freiwillig. Ein Eintrag am selben Tag hebt die passende Markierung auf. Ein Tag ohne Eintrag und ohne Markierung bleibt „nicht erfasst“.</string>
+    <string name="diary_marks_hint">Optional. Ein Eintrag am selben Tag hebt die passende Markierung auf. Ein Tag ohne Eintrag und ohne Markierung bleibt „nicht erfasst“.</string>
     <string name="diary_remove">Entfernen</string>
     <string name="diary_not_recorded">nicht erfasst</string>
     <string name="diary_night">Nachts vom Drang geweckt</string>

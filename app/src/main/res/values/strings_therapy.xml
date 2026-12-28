@@ -16,4 +16,9 @@
     <string name="therapy_form">Form (optional)</string>
     <string name="therapy_past_show">Show past medications (%1$d)</string>
     <string name="therapy_past_hide">Hide past medications</string>
+    <string name="dose_change_add">Add change of dose (optional)</string>
+    <string name="dose_change">Change of dose</string>
+    <!-- Title of the reminder; %1$s = medication -->
+    <string name="dose_change_title">Change of dose: %1$s</string>
+    <string name="dose_change_remove">Remove</string>
 </resources>

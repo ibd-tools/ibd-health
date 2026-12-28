@@ -55,16 +55,17 @@ private fun unsupportedSystemLanguage(ctx: Context): String? {
     return AppLanguage.unsupportedSystemTag(currentChoice(ctx), tags)?.let(AppLanguage::ownName)
 }
 
-/** Language section of the settings; Android recreates the activity after a change. */
+/** Language section of the settings; Android recreates the activity after a change, so open forms keep their input with rememberSaveable. */
 @Composable
 fun LanguageSetting() {
     val ctx = LocalContext.current
-    val cur = currentChoice(ctx)
+    // Own state: between „System“ and the same language Android reports no change
+    var cur by remember { mutableStateOf(currentChoice(ctx)) }
     val unsupported = unsupportedSystemLanguage(ctx)
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.language_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (l in AppLanguage.entries) FilterChip(cur == l, { AppLanguagePref.set(ctx, l) }, label = { Text(l.tag?.let(AppLanguage::ownName) ?: stringResource(R.string.language_system)) })
+            for (l in AppLanguage.entries) FilterChip(cur == l, { AppLanguagePref.set(ctx, l); cur = l }, label = { Text(l.tag?.let(AppLanguage::ownName) ?: stringResource(R.string.language_system)) })
         }
         if (unsupported != null) Text(stringResource(R.string.language_unsupported, unsupported),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

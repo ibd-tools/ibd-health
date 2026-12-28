@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -135,6 +133,7 @@ fun PointActionHost(
         }
     }
 
+    val leave = rememberLeave(rememberChanged(wert, unit, ref, date), onClose)
     when (mode) {
         Mode.MENU -> AlertDialog(
             onDismissRequest = onClose,
@@ -155,11 +154,11 @@ fun PointActionHost(
             dismissButton = { TextButton(onClose) { Text(stringResource(R.string.value_edit_cancel)) } },
         )
         Mode.EDIT -> PickerSwap { AlertDialog(
-            onDismissRequest = onClose,
+            onDismissRequest = leave,
             properties = DialogProperties(dismissOnClickOutside = false),
             title = { Text(stringResource(R.string.value_edit_edit_title)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                LeaveColumn(leave, 0.dp) {
                     Text(displayName(series), style = MaterialTheme.typography.titleSmall)
                     OutlinedTextField(wert, { wert = it; error = null }, Modifier.fillMaxWidth().padding(top = 8.dp),
                         label = { Text(stringResource(R.string.value_edit_value_label)) }, singleLine = true)

@@ -5,7 +5,7 @@
     <string name="repeat_months">Monate</string>
     <string name="repeat_years">Jahre</string>
     <string name="repeat_none">nicht eingetragen</string>
-    <string name="repeat_label">Wiederholen alle … (freiwillig)</string>
+    <string name="repeat_label">Wiederholen alle … (optional)</string>
     <string name="repeat_hint">Ganze Zahl von 1 bis 999.</string>
     <string name="reminder_title">Erinnerungen</string>
     <string name="reminder_manage">Erinnerungen verwalten</string>

@@ -23,6 +23,18 @@ class ReminderCoreTest {
         assertEquals(listOf("2030-02-28", "2030-03-31", "2030-04-30", "2030-05-31"), seen)
     }
 
+    @Test fun changeOfDoseIsAnOrdinaryReminder() {
+        val r = DoseChange.edited(null, "m", "Example", d("2030-03-01"))!!
+        assertEquals("dose-change:m", r.id); assertEquals(d("2030-03-01"), DoseChange.date(r)); assertFalse(r.repeat.on)
+        assertNull(DoseChange.edited(null, "m", "Example", null)); assertNull(DoseChange.edited(r, "m", "Example", r.date))   // nothing to store
+        val own = r.copy(time = LocalTime.of(20, 0), calendar = true)
+        assertEquals(own.copy(date = d("2030-04-01"), anchor = d("2030-04-01")), DoseChange.edited(own, "m", "Example", d("2030-04-01")))
+        val done = r.done(d("2030-03-01"))
+        assertNull(DoseChange.date(done)); assertNull(DoseChange.edited(done, "m", "Example", null))
+        assertEquals(d("2030-09-01"), DoseChange.date(DoseChange.edited(done, "m", "Example", d("2030-09-01"))))
+        assertEquals(d("2030-03-01"), DoseChange.date(DoseChange.edited(done, "m", "Example", d("2030-03-01"))))   // the same day again
+    }
+
     @Test fun leapDayComesBack() {
         val y = Repeat(1, RepeatUnit.YEARS)
         assertEquals(d("2029-02-28"), y.nextAfter(d("2028-02-29"), d("2028-02-29")))

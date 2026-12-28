@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
@@ -89,9 +87,11 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
     }
     fun remove(id: String) {
         changed(core.delete(id))
+        val change = DoseChange.id(id).takeIf { c -> DoseChange.date(Reminders.list.entries(ctx).firstOrNull { it.id == c }) != null }?.also { Reminders.list.delete(ctx, it) }
         scope.launch {
-            if (snack.showSnackbar(ctx.getString(R.string.therapy_deleted), ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed)
-                changed(core.undoDelete(id))
+            if (snack.showSnackbar(ctx.getString(R.string.therapy_deleted), ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) {
+                changed(core.undoDelete(id)); if (change != null) Reminders.list.undoDelete(ctx, change)
+            }
         }
     }
     fun new() = TherapyEntry(UUID.randomUUID().toString(), "", "", LocalDate.now(), null, 0)
@@ -137,14 +137,21 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
     edit?.let { e ->
         val known = TherapyRepo.entries.any { it.id == e.id }
         val log = remember(e.id) { meds.firstOrNull { it.id == e.id || it.id == null && it.key == e.replaces }?.let { DoseLog.log(ctx, it, meds) } }
-        TherapyDialog(e, log, (fromHealthConnect.map { it.name } + TherapyRepo.entries.map { it.name }).distinct().sorted(), onDismiss = { edit = null },
+        val dated = remember(e.id) { Reminders.list.entries(ctx).firstOrNull { it.id == DoseChange.id(e.id) } }
+        TherapyDialog(e, log, DoseChange.date(dated), (fromHealthConnect.map { it.name } + TherapyRepo.entries.map { it.name }).distinct().sorted(), onDismiss = { edit = null },
             onDelete = if (!known) null else ({
                 remove(e.id); edit = null
-            })) { n, plan ->
+            })) { n, plan, change ->
                 // Same name and start as an entry in Health Connect: stays its replacement when the start is corrected later
                 val key = TherapyEntry.key(n.name, n.start)
                 val ok = core.put(if (n.replaces.isEmpty() && fromHealthConnect.any { TherapyEntry.key(it.name, it.start) == key }) n.copy(replaces = key) else n)
                 changed(ok); edit = null
+                if (ok) {
+                    if (change == null && DoseChange.date(dated) != null) Reminders.list.delete(ctx, dated!!.id)
+                    DoseChange.edited(dated, n.id, ctx.getString(R.string.dose_change_title, n.name), change)?.let { r ->
+                        Reminders.list.put(ctx, r)?.let(::say); if (!plan.remind && !plan.calendar) setup(true, false)
+                    }
+                }
                 if (ok && (plan.scheduled || log?.plan != null)) {
                     val now = Med.all(fromHealthConnect, TherapyRepo.entries)
                     now.firstOrNull { it.id == n.id }?.let { m ->
@@ -157,16 +164,19 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
 }
 
 @Composable
-private fun TherapyDialog(e: TherapyEntry, log: DoseCore.Log?, names: List<String>, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (TherapyEntry, DosePlan) -> Unit) {
+private fun TherapyDialog(e: TherapyEntry, log: DoseCore.Log?, changeOn: LocalDate?, names: List<String>, onDismiss: () -> Unit, onDelete: (() -> Unit)?, onSave: (TherapyEntry, DosePlan, change: LocalDate?) -> Unit) {
     var name by rememberSaveable { mutableStateOf(e.name) }; var dose by rememberSaveable { mutableStateOf(e.dosage) }
     var start by rememberSaveable { mutableStateOf(e.start) }; var end by rememberSaveable { mutableStateOf(e.end) }
     var longTerm by rememberSaveable { mutableStateOf(e.longTerm) }; var form by rememberSaveable { mutableStateOf(e.form ?: log?.plan?.route) }
     val input = rememberPlanInput(log?.plan ?: DosePlan("", emptyList(), ""), log?.doses.orEmpty())
     val plan = input.plan(form, start)
     val bad = end?.isBefore(start) == true
-    PickerSwap { AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(if (onDelete == null) R.string.therapy_add else R.string.therapy_edit)) },
+    var change by rememberSaveable { mutableStateOf(changeOn) }
+    val changes = change?.takeIf { d -> end?.let { !d.isAfter(it) } != false }   // no change after the end
+    val leave = rememberLeave(rememberChanged(name, dose, start, end, longTerm, form, change, input.entered), onDismiss)
+    PickerSwap { AlertDialog(onDismissRequest = leave, title = { Text(stringResource(if (onDelete == null) R.string.therapy_add else R.string.therapy_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.therapy_name)) }, singleLine = true)
                 val q = name.trim()
                 if (q.isNotEmpty()) for (n in names.filter { it.startsWith(q, true) && !it.equals(q, true) }.take(3)) TextButton({ name = n }) { Text(n) }
@@ -177,6 +187,10 @@ private fun TherapyDialog(e: TherapyEntry, log: DoseCore.Log?, names: List<Strin
                 SwitchRow(end == null, stringResource(R.string.flare_still_running)) { end = if (it) null else maxOf(LocalDate.now(), start) }
                 end?.let { x -> DateButton(stringResource(R.string.therapy_end), x) { end = it } }
                 input.InductionFields(form, start, end)
+                if (form == Route.ORAL || changes != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DateButton(stringResource(if (changes == null) R.string.dose_change_add else R.string.dose_change), changes) { change = it }
+                    if (changes != null) TextButton({ change = null }) { Text(stringResource(R.string.dose_change_remove)) }
+                }
                 input.ReminderFields(form, start)
                 // Preselected only for substances that are always long-term; everything else is up to the user
                 val use = longTerm ?: true.takeIf { Stats.isMaintenanceName(name) }
@@ -190,6 +204,6 @@ private fun TherapyDialog(e: TherapyEntry, log: DoseCore.Log?, names: List<Strin
                 if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
             }
         },
-        confirmButton = { TextButton({ if (plan != null) onSave(e.copy(name = name.trim(), dosage = dose.trim(), start = start, end = end, longTerm = longTerm, form = form), plan) }, enabled = name.isNotBlank() && !bad && plan != null) { Text(stringResource(R.string.flare_save)) } },
+        confirmButton = { TextButton({ if (plan != null) onSave(e.copy(name = name.trim(), dosage = dose.trim(), start = start, end = end, longTerm = longTerm, form = form), plan, changes) }, enabled = name.isNotBlank() && !bad && plan != null) { Text(stringResource(R.string.flare_save)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.flare_cancel)) } }) }
 }

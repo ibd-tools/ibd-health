@@ -21,8 +21,8 @@
     <string name="dose_assign">Einem Medikament zuordnen</string>
     <string name="dose_level_since">Tag %1$d nach der letzten eingetragenen Gabe</string>
     <string name="dose_level_same_day">Am selben Tag ist eine Gabe eingetragen; was zuerst war, ist nicht erfasst.</string>
-    <string name="route_label">Wie es gegeben wird (freiwillig)</string>
-    <string name="route_induction">In der Induktion (freiwillig)</string>
+    <string name="route_label">Wie es gegeben wird (optional)</string>
+    <string name="route_induction">In der Induktion (optional)</string>
     <string name="route_oral">Zum Einnehmen (p.o.)</string>
     <string name="route_sc">Spritze (s.c.)</string>
     <string name="route_iv">Infusion (i.v.)</string>
@@ -32,7 +32,7 @@
     <string name="scheme_switch">Mit Induktion</string>
     <string name="scheme_label">Wochen der ersten Gaben</string>
     <string name="scheme_example">Mit Komma getrennt; die erste Gabe ist 0.</string>
-    <string name="scheme_then">Erste Gabe danach in Woche (freiwillig)</string>
+    <string name="scheme_then">Erste Gabe danach in Woche (optional)</string>
     <string name="scheme_then_bad">Muss nach der letzten der ersten Gaben liegen.</string>
     <string name="scheme_then_hint">Gezählt ab der allerersten Gabe. Leer lassen, wenn gleich der normale Abstand gilt.</string>
     <string name="scheme_start">Erste Gabe</string>
@@ -58,7 +58,7 @@
     <string name="route_suppository">Zäpfchen</string>
     <string name="route_foam">Rektalschaum</string>
     <string name="route_enema">Klysma (Einlauf)</string>
-    <string name="rhythm_label">Häufigkeit (freiwillig)</string>
+    <string name="rhythm_label">Häufigkeit (optional)</string>
     <string name="rhythm_every">alle</string>
     <string name="rhythm_times_week">mal pro Woche</string>
     <string name="rhythm_weekdays">An diesen Tagen</string>

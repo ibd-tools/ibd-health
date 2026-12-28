@@ -3,12 +3,9 @@ package io.github.ibd_tools.ibdhealth
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -106,12 +103,13 @@ internal fun FatigueDialog(initial: FatigueEntry?, known: Map<LocalDate, Int>, o
     var chosen by rememberSaveable { mutableStateOf<Int?>(null) }
     // A day has only one value: choosing a day that has one shows it
     val level = chosen ?: known[day]
+    val leave = rememberLeave(rememberChanged(day, chosen), onDismiss)
     PickerSwap { AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = leave,
         properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(stringResource(R.string.symptom_fatigue)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LeaveColumn(leave) {
                 FatigueChips(level, clearable = false, stringResource(R.string.symptom_fatigue)) { chosen = it }
                 FinePrint(stringResource(R.string.fatigue_hint))
                 if (initial != null) Text(DATE_LONG.format(day)) else {

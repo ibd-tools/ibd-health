@@ -1,0 +1,7 @@
+• Reports: history for each type of examination; scores found in the text are suggested, never entered on their own
+• Daily check-in: an optional daily reminder with a short form
+• Fatigue from 0 to 4, one value per day
+• Tablets: a reminder for a change of dose
+• Labs: enter a value by hand and “Recently deleted” right above the list
+• The back gesture no longer discards input without asking
+• Fixed a rare crash when opening the app

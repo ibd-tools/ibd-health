@@ -68,6 +68,22 @@ data class Reminder(
 }
 
 /**
+ * Date on which the dose of a medication changes, e.g. of tablets after the first weeks: an ordinary reminder with an ID that belongs to the
+ * medication. The induction of [DosePlan] does not fit there, as it counts single doses and would replace the daily rhythm.
+ */
+object DoseChange {
+    fun id(medication: String) = "dose-change:$medication"
+    /** The date to show in the form; one that is done belongs to the past. */
+    fun date(old: Reminder?): LocalDate? = old?.takeIf { !it.finished }?.date
+    /** The reminder to store for [date], or null if there is nothing to store. A changed time or calendar entry stays. */
+    fun edited(old: Reminder?, medication: String, title: String, date: LocalDate?): Reminder? = when {
+        date == null || date == date(old) && title == old?.title -> null
+        old == null -> Reminder(id(medication), title, date, Reminder.DEFAULT_TIME)
+        else -> old.edited(title, date, old.time, Repeat()).copy(finished = false)
+    }
+}
+
+/**
  * Something to be reminded of at [at] (local time wherever the device is). [dose]: the next dose of the medication [title].
  * [daily]: goes by the calendar and comes back anyway, so it is never shown as overdue.
  * [day]: only for the daily check-in, the day it asks about. [silent]: needs no notification, but counts as told once its time has come.

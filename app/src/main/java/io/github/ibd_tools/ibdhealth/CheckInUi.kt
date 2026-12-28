@@ -98,7 +98,6 @@ private fun CheckInForm(day: LocalDate, onDirty: (Boolean) -> Unit, onClose: () 
     val before = rememberSaveable { CheckIn.recorded(day, cats, store.symptoms, Fatigue.LIST.entries(ctx), DayMark.LIST.entries(ctx), store.stools) }
     var draft by rememberSaveable { mutableStateOf(before) }
     var more by rememberSaveable { mutableStateOf(false) }
-    var leaving by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<UiText?>(null) }
     val all = remember { cats + before.levels.keys.filter { it !in cats } }
     // Fixed while the page is open, so that no line moves
@@ -106,7 +105,7 @@ private fun CheckInForm(day: LocalDate, onDirty: (Boolean) -> Unit, onClose: () 
     val counts = remember { CheckIn.entriesOf(day, store.symptoms).let { l -> all.associateWith { c -> CheckIn.entriesOf(c, l).size } } }
     val found = FindingDays.of(store.stools, emptyList())
     val blocked = CheckIn.blocked(day, store.stools, store.symptoms)
-    LaunchedEffect(draft) { onDirty(draft != before); if (draft == before) leaving = false }
+    LaunchedEffect(draft) { onDirty(draft != before) }
 
     fun save(after: Answers) {
         val to = DiaryCheckIn(ctx, day); val was = Reminders.isChecked(ctx, day)
@@ -116,21 +115,18 @@ private fun CheckInForm(day: LocalDate, onDirty: (Boolean) -> Unit, onClose: () 
         Reminders.setChecked(ctx, day, true)
         onSaved(if (undo.isEmpty()) null else ({ undo.forEach { it() }; if (!was) Reminders.setChecked(ctx, day, false); to.errors.firstOrNull() }))
     }
-    fun leave() { if (draft == before || leaving) onClose() else leaving = true }
+    val leave = rememberLeave(draft != before, onClose)
 
-    Dialog(::leave, DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
+    Dialog(leave, DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)) {
         NoDim()
         Scaffold(
             topBar = { TopAppBar(title = { Text(stringResource(R.string.checkin_title), Modifier.asHeading()) },
-                navigationIcon = { IconButton(::leave) { Icon(Icons.Filled.Close, stringResource(R.string.screens_close)) } }) },
+                navigationIcon = { IconButton(leave) { Icon(Icons.Filled.Close, stringResource(R.string.screens_close)) } }) },
             bottomBar = {
                 Surface(tonalElevation = 3.dp) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp, 8.dp)) {
                         error?.let { Text(it.text(), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
-                        if (leaving) FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.checkin_unsaved), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
-                            TextButton(onClose) { Text(stringResource(R.string.doc_discard)) }
-                        }
+                        LeaveQuestion(leave)
                         Button({ save(draft) }, Modifier.fillMaxWidth(), enabled = !draft.blank || !before.blank) { Text(stringResource(R.string.stool_ui_save)) }
                     }
                 }

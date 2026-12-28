@@ -20,7 +20,8 @@ IBD Health führt Laborwerte, Stuhlgang-Tagebuch und Körperdaten in einer App z
 * Stuhlgang nach Bristol-Skala erfassen, mit Blut, Schleim und Notiz
 * Tage ohne Stuhlgang oder ohne Beschwerden mit einem Tipp markieren
 * Zwei Widgets für den Startbildschirm
-* Symptome mit Stärke sowie Schubzeiträume notieren
+* Symptome mit Stärke, Fatigue von 0 bis 4 sowie Schubzeiträume notieren
+* Auf Wunsch einmal am Tag nach Symptomen fragen lassen
 * Auswertung nach Tag, Woche und Monat
 * Sicherung als CSV in den gewählten Ordner
 
@@ -32,6 +33,7 @@ IBD Health führt Laborwerte, Stuhlgang-Tagebuch und Körperdaten in einer App z
 
 <b>Berichte und Arztbesuch</b>
 * Arztbriefe, Endoskopie, Bildgebung und andere Dokumente ablegen
+* Verlauf je Untersuchungsart mit eingetragenen Ergebnissen
 * PDF-Übersicht für den Arztbesuch erstellen und teilen
 * Fragen für den nächsten Termin und einen Steckbrief zur Erkrankung notieren
 
