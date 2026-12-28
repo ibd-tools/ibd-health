@@ -9,7 +9,7 @@
     <string name="value_edit_old_removed">Der alte Wert wurde entfernt.</string>
     <string name="value_edit_old_not_removed_note">Der alte Wert konnte nicht entfernt werden (%1$s)</string>
     <string name="value_edit_old_not_removed_error">Der alte Wert konnte nicht entfernt werden: %1$s</string>
-    <string name="value_edit_csv_unchanged">Der ursprüngliche Befund (CSV im Sync-Ordner, Kopie in der App und in Sicherungen) bleibt unverändert.</string>
+    <string name="value_edit_csv_unchanged">In gespeicherten Kopien (Sync-Ordner, App, Sicherungen) bleibt der ursprüngliche Eintrag stehen.</string>
     <string name="value_edit_permission_missing">Health-Connect-Schreibrecht fehlt.</string>
     <string name="value_edit_unavailable">Health Connect (Medical Records) ist hier nicht verfügbar.</string>
     <string name="value_edit_single_title">Einzelwert</string>

@@ -55,6 +55,7 @@ object FullBackup {
     /** Writes the encrypted file, then reads all of it back, so that “saved” means “can be opened again with this password”. */
     suspend fun export(ctx: Context, uri: Uri, password: String): Exported {
         val app = ctx.applicationContext
+        AppLanguagePref.remember(app)
         val r = BackupExport.collect(app, MappingExtra.text(app))
         val th = TherapyRepo.core(app); val docs = DocRepo.core(app)
         val therapies = th.all(); val documents = docs.all()

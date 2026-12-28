@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.text.input.VisualTransformation
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -64,6 +65,8 @@ private object BackupJob {
     var askImport by mutableStateOf<Uri?>(null)
     var wrong by mutableStateOf(false)
     var follow by mutableStateOf<List<UiText>>(emptyList())
+    /** Language of the backup, if its settings were taken over. */
+    var language: String? = null
     /** Entries left out of Health Connect although it does not hold them. */
     var leftOut by mutableStateOf(0)
 
@@ -102,7 +105,10 @@ private object BackupJob {
         } catch (e: Exception) { askImport = null; msg = ctx.getString(R.string.backup_open_failed, e.message ?: e.javaClass.simpleName) }
     }
 
-    fun restore(ctx: Context, o: FullBackup.Opened, settings: Boolean, hc: Boolean, missing: Int) = work { leftOut = if (hc) 0 else missing; done = withContext(Dispatchers.IO) { FullBackup.restore(ctx, o, settings, hc) } }
+    fun restore(ctx: Context, o: FullBackup.Opened, settings: Boolean, hc: Boolean, missing: Int) = work {
+        leftOut = if (hc) 0 else missing; language = if (settings) o.loaded.data.prefs["ui"]?.get(AppLanguagePref.K) as? String else null
+        done = withContext(Dispatchers.IO) { FullBackup.restore(ctx, o, settings, hc) }
+    }
 
     fun then(block: suspend () -> List<UiText>) = work {
         follow = try { withContext(Dispatchers.IO) { block() } } catch (e: Exception) { listOf(UiText(R.string.deleted_text, e.message ?: e.javaClass.simpleName)) }
@@ -147,7 +153,10 @@ fun BackupSettings() {
             title = { Text(stringResource(R.string.backup_done_title)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BackupJob.opened?.let { o -> Text(stringResource(R.string.backup_done_content, summary(ctx, o.loaded.data) + " " +
+                        stringResource(R.string.backup_summary_extra, o.therapies.count { !it.deleted }, o.documents.count { !it.deleted }))) }
                     Text(stringResource(R.string.backup_done_text, r.reports, r.hcWritten))
+                    Text(stringResource(R.string.backup_done_folder), style = MaterialTheme.typography.bodySmall)
                     if (BackupJob.leftOut > 0) Text(stringResource(R.string.backup_left_out, BackupJob.leftOut), color = MaterialTheme.colorScheme.error)
                     for (p in r.problems + BackupJob.follow) Text(p.text(), color = MaterialTheme.colorScheme.error)
                     if (r.held.deleted > 0) {
@@ -172,7 +181,9 @@ fun BackupSettings() {
 private fun PasswordDialog(repeat: Boolean, wrong: Boolean = false, busy: Boolean = false, onDismiss: () -> Unit, onOk: (String) -> Unit) {
     var a by remember { mutableStateOf("") }
     var b by remember { mutableStateOf("") }
+    var visible by remember { mutableStateOf(false) }
     val ok = if (repeat) a.length >= BackupCrypto.MIN_PASSWORD && a == b else a.isNotEmpty()
+    val look = if (visible) VisualTransformation.None else PasswordVisualTransformation()
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text(stringResource(R.string.backup_password)) },
@@ -181,9 +192,12 @@ private fun PasswordDialog(repeat: Boolean, wrong: Boolean = false, busy: Boolea
                 if (repeat) Text(stringResource(R.string.backup_password_warning, BackupCrypto.MIN_PASSWORD), style = MaterialTheme.typography.bodyMedium)
                 val kb = KeyboardOptions(keyboardType = KeyboardType.Password)
                 OutlinedTextField(a, { a = it }, label = { Text(stringResource(R.string.backup_password)) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb, isError = wrong)
+                    visualTransformation = look, keyboardOptions = kb, isError = wrong,
+                    supportingText = if (repeat && a.isNotEmpty() && a.length < BackupCrypto.MIN_PASSWORD) ({ Text(stringResource(R.string.backup_password_short, BackupCrypto.MIN_PASSWORD)) }) else null)
                 if (repeat) OutlinedTextField(b, { b = it }, label = { Text(stringResource(R.string.backup_password_repeat)) }, singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(), keyboardOptions = kb, isError = b.isNotEmpty() && a != b)
+                    visualTransformation = look, keyboardOptions = kb, isError = b.isNotEmpty() && a != b,
+                    supportingText = if (b.isNotEmpty() && a != b) ({ Text(stringResource(R.string.backup_password_differs)) }) else null)
+                CheckRow(visible, stringResource(R.string.backup_password_show)) { visible = it }
                 if (wrong) Text(stringResource(R.string.backup_password_wrong), color = MaterialTheme.colorScheme.error)
                 if (busy) Text(stringResource(R.string.backup_busy), style = MaterialTheme.typography.bodySmall)
             }
@@ -286,7 +300,8 @@ private fun ImportDialog(o: FullBackup.Opened, busy: Boolean, onCancel: () -> Un
                     when {
                         !w.available() -> hcDenied = true
                         w.hasPermission() -> w.missingReads(l.data.hcLabs.isNotEmpty(), l.data.hcMeds.isNotEmpty()).let { if (it.isEmpty()) onImport(settings, true, 0) else perm.launch(it + HealthWriter.WRITE) }
-                        else -> perm.launch(setOf(HealthWriter.WRITE))
+                        // Reading in the same question, otherwise Android would ask a second time right after
+                        else -> perm.launch(setOfNotNull(HealthWriter.WRITE, HealthRepo.LAB.takeIf { l.data.hcLabs.isNotEmpty() }, HealthRepo.MEDS.takeIf { l.data.hcMeds.isNotEmpty() }))
                     }
                 }
             }, enabled = !busy && trusted && missing != null) { Text(stringResource(if (busy) R.string.backup_busy else R.string.backup_import)) }
@@ -302,6 +317,7 @@ private fun summary(ctx: Context, d: Backup.Data): String = ctx.getString(R.stri
     d.stools.count { !it.deleted }, d.symptoms.count { !it.deleted }, d.flares.count { !it.deleted }, d.hrv.size, d.reports.size, d.hcLabs.size, d.hcMeds.size)
 
 private fun restart(ctx: Context) {
+    BackupJob.language?.let { AppLanguagePref.apply(ctx, it) }
     val component = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.component ?: return
     ctx.startActivity(Intent.makeRestartActivityTask(component))
     Runtime.getRuntime().exit(0)

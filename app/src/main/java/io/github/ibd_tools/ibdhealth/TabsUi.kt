@@ -1,5 +1,9 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.filled.Settings
@@ -8,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -63,18 +66,23 @@ fun TabsHost(
     }
     Scaffold(
         bottomBar = {
+            // One line on narrow screens and with a large font: all labels shrink alike, as far as the longest one needs
+            val style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.sp)
+            val names = MainTab.values().map { stringResource(it.labelRes) }
+            val measurer = rememberTextMeasurer(); val density = LocalDensity.current
+            val width = LocalConfiguration.current.screenWidthDp
+            val size = remember(names, style, density, width) {
+                val widest = names.maxOf { measurer.measure(it, style.copy(fontWeight = FontWeight.Bold), softWrap = false).size.width }
+                val room = with(density) { (width.dp / names.size - 12.dp).toPx() }
+                with(density) { maxOf(style.fontSize.toPx() * (room / widest).coerceAtMost(1f), 9.dp.toPx()).toSp() }
+            }
             NavigationBar {
                 for (t in MainTab.values()) {
                     NavigationBarItem(
                         selected = t == tab,
                         onClick = { onTab(t) },
                         icon = {},
-                        // One line on narrow screens and with a large font: shrink instead of breaking inside the word
-                        label = {
-                            Text(stringResource(t.labelRes), maxLines = 1, softWrap = false, letterSpacing = 0.sp,
-                                autoSize = TextAutoSize.StepBased(minFontSize = with(LocalDensity.current) { 9.dp.toSp() },
-                                    maxFontSize = MaterialTheme.typography.labelMedium.fontSize))
-                        },
+                        label = { Text(stringResource(t.labelRes), maxLines = 1, softWrap = false, letterSpacing = 0.sp, fontSize = size) },
                         alwaysShowLabel = true,
                     )
                 }

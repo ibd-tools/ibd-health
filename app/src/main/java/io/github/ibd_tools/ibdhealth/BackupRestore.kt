@@ -23,7 +23,7 @@ object PrefSchema {
         "trends" to listOf("calpro_high", "calpro_strong", "z_on2", "z_off2", "crp_factor", "crp_min").associateWith { F } +
             listOf("persist", "crp_prev", "lab_days", "blood_days", "sym_int", "sym_days").associateWith { I } +
             listOf("order", "hidden", "custom").associateWith { S },
-        "ui" to mapOf("start_tab" to S, "lab_span" to S, "body_gran" to S, "stool_period" to S, "trends_span" to F, "language_notice_dismissed" to B, Welcome.K_SEEN to B, ChartMarks.K to B, SymptomGoal.K to S, BodyRepo.K_WEIGHT to B),
+        "ui" to mapOf("start_tab" to S, "lab_span" to S, "body_gran" to S, "stool_period" to S, "trends_span" to F, "language_notice_dismissed" to B, Welcome.K_SEEN to B, AppLanguagePref.K to S, ChartMarks.K to B, SymptomGoal.K to S, BodyRepo.K_WEIGHT to B),
         "import" to mapOf("write_hc" to B, "lab" to S, "selftest_legacy" to B, "selftest_anchor_comp" to B, "selftest_paddle" to B),
     )
 

@@ -3,13 +3,11 @@ package io.github.ibd_tools.ibdhealth
 import android.app.LocaleManager
 import android.content.Context
 import android.os.LocaleList
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +30,24 @@ private fun localeManager(ctx: Context) = ctx.getSystemService(LocaleManager::cl
 
 private fun currentChoice(ctx: Context) = AppLanguage.fromTags(localeManager(ctx).applicationLocales.toLanguageTags())
 
+/**
+ * Android keeps the language chosen for the app, so a backup would not know it: a copy travels with the settings.
+ * Empty = system language. It is applied right before the restart that ends an import.
+ */
+object AppLanguagePref {
+    const val K = "app_language"
+    private fun prefs(ctx: Context) = ctx.getSharedPreferences("ui", Context.MODE_PRIVATE)
+    fun remember(ctx: Context) = prefs(ctx).edit().putString(K, currentChoice(ctx).tag.orEmpty()).apply()
+    fun apply(ctx: Context, tag: String) {
+        val l = AppLanguage.entries.firstOrNull { it.tag.orEmpty() == tag } ?: return
+        if (l != currentChoice(ctx)) set(ctx, l)
+    }
+    fun set(ctx: Context, l: AppLanguage) {
+        prefs(ctx).edit().putString(K, l.tag.orEmpty()).commit()
+        localeManager(ctx).applicationLocales = l.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
+    }
+}
+
 /** Own name of the unsupported system language, or null if there is nothing to point out. */
 private fun unsupportedSystemLanguage(ctx: Context): String? {
     val system = localeManager(ctx).systemLocales
@@ -47,11 +63,8 @@ fun LanguageSetting() {
     val unsupported = unsupportedSystemLanguage(ctx)
     Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.language_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for (l in AppLanguage.entries) FilterChip(cur == l, {
-                localeManager(ctx).applicationLocales =
-                    l.tag?.let { LocaleList.forLanguageTags(it) } ?: LocaleList.getEmptyLocaleList()
-            }, label = { Text(l.tag?.let(AppLanguage::ownName) ?: stringResource(R.string.language_system)) })
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (l in AppLanguage.entries) FilterChip(cur == l, { AppLanguagePref.set(ctx, l) }, label = { Text(l.tag?.let(AppLanguage::ownName) ?: stringResource(R.string.language_system)) })
         }
         if (unsupported != null) Text(stringResource(R.string.language_unsupported, unsupported),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

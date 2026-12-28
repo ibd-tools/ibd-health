@@ -46,6 +46,14 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - With the app lock on, the bowel movement widget confirms only with “Entry saved”
 - Sources: German S3 guideline on ulcerative colitis added for iron; a statement about calprotectin that could not be checked removed
 - Newer version of the encryption library used for protected PDFs
+- Notifications: Android asks for the permission only after you tap “Allow”, no longer on first opening Tracking
+- Recording: a button for yesterday, the chosen Bristol type is easier to see, more time to add blood or mucus; a tap beside the window no longer discards the input
+- Flares: a new flare starts as ongoing, ending one can be undone, and the form says what is missing before it can be saved
+- Backup: show the password while typing, clear messages if it is too short or does not match, one question from Health Connect instead of two, and the language is restored with the settings
+- Labs: enter a value by hand or restore a backup right from the empty list; deleting a value can be undone at once
+- Lab matrix: normal values stay green unless they are close to a limit; no column is cut off at the newest dates
+- History: the chosen period is marked and its dates are shown above the charts
+- Large font: week overview, chart titles, language selection and the bottom bar are no longer cut off
 
 ## 1.5
 

@@ -40,7 +40,7 @@
     <string name="backup_part_settings">Settings</string>
     <string name="backup_part_log">Import log</string>
     <string name="backup_done_title">Import finished</string>
-    <string name="backup_done_text">New lab reports: %1$d, written to Health Connect: %2$d. Then choose your sync folder again under “Import lab report”.</string>
+    <string name="backup_done_text">New lab reports: %1$d, written to Health Connect: %2$d.</string>
     <string name="backup_restart">Restart app</string>
     <string name="backup_summary_extra">Own medications: %1$d, reports: %2$d.</string>
     <string name="backup_gap_documents">Not complete: some stored reports or own medications could not be read.</string>
@@ -75,4 +75,9 @@
     <string name="backup_no_space">Not enough free storage, about %1$d MB needed.</string>
     <string name="backup_settings_skipped">Settings that do not fit this app version were left out: %1$s</string>
     <string name="backup_left_out">%1$d lab values or medications of this backup are not in Health Connect. The app shows lab values only from Health Connect, so without the copy they stay invisible.</string>
+    <string name="backup_password_short">At least %1$d characters</string>
+    <string name="backup_password_differs">The passwords do not match.</string>
+    <string name="backup_password_show">Show password</string>
+    <string name="backup_done_content">In the backup: %1$s</string>
+    <string name="backup_done_folder">If you use a sync folder, choose it again under “Import lab report”.</string>
 </resources>

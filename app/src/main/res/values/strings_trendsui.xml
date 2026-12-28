@@ -60,7 +60,7 @@
     <string name="trends_signal_off">off</string>
     <string name="trends_signal_high">too high</string>
     <string name="trends_signal_low">too low</string>
-    <string name="trends_log_scale">logarithmic scale</string>
+    <string name="trends_log_scale">logarithmic scale (for values with large jumps)</string>
     <string name="trends_search">Search</string>
     <string name="trends_lab_not_loaded">Lab values are not loaded yet (open the lab tab).</string>
     <string name="trends_no_body_series">No further body series with data.</string>

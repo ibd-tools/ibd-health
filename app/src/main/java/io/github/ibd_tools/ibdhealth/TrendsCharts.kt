@@ -130,7 +130,7 @@ internal fun TrackStack(
 /** Layers of a track for [TimeChart]; gaps (NaN separator points) break the line. */
 private fun trackLayers(
     model: TrendModel, data: TrackData, line: Color, dot: Color, bad: Color, band: Color, ref: Color, flareCol: Color, dens: Float,
-    valueLabel: String,
+    valueLabel: String, meanLabel: String,
 ): List<ChartLayer> {
     fun pts(l: List<Pt>): List<TimePt> = l.map { TimePt(it.x, it.y) }
     val out = ArrayList<ChartLayer>()
@@ -161,7 +161,7 @@ private fun trackLayers(
         if (data.sdBand.isNotEmpty()) out += ChartLayer.Band(
             data.sdBand, line, 0.15f, gapMax = when (data.res) { Res.DAY -> 1.5; Res.WEEK -> 10.5; else -> 46.0 },
         )
-        out += ChartLayer.Line(pts(data.line), line, 1.25.dp, gapMax = NO_GAP, label = "Ø")
+        out += ChartLayer.Line(pts(data.line), line, 1.25.dp, gapMax = NO_GAP, label = meanLabel)
     }
     return out
 }
@@ -206,9 +206,9 @@ private fun Track(
             "  ·  " + context.getString(R.string.trends_charts_last_value, value, it.first.format(context.dateFormatter(R.string.time_chart_day_month)))
         }.orEmpty()
     }
-    val valueLabel = stringResource(R.string.trends_charts_value)
-    val layers = remember(model, data, line, dot, bad, band, ref, flareCol, dens, valueLabel) {
-        trackLayers(model, data, line, dot, bad, band, ref, flareCol, dens, valueLabel)
+    val valueLabel = stringResource(R.string.trends_charts_value); val meanLabel = stringResource(R.string.body_stats_series_avg)
+    val layers = remember(model, data, line, dot, bad, band, ref, flareCol, dens, valueLabel, meanLabel) {
+        trackLayers(model, data, line, dot, bad, band, ref, flareCol, dens, valueLabel, meanLabel)
     }
     val dayMonth = stringResource(R.string.time_chart_day_month)
     // The time axis of TimeChart occupies the bottom 18 dp; only the last track shows it, for the others it is clipped.
@@ -216,7 +216,7 @@ private fun Track(
         // In a line of its own: on top of the plot it hid the medication strips
         Text(
             context.resOr(spec.labelRes, spec.label) + (context.resOr(spec.unitRes, spec.unit).let { u -> if (data.zMode) " (z)" else if (u.isNotEmpty()) " ($u)" else "" }) + lastTxt,
-            fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontSize = 11.sp, lineHeight = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
             color = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(start = CHART_LEFT + 2.dp),
         )
@@ -281,6 +281,9 @@ internal fun Heatmap(
     model: TrendModel, sel: Pair<TrendMetric, LocalDate>?, zOn: Double, onSel: (Pair<TrendMetric, LocalDate>?) -> Unit,
 ) {
     val metrics = model.metrics.filter { model.weekly.containsKey(it) }
+    // Room for a larger font, as far as the labels need it
+    val font = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val cellH = CELL_H * font; val labelW = LABEL_W * font.coerceAtMost(1.5f)
     val weeks = model.weeks
     val scroll = rememberScrollState()
     val weekFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month)
@@ -290,24 +293,24 @@ internal fun Heatmap(
     val neutral = MaterialTheme.colorScheme.surfaceVariant
     val infl = remember(model) { weeks.filter { w -> model.phases.any { (a, b) -> !w.plusDays(6).isBefore(a) && !w.isAfter(b) } }.toSet() }
     Row(Modifier.fillMaxWidth()) {
-        Column(Modifier.width(LABEL_W)) {
-            Box(Modifier.height(CELL_H), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_week_from), style = MaterialTheme.typography.labelSmall) }
-            Box(Modifier.height(CELL_H), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_phase), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            for (m in metrics) Box(Modifier.height(CELL_H), contentAlignment = Alignment.CenterStart) {
+        Column(Modifier.width(labelW)) {
+            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_week_from), style = MaterialTheme.typography.labelSmall) }
+            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_phase), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            for (m in metrics) Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) {
                 Text(stringResource(m.labelRes), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Column(Modifier.horizontalScroll(scroll)) {
             Row {
                 weeks.forEachIndexed { i, w ->
-                    Box(Modifier.size(CELL_W, CELL_H), contentAlignment = Alignment.CenterEnd) {
+                    Box(Modifier.size(CELL_W, cellH), contentAlignment = Alignment.CenterEnd) {
                         // Wider than the cell: grows to the left over the cells without a label, so the last week is not cut off
                         if ((weeks.size - 1 - i) % 4 == 0) Text(modifier = Modifier.wrapContentWidth(Alignment.End, unbounded = true), text = w.format(weekFmt), fontSize = 9.sp, maxLines = 1, softWrap = false)
                     }
                 }
             }
             Row {
-                for (w in weeks) Box(Modifier.size(CELL_W, CELL_H).padding(1.dp), contentAlignment = Alignment.Center) {
+                for (w in weeks) Box(Modifier.size(CELL_W, cellH).padding(1.dp), contentAlignment = Alignment.Center) {
                     if (w in infl) Box(Modifier.semantics { contentDescription = "$phase, ${w.format(weekFmt)}" }.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp)))
                 }
             }
@@ -315,7 +318,7 @@ internal fun Heatmap(
                 for (w in weeks) {
                     val c = model.weekly[m]?.get(w)
                     val picked = sel == (m to w)
-                    var mod = Modifier.size(CELL_W, CELL_H).padding(1.dp)
+                    var mod = Modifier.size(CELL_W, cellH).padding(1.dp)
                     if (c != null) {
                         val u = unfavourable(m, c.z)
                         val a = (u / 3.0).coerceIn(0.0, 1.0).toFloat()

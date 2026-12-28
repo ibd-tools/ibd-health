@@ -238,6 +238,9 @@ class DoseCoreTest {
         val p = plan(induction = scheme); assertEquals(DoseCore.Next(d("2030-01-15"), 2), next(p, dose("a", "2030-01-01", 0), dose("x", "2030-04-02").copy(extra = true)))
         assertNull(DoseCore.log("p", listOf(p), emptyList()).dated(dose("x", "2030-01-15", 2).copy(extra = true), d("2030-01-15")).point)
         val x = Dose("x", "p", d("2030-01-20"), extra = true); assertEquals(x, Dose.fromJson(Dose.toJson(x)))
+        // Also through a backup, and then without moving the next date
+        val back = DoseLog.doses.fromBackup(DoseLog.doses.toBackup(more)).entries.map { it as Dose }
+        assertEquals(more, back); assertEquals(next(plan(), *l.toTypedArray()), next(plan(), *back.toTypedArray()))
     }
 
     @Test fun appointmentReplacesOnlyItsOwnDate() {

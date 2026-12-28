@@ -2,6 +2,8 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.Intent
 import androidx.compose.foundation.layout.heightIn
@@ -78,7 +80,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
 private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
-private const val HINT_MS = 6000L
+private const val HINT_MS = 12_000L
 private const val MAX_LIST = 150
 
 private data class Confirm(val id: String, val bristol: Int, val time: Long, val zone: String, val blood: Boolean, val token: Long, val mucus: Boolean = false,
@@ -128,8 +130,7 @@ fun StoolPage(symptomPage: Boolean) {
     var symCat by rememberSaveable { mutableStateOf<String?>(null) }
     var editSym by rememberSaveable { mutableStateOf<SymptomEntry?>(null) }
 
-    // Widget notice: ask once for the notification permission (Android 13+)
-    val widgetPrefs = remember { ctx.getSharedPreferences("stool_widget", android.content.Context.MODE_PRIVATE) }
+    // Notice after a tap on the widget: the permission is asked for only on the card below the entries (Android 13+)
     val needsNotifPerm = Build.VERSION.SDK_INT >= 33 &&
         ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     var notifGranted by remember { mutableStateOf(!needsNotifPerm) }
@@ -148,12 +149,6 @@ fun StoolPage(symptomPage: Boolean) {
         onDispose { lifecycleOwner.lifecycle.removeObserver(obs) }
     }
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { notifGranted = it }
-    LaunchedEffect(Unit) {
-        if (!symptomPage && needsNotifPerm && !widgetPrefs.getBoolean("asked", false)) {
-            widgetPrefs.edit().putBoolean("asked", true).apply()
-            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
-    }
 
     // On opening, sync with the CSV in the sync folder (restore, second device)
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { store.syncNow() } }
@@ -409,6 +404,8 @@ private fun DateTimeFields(date: LocalDate, time: LocalTime, onDate: (LocalDate)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(pickDate) { Text(DATE_LONG.format(date)) }
         OutlinedButton(pickTime) { Text(TIME_FMT.format(time)) }
+        val today = LocalDate.now(); val yesterday = today.minusDays(1)
+        FilterChip(date == yesterday, { onDate(if (date == yesterday) today else yesterday) }, label = { Text(stringResource(R.string.diary_yesterday)) })
     }
 }
 
@@ -437,6 +434,7 @@ private fun StoolEntryDialog(
     var note by rememberSaveable { mutableStateOf(initial?.note ?: "") }
     PickerSwap { AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),   // a tap beside it must not lose the input
         title = { Text(if (initial == null) stringResource(R.string.stool_ui_record_bm) else stringResource(R.string.stool_ui_edit_bm)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -447,7 +445,8 @@ private fun StoolEntryDialog(
                 }
                 for (grp in listOf(1..4, 5..7)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (b in grp) FilterChip(bristol == b, { bristol = b }, label = { Text("$b") })
+                        for (b in grp) FilterChip(bristol == b, { bristol = b }, label = { Text("$b") }, colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
                     }
                 }
                 CheckRow(blood, stringResource(R.string.stool_ui_blood), style = MaterialTheme.typography.bodyLarge) { blood = it }
@@ -486,6 +485,7 @@ private fun SymptomDialog(
     val labels = listOf(stringResource(R.string.stool_ui_level_1), stringResource(R.string.stool_ui_level_2), stringResource(R.string.stool_ui_level_3))
     PickerSwap { AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),
         title = { Text(StoolDefaults.label(LocalContext.current, category)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

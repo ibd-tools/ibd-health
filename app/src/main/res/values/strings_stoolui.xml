@@ -24,7 +24,7 @@
     <string name="stool_ui_band_note">(mean ± SD as band)</string>
     <string name="stool_ui_numbers">Numbers</string>
     <string name="stool_ui_not_recorded">not recorded</string>
-    <string name="stool_ui_mean_bristol">Ø Bristol %1$s</string>
+    <string name="stool_ui_mean_bristol">Avg Bristol %1$s</string>
     <string name="stool_ui_bm_per_day">%1$s bowel movements/day</string>
     <string name="stool_ui_high_per_day">%1$s ≥ %2$d/day</string>
     <string name="stool_ui_dots_title">Blood, mucus and symptoms</string>

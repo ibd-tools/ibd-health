@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -94,7 +95,14 @@ fun FlareScreen() {
     }
 
     fun endChecked(f: Flare, date: LocalDate) {
-        if (store.endFlare(f.id, date)) return
+        if (store.endFlare(f.id, date)) {
+            scope.launch {
+                snack.currentSnackbarData?.dismiss()
+                val r = snack.showSnackbar(ctx.getString(R.string.flare_ended, DATE_LONG.format(date)), actionLabel = ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long)
+                if (r == SnackbarResult.ActionPerformed) store.update(f)
+            }
+            return
+        }
         scope.launch {
             snack.currentSnackbarData?.dismiss()
             snack.showSnackbar(ctx.getString(FlareDefaults.validate(f.start, date) ?: R.string.flare_not_saved))
@@ -179,7 +187,7 @@ private fun FlareEditDialog(
 ) {
     var start by rememberSaveable { mutableStateOf(initial?.start ?: LocalDate.now()) }
     var end by rememberSaveable { mutableStateOf(initial?.end ?: LocalDate.now()) }
-    var running by rememberSaveable { mutableStateOf(initial?.isOpen ?: false) }
+    var running by rememberSaveable { mutableStateOf(initial?.isOpen ?: true) }
     var severity by rememberSaveable { mutableStateOf(initial?.severity ?: 2) }
     // Nothing preselected: a second kind left on by mistake would be wrong, e.g. endoscopic only while there are no symptoms
     var kinds by rememberSaveable { mutableStateOf(initial?.kinds.orEmpty()) }
@@ -188,6 +196,7 @@ private fun FlareEditDialog(
     var error by remember { mutableStateOf<Int?>(null) }
     if (!pick) AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = false),   // a tap beside it must not lose the input
         title = { Text(stringResource(if (initial == null) R.string.flare_add else R.string.flare_edit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -206,6 +215,7 @@ private fun FlareEditDialog(
                     for (k in FlareKind.entries) FilterChip(k in kinds, { kinds = if (k in kinds) kinds - k else kinds + k }, label = { Text(stringResource(k.labelRes)) })
                 }
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.flare_note)) })
+                if (kinds.isEmpty()) Text(stringResource(R.string.flare_kind_missing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
             }
         },

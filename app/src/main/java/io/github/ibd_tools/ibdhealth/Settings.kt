@@ -2,6 +2,7 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import kotlinx.coroutines.flow.first
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -252,6 +253,8 @@ fun SettingsScreen(
     onDeleted: () -> Unit = {},
     onLicenses: () -> Unit = {},
     onPrivacy: () -> Unit = {}, onProfile: () -> Unit = {},
+    /** Opens at the section with the backup. */
+    atBackup: Boolean = false,
 ) {
     val context = LocalContext.current
     var batches by remember { mutableStateOf<List<Batch>>(emptyList()) }
@@ -295,6 +298,11 @@ fun SettingsScreen(
         val sectionLabData = stringResource(R.string.settings_section_lab_data)
         val sectionBackup = stringResource(R.string.backup_section)
         val sections = listOf(sectionDisplay, sectionBm, sectionEnergy, sectionExperiments, sectionLabData, sectionBackup)
+        LaunchedEffect(Unit) {
+            if (!atBackup) return@LaunchedEffect
+            androidx.compose.runtime.snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > 0 }   // the sections are known then
+            marks[sectionBackup]?.let { listState.scrollToItem(it) }
+        }
         Column(Modifier.padding(pad)) {
         SectionNavBar(sections, marks, listState)
         LazyColumn(Modifier.weight(1f), state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {

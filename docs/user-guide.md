@@ -11,7 +11,7 @@ a category or **Currently abnormal**.
 - **Tap a parameter** for the chart with reference range, therapy periods and flares, statistics and all values.
 - **Press and hold** to select several parameters. They can be shown together or hidden.
 - **Packages** are sets of parameters, such as red blood count or liver. You can change them and add your own.
-- **Add value** enters a single value by hand.
+- **Add value** enters a single value by hand. While the list is empty, **Enter a value by hand** does the same.
 
 ### Importing lab reports
 

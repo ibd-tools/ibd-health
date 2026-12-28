@@ -9,7 +9,7 @@
     <string name="value_edit_old_removed">The old value was removed.</string>
     <string name="value_edit_old_not_removed_note">The old value could not be removed (%1$s)</string>
     <string name="value_edit_old_not_removed_error">The old value could not be removed: %1$s</string>
-    <string name="value_edit_csv_unchanged">The original report (CSV in the sync folder, copy in the app and in backups) stays unchanged.</string>
+    <string name="value_edit_csv_unchanged">Stored copies (sync folder, app, backups) keep the original entry.</string>
     <string name="value_edit_permission_missing">Health Connect write permission is missing.</string>
     <string name="value_edit_unavailable">Health Connect (Medical Records) is not available here.</string>
     <string name="value_edit_single_title">Single value</string>

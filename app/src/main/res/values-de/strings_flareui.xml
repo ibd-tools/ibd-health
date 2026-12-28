@@ -26,4 +26,6 @@
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
+    <string name="flare_ended">Schub beendet am %1$s</string>
+    <string name="flare_kind_missing">Zum Speichern mindestens eine Art wählen.</string>
 </resources>

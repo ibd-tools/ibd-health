@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -66,8 +67,8 @@ private val HDR get() = if (dateLocale().language == "de") DateTimeFormatter.ofP
 /**
  * Position of a value relative to the reference range as a signed level L ∈ (−1, 1) (null without a reference):
  * > 0 towards „too high“, < 0 towards „too low“, 0 = middle of the range.
- *  - within the range: from about 30 % of the half-width before the edge (analogously for a one-sided range) the
- *    colouring sets in gently and reaches 0.5 at the edge – so the direction is already visible „at the edge“;
+ *  - within the range: only the last fifth of the way to the edge (analogously for a one-sided range) is coloured, gently,
+ *    and reaches 0.5 at the edge – a normal value must not look like an abnormal one;
  *  - outside: from 0.5 (at the limit) to 1.0 at 4 times (or ¼ of) the limit.
  * „<x“ and „>x“ lie outside only if [isLow]/[isHigh] leave no doubt; surely inside counts as the middle, and what the
  * measuring limit leaves open has no score.
@@ -78,7 +79,7 @@ fun refScore(p: LabPoint, fallback: LabPoint?): Double? {
     val hi = if (p.hasRef) p.refHigh else fallback?.refHigh
     if (lo == null && hi == null) return null
     val cens = p.comparator
-    fun inside(prox: Double) = 0.5 * ((prox - 0.3) / 0.7).coerceIn(0.0, 1.0)
+    fun inside(prox: Double) = 0.5 * ((prox - 0.8) / 0.2).coerceIn(0.0, 1.0)
     // Always above 0.5, also exactly at the limit („>50“ with a limit of 50); no ratio around zero
     fun outside(a: Double, b: Double) = if (a <= 0 || b <= 0) 0.75 else (0.5 + 0.5 * (ln(a / b) / ln(4.0)).coerceIn(0.0, 1.0)).coerceAtLeast(0.51)
     return when {
@@ -152,7 +153,7 @@ fun TimeHeatmapContent(
         val measurer = rememberTextMeasurer()
         val density = LocalDensity.current
         val fontScale = density.fontScale.coerceAtLeast(1f)
-        val cellW = remember(series, density) {
+        val minCellW = remember(series, density) {
             val texts = series.flatMap { s -> s.points.map { heatCellText(it.shown, refScore(it, s.latestRef)) } } + "00.00."
             val widest = texts.maxOf { measurer.measure(it, TextStyle(fontSize = 9.sp)).size.width }
             with(density) { (widest.toDp() + 6.dp).coerceIn(40.dp, 96.dp * fontScale) }
@@ -193,6 +194,9 @@ fun TimeHeatmapContent(
                     }
                 }
                 val hdr = HDR
+                BoxWithConstraints(Modifier.weight(1f)) {
+                // Whole columns only: at the newest dates no number is cut off at the left edge
+                val cellW = maxWidth / (maxWidth / minCellW).toInt().coerceAtLeast(1)
                 Column(Modifier.horizontalScroll(hScroll)) {
                     Row {
                         dates.forEach { d ->
@@ -227,6 +231,7 @@ fun TimeHeatmapContent(
                             }
                         }
                     }
+                }
                 }
             }
             Text(

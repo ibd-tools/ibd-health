@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="screens_lab_only_hint">Tagebuch, Körperdaten, Berichte, Einstellungen und Sicherung gehen auch ohne.</string>
-    <string name="screens_no_values_start">Lies deinen ersten Befund ein oder stelle in den Einstellungen eine Sicherung wieder her.</string>
+    <string name="screens_lab_only_hint">Tracking, Körperdaten, Berichte, Einstellungen und Sicherung gehen auch ohne.</string>
+    <string name="screens_no_values_start">Lies deinen ersten Befund ein, trag einen Wert von Hand ein oder stelle eine Sicherung wieder her.</string>
     <string name="screens_restore_backup">Sicherung wiederherstellen</string>
     <string name="screens_no_values_details">Technische Details</string>
     <string name="screens_outside_reference">außerhalb des Referenzbereichs</string>
@@ -43,4 +43,5 @@
         <item quantity="one">Diagramm %2$s: %1$d Wert im Zeitraum, zuletzt am %4$s: %3$s</item>
         <item quantity="other">Diagramm %2$s: %1$d Werte im Zeitraum, zuletzt am %4$s: %3$s</item>
     </plurals>
+    <string name="screens_enter_value">Wert von Hand eintragen</string>
 </resources>

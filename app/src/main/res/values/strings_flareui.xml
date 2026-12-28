@@ -26,4 +26,6 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="flare_ended">Flare ended on %1$s</string>
+    <string name="flare_kind_missing">Choose at least one type to save.</string>
 </resources>

@@ -412,9 +412,12 @@ private fun InsightsContent(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         for ((l, d) in listOf(stringResource(R.string.trends_range_1m) to 31.0, stringResource(R.string.trends_range_3m) to 92.0, stringResource(R.string.trends_range_6m) to 183.0, stringResource(R.string.trends_range_1y) to 366.0, stringResource(R.string.trends_range_3y) to 1096.0, stringResource(R.string.trends_range_all) to 1500.0)) {
-                                            TextButton({ span = d; endDay = latest }) { Text(l) }
+                                            FilterChip(kotlin.math.abs(span - d) < 1.0, { span = d; endDay = latest }, label = { Text(l) }, modifier = Modifier.padding(end = 8.dp))
                                         }
                                     }
+                                    // The time axis is below the last track, often outside the screen
+                                    Text(DATE_LONG.format(maxOf(win.from, model.earliest ?: win.from)) + " – " + DATE_LONG.format(minOf(win.to, model.today)),
+                                        style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                             item {

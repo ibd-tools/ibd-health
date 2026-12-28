@@ -350,6 +350,11 @@ class StatsTest {
 
     // ---- Limits, links, lab changes ----
 
+    @Test fun normalValuesAreColouredOnlyCloseToTheEdge() {
+        assertEquals(0.0, ref(36.0, null, null, 50.0)!!, 1e-9); assertEquals(0.0, ref(40.0, null, null, 50.0)!!, 1e-9)
+        assertEquals(0.5, ref(50.0, null, null, 50.0)!!, 1e-9); assertEquals(0.0, ref(13.0, null, 10.0, 20.0)!!, 1e-9); assertEquals(-0.25, ref(10.5, null, 10.0, 20.0)!!, 1e-9)
+    }
+
     private fun ref(v: Double, cmp: String?, lo: Double?, hi: Double?) = refScore(LabPoint(day, v, cmp, "$v", lo, hi, null), null)
 
     @Test fun matrixTreatsMeasuringLimitsLikeTheList() {

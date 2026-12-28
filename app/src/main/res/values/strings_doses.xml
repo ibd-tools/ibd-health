@@ -13,7 +13,7 @@
     <string name="dose_next">Next dose by your plan: %1$s</string>
     <string name="dose_next_past">Next dose by your plan: %1$s (this day has passed)</string>
     <string name="dose_interval">Rhythm: %1$s</string>
-    <string name="dose_hint">The app only calculates with what you entered.</string>
+    <string name="dose_hint">The app only calculates with what you entered. “Outside the plan” records an extra dose without moving the plan. “Set appointment” changes only the next date. Tap an entry to change it.</string>
     <string name="dose_remind">Remind me</string>
     <string name="dose_deleted">Dose deleted</string>
     <string name="dose_preview">Next dates, if every dose is given as planned:</string>

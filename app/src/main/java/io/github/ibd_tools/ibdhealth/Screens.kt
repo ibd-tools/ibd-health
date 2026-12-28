@@ -142,7 +142,8 @@ private sealed interface Screen {
     data object Correlations : Screen
     data object Import : Screen
     data object SelfTest : Screen
-    data object Settings : Screen
+    /** [backup]: opens at the section with the backup. */
+    data class Settings(val backup: Boolean = false) : Screen
     data object LoincReconcile : Screen
     data object Therapies : Screen
     class Doses(val target: DoseTarget) : Screen
@@ -208,7 +209,7 @@ fun App(state: UiState, reloading: Boolean, onRequestPermissions: () -> Unit, on
 
 /** Shown in the lab areas while lab values cannot be read; scrolls so large fonts keep all buttons reachable. */
 @Composable
-private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit) {
+private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit, onBackup: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -244,6 +245,7 @@ private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSe
         }
         Text(stringResource(R.string.screens_lab_only_hint), Modifier.padding(top = 16.dp),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(onBackup) { Text(stringResource(R.string.screens_restore_backup)) }
     }
 }
 
@@ -305,7 +307,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
     var insightPage by rememberSaveable { mutableStateOf(0) }
     var trackPage by rememberSaveable { mutableStateOf(0) }
     val labNotice: (@Composable () -> Unit)? =
-        if (ready != null) null else ({ LabNotice(state, onRequestPermissions, onOpenSettings, onRefresh) })
+        if (ready != null) null else ({ LabNotice(state, onRequestPermissions, onOpenSettings, onRefresh) { push(Screen.Settings(backup = true)) } })
     remember(context) { FlareRepo.core(context); DocRepo.core(context) }
     val flares = FlareRepo.periods; val reports = DocRepo.entries; val today = rememberToday().value
     val marks = remember(flares, reports, today, ChartMarks.on(context)) {
@@ -317,10 +319,10 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             tab = tab,
             onTab = { if (it != tab) { listState.reset() }; tab = it },
             home = startTab,
-            onSettings = { push(Screen.Settings) },
-            reports = { DocsTab(data, onSettings = { push(Screen.Settings) }, onReminders = { push(Screen.Reminders) },
+            onSettings = { push(Screen.Settings()) },
+            reports = { DocsTab(data, onSettings = { push(Screen.Settings()) }, onReminders = { push(Screen.Reminders) },
                 shared = shared, onSharedTaken = onSharedTaken) },
-            tracking = { TrackingTab(trackPage, { trackPage = it }, lab.therapies, onDoses = { push(Screen.Doses(it)) }, onSettings = { push(Screen.Settings) }) },
+            tracking = { TrackingTab(trackPage, { trackPage = it }, lab.therapies, onDoses = { push(Screen.Doses(it)) }, onSettings = { push(Screen.Settings()) }) },
             insights = {
                 InsightsTab(
                     data = data,
@@ -331,12 +333,12 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
                     onPageChange = { insightPage = it },
                     onOpen = { push(Screen.Detail(it.key)) },
                     onMulti = { title, keys -> push(Screen.Multi(title, keys)) },
-                    onSettings = { push(Screen.Settings) },
+                    onSettings = { push(Screen.Settings()) },
                     labNotice = labNotice,
                 )
             },
         ) { if (labNotice != null) Scaffold(topBar = {
-            RootTopBar(stringResource(R.string.screens_title), { push(Screen.Settings) })
+            RootTopBar(stringResource(R.string.screens_title), { push(Screen.Settings()) })
         }) { pad -> Box(Modifier.padding(pad)) { labNotice() } }
         else ListScreen(
             data = data,
@@ -346,7 +348,8 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             onMulti = { title, keys -> push(Screen.Multi(title, keys)) },
             onPackages = { push(Screen.Packages) },
             onImport = { push(Screen.Import) },
-            onSettings = { push(Screen.Settings) },
+            onSettings = { push(Screen.Settings()) },
+            onBackup = { push(Screen.Settings(backup = true)) },
             onHide = { prefs.hide(it) },
             recentDays = prefs.recentDays.toLong(),
             onRefresh = onRefresh,
@@ -360,7 +363,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
         Screen.Correlations -> CorrelationsScreen(data, analysis, minN = prefs.heatmapMinN, onMulti = { title, keys -> push(Screen.Multi(title, keys)) }, onBack = ::pop, packages = packageStore.packages)
         Screen.Import -> ImportScreen(data, onRefresh = onRefresh, onBack = ::pop, onSelfTest = { push(Screen.SelfTest) })
         Screen.SelfTest -> SelfTestScreen(data, onBack = ::pop)
-        Screen.Settings -> SettingsScreen(prefs, rawData.series, onBack = ::pop,
+        is Screen.Settings -> SettingsScreen(prefs, rawData.series, onBack = ::pop, atBackup = s.backup,
             loincCounts = loincCounts, onLoinc = { push(Screen.LoincReconcile) },
             loincProgress = LoincReconcileState.progressText()?.text(),
             onBackfillPlan = {
@@ -469,6 +472,7 @@ private fun ListScreen(
     onPackages: () -> Unit,
     onImport: () -> Unit,
     onSettings: () -> Unit,
+    onBackup: () -> Unit,
     onHide: (List<String>) -> Unit,
     recentDays: Long,
     onRefresh: () -> Unit,
@@ -601,11 +605,14 @@ private fun ListScreen(
             }
             if (data.series.isEmpty()) {
                 var details by rememberSaveable { mutableStateOf(false) }
+                var adding by rememberSaveable { mutableStateOf(false) }
+                if (adding) AddValueHost(null, emptyList(), onRefresh) { adding = false }
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.screens_no_values), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.screens_no_values_start))
                     Button(onImport) { Text(stringResource(R.string.screens_import_report)) }
-                    OutlinedButton(onSettings) { Text(stringResource(R.string.screens_restore_backup)) }
+                    OutlinedButton({ adding = true }) { Text(stringResource(R.string.screens_enter_value)) }
+                    OutlinedButton(onBackup) { Text(stringResource(R.string.screens_restore_backup)) }
                     TextButton(onRefresh) { Text(stringResource(R.string.screens_reload)) }
                     TextButton({ details = !details }) { Text(stringResource(R.string.screens_no_values_details)) }
                     if (details) {

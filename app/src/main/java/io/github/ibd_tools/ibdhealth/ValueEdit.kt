@@ -51,6 +51,7 @@ fun PointActionHost(
     var mode by rememberSaveable(stateSaver = androidx.compose.runtime.saveable.Saver<Mode, Boolean>({ it == Mode.EDIT }, { if (it) Mode.EDIT else Mode.MENU })) { mutableStateOf(Mode.MENU) }
     var message by remember { mutableStateOf("") }
     var changed by remember { mutableStateOf(false) }
+    var trashed by remember { mutableStateOf<ImportTrash.Item?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var wert by rememberSaveable { mutableStateOf(point.display) }
     var unit by rememberSaveable { mutableStateOf(series.unit) }
@@ -78,6 +79,7 @@ fun PointActionHost(
             withContext(Dispatchers.IO) { ImportTrash.save(ctx, item) }
             val r = w.delete(listOf(ref))
             if (r.deleted == 0) withContext(Dispatchers.IO) { ImportTrash.remove(ctx, item.id) } else runCatching { ImportLog.valuesDeleted(ctx, setOf(id)) }
+            if (r.deleted > 0) trashed = item
             val others = HealthRepo(ctx).elsewhere(setOf(id))
             if (r.complete) finish(ctx.getString(R.string.value_edit_deleted) + " " + ctx.getString(R.string.import_log_restorable, Trash.DAYS) +
                 (if (others > 0) "\n" + ctx.getString(R.string.value_edit_elsewhere) else "") + "\n" + ctx.getString(R.string.value_edit_csv_unchanged), true)
@@ -191,6 +193,10 @@ fun PointActionHost(
             title = { Text(stringResource(R.string.value_edit_single_title)) },
             text = { Text(message) },
             confirmButton = { TextButton(::closeResult) { Text(stringResource(R.string.value_edit_ok)) } },
+            dismissButton = trashed?.let { t -> { TextButton({ trashed = null; mode = Mode.BUSY; scope.launch {
+                val p = try { ImportTrash.restore(ctx, t) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { listOf(UiText(R.string.deleted_text, e.message ?: e.javaClass.simpleName)) }
+                if (p.isEmpty()) { onClose(); onRefresh() } else finish(p.joinToString("\n") { it.resolve(ctx) }, true)
+            } }) { Text(stringResource(R.string.flare_undo)) } } },
         )
     }
 }
