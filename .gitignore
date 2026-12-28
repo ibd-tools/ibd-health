@@ -21,8 +21,3 @@ local.properties
 !fastlane/metadata/android/*/images/**
 ocr_debug/
 debug/
-.claude/settings.local.json
-CLAUDE.local.md
-# local review workspace
-agy-review/
-quellen-lokal/
