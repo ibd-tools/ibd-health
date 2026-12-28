@@ -1,0 +1,6 @@
+• Import: verlesene Zahlen werden mit Vorschlag angezeigt; Tabellen mit mehreren Daten sicherer
+• Berichte: Ergebnis von Endoskopie, Ultraschall, MRT und Histologie eintragen, als Bewertung oder Score
+• Therapieziel: ohne Wertung nach Darm-OP, bei Stoma, Pouch oder unklarer Erkrankung
+• Auswertung: weniger Zufallstreffer, neues Verfahren für längerfristige Veränderungen
+• Steckbrief mit Vorgeschichte; Hinweis, wann man nicht warten sollte
+• Dateien aus anderen Apps teilen; Sicherung einfacher

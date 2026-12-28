@@ -1,0 +1,6 @@
+• Import: misread numbers are shown with a suggestion; tables with several dates are read more safely
+• Reports: enter the result of endoscopy, ultrasound, MRI and histology as an assessment or a score
+• Treatment target: no judgement after bowel surgery, with a stoma or pouch, or if the disease is unclear
+• Insights: fewer chance findings, new method for longer-term changes
+• Profile with medical history; note on when not to wait
+• Share files from other apps; easier restore
