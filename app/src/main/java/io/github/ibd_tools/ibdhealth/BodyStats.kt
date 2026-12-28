@@ -101,7 +101,18 @@ class TrendStat(
     /** Median of the baseline's weekly means (without enough weeks: mean of the baseline days). */
     val baseMean: Double, val baseSd: Double?, val nBase: Int,
     val pct: Double?, val sigmas: Double?,
-)
+) {
+    /** ▲ ▼ →, or null if the recent days are too few for a statement: single days scatter far more than weekly means. */
+    val arrow: String? get() = when {
+        nRecent < MIN_WEEK_DAYS -> null
+        sigmas != null -> if (sigmas >= 1) "▲" else if (sigmas <= -1) "▼" else "→"
+        pct != null -> if (pct >= 5) "▲" else if (pct <= -5) "▼" else "→"
+        else -> "→"
+    }
+}
+
+/** Days with a value that a 7-day mean needs, in the baseline and in the week compared with it. */
+const val MIN_WEEK_DAYS = 4
 
 private fun bsMedian(l: List<Double>): Double {
     val s = l.sorted()
@@ -113,9 +124,10 @@ fun completedDays(days: List<DayVal>, today: LocalDate): List<DayVal> = days.fil
 
 /**
  * The last [recentDays] calendar days (up to the latest value) against the baseline before them. The baseline is up to
- * [baseWeeks] non-overlapping 7-day blocks directly before the window (block mean from at least 4 days with a
+ * [baseWeeks] non-overlapping 7-day blocks directly before the window (block mean from at least [MIN_WEEK_DAYS] days with a
  * value). From 4 blocks on: x̃ = median of the block means, σ = max(1.4826·MAD, [minScale]) and z = (Ø − x̃)/σ.
  * Days without a measurement do not count. Fewer blocks: only Δ % against the mean of the baseline days (min. 3 days), no σ.
+ * With fewer than [MIN_WEEK_DAYS] recent days only their mean and the baseline, neither Δ % nor σ.
  */
 fun trendStats(days: List<DayVal>, recentDays: Int = 7, baseWeeks: Int = 8, minScale: Double = 1e-9): TrendStat? {
     if (days.isEmpty()) return null
@@ -129,18 +141,18 @@ fun trendStats(days: List<DayVal>, recentDays: Int = 7, baseWeeks: Int = 8, minS
         val hi = rs.minusDays(7L * k)
         val lo = hi.minusDays(7)
         val v = days.filter { it.date <= hi && it.date > lo }.map { it.v }
-        if (v.size >= 4) { blocks += v.average(); nDays += v.size }
+        if (v.size >= MIN_WEEK_DAYS) { blocks += v.average(); nDays += v.size }
     }
-    val rm = recent.average()
+    val rm = recent.average(); val enough = recent.size >= MIN_WEEK_DAYS
     if (blocks.size >= 4) {
         val med = bsMedian(blocks)
         val sigma = maxOf(1.4826 * bsMedian(blocks.map { kotlin.math.abs(it - med) }), minScale)
-        return TrendStat(rm, recent.size, med, sigma, nDays, if (med != 0.0) (rm - med) / kotlin.math.abs(med) * 100 else null, (rm - med) / sigma)
+        return TrendStat(rm, recent.size, med, sigma, nDays, if (enough && med != 0.0) (rm - med) / kotlin.math.abs(med) * 100 else null, if (enough) (rm - med) / sigma else null)
     }
     val base = days.filter { it.date <= rs && it.date > rs.minusDays(7L * baseWeeks) }.map { it.v }
     if (base.size < 3) return null
     val bm = base.average()
-    return TrendStat(rm, recent.size, bm, null, base.size, if (bm != 0.0) (rm - bm) / kotlin.math.abs(bm) * 100 else null, null)
+    return TrendStat(rm, recent.size, bm, null, base.size, if (enough && bm != 0.0) (rm - bm) / kotlin.math.abs(bm) * 100 else null, null)
 }
 
 /**

@@ -14,7 +14,7 @@ class FlareCore(
         const val FILE = "schuebe.json"
 
         fun toJson(e: Flare): JSONObject = JSONObject().put("id", e.id).put("s", e.start.toString())
-            .put("e", e.end?.toString() ?: "").put("v", e.severity).put("k", e.kinds.min().token).put("ks", FlareKind.tokens(e.kinds))
+            .put("e", e.end?.toString() ?: "").put("v", e.severity).put("k", FlareKind.legacy(e.kinds)).put("ks", FlareKind.tokens(e.kinds))
             .put("note", e.note).put("m", e.modified).put("d", e.deleted)
 
         fun fromJson(o: JSONObject) = Flare(o.getString("id"), LocalDate.parse(o.getString("s")),

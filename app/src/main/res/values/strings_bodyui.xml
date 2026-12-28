@@ -12,6 +12,7 @@
     <string name="body_base">x̃ (weekly mean) = %1$s</string>
     <string name="body_trend_line">"%1$s %2$s  vs. previous baseline: %3$s (%4$s)"</string>
     <string name="body_trend_too_few">Trend: too few baseline values</string>
+    <string name="body_trend_few_recent">Trend: too few days in the last week</string>
     <string name="body_back">Back</string>
     <string name="body_hint_minmax">" Dashed: min/max."</string>
     <string name="body_hint_day">Default: last 7 days.</string>

@@ -21,6 +21,15 @@ class PrivacyGuardsTest {
         s.left(3000); assertEquals(LockGate.LOCKED, s.gate(true, true, 6000))
     }
 
+    @Test fun nothingIsLeftToTheSystemBackup() {
+        val rules = java.io.File("src/main/res/xml/data_extraction_rules.xml").readText()
+        for (part in listOf("cloud-backup", "device-transfer")) {
+            val body = rules.substringAfter("<$part>").substringBefore("</$part>")
+            for (d in listOf("root", "file", "database", "sharedpref", "external")) assertTrue("$part $d", "<exclude domain=\"$d\" path=\".\" />" in body)
+            assertFalse("<include" in body)
+        }
+    }
+
     @Test fun settingsOfTheWrongTypeAreLeftOut() {
         val (ok, skipped) = PrefSchema.check(mapOf("ui" to mapOf("start_tab" to 3, "trends_span" to 92f, "unknown" to "x"),
             "import" to mapOf("write_hc" to true, "tree" to "content://x"), "other_file" to mapOf("a" to "b"), "trends" to mapOf("persist" to 2L)))

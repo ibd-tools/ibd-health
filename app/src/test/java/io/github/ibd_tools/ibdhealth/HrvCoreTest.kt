@@ -96,6 +96,17 @@ class HrvCoreTest {
         assertNotNull(HrvCsv.parse("datum,zeit\nmüll").second.takeIf { it == 1 })
     }
 
+    @Test fun csvKeepsBothHoursWhenTheClocksGoBack() {
+        val s = HrvCore.compute(List(60) { if (it % 2 == 0) 800.0 else 850.0 })!!
+        val first = java.time.Instant.parse("2030-10-27T00:30:00Z").toEpochMilli()   // 02:30 summer time
+        val rs = listOf(first, first + 3_600_000).map { HrvRecord(it, "Europe/Berlin", 60, s) }
+        val text = HrvCsv.write(rs); val back = HrvCsv.parse(text).first
+        assertEquals(rs.map { it.epochMs }, back.map { it.epochMs }); assertEquals(text, HrvCsv.write(back))
+        assertEquals("02:30", java.time.Instant.ofEpochMilli(back[1].epochMs).atZone(java.time.ZoneId.of(back[1].zoneId)).toLocalTime().toString())
+        // Older versions only accept their number of columns; the usual zone stays by name
+        assertTrue(text.lines().drop(1).filter { it.isNotEmpty() }.all { it.split(',').size == 14 }); assertEquals("Europe/Berlin", back[0].zoneId)
+    }
+
     @Test fun csvTypeAndOldFormat() {
         val s = HrvCore.compute(List(60) { if (it % 2 == 0) 800.0 else 850.0 })!!
         val spot = HrvRecord(1_800_000_000_000L, "Europe/Berlin", 60, s, HrvType.SPOT)

@@ -25,6 +25,8 @@
     <string name="reminder_notify_off">Benachrichtigungen sind aus. Erinnerungen erscheinen dann nur hier in der App.</string>
     <string name="reminder_notify_allow">Erlauben</string>
     <string name="reminder_notify_settings">Einstellungen öffnen</string>
+    <string name="reminder_calendar_blocked">Die App darf nicht mehr auf den Kalender zugreifen. Neue und geänderte Termine fehlen dort.</string>
+    <string name="reminder_calendar_title">Der Titel steht dort genau so. Bei Online-Kalendern sieht ihn auch der Anbieter.</string>
     <plurals name="repeat_every_days">
         <item quantity="one">jeden Tag</item>
         <item quantity="other">alle %d Tage</item>

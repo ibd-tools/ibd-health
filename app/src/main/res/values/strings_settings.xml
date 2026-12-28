@@ -19,7 +19,7 @@
     <string name="settings_hidden_params_empty">No parameters hidden.</string>
     <string name="settings_hidden_points_title">Hidden individual values</string>
     <string name="settings_hidden_points_empty">No individual values hidden.</string>
-    <string name="settings_bristol_threshold_label">Threshold for abnormal stool consistency (Bristol ≥)</string>
+    <string name="settings_bristol_threshold_label">Loose stool from Bristol type</string>
     <string name="settings_symptom_categories_title">Symptom categories</string>
     <string name="settings_remove">Remove</string>
     <string name="settings_loinc_open">Open LOINC matching</string>

@@ -3,6 +3,8 @@
     <string name="flare_data_kind_symptomatic">Symptomatic</string>
     <string name="flare_data_kind_lab">Confirmed by lab</string>
     <string name="flare_data_kind_endoscopic">Confirmed by endoscopy</string>
+    <string name="flare_data_kind_histology">Confirmed by histology</string>
+    <string name="flare_data_kind_imaging">Confirmed by ultrasound/MRI</string>
     <string name="flare_data_severity_mild">mild</string>
     <string name="flare_data_severity_moderate">moderate</string>
     <string name="flare_data_severity_severe">severe</string>

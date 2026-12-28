@@ -19,7 +19,7 @@
     <string name="settings_hidden_params_empty">Keine Parameter ausgeblendet.</string>
     <string name="settings_hidden_points_title">Ausgeblendete Einzelwerte</string>
     <string name="settings_hidden_points_empty">Keine Einzelwerte ausgeblendet.</string>
-    <string name="settings_bristol_threshold_label">Schwelle für auffällige Stuhlkonsistenz (Bristol ≥)</string>
+    <string name="settings_bristol_threshold_label">Dünner Stuhl ab Bristol-Typ</string>
     <string name="settings_symptom_categories_title">Symptom-Kategorien</string>
     <string name="settings_remove">Entfernen</string>
     <string name="settings_loinc_open">LOINC-Abgleich öffnen</string>

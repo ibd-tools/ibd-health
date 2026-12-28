@@ -77,6 +77,18 @@ class BodyStatsTest {
         assertTrue(t.sigmas!! > 5)
     }
 
+    @Test fun noArrowFromSingleDays() {
+        val start = LocalDate.of(2026, 1, 1)
+        val base = (0 until 35).map { DayVal(start.plusDays(it.toLong()), if (it % 2 == 0) 60.0 else 64.0) }
+        fun recent(n: Int) = trendStats(base + (0 until n).map { DayVal(start.plusDays(41L - it), 70.0) }, minScale = 0.7)!!
+        for (n in 1..3) recent(n).let { assertNull(it.arrow); assertNull(it.sigmas); assertNull(it.pct); assertEquals(70.0, it.recentMean, 1e-9) }
+        assertEquals("▲", recent(4).arrow)
+        // The same without enough weeks for σ
+        val short = base.take(6)
+        fun few(n: Int) = trendStats(short + (0 until n).map { DayVal(start.plusDays(12L - it), 70.0) })!!
+        assertNull(few(2).arrow); assertNull(few(2).pct); assertEquals("▲", few(4).arrow)
+    }
+
     @Test fun completedDaysDropsToday() {
         val today = LocalDate.of(2026, 3, 10)
         assertEquals(listOf(9, 8), completedDays(listOf(d(9, 1.0), d(8, 1.0), d(10, 5.0)), today).map { it.date.dayOfMonth })

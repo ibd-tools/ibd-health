@@ -127,7 +127,7 @@ object Reminders {
     }
 
     private fun notification(ctx: Context, d: Due, time: Long) = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_reminder_notify)
-        .setContentTitle(ctx.getString(R.string.reminder_public)).setContentText(if (d.dose) ctx.getString(R.string.dose_of, d.title) else d.title)
+        .setContentTitle(ctx.getString(R.string.reminder_public)).setContentText(ReminderCore.shownTitle(d, AppLock.enabled(ctx))?.let { if (d.dose) ctx.getString(R.string.dose_of, it) else it })
         .setWhen(time).setShowWhen(true).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
         .setContentIntent(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) })
         // Lock screen: neither the title nor that it is about a medication

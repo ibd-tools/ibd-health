@@ -8,13 +8,17 @@ import java.time.temporal.ChronoUnit
 enum class FlareKind(val token: String, @StringRes val labelRes: Int) {
     SYMPTOMATISCH("symptomatisch", R.string.flare_data_kind_symptomatic),
     LABOR("labor", R.string.flare_data_kind_lab),
-    ENDOSKOPISCH("endoskopisch", R.string.flare_data_kind_endoscopic);
+    ENDOSKOPISCH("endoskopisch", R.string.flare_data_kind_endoscopic),
+    HISTOLOGISCH("histologisch", R.string.flare_data_kind_histology),
+    BILDGEBUNG("bildgebung", R.string.flare_data_kind_imaging);
 
     companion object {
         fun fromToken(s: String): FlareKind? = entries.firstOrNull { it.token == s.trim().lowercase() }
         /** Several tokens joined by „+“; unknown ones (newer version) are left out. */
         fun fromTokens(s: String): Set<FlareKind> = s.split('+').mapNotNullTo(LinkedHashSet(), ::fromToken)
         fun tokens(k: Set<FlareKind>): String = k.sorted().joinToString("+") { it.token }
+        /** For the field of a single kind: versions up to 1.5 drop a flare whose kind they do not know, so they get the closest one, also found by an examination. */
+        fun legacy(k: Set<FlareKind>): String = minOf(k.min(), ENDOSKOPISCH).token
     }
 }
 
@@ -68,14 +72,14 @@ fun periodsOf(all: List<Flare>): List<Flare> = all.filter { !it.deleted }.sorted
 fun mergeFlares(local: List<Flare>, fromCsv: List<Flare>, now: Long = System.currentTimeMillis()): List<Flare> =
     mergeByLatestModified(local, fromCsv, now) { it.start.toEpochDay() }
 
-/** CSV (RFC 4180, comma), see [HEADER]; empty end = still ongoing. „arten“ holds all kinds, „art“ only the first, as versions with a single kind read it. */
+/** CSV (RFC 4180, comma), see [HEADER]; empty end = still ongoing. „arten“ holds all kinds, „art“ only one for older versions ([FlareKind.legacy]). */
 object FlareCsv {
     const val HEADER = "id,beginn,ende,staerke,art,notiz,geaendert,geloescht,arten"
 
     fun write(list: List<Flare>): String = buildString {
         append(HEADER).append('\n')
         for (e in list.sortedWith(compareBy({ it.start }, { it.id })))
-            append(listOf(e.id, e.start.toString(), e.end?.toString() ?: "", e.severity.toString(), e.kinds.min().token,
+            append(listOf(e.id, e.start.toString(), e.end?.toString() ?: "", e.severity.toString(), FlareKind.legacy(e.kinds),
                 e.note, e.modified.toString(), if (e.deleted) "1" else "0", FlareKind.tokens(e.kinds))
                 .joinToString(",") { StoolCsv.quote(it) }).append('\n')
     }

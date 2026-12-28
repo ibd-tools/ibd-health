@@ -156,7 +156,7 @@ object HrvSeries {
 
 data class HrvStats(
     val rmssd: Double, val lnRmssd: Double, val sdnn: Double, val meanHr: Double,
-    val artifactPct: Double, val beats: Int, val usedBeats: Int, val durationS: Double,
+    val artifactPct: Double, val beats: Int, /** Only known right after measuring: not in the file, 0 when read. */ val usedBeats: Int, val durationS: Double,
     /** LF and HF power in ms² of measurements by app versions up to 1.3: no longer calculated or shown, only kept in the file. */
     val lf: Double? = null, val hf: Double? = null,
 ) {
@@ -180,10 +180,14 @@ object HrvCsv {
 
     private fun f(x: Double, n: Int) = String.format(java.util.Locale.ROOT, "%.${n}f", x)
 
+    /** When the clocks go back an hour occurs twice; reading takes the first one, so the second is written with its offset, which every version reads. */
+    private fun zone(t: java.time.ZonedDateTime, id: String): String =
+        if (t.offset == t.withEarlierOffsetAtOverlap().offset) id else t.offset.id
+
     fun line(r: HrvRecord): String {
         val z = ZoneId.of(r.zoneId); val t = Instant.ofEpochMilli(r.epochMs).atZone(z)
         val s = r.s
-        return listOf(D.format(t), T.format(t), r.zoneId, f(s.durationS, 0), r.discardedS.toString(), f(s.rmssd, 1), f(s.lnRmssd, 3),
+        return listOf(D.format(t), T.format(t), zone(t, r.zoneId), f(s.durationS, 0), r.discardedS.toString(), f(s.rmssd, 1), f(s.lnRmssd, 3),
             f(s.sdnn, 1), f(s.meanHr, 1), f(s.artifactPct, 1), s.beats.toString(), r.type.csv, s.lf?.let { f(it, 1) } ?: "", s.hf?.let { f(it, 1) } ?: "").joinToString(",")
     }
 

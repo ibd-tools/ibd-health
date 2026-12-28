@@ -21,6 +21,10 @@ class CalendarCoreTest {
         assertEquals(emptyList<Any>(), s.remove + s.change + s.keep); assertEquals(listOf(e("a", 200)), s.add)
     }
 
+    @Test fun withdrawnPermissionIsNoticedOnlyWithAChosenCalendar() {
+        assertEquals(listOf(true, false, false, false), listOf(1L to false, 1L to true, null to false, null to true).map { (c, ok) -> CalendarCore.blocked(c, ok) })
+    }
+
     @Test fun anotherCalendarOrNone() {
         val a = k(1, e("a", 100))
         val moved = CalendarCore.step(listOf(a), listOf(a.entry), 50, 2); assertEquals(listOf(a), moved.remove); assertEquals(listOf(a.entry), moved.add)

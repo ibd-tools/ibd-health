@@ -81,4 +81,9 @@ class ReminderCoreTest {
         assertFalse(Repeat.read(JSONObject("{\"n\":3,\"u\":\"quarter\"}")).on)
         assertEquals(Repeat(0, RepeatUnit.DAYS), Repeat.parse(" ", RepeatUnit.DAYS)); assertNull(Repeat.parse("0", RepeatUnit.DAYS)); assertNull(Repeat.parse("x", RepeatUnit.DAYS))
     }
+
+    @Test fun appLockKeepsTheTitleOutOfNotifications() {
+        val d = Due("a", "Examplemab", java.time.LocalDateTime.of(2030, 1, 2, 9, 0), dose = true)
+        assertEquals("Examplemab", ReminderCore.shownTitle(d, false)); assertEquals(null, ReminderCore.shownTitle(d, true))
+    }
 }

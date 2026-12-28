@@ -82,7 +82,7 @@ private fun rememberNow(): LocalDateTime {
 }
 
 @Composable
-private fun OnResume(block: () -> Unit) {
+internal fun OnResume(block: () -> Unit) {
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val o = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_RESUME) block() }
@@ -178,6 +178,7 @@ fun ReminderScreen(onTherapies: () -> Unit, onBack: () -> Unit) {
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Text(stringResource(R.string.reminder_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             item { NotificationCard() }
+            item { CalendarCard() }
             Reminders.list.core(ctx).loadError?.let { e -> item { Text(e.text(), color = MaterialTheme.colorScheme.error) } }
             if (all.isEmpty() && doses.isEmpty()) item { Text(stringResource(R.string.reminder_empty)) }
             items(doses, key = { "dose" + it.id }) { d ->
@@ -229,7 +230,7 @@ private fun ReminderDialog(r: Reminder, known: Boolean, onDismiss: () -> Unit, o
                 DateButton(stringResource(R.string.reminder_date), date) { date = it }
                 TimeButton(stringResource(R.string.reminder_time), time) { time = it }
                 RepeatFields(stringResource(R.string.repeat_label), n, unit) { t, u -> n = t; unit = u }
-                SwitchRow(calendar, stringResource(R.string.calendar_enter)) { calendar = it }
+                SwitchRow(calendar, stringResource(R.string.calendar_enter), hint = stringResource(R.string.reminder_calendar_title)) { calendar = it }
                 if (known) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
             }
         },

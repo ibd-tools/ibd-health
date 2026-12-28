@@ -79,6 +79,9 @@ data class Due(val id: String, val title: String, val at: LocalDateTime, val dos
 }
 
 object ReminderCore {
+    /** What the notification names. With the app lock on nothing: notifications are also open to whoever holds the unlocked phone. */
+    fun shownTitle(d: Due, locked: Boolean): String? = d.title.takeUnless { locked }
+
     fun dues(l: List<Reminder>): List<Due> = l.filter { !it.deleted && !it.finished }.map { Due(it.id, it.title, it.date.atTime(it.time)) }
 
     data class Step(val notify: List<Due>, val told: Set<String>, /** When to wake up next; 0 = not at all. */ val alarm: Long, /** IDs whose time has come. */ val past: Set<String>)

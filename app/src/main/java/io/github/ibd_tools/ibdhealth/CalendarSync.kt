@@ -4,21 +4,27 @@ import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.CalendarContract.Calendars
 import android.provider.CalendarContract.Events
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -57,6 +63,9 @@ object CalendarCore {
         return Step(keep, change, open, remove)
     }
 
+    /** A calendar is chosen, but the permission was withdrawn: nothing is written any more. */
+    fun blocked(calendar: Long?, allowed: Boolean): Boolean = calendar != null && !allowed
+
     fun toJson(l: List<Known>): String = JSONArray(l.map { JSONObject().put("e", it.event).put("c", it.calendar).put("k", it.entry.key).put("t", it.entry.title).put("s", it.entry.start) }).toString()
     fun fromJson(s: String?): List<Known> = if (s == null) emptyList() else JSONArray(s).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
         .map { Known(it.getLong("e"), it.getLong("c"), Entry(it.getString("k"), it.getString("t"), it.getLong("s"))) }
@@ -72,6 +81,7 @@ object CalendarSync {
 
     fun allowed(ctx: Context) = PERMISSIONS.all { ctx.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     fun chosen(ctx: Context): Long? = prefs(ctx).getLong(K_CALENDAR, -1).takeIf { it >= 0 }
+    fun blocked(ctx: Context) = CalendarCore.blocked(chosen(ctx), allowed(ctx))
     fun name(ctx: Context): String = prefs(ctx).getString(K_NAME, null).orEmpty()
     fun choose(ctx: Context, c: Target?) {
         prefs(ctx).edit().apply { if (c == null) { remove(K_CALENDAR); remove(K_NAME) } else { putLong(K_CALENDAR, c.id); putString(K_NAME, c.name) } }.apply()
@@ -144,9 +154,32 @@ private fun CalendarDialog(canClear: Boolean, onClose: () -> Unit) {
     }, confirmButton = { TextButton(onClose) { Text(stringResource(R.string.flare_cancel)) } })
 }
 
+/** Says that the permission for the chosen calendar is gone; [otherwise] if all is well or none was chosen. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun CalendarCard(modifier: Modifier = Modifier, otherwise: @Composable () -> Unit = {}) {
+    val ctx = LocalContext.current
+    var blocked by remember { mutableStateOf(CalendarSync.blocked(ctx)) }
+    fun check() { val b = CalendarSync.blocked(ctx); if (blocked && !b) Reminders.changed(ctx); blocked = b }
+    OnResume(::check)
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { check() }
+    if (!blocked) { otherwise(); return }
+    Card(modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(stringResource(R.string.reminder_calendar_blocked), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            FlowRow {
+                TextButton({ ask.launch(CalendarSync.PERMISSIONS.toTypedArray()) }) { Text(stringResource(R.string.reminder_notify_allow)) }
+                // Android no longer asks after two refusals
+                TextButton({ ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", ctx.packageName, null))) }) { Text(stringResource(R.string.reminder_notify_settings)) }
+                TextButton({ CalendarSync.choose(ctx, null); check() }) { Text(stringResource(R.string.calendar_off)) }
+            }
+        }
+    }
+}
+
 /** Change or switch off the calendar; nothing as long as none was chosen. */
 @Composable
-fun CalendarSetting() {
+fun CalendarSetting() = CalendarCard(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
     val ctx = LocalContext.current; var open by remember { mutableStateOf(false) }
     if (CalendarSync.chosen(ctx) != null) OutlinedButton({ open = true }, Modifier.padding(start = 16.dp, bottom = 16.dp)) { Text(stringResource(R.string.calendar_setting, CalendarSync.name(ctx))) }
     if (open) CalendarDialog(canClear = true) { open = false }

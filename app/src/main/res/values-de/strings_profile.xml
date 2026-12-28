@@ -6,7 +6,7 @@
     <string name="profile_never">Noch nichts erfasst.</string>
     <string name="profile_not_recorded">nicht erfasst</string>
     <string name="profile_diagnosis">Diagnose, seit wann</string>
-    <string name="profile_extent">Befall</string>
+    <string name="profile_extent">Betroffene Darmabschnitte</string>
     <string name="profile_surgeries">Operationen</string>
     <string name="profile_outside_gut">Beschwerden außerhalb des Darms</string>
     <string name="profile_allergies">Allergien und Unverträglichkeiten</string>

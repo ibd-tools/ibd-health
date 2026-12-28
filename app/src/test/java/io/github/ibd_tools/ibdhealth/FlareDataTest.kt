@@ -131,4 +131,14 @@ class FlareDataTest {
         assertEquals(setOf(FlareKind.ENDOSKOPISCH), FlareCore.fromJson(FlareCore.toJson(both).put("k", "endoskopisch").apply { remove("ks") }).kinds)
         assertEquals(setOf(FlareKind.LABOR), FlareKind.fromTokens("neu+labor"))
     }
+
+    @Test fun histologyAndImagingLeaveAKnownKindForOlderVersions() {
+        val both = f("a", k = setOf(FlareKind.BILDGEBUNG, FlareKind.HISTOLOGISCH)); val csv = FlareCsv.write(listOf(both))
+        assertEquals(both, FlareCsv.parse(csv).entries.single()); assertEquals(both, FlareCore.fromJson(FlareCore.toJson(both)))
+        assertTrue(csv.contains(",endoskopisch,,1000,0,histologisch+bildgebung")); assertEquals("endoskopisch", FlareCore.toJson(both).getString("k"))
+        assertEquals("labor", FlareKind.legacy(setOf(FlareKind.BILDGEBUNG, FlareKind.LABOR)))
+        // Only kinds of a later version: the flare stays, with the kind from the old place
+        val later = csv.replace("histologisch+bildgebung", "neu+neuer")
+        assertEquals(setOf(FlareKind.ENDOSKOPISCH), FlareCsv.parse(later).entries.single().kinds)
+    }
 }

@@ -136,16 +136,12 @@ private fun BodyCardItem(c: BodyCard, onClick: () -> Unit) {
                     Text(pluralStringResource(R.plurals.body_recent_days, ts.nRecent, ts.nRecent), style = MaterialTheme.typography.bodySmall)
                     val z = ts.sigmas
                     val p = ts.pct
-                    val arrow = when {
-                        z != null -> if (z >= 1) "▲" else if (z <= -1) "▼" else "→"
-                        p != null -> if (p >= 5) "▲" else if (p <= -5) "▼" else "→"
-                        else -> "→"
-                    }
                     val parts = ArrayList<String>()
                     if (p != null) parts += signedNum(p, 1) + " %"
                     if (z != null) parts += signedNum(z, 1) + " σ"
                     val base = stringResource(R.string.body_base, fmt(ts.baseMean, c.decimals) + (ts.baseSd?.let { " ± " + fmt(it, c.decimals) } ?: "") + unitSuffix(c))
-                    Text(stringResource(R.string.body_trend_line, arrow, parts.joinToString(" · "), base, pluralStringResource(R.plurals.body_days, ts.nBase, ts.nBase)), style = MaterialTheme.typography.bodySmall)
+                    val arrow = ts.arrow
+                    Text(if (arrow == null) stringResource(R.string.body_trend_few_recent) else stringResource(R.string.body_trend_line, arrow, parts.joinToString(" · "), base, pluralStringResource(R.plurals.body_days, ts.nBase, ts.nBase)), style = MaterialTheme.typography.bodySmall)
                 } else Text(stringResource(R.string.body_trend_too_few), style = MaterialTheme.typography.bodySmall)
                 BodyChart(
                     lines = listOf(stringResource(main.nameRes) to main.days.sortedBy { it.date }.takeLast(Gran.DAY.span)),
