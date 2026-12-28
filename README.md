@@ -30,6 +30,10 @@ Everything is processed on the device: no network permission, no Google Play Ser
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_calprotectin.png" width="24%" alt="Calprotectin over time with reference range, flare and therapy periods">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_medications.png" width="24%" alt="Medications with rhythm and next dose">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_lab_matrix.png" width="24%" alt="Lab matrix: values by date, coloured by reference range">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_bowel_movements.png" width="24%" alt="Bowel movements: one tap on the Bristol type, consistency over the months">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_bowel_movement_details.png" width="24%" alt="Recording a bowel movement with details such as blood, mucus and urge">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7_symptoms.png" width="24%" alt="Symptoms, blood and mucus by month, with a flare marked">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8_history.png" width="24%" alt="History: lab values, HRV and bowel movements on one time axis">
 </p>
 
 The screenshots use synthetic data.
