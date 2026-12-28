@@ -165,6 +165,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
         val s = sources.getOrNull(si) ?: return
         val words = s.raw.map { rp -> EnglishLayout.clean(rp.words.map { OcrWord(it.text, it.left, it.top, it.right, it.bottom) }) }
         if (pi !in words.indices) return
+        BefundParser.knownBirth = Profile.current(ctx)?.birth
         val parsed = BefundParser.parseDocument(words, 1, setOf(pi))
         val association = if (forceAnchorParser) {
             BefundParser.withAnchor(parsed, words, AnchorParser(matcher), 1, setOf(pi))
@@ -185,6 +186,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
         scope.launch {
             problem = null; done = null; doneFailed = emptyList(); busy = ctx.getString(R.string.import_starting)
             try {
+                BefundParser.knownBirth = withContext(Dispatchers.IO) { Profile.current(ctx)?.birth }
                 val res = BefundOcr.read(
                     ctx,
                     uris,
@@ -689,13 +691,16 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                                 val p = ck.proposal
                                 for (l in ck.locks) Text(when (l) {
                                     RowCheck.Lock.DISPUTED -> stringResource(R.string.import_disputed_check, r.uneinig)
+                                    RowCheck.Lock.MISREAD -> stringResource(R.string.import_lock_misread, r.wert, p?.wert.orEmpty())
                                     RowCheck.Lock.DECIMAL -> stringResource(R.string.import_lock_decimal, r.wert, p?.wert.orEmpty())
                                     RowCheck.Lock.THOUSANDS -> stringResource(R.string.import_lock_thousands, p?.wert.orEmpty(), p?.referenz?.ifBlank { "–" } ?: "–")
+                                    RowCheck.Lock.SPACING -> stringResource(R.string.import_lock_spacing, r.gelesen, r.wert)
                                     RowCheck.Lock.COMPARATOR -> stringResource(R.string.import_lock_comparator, p?.wert.orEmpty())
                                     RowCheck.Lock.NAME -> stringResource(R.string.import_lock_name, r.name, p?.name.orEmpty())
                                     RowCheck.Lock.UNIT -> stringResource(R.string.import_lock_unit, r.einheit.ifBlank { "–" }, ParamNames.label(r.ziel.ifEmpty { m.best?.ziel.orEmpty() }))
                                     RowCheck.Lock.SPECIMEN -> stringResource(R.string.import_lock_specimen, r.material, ParamNames.label(m.best?.ziel.orEmpty()))
                                     RowCheck.Lock.REFERENCE -> stringResource(R.string.import_lock_reference, ParamNames.label(m.best?.ziel.orEmpty()))
+                                    RowCheck.Lock.FLAG -> stringResource(R.string.import_lock_flag, r.flag)
                                 }, style = MaterialTheme.typography.bodySmall, color = col)
                                 if (!r.uneinigOk && p != null) OutlinedButton({
                                     val n = if (p.name != r.name && p.wert == r.wert) RowRepair.apply(listOf(BefundPage("", listOf(p), emptyList())), matcher)[0].rows[0] else p
@@ -704,7 +709,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                                 if (!r.uneinigOk && ck.units.isNotEmpty()) androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     ck.units.forEach { u -> OutlinedButton({ edit(i, r.copy(einheit = u)) }) { Text(u) } }
                                 }
-                                CheckRow(r.uneinigOk, stringResource(if (RowCheck.Lock.UNIT in ck.locks || RowCheck.Lock.SPECIMEN in ck.locks) R.string.import_row_csv_only else R.string.import_row_confirmed)) { rows[i] = r.copy(uneinigOk = it) }
+                                if (RowCheck.Lock.MISREAD !in ck.locks) CheckRow(r.uneinigOk, stringResource(if (RowCheck.Lock.UNIT in ck.locks || RowCheck.Lock.SPECIMEN in ck.locks) R.string.import_row_csv_only else R.string.import_row_confirmed)) { rows[i] = r.copy(uneinigOk = it) }
                             }
                             if (r.korrigiert.isNotEmpty()) {
                                 Text(stringResource(R.string.import_auto_corrected, r.korrigiert),
@@ -715,7 +720,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                                 onOther = { pickIndex = i },
                                 onNew = { newParamRow = i; newParamError = null },
                             )
-                            (if (r.berechnet.isEmpty()) BefundParser.flagWarning(r) else null)?.let {
+                            (if (r.berechnet.isEmpty() && RowCheck.Lock.FLAG !in ck.locks) BefundParser.flagWarning(r) else null)?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
                         }
@@ -802,7 +807,14 @@ private fun MatchInfo(
             }
             m.status == MatchStatus.UNSICHER -> {
                 val c = m.candidates.first()
-                Text(stringResource(if (EnglishTests.find(r.name).isNotEmpty()) R.string.import_unsure_specimen else R.string.import_unsure_confirm, ParamNames.label(c.ziel)), style = small, color = MaterialTheme.colorScheme.error)
+                Text(stringResource(when (m.unsure) {
+                    Unsure.NO_UNIT -> R.string.import_unsure_no_unit
+                    Unsure.OTHER_UNIT -> R.string.import_unsure_other_unit
+                    Unsure.NO_RANGE -> R.string.import_unsure_no_range
+                    Unsure.OTHER_RANGE -> R.string.import_unsure_other_range
+                    Unsure.OTHER_TEST -> R.string.import_unsure_specimen
+                    Unsure.NAME, null -> R.string.import_unsure_confirm
+                }, ParamNames.label(c.ziel)), style = small, color = MaterialTheme.colorScheme.error)
                 OutlinedButton({ onChoose(c.ziel) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.import_unsure_yes, ParamNames.label(c.ziel))) }
                 Row {
                     TextButton({ onOther() }) { Text(stringResource(R.string.import_choose_other_param)) }

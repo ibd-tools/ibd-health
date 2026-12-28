@@ -20,7 +20,7 @@ object PortalParser {
     }
     private class Found(val name: String, val value: String, val unit: String, val range: String, val flag: String, val date: String?, val line: Line, val doubt: String = "")
 
-    private const val N = """[<>≤≥]?=?\s?\d+(?:[.,]\d+)?"""
+    private const val N = """[<>≤≥]?=?\s?(?:\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?: \d{3})+(?![\d.,/])|\d+(?:[.,]\d+)?)"""
     private const val DAY = """\d{2}\.\d{2}\.\d{4}"""
     private const val MARK = """High|Low|Abnormal|HIGH|LOW|H|L"""
     private val I = RegexOption.IGNORE_CASE
@@ -41,6 +41,10 @@ object PortalParser {
 
     private fun flag(s: String) = when (s.lowercase()) { "high", "h" -> "+"; "low", "l" -> "-"; else -> "" }
     private fun value(s: String) = s.filterNot { it.isWhitespace() }
+    /** “1 250” → “1250” */
+    private fun ungrouped(s: String) = s.replace(Regex("""(?<=\d) (?=\d{3}(?!\d))"""), "")
+    /** “250 ug/g”: a number in front of the unit belongs to the value (“10 9/L” does not). */
+    private val NUMBER_IN_UNIT = Regex("""^(?!10 )\d+\s+\S.*""")
     private fun cleanUnit(s: String) = s.trim().trimEnd('>', '›', '.', ' ')
 
     /** “Not Detected”: a few words, no sentence. */
@@ -110,13 +114,15 @@ object PortalParser {
     /** Something unexpected between date and value: the row is shown, but has to be checked. */
     private val PKB_UNCLEAR = Regex("""^(.*?\p{L}.*?)\s+($DAY)\s.*?($N)\s*[>›]?$""")
     private val PKB_CHANGE = Regex("""\s*(?:Latest:.*|[+\-−]?\s?\d+(?:[.,]\d+)?\s+(?:increase|decrease).*|(?:in|out of) range.*|no change.*)$""", I)
+    /** The link and its icon, never a short last word of the name (“Protein C”, “Vitamin B12”, “Free T4”, “Troponin I”). */
+    private val ABOUT = Regex("""\s+(?:(?:\(?i\)?|[^\p{L}\p{N}\s]{1,3})\s+)?(?i:About test)$""")
     private fun pkb(ls: List<Line>): List<Found> {
         val start = ls.indexOfFirst { it.text.contains("Latest results from", true) }; if (start < 0) return emptyList()
         return (start + 1 until ls.size).mapNotNull { i ->
             val exact = PKB_ROW.find(ls[i].text)
             val (n0, d, v) = (exact ?: PKB_UNCLEAR.find(ls[i].text))?.destructured ?: return@mapNotNull null
             if (n0.contains("Latest", true)) return@mapNotNull null
-            var name = n0.replace(Regex("""\s+(?:\S{1,3}\s+)?About test$""", I), "").trim()
+            var name = n0.replace(ABOUT, "").trim()
             // The unit has a line of its own; some names repeat it at the end
             val below = ls.getOrNull(i + 1)?.takeIf { it.cy - ls[i].cy < 4 * ls[i].h && PKB_ROW.find(it.text) == null }?.firstCell(ls[i].left + 3 * ls[i].h)?.joinToString(" ") { it.text }?.replace(PKB_CHANGE, "")?.trim().orEmpty()
             val own = Regex("""\s+(?:\(([^()\s]*[/%][^()\s]*|pg|fL)\)|(%))$""", I).find(name)
@@ -146,6 +152,7 @@ object PortalParser {
     // ---- MyChart
 
     private val MY_RANGE = Regex("""^(?:Normal|Standard|Reference) (?:range|value):\s*(.+)$""", I)
+    private val MY_VALUE = Regex("""^(Value:?\s+)?($N)(?:\s*[|\[(]?\s*($MARK)[\])]?)?$""")
     private fun String.plainName() = replace(Regex("""\s+View trends?.*$""", I), "").replace(Regex("""\s+-\s+External$"""), "").trim()
 
     private fun myChartCards(ls: List<Line>): List<Found> = ls.indices.mapNotNull { i ->
@@ -153,13 +160,17 @@ object PortalParser {
         val x = label.left - ls[i].h
         val (ref, unit) = MY_RANGE.find(ls[i].from(x)!!.text)?.let { range(it.groupValues[1]) } ?: return@mapNotNull null
         val name = ls.getOrNull(i - 1)?.from(x)?.text?.plainName()?.takeIf { n -> n.any(Char::isLetter) } ?: return@mapNotNull null
-        for (k in i + 1..minOf(ls.size - 1, i + 3)) {
-            val t = ls[k].from(x)?.text ?: continue
-            if (MY_RANGE.containsMatchIn(t)) return@mapNotNull null
-            Regex("""^(?:Value:?\s+)?($N)(?:\s*[|\[(]?\s*($MARK)[\])]?)?$""").find(t)?.destructured?.let { (v, f) -> return@mapNotNull Found(name, v, unit, ref, flag(f), null, ls[k]) }
-            Regex("""^Value:?\s+(\p{L}[\p{L} ]*)""").find(t)?.let { return@mapNotNull Found(name, it.groupValues[1], unit, ref, "", null, ls[k]) }
-        }
-        null
+        val below = (i + 1..minOf(ls.size - 1, i + 3)).mapNotNull { k -> ls[k].from(x)?.let { it.text to ls[k] } }.takeWhile { !MY_RANGE.containsMatchIn(it.first) }
+        val numbers = below.mapNotNull { (t, l) -> MY_VALUE.find(t)?.let { it to l } }
+        // A number alone may be the end of the range bar: the label “Value” or a mark decides, otherwise a number that is no limit
+        val sure = numbers.firstOrNull { it.first.groupValues[1].isNotEmpty() } ?: numbers.firstOrNull { it.first.groupValues[3].isNotEmpty() }
+        if (sure == null) below.firstNotNullOfOrNull { (t, l) -> Regex("""^Value:?\s+(\p{L}[\p{L} ]*)""").find(t)?.let { it to l } }?.let { (v, l) -> return@mapNotNull Found(name, v.groupValues[1], unit, ref, "", null, l) }
+        val limits = Regex("""\d+(?:[.,]\d+)?""").findAll(ref).map { it.value.replace(',', '.').toDouble() }.toSet()
+        fun isLimit(v: String) = value(v).replace(',', '.').toDoubleOrNull() in limits
+        val (hit, l) = sure ?: numbers.firstOrNull { !isLimit(it.first.groupValues[2]) } ?: numbers.firstOrNull() ?: return@mapNotNull null
+        val (_, v, f) = hit.destructured
+        val others = if (sure != null) emptyList() else numbers.map { it.first.groupValues[2] }.filter { it != v }.ifEmpty { if (isLimit(v)) listOf(v) else emptyList() }
+        Found(name, v, unit, ref, flag(f), null, l, others.joinToString(" / "))
     }
 
     /** Printed trends: one column per date, name and range one below the other on the left. */
@@ -215,22 +226,27 @@ object PortalParser {
         if (words.isEmpty()) return null
         val ls = lines(words)
         val found = READERS.firstNotNullOfOrNull { r -> r(ls).takeIf { it.isNotEmpty() } } ?: return null
-        val rows = found.map { f ->
+        val rows = found.map { f0 ->
+            val f = if (f0.doubt.isEmpty() && NUMBER_IN_UNIT.matches(f0.unit)) Found(f0.name, f0.value, f0.unit, f0.range, f0.flag, f0.date, f0.line, f0.unit) else f0
+            val range = ungrouped(f.range); val raw0 = f.value.trim()
             val v = BefundParser.normValue(value(f.value).takeIf { it.any(Char::isDigit) } ?: f.value.trim())
             val low = raw?.words?.firstOrNull { w -> f.line.words.any { it.left == w.left && it.top == w.top } && value(f.value).endsWith(w.text.trimStart('<', '>', '≤', '≥')) && w.confidence > 0f && w.confidence < RowContext.MIN_CONFIDENCE }
-            val derived = if (f.flag.isEmpty()) BefundParser.expectedFlag(v, f.range).orEmpty() else ""
-            BefundRow(seite, f.name.trim().trimEnd(':'), v, f.flag + derived, f.range, f.unit, flagAbgeleitet = derived.isNotEmpty(), gelesen = value(f.value).takeIf { it != v && it.any(Char::isDigit) }.orEmpty(), abnahme = f.date.orEmpty(),
+            val derived = if (f.flag.isEmpty()) BefundParser.expectedFlag(v, range).orEmpty() else ""
+            BefundRow(seite, f.name.trim().trimEnd(':'), v, f.flag + derived, range, f.unit, flagAbgeleitet = derived.isNotEmpty(), gelesen = raw0.takeIf { RowCheck.isSpaced(it) } ?: value(f.value).takeIf { it != v && it.any(Char::isDigit) }.orEmpty(), abnahme = f.date.orEmpty(),
                 uneinig = if (f.doubt.isNotEmpty()) ParserText.of(ParserText.Msg.CROSS_CHECK, ParserText.of(ParserText.Msg.CROSS_VALUE, f.doubt)) else low?.let { ParserText.of(ParserText.Msg.LOW_CONFIDENCE, (it.confidence * 100).toInt()) }.orEmpty())
         }
         // Several dates on one screen: a missing one stays empty and must not be filled from the page
         return rows to (testDate(ls) ?: found.map { it.date }.takeIf { d -> d.any { it != null } }?.let { d -> d.distinct().singleOrNull().orEmpty() })
     }
 
-    /** Replaces the rows of the pages that show a portal; all others stay as they are. */
-    fun apply(pages: List<BefundPage>, words: List<List<OcrWord>>, raw: List<RawPage> = emptyList(), firstSeite: Int = 1): List<BefundPage> = pages.mapIndexed { i, p ->
-        val (rows, date) = words.getOrNull(i)?.let { w -> parse(w, firstSeite + i, raw.getOrNull(i)) } ?: return@mapIndexed p
+    /** Replaces the rows of the pages that show a portal or a table with one column per date; all others stay as they are. */
+    fun apply(pages: List<BefundPage>, words: List<List<OcrWord>>, raw: List<RawPage> = emptyList(), firstSeite: Int = 1): List<BefundPage> { var byDate = false; return pages.mapIndexed { i, p ->
+        val (rows, date) = words.getOrNull(i)?.let { w -> parse(w, firstSeite + i, raw.getOrNull(i)) } ?: return@mapIndexed words.getOrNull(i)?.let { w ->
+            CumulativeTable.apply(p, w, firstSeite + i, byDate).also { (_, table) -> byDate = table }.first
+        } ?: p
+        byDate = false
         // A page with nothing but text results is no report for the other parsers, and they do not look for its date
         val own = if (p.abnahme.isEmpty()) BefundParser.findDateInfo(words[i]) else p.abnahme to p.abnahmeGeraten
-        p.copy(rows = rows, warnings = emptyList(), kind = PageKind.BEFUND, rowDates = date != null, abnahme = date ?: own.first, abnahmeGeraten = date == null && own.second)
-    }
+        p.copy(rows = rows, warnings = emptyList(), kind = PageKind.BEFUND, rowDates = date != null, abnahme = date ?: own.first, abnahmeGeraten = date == null && own.second, portal = true)
+    } }
 }

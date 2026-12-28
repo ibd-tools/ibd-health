@@ -72,7 +72,7 @@ class AnchorParser(m: ParamMatcher) {
 
     /** Reference text of the line without the value (for the flag box check). */
     private fun othersRef(r: List<OcrWord>, vi: Int): String =
-        r.filterIndexed { i, w -> i != vi && Layout.cls(w.text) in setOf(Layout.Cls.NUM, Layout.Cls.OP, Layout.Cls.DASH) }.joinToString(" ") { it.text }
+        r.filterIndexed { i, w -> i != vi && Layout.cls(w.text) in setOf(Layout.Cls.NUM, Layout.Cls.OP, Layout.Cls.DASH) }.joinToString(" ") { it.text.replace(" ", "") }
             .let { if (it.any { c -> c.isDigit() }) BefundParser.fixRef(it).first else "" }
 
     /** “4183” with reference 70 - 180: without the first digit the value fits, with it it is far outside → glued flag box. */
@@ -112,8 +112,9 @@ class AnchorParser(m: ParamMatcher) {
     fun parse(words: List<OcrWord>, seite: Int): List<BefundRow> {
         val ws0 = words.filter { it.text.isNotBlank() && it.h > 0 }.flatMap { Layout.split(it) }
         if (ws0.size < 3) return emptyList()
-        val ws = Layout.deskew(ws0, Layout.skew(ws0))
-        val mh = Layout.medianHeight(ws)
+        val ws1 = Layout.deskew(ws0, Layout.skew(ws0))
+        val mh = Layout.medianHeight(ws1)
+        val ws = Layout.lines(ws1, 0.55f, mh).flatMap { Layout.joinGroups(it, mh) }
 
         // Pass 1: anchors on whole lines (names are on the left, even if the line contains the value of the adjacent line).
         // Value column = most frequent right edge of a SINGLE number (not part of a range “a - b”, not after < >, not in parentheses)
@@ -252,7 +253,7 @@ class AnchorParser(m: ParamMatcher) {
                         w.text.trimEnd(':', '.').lowercase() !in NON_UNIT_WORDS
                 }?.text.orEmpty()
             }
-            val refRaw = others.filter { cl(it) in setOf(Layout.Cls.NUM, Layout.Cls.OP, Layout.Cls.DASH) }.joinToString(" ") { it.text }
+            val refRaw = others.filter { cl(it) in setOf(Layout.Cls.NUM, Layout.Cls.OP, Layout.Cls.DASH) }.joinToString(" ") { it.text.replace(" ", "") }
                 .replace(Regex("""\s*[–—−]\s*"""), " - ").trim()
             val ref = if (refRaw.any { it.isDigit() }) BefundParser.fixRef(refRaw).first else ""
             val anchored = e > 0

@@ -76,7 +76,11 @@
     <string name="import_choose_other">choose another</string>
     <string name="import_undo_choice">Undo choice</string>
     <string name="import_known">Known: %1$s</string>
-    <string name="import_unsure_specimen">This test also exists for other specimens, e.g. urine. Is it “%1$s”?</string>
+    <string name="import_unsure_specimen">This name is also used for another test or specimen, e.g. urine. Is it “%1$s”?</string>
+    <string name="import_unsure_no_unit">The unit is missing. Is it “%1$s”?</string>
+    <string name="import_unsure_other_unit">The unit is unusual for “%1$s”. Is it this test?</string>
+    <string name="import_unsure_no_range">There is no readable reference range, and the name is also used for other tests or specimens. Is it “%1$s”?</string>
+    <string name="import_unsure_other_range">The reference range is unlike the usual ones for “%1$s”. Is it this test, and not another one or another specimen such as urine?</string>
     <string name="import_unsure_confirm">Unknown name. Only the unit and reference range match “%1$s”. Is it the same test?</string>
     <string name="import_unsure_yes">Yes, it is %1$s</string>
     <string name="import_ambiguous_choose">Ambiguous – please choose:</string>
@@ -137,10 +141,13 @@
     <string name="import_skip_specimen">%1$s: specimen is %2$s, not assigned to a blood test</string>
     <string name="import_lock_decimal">Read “%1$s”, far above the reference range. Is a decimal point missing (%2$s)? Please compare with the report.</string>
     <string name="import_lock_thousands">Is the point a thousands separator or a decimal point? It could mean %1$s (reference %2$s). Please compare with the report.</string>
+    <string name="import_lock_misread">“%1$s” is not a number and was probably misread. It could mean %2$s. Please compare with the report, then accept or correct it.</string>
+    <string name="import_lock_spacing">“%1$s” contains a space and was read as %2$s. Do the digits belong together? Please compare with the report.</string>
     <string name="import_lock_comparator">The comparison sign is attached to the name but probably belongs to the value: %1$s</string>
     <string name="import_lock_name">“%1$s” is not known. Do you mean “%2$s”? Similar names can be different tests.</string>
     <string name="import_lock_unit">Unit “%1$s” is not known for %2$s. Choose the unit printed on the report. Without a matching unit the value is not written to Health Connect.</string>
     <string name="import_lock_specimen">Specimen on the report: %1$s. The value is not saved as the blood test “%2$s”. Assign it yourself if needed.</string>
+    <string name="import_lock_flag">The mark “%1$s” contradicts the value and the reference range. Please compare the value, its decimal point and the mark with the report.</string>
     <string name="import_lock_reference">The reference range does not fit %1$s. Is it another test or specimen?</string>
     <string name="import_accept_name">Yes, it is %1$s</string>
     <string name="import_accept_value">Use %1$s</string>
@@ -167,7 +174,7 @@
     <string name="import_block_row">row %1$d</string>
     <string name="import_block_row_named">row %1$d (%2$s)</string>
     <string name="import_block_date">Date missing or not DD.MM.YYYY (e.g. 03.01.2026): %1$s</string>
-    <string name="import_block_date_guessed">Please check the date and tap “Date is right”: %1$s</string>
+    <string name="import_block_date_guessed">Please check the date and tap “Date is correct”: %1$s</string>
     <string name="import_block_lab">Lab missing: %1$s</string>
     <string name="import_block_name">Parameter name missing: %1$s</string>
     <string name="import_block_value">Value missing: %1$s</string>

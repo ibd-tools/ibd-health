@@ -16,6 +16,9 @@
     <string name="parser_truncated">Wert „%1$s“ unvollständig</string>
     <string name="parser_magnitude">Wert %1$s passt nicht zur üblichen Größenordnung (%2$s–%3$s)</string>
     <string name="parser_bare_ref">Referenz „%1$s“ ohne Einheit, Wert evtl. zerrissen</string>
+    <string name="parser_torn">Wert „%1$s“ und Referenz „%2$s“ sind evtl. Teile einer Zahl</string>
+    <string name="parser_several_dates">Tabelle mit mehreren Daten, Spalte %1$s nicht sicher erkannt</string>
+    <string name="parser_dates_unclear">Tabelle mit mehreren Daten nicht verstanden, der Wert gehört evtl. zu einem anderen Datum</string>
     <string name="parser_numbers_in_name">Zahlen im Namen und keine Einheit, Spalten evtl. verrutscht</string>
     <string name="parser_plausibility">Plausibilität: %1$s</string>
     <string name="parser_cross_value">Wert „%1$s“</string>

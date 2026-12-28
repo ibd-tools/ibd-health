@@ -49,6 +49,8 @@ data class BefundPage(
     val abnahmeGeraten: Boolean = false,
     /** Dates stand at the rows (patient portals); an empty one must not be filled from the previous page. */
     val rowDates: Boolean = false,
+    /** Screen of a patient portal: the previous page may show another day, so a date from there has to be confirmed. */
+    val portal: Boolean = false,
 )
 
 /**
@@ -304,13 +306,19 @@ object BefundParser {
         return out
     }
 
-    /** Returns the pairing and the offset found; dRef (offset of the whole page) decides between equally good offsets. */
+    /**
+     * Returns the pairing and the offset found; dRef (offset of the whole page) decides between equally good offsets. Without it a larger
+     * offset has to pay: if only some of the names are known, moving all of them by a whole line fits just as well as leaving them.
+     */
     private fun pairSegment(ny: List<Float>, vy: List<Float>, mh: Float, pitch: Float, dRef: Float?): Pair<List<Pair<Int, Int>>, Float> {
         if (ny.isEmpty() || vy.isEmpty()) return (ny.indices.map { it to -1 } + vy.indices.map { -1 to it }) to (dRef ?: 0f)
         val skip = 0.8f * pitch; val maxd = 0.7f * pitch
         var best = Double.MAX_VALUE; var bestPath: List<Pair<Int, Int>> = emptyList(); var bestD = dRef ?: 0f
-        var d = -1.5f * pitch
-        while (d <= 1.5f * pitch) {
+        // No offset (or that of the page), the usual small one of the boxes and whole lines first, because the grid need not contain them
+        val near = ny.map { y -> vy.minByOrNull { abs(it - y) }!! - y }.sorted().let { it[it.size / 2] }.takeIf { abs(it) <= 0.5f * pitch }
+        val tries = listOfNotNull(dRef ?: 0f, near, (near ?: 0f) + pitch, (near ?: 0f) - pitch) + generateSequence(-1.5f * pitch) { it + 0.25f * mh }.takeWhile { it <= 1.5f * pitch }
+        val perPx = 0.05 * minOf(ny.size, vy.size, 10)       // at most half a line for a whole line of offset: below the price of two unpaired rows
+        for (d in tries) {
             val n = ny.size; val m = vy.size
             val c = Array(n + 1) { DoubleArray(m + 1) }
             val from = Array(n + 1) { IntArray(m + 1) }          // 0 = diagonal, 1 = name skipped, 2 = value skipped
@@ -323,7 +331,7 @@ object BefundParser {
                 if (dy <= maxd && c[i - 1][j - 1] + dy < bc) { bc = c[i - 1][j - 1] + dy; bf = 0 }
                 c[i][j] = bc; from[i][j] = bf
             }
-            val total = c[n][m] + (if (dRef == null) 0.0 else 0.15 * abs(d - dRef) + (if (abs(d - dRef) > 1e-3f) 0.6 * pitch else 0.0))
+            val total = c[n][m] + (if (dRef == null) perPx * abs(d) else 0.15 * abs(d - dRef) + (if (abs(d - dRef) > 1e-3f) 0.6 * pitch else 0.0))
             if (total < best - 1e-6) {
                 best = total; bestD = d
                 val path = ArrayList<Pair<Int, Int>>(); var i = n; var j = m
@@ -334,7 +342,6 @@ object BefundParser {
                 }
                 bestPath = path.reversed()
             }
-            d += 0.25f * mh
         }
         return bestPath to bestD
     }
@@ -436,14 +443,29 @@ object BefundParser {
     }
 
     private val DATE_LABEL = Regex("""^(?:proben?|blut|material)?(?:abnahme|entnahme)(?:datum|zeit|zeitpunkt|tag)?.*|^(?:abgenommen|entnommen)$|^(?:sample|specimen|date)?(?:collected|collection|drawn|taken|dated)(?:date|time|datetime|on)?$""")
+    /** Labels of other dates in the head of a report. */
+    private val OTHER_LABEL = Regex("""^(?:aus|ge)?druck.*|^print(?:ed|date)?$|^(?:proben?|material)?ein(?:gang|gegangen).*|^(?:befund|berichts?|auftrags?)datum$|^(?:date)?(?:received|receipt|report|reported|issued|authori[sz]ed|registered|requested|ordered)(?:date|on)?$|^(?:validiert|validated|freigabe|freigegeben).*""")
+    /** Label of a date in the head of a page, of whichever: collection, receipt, print, birth. */
+    internal fun isDateLabel(w: OcrWord): Boolean = key(w).let { DATE_LABEL.matches(it) || OTHER_LABEL.matches(it) || it.startsWith("geb") || it in BIRTH }
     private val BIRTH = setOf("dob", "birth", "born", "dateofbirth", "birthdate")
+
+    /** Date of birth from the profile, if entered; set before a file is read. It and anything before it is never the date of a report. */
+    @Volatile internal var knownBirth: java.time.LocalDate? = null
 
     internal fun findDate(ws0: List<OcrWord>, today: java.time.LocalDate = java.time.LocalDate.now()): String = findDateInfo(ws0, today).first
 
-    /** Collection date: the date closest to a word such as „Abnahme“ or „Entnahmedatum“; otherwise any date on the page, then marked as guessed (true). */
+    /** Dates of three words need them side by side, but text may arrive in columns: a second pass goes line by line. The order is kept if nothing was joined. */
+    private fun rewriteDates(ws: List<OcrWord>): List<OcrWord> {
+        val once = EnglishDates.rewrite(ws)
+        val byLine = EnglishDates.rewrite(Layout.lines(once).flatten())
+        return if (byLine.size == once.size) once else byLine
+    }
+
+    /** Collection date: the date closest to a word such as „Abnahme“ or „Entnahmedatum“; otherwise any date on the page, then marked as guessed (true),
+     *  as is a date that stands left of that word or behind the label of another date („Printed: …“). */
     internal fun findDateInfo(ws0: List<OcrWord>, today: java.time.LocalDate = java.time.LocalDate.now()): Pair<String, Boolean> {
         // date and time read without a space („01.02.2414:00“) → only the date
-        val ws = EnglishDates.rewrite(ws0.map { w -> Regex("""^(\d{1,2}\.\d{1,2}\.\d{2})\d{1,2}:\d{2}$""").find(w.text.trim())?.let { w.copy(text = it.groupValues[1]) } ?: w })
+        val ws = rewriteDates(ws0.map { w -> Regex("""^(\d{1,2}\.\d{1,2}\.\d{2})\d{1,2}:\d{2}$""").find(w.text.trim())?.let { w.copy(text = it.groupValues[1]) } ?: w })
         // the date of birth („Geb.-Dat. 01.01.1990“) is never the collection date
         val geb = ws.filter { w -> key(w).let { it.startsWith("geb") || it in BIRTH } }
         val all = ws.filter { DATE.matches(it.text.trim(',', ';', ')', '(', ':')) || it.text == EnglishDates.AMBIGUOUS }
@@ -453,34 +475,43 @@ object BefundParser {
         }.toSet()
         // Plausibility: valid calendar date, not in the future, after the date of birth, not before 1950.
         // Implausible candidates are dropped; if none remains, the date stays empty (review view marks it red).
-        val born = birth.mapNotNull { parseIso(normDate(it.text)) }.maxOrNull()
+        val known = knownBirth
+        val born = (birth.mapNotNull { parseIso(normDate(it.text)) } + listOfNotNull(known)).maxOrNull()
         val dates = all.filter { it !in birth }.filter { w ->
             if (w.text == EnglishDates.AMBIGUOUS) return@filter true
             val d = parseIso(normDate(w.text.trim(',', ';', ')', '(', ':'))) ?: return@filter false
-            !d.isAfter(today) && d.year >= 1950 && (born == null || d.isAfter(born))
+            !d.isAfter(today) && d.year >= 1950 && (born == null || d.isAfter(born)) &&
+                // „01.02.25“ of someone born in 1925
+                (known == null || d != known.plusYears(100) || Regex("""\d{4}""").containsMatchIn(w.text))
         }
         val ab = ws.firstOrNull { DATE_LABEL.matches(key(it)) }
+        fun sameLine(a: OcrWord, b: OcrWord) = abs(a.cy - b.cy) < 0.6f * maxOf(a.h, b.h)
+        val labels = ws.filter { key(it).let { k -> DATE_LABEL.matches(k) || OTHER_LABEL.matches(k) } }
+        fun ofOther(d: OcrWord) = labels.filter { sameLine(it, d) && it.left < d.left }.maxByOrNull { it.left }?.let { !DATE_LABEL.matches(key(it)) } ?: false
+        // A date below its label starts at the same place, more or less
+        fun isBelow(d: OcrWord) = ab != null && d.cy > ab.cy && !sameLine(d, ab)
+        fun isLeft(d: OcrWord) = ab != null && d.left < ab.left - (if (isBelow(d)) 2 * d.h else 0f)
         val d = if (ab != null && dates.isNotEmpty())
-            dates.minByOrNull { abs(it.cy - ab.cy) + 0.01f * abs(it.left - ab.right) + (if (it.left < ab.left) 1e6f else 0f) }
+            dates.minByOrNull { abs(it.cy - ab.cy) + 0.01f * abs(it.left - (if (isBelow(it)) ab.left else ab.right)) + (if (isLeft(it)) 1e6f else 0f) + (if (ofOther(it)) 1e5f else 0f) }
         else dates.firstOrNull { it.text != EnglishDates.AMBIGUOUS }
         // 03/04/2026 is the collection date, but March or April? Leave it empty, the user enters it
         if (d == null || d.text == EnglishDates.AMBIGUOUS) return "" to false
-        return normDate(d.text.trim(',', ';', ')', '(', ':')) to (ab == null)
+        return normDate(d.text.trim(',', ';', ')', '(', ':')) to (ab == null || isLeft(d) || ofOther(d))
     }
 
     /**
-     * Only in the value column: typical confusions in numbers (O→0, l/I/|→1, comma→dot, „1 2,3“→„12.3“).
+     * Only in the value column: typical confusions in numbers (O→0, l/I/|→1, comma→dot, „1 2,3“→„12.3“, „1,250.5“→„1250.5“).
      * Must contain at least one real digit; text („negativ“, „1:1000“) is left untouched.
      * Every change is recorded in BefundRow.gelesen and marked in the review view.
      */
     fun normValue(v: String): String {
-        val m = Regex("""^([<>]=?|[≤≥])?\s*([0-9OolI|.,]+(?:\s[0-9OolI|.,]+)?)$""").find(v.trim()) ?: return v
+        val m = Regex("""^([<>]=?|[≤≥])?\s*([0-9OolI|.,]+(?:\s[0-9OolI|.,]+)*)$""").find(v.trim()) ?: return v
         val body = m.groupValues[2]
         if (body.none { it in '0'..'9' }) return v
         var n = body.map { when (it) { 'O', 'o' -> '0'; 'l', 'I', '|' -> '1'; else -> it } }.joinToString("")
-        if (Regex("""^\d{1,2} \d+[.,]\d+$""").matches(n) || Regex("""^\d+ \d{3}$""").matches(n)) n = n.replace(" ", "")
+        if (Regex("""^\d{1,2} \d+[.,]\d+$""").matches(n) || Regex("""^\d+(?: \d{3})+$""").matches(n)) n = n.replace(" ", "")
         if (' ' in n) return v
-        n = n.replace(',', '.')
+        n = ParamMatcher.ungroup(n).replace(',', '.')
         return m.groupValues[1].replace("≤", "<=").replace("≥", ">=") + n
     }
 
@@ -509,6 +540,18 @@ object BefundParser {
             return ""
         }
         return null
+    }
+
+    /**
+     * The flag says something else than value and reference: the opposite, or outside while the value lies clearly inside. A value on
+     * the limit is no contradiction (“5.0 +” with “< 5.0”), and neither is a missing flag.
+     */
+    fun flagContradicts(wert: String, referenz: String, flag: String): Boolean {
+        if (flag != "+" && flag != "-") return false
+        val exp = expectedFlag(wert, referenz) ?: return false
+        if (exp == flag) return false
+        val ref = ParamMatcher.parseRef(referenz)
+        return exp.isNotEmpty() || wert.trim().toDoubleOrNull() != (if (flag == "+") ref?.hi else ref?.lo)
     }
 
     /** Hint for the review view if the checkbox read and the position within the reference range do not match. */

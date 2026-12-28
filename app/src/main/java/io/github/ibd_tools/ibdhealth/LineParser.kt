@@ -268,7 +268,7 @@ object LineParser {
 
     private fun splitTokens(line: List<OcrWord>, mh: Float): List<OcrWord> {
         val split = ArrayList<OcrWord>(line.size)
-        for (tok in line.indices.map { wordFlag(line, it, mh) }.flatMap { Layout.split(it) }) {
+        for (tok in Layout.joinGroups(line.indices.map { wordFlag(line, it, mh) }.flatMap { Layout.split(it) }, mh)) {
             if (OCR_SCI_UNIT.matches(tok.text) || SCI_UNIT.matches(tok.text) || GFR_UNIT.matches(tok.text)) {
                 split += tok
                 continue
@@ -652,10 +652,10 @@ object LineParser {
         }
         val ref = if (hasNegativeRef) {
             refToks.joinToString(" ") { tok ->
-                if (tok.text.equals("bis", ignoreCase = true) || tok.text in DASH) "-" else tok.text
+                if (tok.text.equals("bis", ignoreCase = true) || tok.text in DASH) "-" else ungrouped(tok.text)
             }.replace("(", " ").replace(")", " ").replace(WHITESPACE_RUN, " ").trim()
         } else {
-            val refRaw = refToks.joinToString(" ") { expandGluedRange(it.text) }
+            val refRaw = refToks.joinToString(" ") { expandGluedRange(ungrouped(it.text)) }
                 .replace("(", " ")
                 .replace(")", " ")
                 .replace(DASH_SPACED, " - ")
@@ -681,6 +681,9 @@ object LineParser {
             hasUnknownWords = unknownWords.isNotEmpty(),
         )
     }
+
+    /** “4 000” → “4000” for reference limits. */
+    private fun ungrouped(s: String): String = if (' ' in s && NUM.matches(s)) s.replace(" ", "") else s
 
     private fun isAnyNum(s: String): Boolean = NUM.matches(s) && !DATE.containsMatchIn(s)
 
@@ -859,7 +862,7 @@ object LineParser {
 
         val refToks = t.subList(refStart, refEnd + 1).filter {
             !isUnit(it.text) && !isMaterialWord(it.text) && it.text != "(" && it.text != ")"
-        }
+        }.map { it.copy(text = ungrouped(it.text)) }
         val refRaw = if (refToks.size == 2 && isPlainNum(refToks[0].text) && isPlainNum(refToks[1].text)) {
             val lo = refToks[0].text.replace(',', '.').toDoubleOrNull()
             val hi = refToks[1].text.replace(',', '.').toDoubleOrNull()

@@ -93,9 +93,12 @@ object RowRepair {
     private fun digitSeq(s: String): List<String> = DIGITS_RE.findAll(s).map { it.value }.toList()
 
     private fun fmtNum(d: Double?) = d?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() } ?: ""
-    /** One digit is missing or extra (never overwrite two equally long valid limits of other labs). */
-    private fun digitsClose(a: String, b: String): Boolean {
-        if (a == b || a.isEmpty() || b.isEmpty()) return false
+    /**
+     * One digit is missing or extra (never overwrite two equally long valid limits of other labs). Limits with different decimals are both
+     * valid, unless the printed range is impossible as it stands ([broken], “29 - 4.9”): “2.15” on the report is no misread “2.1” of the table.
+     */
+    private fun digitsClose(a: String, b: String, broken: Boolean): Boolean {
+        if (a == b || a.isEmpty() || b.isEmpty() || (!broken && a.substringAfter('.', "").length != b.substringAfter('.', "").length)) return false
         val (l, s) = if (a.length > b.length) a to b else b to a
         if (l.length - s.length != 1) return false
         if (s == "0" && '.' !in l) return false
@@ -192,7 +195,9 @@ object RowRepair {
                     LL_RE.matches(u) -> "l/l"
                     MMO_RE.matches(u) -> "mmol/l"
                     HG_RE.matches(u) -> "µg/l"
-                    U_L_RE.matches(u) -> own.firstOrNull { ParamMatcher.normUnit(it) == "u/l" } ?: "µg/l"
+                    U_L_RE.matches(u) -> own.firstOrNull { ParamMatcher.normUnit(it) == "u/l" }
+                        ?: if (EnglishTests.find(name).any { h -> EnglishTests.isEnzyme(h.ziel) }) "U/l"
+                        else if (u[0] == 'u' && own.none { ParamMatcher.normUnit(it) == "ug/l" }) u else "µg/l"          // “u/l” may well be meant
                     MG_A_RE.matches(u) -> "mg/dl"
                     G_SLASH_RE.matches(u) -> "G/l"
                     T_SLASH_RE.matches(u) -> "T/l"
@@ -266,8 +271,9 @@ object RowRepair {
         // 3b) Range “a - b” with one limit exactly as known and the other off by at most one character (e.g. “187 - 88” instead of “187 - 883”)
         val pr1 = ParamMatcher.parseRef(ref)
         if (pr1 != null && pr1.kind == "range" && ents.none { it.ref == pr1 }) {
+            val broken = pr1.lo!! >= pr1.hi!!
             val near = ents.filter { e -> e.ref != null && e.ref.kind == "range" &&
-                ((e.ref.lo == pr1.lo && digitsClose(fmtNum(e.ref.hi), fmtNum(pr1.hi))) || (e.ref.hi == pr1.hi && digitsClose(fmtNum(e.ref.lo), fmtNum(pr1.lo)))) }
+                ((e.ref.lo == pr1.lo && digitsClose(fmtNum(e.ref.hi), fmtNum(pr1.hi), broken)) || (e.ref.hi == pr1.hi && digitsClose(fmtNum(e.ref.lo), fmtNum(pr1.lo), broken))) }
             val fixed = near.map { it.labRef }.distinct()
             if (fixed.size == 1) { notes += ParserText.of(ParserText.Msg.NOTE_REF, ref, fixed[0]); ref = near[0].labRef.replace(REF_DASH_RE, " - ") }
         }

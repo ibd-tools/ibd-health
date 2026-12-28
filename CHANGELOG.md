@@ -32,6 +32,10 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - Reports: share a PDF or photo from another app; damaged and password-protected files are named before the form opens
 - Flares: confirmed by histology, or by ultrasound or MRI
 - Backup: recently deleted reports travel with their files; a failure in medications no longer discards the lab values
+- Import: a number that was probably misread is shown with a suggestion and has to be confirmed; so do numbers with a space and a mark that contradicts the reference range
+- Import: tables with several dates use the newest column; if the table is not understood, the values are locked until you check them
+- Import: clearer questions about uncertain tests, more English test names, mmol/mol and mEq/L handled correctly
+- Import: the date of birth from the profile is never proposed as the date of a report
 - An interrupted CSV copy is recognised and completed
 - PDF summary: column headings on every page, current medications first, a change of laboratory is visible for calprotectin
 

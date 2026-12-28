@@ -25,6 +25,13 @@ The app reads PDFs, photos and scans on the phone itself. After reading, every r
 | Not yet in your parameter list | Create a parameter or assign the row to an existing one |
 | Unit is not known | Choose the unit printed on the report |
 | Thousands separator or decimal point? | Compare with the report and choose |
+| Is not a number and was probably misread | Compare with the report, then accept the suggestion or correct it |
+| Contains a space | Check whether the digits belong together |
+| Mark contradicts the value and the reference range | Compare the value, its decimal point and the mark with the report |
+| Table with several dates | Compare the value and its date with the report |
+
+From a table with several dates the app takes the newest column. If it does not understand the table, every value stays locked until you
+have checked it.
 
 German reports are recognised best. On English reports the app knows common test names in UK and US spelling. Dates such as
 03/04/2026 can mean two different days, so the app leaves the date empty and you enter it.

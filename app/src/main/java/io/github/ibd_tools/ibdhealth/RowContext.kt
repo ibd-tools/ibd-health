@@ -9,7 +9,8 @@ import kotlin.math.abs
 object RowContext {
     /** Below this recognition score the value has to be confirmed. Provisional, not yet tuned on photos. */
     const val MIN_CONFIDENCE = 0.8f
-    private val HEADING_URINE = Regex("""^(?:(?:spontan|sammel|24\s*-?\s*h\s*-?\s*|24-stunden-)?urin(?:status|sediment|analyse|untersuchung(?:en)?|chemie)?|(?:untersuchungen|bestimmungen) (?:im|aus) (?:\w+)?urin|urinalysis.{0,20}|(?:random |spot |24\s*-?\s*hour )?urine(?: (?:chemistry|analysis|microscopy|tests?|dipstick))?)$""")
+    private const val DAY_DE = """24[\s-]*(?:h|std\.?|stunden)"""
+    private val HEADING_URINE = Regex("""^(?:(?:spontan|sammel|$DAY_DE[\s-]*)?urin(?:status|sediment|analyse|untersuchung(?:en)?|chemie)?(?:\s*\(?$DAY_DE\)?)?|(?:untersuchungen|bestimmungen) (?:im|aus) (?:\w+)?urin|urinalysis.{0,20}|(?:random |spot |24[\s-]*(?:hours?|hrs?|h)[\s-]*)?urine(?: (?:chemistry|analysis|microscopy|tests?|dipstick))?)$""")
     private val HEADING_CSF = Regex("""^liquor(?:diagnostik|status|untersuchung(?:en)?)?$|^(?:csf|cerebrospinal fluid)(?: analysis)?$""")
     private val URINE = setOf("ur", "urin", "spontanurin", "sammelurin", "24h-urin", "(u)", "urine")
     private val STOOL = setOf("stuhl", "stool", "faeces", "feces")
@@ -24,6 +25,10 @@ object RowContext {
             else -> null
         }
     }
+
+    /** Column headings below a section heading do not end the section. */
+    private val COLUMNS = setOf("parameter", "untersuchung", "analyse", "bezeichnung", "test", "component", "ergebnis", "resultat", "wert", "messwert", "einheit", "referenz", "referenzbereich", "normbereich",
+        "normalbereich", "referenzwerte", "vorwert", "datum", "material", "methode", "result", "results", "value", "unit", "units", "reference", "normal", "standard", "range", "interval", "flag")
 
     private fun heading(line: List<RawWord>): String? {
         val t = line.sortedBy { it.left }.joinToString(" ") { it.text }.trim(' ', ':', '.').lowercase()
@@ -43,15 +48,18 @@ object RowContext {
     fun annotate(rows: List<BefundRow>, page: RawPage, digital: Boolean): List<BefundRow> {
         if (page.words.isEmpty()) return rows.map { it.copy(digital = digital) }
         val lines = lines(page.words)
-        // Section above each line: a line of words without any digit is a heading and ends the previous section
+        // Section above each line: a line of words without any digit (except “24h-Urin”) is a heading and ends the previous section
         var section = ""
         val sections = lines.map { l ->
-            if (l.none { w -> w.text.any(Char::isDigit) } && l.size <= 5 && l.sumOf { w -> w.text.count(Char::isLetter) } >= 4) section = heading(l).orEmpty()
+            val head = heading(l)
+            if (head != null) section = head
+            else if (l.none { w -> w.text.any(Char::isDigit) } && l.size <= 5 && l.sumOf { w -> w.text.count(Char::isLetter) } >= 4 &&
+                !l.all { w -> w.text.filter(Char::isLetter).lowercase().let { it.isEmpty() || it in COLUMNS } }) section = ""
             section
         }
         return rows.map { r0 ->
             val r = r0.copy(digital = digital)
-            val raw = r.gelesen.ifEmpty { r.wert }
+            val raw = r.gelesen.ifEmpty { r.wert }.let { if (RowCheck.isSpaced(it)) it.substringBefore(' ') else it }   // “1 250” is two words on the page
             val first = r.name.split(' ').first()
             val hits = lines.indices.mapNotNull { i ->
                 val l = lines[i]; val n = l.firstOrNull { it.text.startsWith(first) } ?: return@mapNotNull null

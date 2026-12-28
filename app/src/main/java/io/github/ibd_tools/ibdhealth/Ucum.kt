@@ -3,7 +3,7 @@ package io.github.ibd_tools.ibdhealth
 import kotlin.math.pow
 
 /**
- * Parsed unit. [dims] = exponents of the base quantities in the order of Ucum.DIM_NAMES (g, mol, m, s, [IU], pH);
+ * Parsed unit. [dims] = exponents of the base quantities in the order of Ucum.DIM_NAMES (g, mol, m, s, [IU], pH, eq);
  * [factor] = factor to the base unit (g, mol, m, s; 1 L = 1e-3 m³). [ucum] = canonical UCUM notation.
  */
 data class UcumUnit(val dims: List<Int>, val factor: Double, val ucum: String)
@@ -14,12 +14,12 @@ data class UcumUnit(val dims: List<Int>, val factor: Double, val ucum: String)
  * “10*9”/“10^9”/“10e9”, leading number (“24h”), annotations in {…}. German notations (Mio., Mrd, Tsd, E, IE, Std …) are mapped.
  */
 object Ucum {
-    val DIM_NAMES = listOf("g", "mol", "m", "s", "IU", "pH")
-    private const val ND = 6
+    val DIM_NAMES = listOf("g", "mol", "m", "s", "IU", "pH", "eq")
+    private const val ND = 7
 
     private class Atom(val canon: String, val dims: IntArray, val factor: Double, val prefixable: Boolean)
 
-    private fun d(g: Int = 0, mol: Int = 0, m: Int = 0, s: Int = 0, iu: Int = 0, ph: Int = 0) = intArrayOf(g, mol, m, s, iu, ph)
+    private fun d(g: Int = 0, mol: Int = 0, m: Int = 0, s: Int = 0, iu: Int = 0, ph: Int = 0, eq: Int = 0) = intArrayOf(g, mol, m, s, iu, ph, eq)
     private val NONE = d()
 
     private val PREFIX: Map<String, Double> = mapOf(
@@ -34,7 +34,7 @@ object Ucum {
         fun put(keys: List<String>, a: Atom) { keys.forEach { this[it] = a } }
         put(listOf("g"), Atom("g", d(g = 1), 1.0, true))
         put(listOf("mol", "Mol"), Atom("mol", d(mol = 1), 1.0, true))
-        put(listOf("eq", "Eq", "val", "Val"), Atom("eq", d(mol = 1), 1.0, true))
+        put(listOf("eq", "Eq", "val", "Val"), Atom("eq", d(eq = 1), 1.0, true))   // not mol: 1 mmol of calcium is 2 meq, see ParamMatcher.entryFor
         put(listOf("osm", "Osm", "osmol"), Atom("osm", d(mol = 1), 1.0, true))
         put(listOf("L", "l"), Atom("L", d(m = 3), 1e-3, true))
         put(listOf("m"), Atom("m", d(m = 1), 1.0, true))

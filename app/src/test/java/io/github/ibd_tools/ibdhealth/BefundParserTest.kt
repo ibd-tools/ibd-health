@@ -150,4 +150,20 @@ class BefundParserTest {
         val ws = listOf(w("Geb.", 100f, 160f, 100f), w("10.10.1990", 170f, 330f, 100f), w("Abnahme", 100f, 200f, 160f), w("01.01.1980", 300f, 460f, 160f))
         assertEquals("", BefundParser.findDate(ws, today))
     }
+
+    /** A birthday printed without a label is no collection date once the profile knows it. */
+    @Test fun knownDateOfBirthIsNeverTheReportDate() {
+        val today = java.time.LocalDate.of(2026, 7, 1)
+        fun page(vararg w: String) = w.mapIndexed { i, t -> OcrWord(t, 100f + 200 * i, 100f, 280f + 200 * i, 120f) }
+        try {
+            BefundParser.knownBirth = null
+            assertEquals("01.02.1990", BefundParser.findDate(page("Beispiel", "01.02.1990"), today))
+            BefundParser.knownBirth = java.time.LocalDate.of(1990, 2, 1)
+            assertEquals("", BefundParser.findDate(page("Beispiel", "01.02.1990"), today))
+            assertEquals("05.03.2026", BefundParser.findDate(page("Beispiel", "01.02.1990", "05.03.2026"), today))
+            BefundParser.knownBirth = java.time.LocalDate.of(1925, 2, 1)
+            assertEquals("", BefundParser.findDate(page("Beispiel", "01.02.25"), today))
+            assertEquals("01.02.2025", BefundParser.findDate(page("Beispiel", "01.02.2025"), today))
+        } finally { BefundParser.knownBirth = null }
+    }
 }

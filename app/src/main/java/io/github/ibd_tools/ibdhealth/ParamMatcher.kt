@@ -18,11 +18,15 @@ data class MapEntry(
 /** UNSICHER: unknown name, only unit + reference range fit one parameter; [MatchResult.best] stays null until the user confirms. */
 enum class MatchStatus { BEKANNT, REFERENZ, MEHRDEUTIG, UNSICHER, NEU, HINWEIS }
 
+/** Why a row is only [MatchStatus.UNSICHER]: the question on the import screen says what is missing. */
+enum class Unsure { NAME, NO_UNIT, OTHER_UNIT, NO_RANGE, OTHER_RANGE, OTHER_TEST }
+
 data class MatchResult(
     val status: MatchStatus,
     val best: MapEntry? = null,
     val candidates: List<MapEntry> = emptyList(),   // for MEHRDEUTIG and UNSICHER (exactly one)
     val note: String? = null,
+    val unsure: Unsure? = null,
 )
 
 /**
@@ -48,6 +52,9 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
     fun entryFor(ziel: String, name: String, unit: String, laboratory: String = "", numeric: Boolean = true): MapEntry? =
         entryAsPrinted(ziel, name, unit, laboratory, numeric)
             ?: EnglishTests.unit(unit, ziel)?.let { entryAsPrinted(ziel, name, it, laboratory, numeric) }?.copy(labUnit = unit)
+            ?: CHARGE[ziel]?.takeIf { normUnit(unit) in EQUIVALENTS }?.let { z ->
+                entryAsPrinted(ziel, name, "mmol/l", laboratory, numeric)?.let { it.copy(labUnit = unit, faktor = it.faktor / z, labRef = "", ref = null) }
+            }
 
     private fun entryAsPrinted(ziel: String, name: String, unit: String, laboratory: String, numeric: Boolean): MapEntry? {
         val candidates = mapping.filter { it.ziel == ziel }
@@ -63,7 +70,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
         forLaboratory(sameUnit, laboratory).firstOrNull()?.let { return it }
         val any = forLaboratory(candidates, laboratory).ifEmpty { candidates }
         if (!numeric) return any.firstOrNull()
-        if (unit.isBlank()) return null
+        if (unit.isBlank() || ziel in RATIOS) return null
         for (c in any) if (c.labUnit.isNotBlank()) Ucum.convertFactor(unit, c.labUnit)?.let { return c.copy(labUnit = unit, faktor = c.faktor * it, labRef = "", ref = null) }
         val i = info(ziel) ?: return null
         val f = if (i.ucum.isBlank() || i.faktor == 0.0) null else Ucum.convertFactor(unit, i.ucum)
@@ -72,7 +79,19 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
 
     /** Units in which [ziel] can be entered; empty for tests without a unit. */
     fun unitsFor(ziel: String): List<String> =
-        mapping.filter { it.ziel == ziel && it.labUnit.isNotBlank() }.map { it.labUnit }.distinctBy { normUnit(it) }
+        if (ziel in withoutNames) listOf(info(ziel)!!.ucum) else mapping.filter { it.ziel == ziel && it.labUnit.isNotBlank() }.map { it.labUnit }.distinctBy { normUnit(it) }
+
+    private val entriesByZiel: Map<String, List<MapEntry>> = mapping.groupBy { it.ziel }
+    private val entriesByName: Map<String, List<MapEntry>> = mapping.groupBy { normName(it.labName) }
+    private val units: Set<String> = mapping.map { normUnit(it.labUnit) }.filter { it.isNotEmpty() }.toSet()
+    /** Parameters of the app without a row in the table of names: known by [EnglishTests] and their unit only. */
+    private val withoutNames: Set<String> = EnglishTests.table.values.flatten().map { it.ziel }
+        .filter { it !in entriesByZiel && infoByZiel[it]?.run { loinc.isNotEmpty() && ucum.isNotBlank() } == true }.toSet()
+    private fun entries(ziel: String): List<MapEntry> = entriesByZiel[ziel]
+        ?: info(ziel)?.takeIf { ziel in withoutNames }?.let { listOf(MapEntry(ziel, it.ucum, ziel, 1 / it.faktor, "", null)) }.orEmpty()
+
+    fun knowsName(name: String): Boolean = normName(name) in entriesByName || normName(plainName(name)) in entriesByName || EnglishTests.find(name).any { entries(it.ziel).isNotEmpty() }
+    fun knowsUnit(unit: String): Boolean = normUnit(unit) in units || EnglishTests.unit(unit, "") != null || Ucum.parse(unit) != null
 
     /** Known ranges (low to high) of a test under this name and unit. */
     fun rangesFor(ziel: String, name: String, unit: String): List<Pair<Double, Double>> {
@@ -84,7 +103,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
     private val byKey: Map<Pair<String, String>, List<MapEntry>> =
         mapping.groupBy { normName(it.labName) to normUnit(it.labUnit) }
 
-    val zielNames: List<String> = mapping.map { it.ziel }.distinct().sorted()
+    val zielNames: List<String> = (mapping.map { it.ziel } + withoutNames).distinct().sorted()
 
     fun loinc(ziel: String): String? = loincByZiel[ziel]
 
@@ -96,14 +115,20 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
 
     fun match(name: String, unit: String, referenz: String, wert: String, laboratory: String = ""): MatchResult {
         val ref = parseRef(referenz)
-        val cands = forLaboratory(byKey[normName(name) to normUnit(unit)] ?: byKey[normName(plainName(name)) to normUnit(unit)].orEmpty(), laboratory)
+        var cands = forLaboratory(byKey[normName(name) to normUnit(unit)] ?: byKey[normName(plainName(name)) to normUnit(unit)].orEmpty(), laboratory)
+        // “Gpt/l” is another spelling of a unit the table has as “10^9/l”, “G/l” or “/nl”
+        if (cands.isEmpty()) EnglishTests.perLitre(unit)?.let { u ->
+            cands = forLaboratory((entriesByName[normName(name)] ?: entriesByName[normName(plainName(name))]).orEmpty()
+                .filter { e -> Ucum.convertFactor(u, e.labUnit)?.let { kotlin.math.abs(it - 1) < 1e-9 } == true }, laboratory)
+        }
+        val sameUnits = cands.map { normUnit(it.labUnit) }.toSet() + normUnit(unit)
         // Rows without unit and reference with text as value are notes, not measurements
         if (unit.isBlank() && referenz.isBlank() && parseNum(wert) == null && cands.isEmpty() && EnglishTests.find(name).isEmpty() && !QUALITATIV.contains(wert.trim().lowercase()))
             return MatchResult(MatchStatus.HINWEIS)
         if (cands.isEmpty()) matchEnglish(name, unit, ref, wert, laboratory)?.let { return it }
         val byName = cands.firstOrNull { it.ref == ref } ?: cands.firstOrNull { it.ref == null || ref == null } ?: cands.firstOrNull()
         var fp = forLaboratory(
-            mapping.filter { it.ref != null && ref != null && it.ref == ref && normUnit(it.labUnit) == normUnit(unit) },
+            mapping.filter { it.ref != null && ref != null && it.ref == ref && normUnit(it.labUnit) in sameUnits },
             laboratory,
         )
         if (byName != null && (byName.ref == null || ref == null || byName.ref == ref)) return MatchResult(MatchStatus.BEKANNT, byName)
@@ -118,7 +143,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
         }
         if (fp.size > 1 && fp.map { it.ziel to it.faktor }.toSet().size == 1) fp = listOf(fp.firstOrNull { it === byName } ?: fp[0])
         // Range and unit alone are no proof: a test missing from the table often shares both with a known one
-        if (fp.size == 1 && byName == null) return MatchResult(MatchStatus.UNSICHER, candidates = fp)
+        if (fp.size == 1 && byName == null) return MatchResult(MatchStatus.UNSICHER, candidates = fp, unsure = Unsure.NAME)
         if (fp.size == 1) {
             val note = if (byName !== fp[0]) ParserText.of(ParserText.Msg.NAME_ALIAS, name, fp[0].labName) else null
             return MatchResult(MatchStatus.BEKANNT, fp[0], note = note)
@@ -129,7 +154,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
             return MatchResult(MatchStatus.MEHRDEUTIG, candidates = fp.distinctBy { it.ziel })
         }
         // “negative” as the reference of a measured quantity: a test strip (urine) with the same name
-        if (byName?.ref != null && byName.ref.kind != "?" && ref?.kind == "?" && ref.text in QUALITATIV) return MatchResult(MatchStatus.UNSICHER, candidates = listOf(byName))
+        if (byName?.ref != null && byName.ref.kind != "?" && ref?.kind == "?" && ref.text in QUALITATIV) return MatchResult(MatchStatus.UNSICHER, candidates = listOf(byName), unsure = Unsure.OTHER_TEST)
         if (byName != null) return MatchResult(MatchStatus.REFERENZ, byName,
             note = ParserText.of(ParserText.Msg.REF_DIFFERS, referenz.trim(), byName.labRef))
         return MatchResult(MatchStatus.NEU)
@@ -141,38 +166,39 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
      * unit belongs to another quantity.
      */
     private fun matchEnglish(name: String, unit: String, ref: Ref?, wert: String, laboratory: String): MatchResult? {
-        val hits = EnglishTests.find(name).filter { h -> entriesByZiel[h.ziel] != null }
+        val hits = EnglishTests.find(name).filter { h -> entries(h.ziel).isNotEmpty() }
         if (hits.isEmpty()) return null
-        val numeric = parseNum(wert.trim().trimStart('<', '>', '=', '≤', '≥')) != null
-        fun printed(h: EnglishTests.Hit, u: String) = entriesByZiel.getValue(h.ziel).any { normUnit(it.labUnit) == normUnit(u) }
+        val numeric = parseNum((MisreadRows.corrected(wert) ?: wert.trim()).trimStart('<', '>', '=', '≤', '≥')) != null
+        fun printed(h: EnglishTests.Hit, u: String) = entries(h.ziel).any { normUnit(it.labUnit) == normUnit(u) }
         // A name such as “Neutrophils” stands for share and count: the unit decides
         val same = hits.filter { h -> printed(h, unit) || EnglishTests.unit(unit, h.ziel)?.let { printed(h, it) } == true }
         val fits = same.ifEmpty { hits.filter { it.ziel !in RATIOS } }.mapNotNull { h -> entryFor(h.ziel, name, unit, laboratory)?.let { h to it } }
         if (fits.isEmpty()) {
             // Unreadable or missing unit: ask. A readable unit of another quantity: not this test
             if (unit.isNotBlank() && Ucum.parse(unit) != null) return null
-            val c = hits.map { entriesByZiel.getValue(it.ziel).first() }
-            return MatchResult(if (c.size == 1) MatchStatus.UNSICHER else MatchStatus.MEHRDEUTIG, candidates = c)
+            val c = hits.map { entries(it.ziel).first() }
+            return MatchResult(if (c.size == 1) MatchStatus.UNSICHER else MatchStatus.MEHRDEUTIG, candidates = c, unsure = if (unit.isBlank()) Unsure.NO_UNIT else Unsure.OTHER_UNIT)
         }
         if (fits.size > 1) return MatchResult(MatchStatus.MEHRDEUTIG, candidates = fits.map { it.second })
         val (hit, entry) = fits.single()
-        val ask = MatchResult(MatchStatus.UNSICHER, candidates = listOf(entry))
-        val known = entriesByZiel.getValue(hit.ziel).filter { it.ref != null && it.ref.kind != "?" }.map { it.ref!! to it.faktor }
-        if (known.isNotEmpty() && !numeric) return ask                                    // “negative” for a measured quantity: test strip
-        if (ref == null) return if (hit.ambiguous || same.isEmpty()) ask else MatchResult(MatchStatus.BEKANNT, entry)
-        if (ref.kind == "?") return ask
+        fun ask(why: Unsure) = MatchResult(MatchStatus.UNSICHER, candidates = listOf(entry), unsure = why)
+        val known = entries(hit.ziel).filter { it.ref != null && it.ref.kind != "?" }.map { it.ref!! to it.faktor }
+        if (known.isNotEmpty() && !numeric) return ask(Unsure.OTHER_TEST)                                    // “negative” for a measured quantity: test strip
+        if (ref == null) return if (hit.ambiguous) ask(Unsure.NO_RANGE) else if (same.isEmpty() && hit.ziel !in withoutNames) ask(Unsure.OTHER_UNIT) else MatchResult(MatchStatus.BEKANNT, entry)
+        if (ref.kind == "?") return ask(if (ref.text in QUALITATIV) Unsure.OTHER_TEST else Unsure.NO_RANGE)
         return when (EnglishTests.plausible(ref, entry.faktor, known)) {
             true -> MatchResult(MatchStatus.BEKANNT, entry)
-            false -> ask
-            null -> if (hit.ambiguous || known.isNotEmpty()) ask else MatchResult(MatchStatus.BEKANNT, entry)
+            false -> ask(Unsure.OTHER_RANGE)
+            null -> if (hit.ambiguous || known.isNotEmpty()) ask(Unsure.OTHER_TEST) else MatchResult(MatchStatus.BEKANNT, entry)
         }
     }
 
-    private val entriesByZiel: Map<String, List<MapEntry>> = mapping.groupBy { it.ziel }
-
     companion object {
-        /** % and mmol/mol are both plain ratios for [Ucum], but not convertible for HbA1c. */
-        private val RATIOS = setOf("HbA1c", "HbA1c (IFCC)")
+        /** Charges per ion: a value in meq/l is divided by them to get mmol/l. Phosphate has no fixed charge and is left out. */
+        private val CHARGE = mapOf("Natrium" to 1, "Kalium" to 1, "Chlorid" to 1, "Calcium" to 2, "Magnesium" to 2)
+        private val EQUIVALENTS = setOf("meq/l", "mval/l")
+        /** % and mmol/mol are both plain ratios for [Ucum], but not convertible for HbA1c by a factor. */
+        val RATIOS = setOf("HbA1c", "HbA1c (IFCC)")
         private val QUALITATIV = setOf("neg", "negativ", "negative", "not detected", "nicht nachgewiesen",
             "nicht reaktiv", "pos", "positiv", "positive", "detected", "reaktiv")
 
@@ -197,6 +223,10 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
 
         fun parseNum(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()
 
+        private val MIXED = Regex("""(?<![\d.,])\d{1,3}(?:,\d{3})+(?=\.\d+(?![\d.,]))|(?<![\d.,])\d{1,3}(?:\.\d{3})+(?=,\d+(?![\d.,]))""")
+        /** Drops the thousands separators where both signs are printed and the reading is therefore certain: “1,250.5” → “1250.5”, “1.250,5” → “1250,5”. */
+        fun ungroup(s: String): String = MIXED.replace(s) { it.value.filter(Char::isDigit) }
+
         private const val RN = """\d+(?:[.,]\d+)?"""
 
         /**
@@ -205,7 +235,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
          * spaces around decimal separators.
          */
         fun prepRef(s: String?): String {
-            var t = (s ?: "").trim()
+            var t = ungroup((s ?: "").trim())
             t = t.replace(Regex("""[\u2010-\u2015\u2212]"""), "-")
             t = t.replace(Regex("""^(?:unter|kleiner)\b\.?\s*""", RegexOption.IGNORE_CASE), "< ")
             t = t.replace(Regex("""^(?:über|ueber|größer|groesser)\b\.?\s*""", RegexOption.IGNORE_CASE), "> ")
@@ -223,7 +253,7 @@ class ParamMatcher(val mapping: List<MapEntry>, private val infoByZiel: Map<Stri
          * Unrecognizable texts (“negativ”, “< 1:100”) remain unchanged apart from comma→dot.
          */
         fun normalizeRef(s: String?): String {
-            val orig = (s ?: "").trim().replace(',', '.').replace("(", "").replace(")", "").trim()
+            val orig = ungroup((s ?: "").trim()).replace(',', '.').replace("(", "").replace(")", "").trim()
             if (orig.isEmpty()) return ""
             val t = prepRef(orig).replace(',', '.')
             Regex("""^(-?\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)$""").find(t)?.let { return "${it.groupValues[1]} - ${it.groupValues[2]}" }

@@ -2,7 +2,7 @@ package io.github.ibd_tools.ibdhealth
 
 /**
  * Collective PDFs/multiple photos: each page gets its own collection date and lab. Pages without their own date/lab inherit it from the
- * previous page of the same file (otherwise the default) and are marked. Consecutive rows with the same (lab, collection date) form
+ * previous page of the same file (otherwise the default) and are marked; a date passed on from or to a portal screen has to be confirmed. Consecutive rows with the same (lab, collection date) form
  * a block; when saving, a separate report (CSV, Health Connect) is written per (lab, collection date).
  */
 object ImportGroups {
@@ -10,15 +10,16 @@ object ImportGroups {
 
     /** Rows of one file with date/lab per page; only = return just this page (0-based), inheritance still across all previous pages. */
     fun assignSource(si: Int, pages: List<BefundPage>, defaultLab: String, only: Int? = null): List<BefundRow> {
-        var lastAb = ""; var lastLab = ""; var guessed = false
+        var lastAb = ""; var lastLab = ""; var guessed = false; var portal = false
         val out = ArrayList<BefundRow>()
         for ((pi, p) in pages.withIndex()) {
             val ab = if (p.rowDates) p.abnahme else p.abnahme.ifEmpty { lastAb }
             val lab = p.labor.ifEmpty { lastLab.ifEmpty { defaultLab } }
             val geerbt = p.abnahme.isEmpty() || p.labor.isEmpty()
-            if (p.abnahme.isNotEmpty()) { lastAb = p.abnahme; guessed = p.abnahmeGeraten }
+            if (p.abnahme.isNotEmpty()) { lastAb = p.abnahme; guessed = p.abnahmeGeraten; portal = p.portal }
+            val ask = !p.rowDates && (guessed || (p.abnahme.isEmpty() && lastAb.isNotEmpty() && (portal || p.portal)))
             if (p.labor.isNotEmpty()) lastLab = p.labor
-            if (only == null || only == pi) out += p.rows.map { it.copy(abnahme = it.abnahme.ifEmpty { ab }, labor = lab, quelle = si, kopfGeerbt = geerbt, datumGeraten = guessed) }
+            if (only == null || only == pi) out += p.rows.map { it.copy(abnahme = it.abnahme.ifEmpty { ab }, labor = lab, quelle = si, kopfGeerbt = geerbt, datumGeraten = ask) }
         }
         return out
     }

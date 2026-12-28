@@ -274,7 +274,8 @@ object LoincCatalog {
     }
 
     private fun propertiesByDimension(unit: String): Set<String> {
-        val d = Ucum.parse(unit)?.dims ?: return emptySet()
+        // LOINC files charge equivalents (meq/L) under substance concentration
+        val d = Ucum.parse(unit)?.dims?.let { listOf(it[0], it[1] + it[6]) + it.subList(2, 6) } ?: return emptySet()
         // Order: g, mol, m, s, IU, pH
         return when {
             d == listOf(1, 0, -3, 0, 0, 0) -> setOf("MCnc")

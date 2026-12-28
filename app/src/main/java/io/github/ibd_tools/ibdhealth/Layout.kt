@@ -11,12 +11,14 @@ import kotlin.math.sin
 object Layout {
     enum class Cls { NUM, OP, DASH, OPEN, CLOSE, UNIT, BOX, DATE, TEXT }
 
-    val NUM = Regex("""^[<>≤≥]?=?\d+(?:[.,]\d*)?$""")   // „0.“ (cut-off digit) counts as a number so that the line stays visible
+    // „0.“ (cut-off digit) counts as a number so that the line stays visible; „1,250.5“, „1.250,5“ and „1 250“ (joinGroups) are one number
+    val NUM = Regex("""^[<>≤≥]?=?(?:\d+(?:[.,]\d*)?|\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?:\.\d{3})+,\d+|\d{1,3}(?: \d{3})+)$""")
     val OPS = setOf("<", ">", "<=", ">=", "≤", "≥", "bis", "ab", "unter", "über")
     val DASH = setOf("-", "–", "—", "−")
     val BOX = setOf("+", "-", "−", "–", "H", "L", "↑", "↓", "*", "++", "+++")
     val UNIT = Regex("""^(?:%|‰|o/oo|[a-zA-Zµμ]{1,5}/[a-zA-Z0-9µμ.²]{1,8}(?:/[a-zA-Z0-9.²]{1,6})?|[a-zA-Zµμ]{0,3}10\^?\d+/[a-zA-Zµμ]{1,3}|fl|fL|pg|sec|s|ratio|INR|U|IU|mU|mmHg|Mio/µl|Tsd/µl|G/l|T/l)$""")
     val DATE = Regex("""\d{1,2}\.\d{1,2}\.\d{2,4}""")
+    private val FULL_DATE = Regex("""\d{1,2}\.\d{1,2}\.\d{4}""")
 
     /** Class of a (split) word; extraUnits = unit lexicon (e.g. from mapping.csv, normalized with ParamMatcher.normUnit). */
     fun cls(t: String, extraUnits: Set<String> = emptySet()): Cls = when {
@@ -73,6 +75,38 @@ object Layout {
         return out.map { l -> l.sortedBy { it.left } }
     }
 
+    private val GROUP_HEAD = Regex("""^[<>≤≥]?=?[1-9]\d{0,2}$""")
+    private val GROUP_TAIL = Regex("""^\d{3}$""")
+
+    /**
+     * Digits separated by a space as thousands separator („1 250“, „4 000 - 10 000“) become one word that keeps the space; RowCheck asks
+     * about such a value. Two limits whose dash was lost („135 145“) stand further apart than the groups of a number.
+     */
+    fun joinGroups(l: List<OcrWord>, mh: Float): List<OcrWord> {
+        fun end(i: Int, tol: Float): Int {
+            if (i >= l.size || !GROUP_HEAD.matches(l[i].text)) return i
+            var e = i + 1
+            while (e < l.size && GROUP_TAIL.matches(l[e].text) && l[e].left - l[e - 1].right <= tol * mh) e++
+            return if (e > i + 1) e else i
+        }
+        val out = ArrayList<OcrWord>(l.size); var i = 0; var seenNum = false
+        while (i < l.size) {
+            val prev = l.getOrNull(i - 1)?.text
+            val e = end(i, if (seenNum && prev !in OPS && prev !in DASH && prev != ")") 0.45f else 0.6f)
+            val next = l.getOrNull(e)?.text
+            val joins = e > i && when {
+                next in DASH -> l.getOrNull(e + 1) == null || end(e + 1, 0.6f) > e + 1 || Regex("""^\d{4,}$""").matches(l[e + 1].text)   // „5 150 - 400“ is a value and its range
+                i == 0 && next != null -> cls(next) != Cls.TEXT                                                                       // code before a name
+                else -> true
+            }
+            if (!joins) { if (NUM.matches(l[i].text)) seenNum = true; out += l[i++]; continue }
+            val g = l.subList(i, e)
+            out += OcrWord(g.joinToString(" ") { it.text }, g.first().left, g.minOf { it.top }, g.last().right, g.maxOf { it.bottom })
+            seenNum = true; i = e
+        }
+        return out
+    }
+
     /** Split glued words: „+58“ → „+“,„58“; „(<50“ → „(“,„<“,„50“; „50)“ → „50“,„)“; „)µg/g“ → „)“,„µg/g“. Parentheses in names („(EIA)“) stay whole. */
     fun split(w0: OcrWord): List<OcrWord> {
         // Table rules read as „|“ at the word edge (e.g. „<=5.0|“) are not part of the word
@@ -97,7 +131,7 @@ object Layout {
                 return out + listOf(part(a, a + l1), part(a + l1, a + l2), part(a + l2, a + l3), part(a + l3, b)) + tail
             }
             // Range without a dash, two decimal numbers fused („32.435.0“ = 32.4 - 35.0, „3.54.6“ = 3.5 - 4.6)
-            Regex("""^(\d+[.,]\d)(\d+[.,]\d+)$""").find(core)?.let { m ->
+            Regex("""^(\d+[.,]\d)(\d+[.,]\d+)$""").find(core)?.takeUnless { NUM.matches(core) || FULL_DATE.matches(core) }?.let { m ->
                 val x = m.groupValues[1].replace(',', '.').toDoubleOrNull(); val y = m.groupValues[2].replace(',', '.').toDoubleOrNull()
                 if (x != null && y != null && x < y) {
                     val l1 = m.groupValues[1].length

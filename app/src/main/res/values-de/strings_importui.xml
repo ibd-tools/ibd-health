@@ -76,7 +76,11 @@
     <string name="import_choose_other">anderen wählen</string>
     <string name="import_undo_choice">Wahl zurücknehmen</string>
     <string name="import_known">Bekannt: %1$s</string>
-    <string name="import_unsure_specimen">Den Test gibt es auch aus anderem Material, z. B. Urin. Ist es „%1$s“?</string>
+    <string name="import_unsure_specimen">Den Namen gibt es auch für einen anderen Test oder anderes Material, z. B. Urin. Ist es „%1$s“?</string>
+    <string name="import_unsure_no_unit">Die Einheit fehlt. Ist es „%1$s“?</string>
+    <string name="import_unsure_other_unit">Die Einheit ist für „%1$s“ ungewöhnlich. Ist es dieser Test?</string>
+    <string name="import_unsure_no_range">Kein lesbarer Referenzbereich, und den Namen gibt es auch für andere Tests oder anderes Material. Ist es „%1$s“?</string>
+    <string name="import_unsure_other_range">Der Referenzbereich weicht vom üblichen für „%1$s“ ab. Ist es dieser Test und kein anderer, auch nicht aus anderem Material wie Urin?</string>
     <string name="import_unsure_confirm">Unbekannter Name. Nur Einheit und Referenzbereich passen zu „%1$s“. Ist es derselbe Test?</string>
     <string name="import_unsure_yes">Ja, es ist %1$s</string>
     <string name="import_ambiguous_choose">Mehrdeutig – bitte wählen:</string>
@@ -137,10 +141,13 @@
     <string name="import_skip_specimen">%1$s: Probe ist %2$s, keinem Blutwert zugeordnet</string>
     <string name="import_lock_decimal">Gelesen „%1$s“, weit über dem Referenzbereich. Fehlt ein Komma (%2$s)? Bitte mit dem Befund vergleichen.</string>
     <string name="import_lock_thousands">Punkt als Tausendertrennzeichen oder als Komma? Gemeint sein könnte %1$s (Referenz %2$s). Bitte mit dem Befund vergleichen.</string>
+    <string name="import_lock_misread">„%1$s“ ist keine Zahl und wurde wohl falsch gelesen. Gemeint sein könnte %2$s. Bitte mit dem Befund vergleichen, dann übernehmen oder korrigieren.</string>
+    <string name="import_lock_spacing">„%1$s“ enthält ein Leerzeichen und wurde als %2$s gelesen. Gehören die Ziffern zusammen? Bitte mit dem Befund vergleichen.</string>
     <string name="import_lock_comparator">Das Vergleichszeichen steht am Namen, gehört aber vermutlich zum Wert: %1$s</string>
     <string name="import_lock_name">„%1$s“ ist nicht bekannt. Meinst du „%2$s“? Ähnliche Namen können verschiedene Tests sein.</string>
     <string name="import_lock_unit">Einheit „%1$s“ ist für %2$s nicht bekannt. Wähle die Einheit, die auf dem Befund steht. Ohne passende Einheit kommt der Wert nicht nach Health Connect.</string>
     <string name="import_lock_specimen">Probe laut Befund: %1$s. Der Wert wird nicht als Blutwert „%2$s“ gespeichert. Ordne ihn bei Bedarf selbst zu.</string>
+    <string name="import_lock_flag">Die Markierung „%1$s“ widerspricht Wert und Referenzbereich. Bitte Wert, Komma und Markierung mit dem Befund vergleichen.</string>
     <string name="import_lock_reference">Der Referenzbereich passt nicht zu %1$s. Ist es ein anderer Test oder eine andere Probe?</string>
     <string name="import_accept_name">Ja, es ist %1$s</string>
     <string name="import_accept_value">%1$s übernehmen</string>

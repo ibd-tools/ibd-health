@@ -43,7 +43,7 @@ object BefundOcr {
     fun finish(pages: List<BefundPage>, check: List<BefundPage>?, raw: List<RawPage>, digital: Set<Int>, matcher: ParamMatcher): List<BefundPage> =
         RowRepair.apply(pages.map { p -> p.copy(rows = p.rows.filterNot { EnglishLayout.isExplanation(it.name) }) }, matcher).let { if (check != null) ParserCrossCheck.annotate(it, check) else it }
             .let { PlausibilityCheck.annotate(it, matcher) }
-            .mapIndexed { i, p -> raw.getOrNull(i)?.let { p.copy(rows = RowContext.annotate(p.rows, it, i in digital)) } ?: p }
+            .mapIndexed { i, p -> raw.getOrNull(i)?.let { r -> MisreadRows.add(p, r, matcher, i + 1).let { it.copy(rows = RowContext.annotate(it.rows, r, i in digital)) } } ?: p }
     private const val PDF_MAX_HEIGHT_PX = 8000
 
     /** Bitmap size for a PDF page: [PDF_WIDTH_PX] wide, narrower for extremely long pages (memory). */

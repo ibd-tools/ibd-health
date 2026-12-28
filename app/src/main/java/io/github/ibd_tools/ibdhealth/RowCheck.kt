@@ -5,7 +5,7 @@ package io.github.ibd_tools.ibdhealth
  * the row until the user has accepted it or confirmed the row against the printed report. Pure, computed from the row itself.
  */
 object RowCheck {
-    enum class Lock { DISPUTED, DECIMAL, THOUSANDS, COMPARATOR, NAME, UNIT, SPECIMEN, REFERENCE }
+    enum class Lock { DISPUTED, MISREAD, DECIMAL, THOUSANDS, SPACING, COMPARATOR, NAME, UNIT, SPECIMEN, REFERENCE, FLAG }
 
     /** Where a row goes. [entry] null = not written to Health Connect; [reason] says why if the row itself is the cause. */
     data class Target(val ziel: String, val entry: MapEntry?, val reason: Lock? = null)
@@ -14,23 +14,50 @@ object RowCheck {
     data class Result(val locks: List<Lock>, val proposal: BefundRow?, val units: List<String>)
 
     private val GROUPED = Regex("""^([<>]=?)?\s*([1-9]\d{0,2}(?:\.\d{3})+)$""")
-    private val COMMA_GROUPED = Regex("""^([<>]=?)?\s*[1-9]\d{0,2}(?:,\d{3})+$""")
+    private val COMMA_GROUPED = Regex("""^(?:[<>]=?|[≤≥])?\s*[1-9]\d{0,2}(?:,\d{3})+$""")
     private val INTEGER = Regex("""^([<>]=?)?\s*\d+$""")
     private val REF_NUMBER = Regex("""\d+(?:\.\d+)*""")
     private val REF_GROUPED = Regex("""[1-9]\d{0,2}(?:\.\d{3})+""")
+    private val REF_COMMA = Regex("""\d+(?:,\d+)+""")
+    private val REF_COMMA_GROUPED = Regex("""[1-9]\d{0,2}(?:,\d{3})+""")
+    private val SPACED = Regex("""\d \d""")
     private val TRAILING_OP = Regex("""^(.*\S)\s*([<>]=?|[≤≥])$""")
+
+    fun isSpaced(gelesen: String): Boolean = SPACED.containsMatchIn(gelesen)
+
+    /** “1 250” was joined to 1250: to be confirmed, unless a range of the same size shows that the digits belong together (“5 400”, 4000 - 10000). */
+    private fun spacing(r: BefundRow): Boolean = isSpaced(r.gelesen) && BefundParser.normValue(r.gelesen) == r.wert &&
+        r.wert.toDoubleOrNull()?.let { fitsRange(it, ParamMatcher.parseRef(r.referenz)) } != true
+
+    private fun fitsRange(v: Double, ref: Ref?): Boolean = ref?.kind == "range" && v >= (ref.lo ?: 0.0) / 3 && v <= (ref.hi ?: 0.0) * 3
+
+    /** The reference has ordinary decimals ([decimals]): is “1.250” then 1.25? “< 50.0” alone does not say so, 1250 is as likely. */
+    private fun decimalReading(w: String, referenz: String, decimals: List<String>, comma: Boolean): Boolean {
+        val v = w.trimStart('<', '>', '=', ' ').toDoubleOrNull() ?: return false       // “1.250.000”
+        if (!comma && decimals.any { it.substringAfter('.').length >= 3 }) return true
+        val ref = ParamMatcher.parseRef(referenz)
+        return when (ref?.kind) {
+            "range" -> fitsRange(v, ref)
+            "min" -> v >= ref.lo!! / 3
+            "max" -> !comma && v * 1000 > 100 * ref.hi!!
+            else -> !comma
+        }
+    }
 
     /**
      * “1.250” may mean 1250 or 1.25. Returns value and reference without the grouping points, or null if the reading is clear:
-     * a printed decimal comma, or a reference with ordinary decimals (“0.270 - 4.200”) shows that the point is a decimal point.
+     * a printed decimal comma, or a reference with ordinary decimals (“0.270 - 4.200”) that the value fits.
      */
     fun thousands(wert: String, referenz: String, gelesen: String = "", english: Boolean = false): Pair<String, String>? {
-        // “1,250” on an English report is 1250, on a German one 1.25
-        if (',' in gelesen && !(english && COMMA_GROUPED.matches(gelesen))) return null
+        val comma = ',' in gelesen
+        if (comma && (!COMMA_GROUPED.matches(gelesen.trim()) || REF_COMMA.findAll(referenz).any { !REF_COMMA_GROUPED.matches(it.value) })) return null
         val w = wert.trim(); val nums = REF_NUMBER.findAll(referenz).map { it.value }.toList()
         val grouped = nums.filter { REF_GROUPED.matches(it) }
-        if (nums.any { '.' in it && it !in grouped }) return null
+        val decimals = nums.filter { '.' in it && it !in grouped }
+        // “1,250” on an English report is 1250, on a German one 1.25; a reference with decimal points is English
+        if (comma && !english && decimals.isEmpty()) return null
         val valueGrouped = GROUPED.matches(w)
+        if (decimals.isNotEmpty() && (!valueGrouped || decimalReading(w, referenz, decimals, comma))) return null
         if (!valueGrouped && !(grouped.isNotEmpty() && INTEGER.matches(w))) return null
         return (if (valueGrouped) w.replace(".", "") else w) to REF_NUMBER.replace(referenz) { if (it.value in grouped) it.value.replace(".", "") else it.value }
     }
@@ -76,14 +103,18 @@ object RowCheck {
             locks += Lock.COMPARATOR
             p = r.copy(name = op.groupValues[1].trim(), wert = BefundParser.normValue(op.groupValues[2] + r.wert.trim()))
         }
+        if (p == null && !r.manuell) MisreadRows.corrected(r.wert)?.let { locks += Lock.MISREAD; p = r.copy(wert = it, gelesen = r.wert) }
+        if (spacing(r)) locks += Lock.SPACING
         if (p == null) thousands(r.wert, r.referenz, r.gelesen, EnglishTests.find(r.name).isNotEmpty())?.let { (w, ref) -> locks += Lock.THOUSANDS; p = r.copy(wert = w, referenz = ref) }
         if (p == null) lostDecimal(r)?.let { locks += Lock.DECIMAL; p = r.copy(wert = it) }
         val t = target(r, matcher, r.labor, match)
         if (match.status == MatchStatus.NEU && r.ziel.isEmpty() && !r.manuell && p == null)
             suggestName(r.name)?.let { locks += Lock.NAME; p = r.copy(name = it) }
         if (t.reason == Lock.SPECIMEN) locks += Lock.SPECIMEN
-        if (t.reason == Lock.UNIT && matcher.info(t.ziel)?.export != false) { locks += Lock.UNIT; units = matcher.unitsFor(t.ziel) }
+        if (t.reason == Lock.UNIT && matcher.info(t.ziel)?.export != false) { locks += Lock.UNIT; units = matcher.unitsFor(t.ziel).takeUnless { t.ziel in ParamMatcher.RATIOS && Ucum.parse(r.einheit) != null }.orEmpty() }   // the other HbA1c: another unit would only relabel the value
         if (t.reason == null && foreignRange(r, match, matcher)) locks += Lock.REFERENCE
+        // A printed mark against value and range: wrong mark, or a digit or point was lost. A proposal that settles it is enough
+        if (!r.flagAbgeleitet && !r.manuell && (p ?: r).let { BefundParser.flagContradicts(it.wert, it.referenz, it.flag) }) locks += Lock.FLAG
         return Result(locks, p?.let { reflag(it) }, units)
     }
 

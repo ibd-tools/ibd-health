@@ -188,13 +188,11 @@ object FhirBuild {
         return obs
     }
 
-    /** Interpretation code: the lab's flag first, otherwise value against reference. Null if undecidable, so that “normal” is never claimed without a basis. */
+    /** Interpretation code: the lab's flag first, otherwise value against reference. Null if undecidable or if the flag contradicts them, so that nothing is claimed without a basis. */
     private fun interpretation(flag: String, v: V, ref: Ref?): Pair<String, String>? {
         val high = "H" to "High"; val low = "L" to "Low"; val normal = "N" to "Normal"
-        if (flag == "+") return high
-        if (flag == "-") return low
         val lo = ref?.lo; val hi = ref?.hi
-        return when (v) {
+        val own = when (v) {
             is Concept -> if (v.neg) normal else if (ref?.text in NEG_REF) "A" to "Abnormal" else null
             is Str -> null
             is Qty -> when {
@@ -204,5 +202,9 @@ object FhirBuild {
                 else -> if (lo != null) low.takeIf { v.value <= lo } else normal.takeIf { v.value <= hi!! }
             }
         }
+        val printed = when (flag) { "+" -> high; "-" -> low; else -> return own }
+        // On the limit itself a flag is no contradiction (“5.0 +” with “< 5.0”)
+        val onLimit = v is Qty && v.value == (if (flag == "+") hi else lo)
+        return printed.takeIf { v !is Qty || own == null || own == printed || (own == normal && onLimit) }
     }
 }

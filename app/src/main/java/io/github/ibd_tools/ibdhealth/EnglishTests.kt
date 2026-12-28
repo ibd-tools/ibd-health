@@ -8,15 +8,18 @@ import java.util.Locale
  * measures the same quantity and a reference range like the known ones, otherwise the user is asked.
  *
  * Left out on purpose, because they are other quantities or ambiguous: BUN / urea nitrogen (not urea), total T3 / T4, 25-OH vitamin D2 / D3 alone,
- * plasma haemoglobin, direct bilirubin, high-sensitivity CRP, iron-binding capacity, PT, “Cr”, “Protein”.
+ * plasma haemoglobin, direct bilirubin, red cell folate, high-sensitivity CRP, iron-binding capacity, PT, “Cr”, “Protein”.
  */
 object EnglishTests {
-    /** One parameter per line: stored name = names; “?” before the stored name: the same name is also common for urine or stool. */
+    /**
+     * One parameter per line: stored name = names; “?” before the stored name: the same name is also common for urine or stool, “!”: also for
+     * another test in blood (direct bilirubin, 1,25-OH vitamin D, folate in red cells). Both need a fitting range.
+     */
     private const val TABLE = """
 ?Hämoglobin=haemoglobin|hemoglobin|hgb|haemoglobin concentration|hemoglobin concentration
 Hämatokrit=haematocrit|hematocrit|hct|packed cell volume|pcv
-?Leukozyten=leucocytes|leukocytes|leucocyte count|leukocyte count|wbc|wbc count|white blood cells|white blood cell count|white cell count|white cells|white blood count|total wbc|total white cell count|white blood cell wbc count
-?Erythrozyten=erythrocytes|rbc|rbc count|red blood cells|red blood cell count|red blood cell rbc count|red cell count|red cells|erythrocyte count
+?Leukozyten=wcc|leucocytes|leukocytes|leucocyte count|leukocyte count|wbc|wbc count|white blood cells|white blood cell count|white cell count|white cells|white blood count|total wbc|total white cell count|white blood cell wbc count
+?Erythrozyten=rcc|erythrocytes|rbc|rbc count|red blood cells|red blood cell count|red blood cell rbc count|red cell count|red cells|erythrocyte count
 Thrombozyten=platelets|platelet count|plt|plt count|thrombocytes
 MCV=mean corpuscular volume|mean cell volume|mean corpuscular volume mcv|mean cell volume mcv
 MCH=mean corpuscular haemoglobin|mean corpuscular hemoglobin|mean cell haemoglobin|mean cell hemoglobin|mean corpuscular haemoglobin mch|mean cell haemoglobin mch|mean corpusc haemoglobin mch
@@ -35,12 +38,12 @@ Basophile Anteil=basophils|basos|baso|basophils percent|basophil percentage
 Basophile absolut=basophils|basos|baso|basophil count|basophils absolute|absolute basophils|baso absolute|basos absolute|absolute basophil count|basophils count
 Unreife Granulozyten absolut=immature granulocytes absolute|absolute immature granulocytes|immature granulocyte count|immature grans abs
 Retikulozyten=reticulocytes|reticulocyte count|retic|retics
-CRP=crp|c reactive protein|c reactive protein quant|c reactive protein quantitative
+CRP=crp|crp quantitative|crp quant|c reactive protein|c reactive protein quant|c reactive protein quantitative
 ?Calprotectin=calprotectin
 Calprotectin=faecal calprotectin|fecal calprotectin|calprotectin faecal|calprotectin fecal|calprotectin stool|stool calprotectin|calprotectin faeces|calprotectin feces|calprotectin in stool|calprotectin in faeces
 Ferritin=ferritin
 ?Eisen=iron|iron total|total iron|serum iron
-Transferrinsättigung=transferrin saturation|iron saturation|tsat|transferrin saturation index|iron binding satn|iron binding saturation
+Transferrinsättigung=transferrin saturation|transferrin sat|transferrin satn|iron sat|iron saturation|tsat|transferrin saturation index|iron binding satn|iron binding saturation
 ?Albumin=albumin
 Gesamteiweiß=total protein|protein total
 GPT (ALT)=alt|alanine aminotransferase|alanine transaminase|alt sgpt|sgpt|sgpt alt|alanine aminotransferase alt
@@ -48,6 +51,7 @@ GOT (AST)=ast|aspartate aminotransferase|aspartate transaminase|ast sgot|sgot|sg
 Gamma-GT=ggt|gamma gt|gamma glutamyl transferase|gamma glutamyltransferase|gamma glutamyl transpeptidase|ggtp
 Alkalische Phosphatase=alkaline phosphatase|alk phos|alp|alkaline phosphatase alp
 Bilirubin=total bilirubin|bilirubin total|t bili|bili total
+!Bilirubin=bilirubin
 Cholinesterase=cholinesterase
 LDH=ldh|lactate dehydrogenase
 Lipase=lipase
@@ -71,6 +75,10 @@ HbA1c (IFCC)=haemoglobin a1c|hemoglobin a1c|hba1c|a1c|glycated haemoglobin|glyca
 Vitamin B12=vitamin b12|b12|cobalamin|cobalamin vitamin b12|vitamin b12 level
 Holo-Transcobalamin=holotranscobalamin|active b12|active vitamin b12
 25-OH-Vitamin D=25 oh vitamin d|25 hydroxyvitamin d|25 hydroxy vitamin d|vitamin d 25 hydroxy|vitamin d 25 oh|vitamin d 25 oh total|25 oh vitamin d total|vitamin d 25 hydroxy total|25 hydroxyvitamin d total|total 25 hydroxyvitamin d|total 25 oh vitamin d|vitamin d 25 oh total ia|25 oh vit d|25 oh vit d d2 d3
+!25-OH-Vitamin D=vitamin d|vitamin d total|total vitamin d|vit d
+!Folsäure=folate|folic acid|folsäure|folat
+Folsäure=serum folate|folate serum|serum folic acid|folic acid serum|plasma folate|folsäure im serum|folsäure serum
+BSG=esr|erythrocyte sedimentation rate|sed rate|sedimentation rate|esr westergren|sedimentation rate westergren|sed rate westergren|bsg|blutsenkung|blutsenkungsgeschwindigkeit|blutkörperchensenkungsgeschwindigkeit
 TSH=tsh|thyroid stimulating hormone|thyrotropin
 FT3=free t3|t3 free|free triiodothyronine|triiodothyronine free
 FT4=free t4|t4 free|free thyroxine|thyroxine free|t4 free direct
@@ -85,12 +93,12 @@ Ustekinumab-Spiegel=ustekinumab level|ustekinumab drug level|ustekinumab trough 
 Vedolizumab-Spiegel=vedolizumab level|vedolizumab drug level|vedolizumab trough level|vedolizumab concentration
 """
 
-    /** [ambiguous]: the name alone does not say from which specimen. */
-    data class Hit(val ziel: String, val ambiguous: Boolean)
+    /** [ambiguous]: the name alone does not say from which specimen or ([otherTest]) which test it is. */
+    data class Hit(val ziel: String, val ambiguous: Boolean, val otherTest: Boolean = false)
 
     private val BY_NAME: Map<String, List<Hit>> = HashMap<String, MutableList<Hit>>().also { m ->
         for (l in TABLE.trim().lines()) {
-            val hit = Hit(l.substringBefore('=').removePrefix("?"), l.startsWith("?"))
+            val hit = Hit(l.substringBefore('=').trimStart('?', '!'), l[0] in "?!", l[0] == '!')
             for (n in l.substringAfter('=').split('|').map(ParamMatcher::normName).distinct()) m.getOrPut(n) { ArrayList() } += hit
         }
     }
@@ -111,7 +119,7 @@ Vedolizumab-Spiegel=vedolizumab level|vedolizumab drug level|vedolizumab trough 
         val t = name.trim().trimEnd(':', '*')
         findPlain(t).ifEmpty { null }?.let { return it }
         val s = t.replace(BRACKETS, "").trim()
-        if (IN_BLOOD.containsMatchIn(s)) return findPlain(s.replace(IN_BLOOD, "")).map { it.copy(ambiguous = false) }
+        if (IN_BLOOD.containsMatchIn(s)) return findPlain(s.replace(IN_BLOOD, "")).map { it.copy(ambiguous = it.otherTest) }
         if (IN_SERUM.containsMatchIn(s)) return findPlain("Serum " + s.replace(IN_SERUM, ""))
         return findPlain(s).ifEmpty { findPlain(s.replace(LEVEL, "")) }
     }
@@ -120,13 +128,21 @@ Vedolizumab-Spiegel=vedolizumab level|vedolizumab drug level|vedolizumab trough 
         BY_NAME[ParamMatcher.normName(t)]?.let { return it }
         val plain = t.replace(SERUM, "").trim()
         if (plain == t || plain.isEmpty()) return emptyList()
-        return BY_NAME[ParamMatcher.normName(plain)].orEmpty().filter { it.ziel !in CELLULAR }.map { it.copy(ambiguous = false) }
+        return BY_NAME[ParamMatcher.normName(plain)].orEmpty().filter { it.ziel !in CELLULAR }.map { it.copy(ambiguous = it.otherTest) }
     }
 
     private val THOUSAND = Regex("""^(?:k|thou|thous|thousand|(?:x|×)?10(?:\^|\*|e|\*\*)?\(?0?3\)?)/(ul|mm3|mm\^3|cumm|mcl)$""")
     private val MILLION = Regex("""^(?:m|mil|mill|million|(?:x|×)?10(?:\^|\*|e|\*\*)?\(?0?6\)?)/(ul|mm3|mm\^3|cumm|mcl)$""")
     private val CELLS = Regex("""^cells?/(?:ul|mm3|mm\^3|cumm|mcl)$""")
     private val PER_LITRE = Regex("""^(?:x|×)?10(?:\^|\*|e|\*\*)?\(?0?(9|12)\)?/l$""")
+
+    private val SHORT_POWER = Regex("""^(?:x|×)?(?:10)?e0?(9|12)/l$""")
+    /** Counts per litre in other spellings: “x E9/L” (Canada), “Gpt/l” and “Tpt/l” (eastern Germany). */
+    fun perLitre(unit: String): String? {
+        val u = unit.lowercase(Locale.ROOT).filter { !it.isWhitespace() }
+        return SHORT_POWER.matchEntire(u)?.let { "10^${it.groupValues[1]}/l" } ?: when (u) { "gpt/l" -> "10^9/l"; "tpt/l" -> "10^12/l"; else -> null }
+    }
+    fun isEnzyme(ziel: String) = ziel in ENZYMES
 
     /** Usual English spelling of a unit in the spelling of the table (“K/uL” → “10^3/µl”); null if there is nothing to translate. */
     fun unit(unit: String, ziel: String): String? {
@@ -135,7 +151,9 @@ Vedolizumab-Spiegel=vedolizumab level|vedolizumab drug level|vedolizumab trough 
         MILLION.matchEntire(u)?.let { return "10^6/µl" }
         if (CELLS.matches(u)) return "/µl"
         PER_LITRE.matchEntire(u)?.let { return "10^${it.groupValues[1]}/l" }
+        perLitre(u)?.let { return it }
         return when {
+            u in setOf("mm/hr", "mm/hour", "mm/1h", "mm/1hr") && ziel == "BSG" -> "mm/h"
             u.startsWith("mcg/") -> "µg/" + u.substring(4).replace("mcg", "µg")
             u.startsWith("ml/min/1.73") -> "ml/min/1.73m²"
             u == "meq/l" && ziel in setOf("Natrium", "Kalium") -> "mmol/l"      // one charge per ion: the same number

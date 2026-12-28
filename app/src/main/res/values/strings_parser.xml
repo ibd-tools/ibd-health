@@ -16,6 +16,9 @@
     <string name="parser_truncated">Value “%1$s” is incomplete</string>
     <string name="parser_magnitude">Value %1$s does not fit the usual order of magnitude (%2$s–%3$s)</string>
     <string name="parser_bare_ref">Reference “%1$s” without a unit; the value may be split</string>
+    <string name="parser_torn">Value “%1$s” and reference “%2$s” may be parts of one number</string>
+    <string name="parser_several_dates">Table with several dates; column %1$s was not read reliably</string>
+    <string name="parser_dates_unclear">Table with several dates was not understood; the value may belong to another date</string>
     <string name="parser_numbers_in_name">Numbers in the name and no unit; the columns may have shifted</string>
     <string name="parser_plausibility">Plausibility: %1$s</string>
     <string name="parser_cross_value">value “%1$s”</string>
