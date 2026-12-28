@@ -107,7 +107,8 @@ object BackupArchive {
                     e.name.startsWith(FILES) -> e.name.removePrefix(FILES).let { n -> if (DocumentFiles.valid(n)) { val l = Limited(zin, maxFile); onFile(n, l); l.copyTo(OutputStream.nullOutputStream()); sizes[n] = l.count } }
                     e.name.startsWith(LISTS) -> e.name.removePrefix(LISTS).let { n -> if (known == null || n in known) { val b = limited(zin, minOf(MAX_JSON, MAX_LISTS - listSize)); listSize += b.size; lists[n] = String(b, Charsets.UTF_8) } }
                     e.name.startsWith(EXTRA) -> {}
-                    else -> { val b = limited(zin, minOf(MAX_CORE_ENTRY, MAX_CORE - coreSize)); coreSize += b.size; z.putNextEntry(ZipEntry(e.name)); z.write(b); z.closeEntry() }
+                    // Passed on in pieces: only the packed form stays in memory
+                    else -> { val l = Limited(zin, minOf(MAX_CORE_ENTRY, MAX_CORE - coreSize)); z.putNextEntry(ZipEntry(e.name)); l.copyTo(z); z.closeEntry(); coreSize += l.count }
                 }
             }
             if (!any) throw Backup.BackupException(Backup.Reason.NOT_A_BACKUP)

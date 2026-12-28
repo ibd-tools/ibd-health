@@ -18,7 +18,7 @@
     <string name="stats_change_within">Im Rahmen der bisherigen Schwankung.</string>
     <string name="stats_change_lab_note">" Laborwechsel: verglichen als Vielfaches der jeweiligen Obergrenze."</string>
     <string name="stats_next_range">Erwarteter Bereich des nächsten Werts</string>
-    <string name="stats_next_range_note" formatted="false">Letzter Wert ± übliche Schwankung (≈ 95 %), gleiches Labor vorausgesetzt. Ein Wert außerhalb spricht für eine echte Änderung.</string>
+    <string name="stats_next_range_note" formatted="false">Letzter Wert ± übliche Schwankung (≈ 95 %), gleiches Labor vorausgesetzt. Ein Wert außerhalb ist statistisch ungewöhnlich; ob das medizinisch wichtig ist, sagt die Rechnung nicht.</string>
     <string name="stats_lab_changes">Laborwechsel</string>
     <string name="stats_lab_changes_value">%1$d× (anderes Labor oder anderer Referenzbereich)</string>
     <string name="stats_lab_changes_note">Schritte über einen Wechsel zählen nicht zur üblichen Schwankung, weil Methodenunterschiede darin stecken. Bei Calprotectin wichen Tests an denselben Proben bis zu 5-fach voneinander ab (siehe Quellen); Basiswert und Trend nutzen deshalb nur Werte des aktuellen Labors.</string>
@@ -37,9 +37,9 @@
     <string name="stats_iron_title">Eisenwerte</string>
     <string name="stats_general_notes">Hinweise: kleine Stichproben, unregelmäßige Abstände, Beobachtungsdaten. Zeitliche Autokorrelation kann p/q-Werte zu klein und Konfidenzintervalle zu schmal erscheinen lassen. Auffälligkeiten sind Anlass zum Nachsehen, keine Diagnose. Robuste Verfahren (Median/MAD, Theil-Sen, Mann-Kendall, Spearman); Werte „&lt;x“ zählen bei Verteilung, Therapievergleich und Korrelationen als x/2, sonst bleiben sie außen vor.</string>
     <string name="stats_alerts_computing">Labor-Auffälligkeiten werden berechnet …</string>
-    <string name="stats_alerts_none">Keine Labor-Auffälligkeiten (RCV / Basiswert)</string>
+    <string name="stats_alerts_none">Keine rechnerischen Auffälligkeiten im Labor (RCV / Basiswert)</string>
     <string name="stats_alerts_too_few">Noch zu wenige Messungen für einen Vergleich mit früheren Werten</string>
-    <string name="stats_alerts_count">Labor-Auffälligkeiten (%1$d)</string>
+    <string name="stats_alerts_count">Rechnerische Auffälligkeiten im Labor (%1$d)</string>
     <string name="stats_alerts_jumps_header">Ungewöhnliche Änderung zum Vorwert (RCV 95 %%, ~%1$s Zufallstreffer erwartet)</string>
     <string name="stats_alerts_far_header">Weit vom persönlichen Basiswert (≥ 2,5 σ, bei wenigen Werten mehr; ~%1$s Zufallstreffer erwartet)</string>
     <string name="stats_corr_computing">Korrigierte Korrelationen werden berechnet …</string>

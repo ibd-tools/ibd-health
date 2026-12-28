@@ -111,7 +111,7 @@ class NewDoc(val category: DocCategory?) {
 
 /** Tab “Reports”: stored documents by category, and the PDF summary for a doctor's visit. */
 @Composable
-fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {}, shared: List<Uri> = emptyList(), onSharedTaken: () -> Unit = {}) {
+fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {}, onDeleted: () -> Unit = {}, shared: List<Uri> = emptyList(), onSharedTaken: () -> Unit = {}) {
     val ctx = LocalContext.current
     val core = remember { DocRepo.core(ctx) }
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
@@ -224,6 +224,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
                     OutlinedButton({ summary = true }, enabled = !busy) { Text(stringResource(R.string.pdf_create)) }
                     TextButton({ profile = true }) { Text(stringResource(R.string.profile_title)) }
                     ReminderButton(onReminders)
+                    TextButton(onDeleted) { Text(stringResource(R.string.deleted_title)) }
                 }
             }
             item { QuestionsCard(snack, scope) { question = it } }

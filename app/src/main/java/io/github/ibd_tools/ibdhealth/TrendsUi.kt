@@ -561,6 +561,8 @@ private fun SignalsCard(all: List<Signal>, onJump: (String?) -> Unit) {
                 if (multipleSignals(signals)) Text(stringResource(R.string.trends_signals_multiple), style = MaterialTheme.typography.bodyMedium)
             }
             for (s in intended) line(s, if (signals.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer)
+            // Always there: “nothing notable” must not be read as an all-clear either
+            Text(stringResource(R.string.trends_observation_note), style = MaterialTheme.typography.bodySmall)
             if (all.isNotEmpty()) SourcesLink()
         }
     }

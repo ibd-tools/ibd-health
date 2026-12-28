@@ -15,8 +15,8 @@
     <string name="add_value_unit_label">Unit</string>
     <string name="add_value_reference_label">Reference (e.g. 3 - 10, ≤ 5, > 8)</string>
     <string name="add_value_rating">Rating: %1$s</string>
-    <string name="add_value_flag_high">high (+)</string>
-    <string name="add_value_flag_low">low (−)</string>
+    <string name="add_value_flag_high">above the reference range (+)</string>
+    <string name="add_value_flag_low">below the reference range (−)</string>
     <string name="add_value_flag_normal">within range or not rated</string>
     <string name="add_value_error_choose_param">Please choose a parameter from the list or create a new one.</string>
     <string name="add_value_confirm">Add</string>

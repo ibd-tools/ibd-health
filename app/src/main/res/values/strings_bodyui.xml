@@ -29,9 +29,9 @@
     <string name="body_missing_days">Days without a reading are missing from chart and statistics.</string>
     <string name="body_hrv_night_hint">Night RMSSD: no HRV values in the sleep window. The watch or Gadgetbridge writes HRV to Health Connect during the day but not at night, or the sleep data is missing.</string>
     <string name="body_error">Error: %1$s</string>
-    <string name="body_diagnose">Diagnostics</string>
+    <string name="body_diagnose">Technical details</string>
     <string name="body_close">Close</string>
-    <string name="body_hrv_diagnose">HRV diagnostics</string>
+    <string name="body_hrv_diagnose">HRV: technical details</string>
     <plurals name="body_recent_days">
         <item quantity="one">Avg over the last 7 days (%1$d day with a value)</item>
         <item quantity="other">Avg over the last 7 days (%1$d days with a value)</item>

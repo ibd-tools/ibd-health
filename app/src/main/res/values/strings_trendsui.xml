@@ -26,16 +26,16 @@
     <string name="trends_range_3y">3 years</string>
     <string name="trends_range_all">All</string>
     <string name="trends_legend_ongoing">ongoing</string>
-    <string name="trends_legend_inflammation">Inflammation phase (lab)</string>
+    <string name="trends_legend_inflammation">Raised inflammation values (lab)</string>
     <string name="trends_legend_flare">recorded flare</string>
-    <string name="trends_timeline_help">Two fingers = zoom, swipe horizontally = pan. Current resolution: %1$s. Grey band = baseline (median ± σ of weekly means, 13 weeks excluding inflammation phases and flares; in z mode the same scale as for Current status), coloured stripes at the top = therapy period, dashed = therapy start, lab values as points on the measurement days (joined by dashed lines, values in between unknown, logarithmic scale, green dashed = reference, for calprotectin your limit).</string>
+    <string name="trends_timeline_help">Two fingers = zoom, swipe horizontally = pan. Current resolution: %1$s. Grey band = baseline (median ± σ of weekly means, 13 weeks excluding flares and times with raised inflammation values; in z mode the same scale as for Current status), coloured stripes at the top = therapy period, dashed = therapy start, lab values as points on the measurement days (joined by dashed lines, values in between unknown, logarithmic scale, green dashed = reference, for calprotectin your limit).</string>
     <string name="trends_empty_weeks">No data for the weekly overview yet.</string>
     <string name="trends_week_title">%1$s, week from %2$s</string>
     <string name="trends_show_in_timeline">Show in history</string>
-    <string name="trends_weeks_help">Colour = unfavourable deviation of the weekly mean from your own median of the last 90 days (lab: 365 days), stronger with larger robust z (median/MAD, up to z = 3). No colour = unremarkable or favourable, empty = too little data (a week needs at least 3 days with a value). Lab: only the week of the measurement. Weeks around an inflammation phase do not count towards the baseline.</string>
+    <string name="trends_weeks_help">Colour = unfavourable deviation of the weekly mean from your own median of the last 90 days (lab: 365 days), stronger with larger robust z (median/MAD, up to z = 3). No colour = unremarkable or favourable, empty = too little data (a week needs at least 3 days with a value). Lab: only the week of the measurement. Weeks with raised inflammation values do not count towards the baseline. A calculated comparison, not a diagnosis.</string>
     <string name="trends_lab_loading">Loading lab values …</string>
-    <string name="trends_signals_none">No alerts</string>
-    <string name="trends_signals_title">Alerts (%1$d)</string>
+    <string name="trends_signals_none">No notable observations</string>
+    <string name="trends_signals_title">Notable observations (%1$d)</string>
     <string name="trends_signals_multiple">Several signals at the same time.</string>
     <string name="trends_changes_title">Longer-term changes</string>
     <string name="trends_changes_title_count">Longer-term changes (%1$d)</string>
@@ -96,7 +96,7 @@
     <string name="goal_none">%1$s (target 0)</string>
     <string name="goal_usual">%1$s (target: normal for you)</string>
     <string name="goal_special">Your medical history lists a stoma, a pouch or an operation that removed part of the bowel. The figures are therefore not judged.</string>
-    <string name="goal_note">Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation. With a stoma or pouch, after bowel surgery or with inflammation of the rectum only, your own target agreed with your doctor applies.</string>
+    <string name="goal_note">Compares your entries with figures from guidelines; not a diagnosis, and no statement on whether you are in remission. Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation. With a stoma or pouch, after bowel surgery or with inflammation of the rectum only, your own target agreed with your doctor applies.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d day without a symptom entry counted as 0.</item>
         <item quantity="other">%1$d days without a symptom entry counted as 0.</item>
@@ -110,4 +110,5 @@
         <item quantity="one">%1$s (%2$d day ago)</item>
         <item quantity="other">%1$s (%2$d days ago)</item>
     </plurals>
+    <string name="trends_observation_note">Statistical observations by fixed rules of thumb, not a medical diagnosis. There can be inflammation even if nothing is notable. The assessment is up to your doctor.</string>
 </resources>

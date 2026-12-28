@@ -4,5 +4,6 @@
     <string name="trends_charts_last_value">zuletzt %1$s (%2$s)</string>
     <string name="trends_charts_no_data">keine Daten im Ausschnitt</string>
     <string name="trends_charts_week_from">Woche ab</string>
-    <string name="trends_charts_inflammation_phase">Entzündungsphase</string>
+    <string name="trends_charts_inflammation_phase">Entzündungswerte erhöht</string>
+    <string name="trends_charts_inflammation_row">Entzündungswerte ↑</string>
 </resources>

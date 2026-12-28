@@ -49,6 +49,10 @@ for l in en-US de-DE; do
     python3 -c 'import sys; sys.exit(len(open(sys.argv[1], encoding="utf-8").read()) > 500)' "$f" || die "$f is longer than 500 characters"
 done
 
+# The release text: the section of this version in CHANGELOG.md
+section() { awk -v h="## [$V] " 'index($0, h) == 1 { on = 1; sub(/^## /, "### "); gsub(/[][]/, ""); print; next } on && (/^## / || /^\[[0-9.]+\]: /) { exit } on' CHANGELOG.md; }
+[ "$(section | wc -l)" -gt 2 ] || die "CHANGELOG.md has no section \"## [$V] — date\""
+
 git fetch --quiet --tags origin main
 git merge-base --is-ancestor FETCH_HEAD HEAD || die "main on GitHub has commits that are missing here"
 # A tag on this very commit is left over from a run that stopped after the push; whether a release exists is checked below
@@ -118,10 +122,11 @@ fi
 SHA="$(sha256sum "$APK" | cut -d' ' -f1)"
 
 {
-    cat "fastlane/metadata/android/en-US/changelogs/$CODE.txt"
-    printf '\n**Deutsch**\n\n'
-    cat "fastlane/metadata/android/de-DE/changelogs/$CODE.txt"
+    section
+    printf '**Auf Deutsch, kurz**\n\n'
+    sed -E 's/^• /- /' "fastlane/metadata/android/de-DE/changelogs/$CODE.txt"
     printf '\nRequires Android 14 or newer and a 64-bit ARM device (arm64-v8a). IBD Health is not a medical device.\n\nSHA-256: `%s`\n' "$SHA"
+    [ -z "$LAST" ] || printf '\n**Full changelog**: https://github.com/%s/compare/%s...%s\n' "$SLUG" "$LAST" "$TAG"
 } > "$TMP/notes.md"
 
 step "Ready to publish"

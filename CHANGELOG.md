@@ -1,68 +1,77 @@
 # Changelog
 
-The same texts as in the release notes. Versions follow the tags in this repository.
+The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
-## 1.6
+## [1.6] — 2026-12-28
 
-- TalkBack: statistics of a lab value are read one entry at a time instead of in small pieces
-- TalkBack: charts also say when the lowest and highest values were, the reference range and the course of the values
-- English: categories of lab values are translated
-- The PDF summary for a visit is no longer stored among the reports; share it or save it after creating it
-- Treatment target and trends: days with only a bowel movement no longer count as pain-free if no symptoms are being recorded; assumed days are named
-- A high calprotectin or CRP, or a low haemoglobin or albumin, stays visible as a hint for up to a year if no newer value follows
-- Weight hint also for a loss of more than 10 % over more than 6 months
-- Week overview: a week with blood on one day is highlighted
-- Lab matrix: “<50” with a limit of 50 is green, “>50” is marked as too high
-- Iron values: shown side by side with a mark beyond a limit, no longer with a conclusion; other units are converted
-- Alerts for pulse, HRV, steps and bowel movements only for shifts over several weeks
-- Medications: optional week for the first dose after the induction
-- Lab values by therapy: median and range only, no calculated effect
-- Links between lab values and long-term trends: far fewer chance findings
-- The time between two raised calprotectin or CRP values counts as inflamed, so that a slow relapse does not become the usual state
-- A value that is back within its range is no longer listed as a lab alert; the card also says how many lab values are out of range
-- Labs: far-off values are highlighted only if the details say the same
-- Days since the last blood: also shows on how many days something was recorded
-- An intended weight loss is no longer shown in red anywhere; a slip in the first entry no longer causes a hint
-- Lab values below 0.1 can be told apart in the history
-- If lab changes are not ignored, baseline and trend use only the current lab for every value
-- Longer-term changes: new method that finds clear changes more often and also reports gradual ones
-- Profile: date of birth, and a medical history with operations and complications, also past ones; open it from the settings too
-- After removal of part of the bowel, with a stoma or pouch, or if it is unclear whether it is Crohn’s disease or ulcerative colitis, the treatment target shows numbers without judging them
-- Reports: optional result for endoscopy, ultrasound, MRI and histology, as an assessment, a score or both; shown in the list, in the PDF summary and next to the treatment target
-- General note on when not to wait for the next appointment, at the first start and on the Flares page
-- Reports: share a PDF or photo from another app; damaged and password-protected files are named before the form opens
-- Flares: confirmed by histology, or by ultrasound or MRI
-- Backup: recently deleted reports travel with their files; a failure in medications no longer discards the lab values
-- Import: a number that was probably misread is shown with a suggestion and has to be confirmed; so do numbers with a space and a mark that contradicts the reference range
-- Import: tables with several dates use the newest column; if the table is not understood, the values are locked until you check them
-- Import: clearer questions about uncertain tests, more English test names, mmol/mol and mEq/L handled correctly
-- Import: the date of birth from the profile is never proposed as the date of a report
-- An interrupted CSV copy is recognised and completed
-- PDF summary: column headings on every page, current medications first, a change of laboratory is visible for calprotectin
-- PDF summary: values the laboratory marked as very high, very low or only as abnormal show the direction as an arrow where it is known
-- Labs: several values from the same day count as one for the trend arrow in the list, as in the details
-- Longer-term changes: a share of days can no longer change by more than 100 %
-- Body: the comparison with the weeks before is shown as numbers, without an arrow
-- With the app lock on, the bowel movement widget confirms only with “Entry saved”
-- Sources: German S3 guideline on ulcerative colitis added for iron; a statement about calprotectin that could not be checked removed
-- Newer version of the encryption library used for protected PDFs
-- Notifications: Android asks for the permission only after you tap “Allow”, no longer on first opening Tracking
-- Recording: a button for yesterday, the chosen Bristol type is easier to see, more time to add blood or mucus; a tap beside the window no longer discards the input
-- Flares: a new flare starts as ongoing, ending one can be undone, and the form says what is missing before it can be saved
-- Backup: show the password while typing, clear messages if it is too short or does not match, one question from Health Connect instead of two, and the language is restored with the settings
-- Labs: enter a value by hand or restore a backup right from the empty list; deleting a value can be undone at once
-- Lab matrix: normal values stay green unless they are close to a limit; no column is cut off at the newest dates
-- History: the chosen period is marked and its dates are shown above the charts
-- Large font: week overview, chart titles, language selection and the bottom bar are no longer cut off
+Results of endoscopy, ultrasound, MRI and histology can be entered with a report, the profile has a medical history, and reports can be shared to the app from elsewhere. Import asks before it takes over a number that was probably misread. The insights rest on new methods with far fewer chance findings, and their wording says that they are statistical observations, not a diagnosis.
 
-## 1.5
+### Added
+
+- **Results of examinations.** A report of an endoscopy, ultrasound, MRI or histology can carry its result, as an assessment, a score or both. It is shown in the list, in the PDF summary and next to the treatment target.
+- **A medical history in the profile,** with date of birth, operations and complications, also past ones. The profile opens from the settings too.
+- **Share a PDF or photo from another app** to file it as a report. Damaged and password-protected files are named before the form opens.
+- **A note on when not to wait for the next appointment,** at the first start and on the Flares page. It is general information and does not depend on what you record.
+- **Flares confirmed by histology, or by ultrasound or MRI,** can be recorded as such.
+- **A button for yesterday when recording a bowel movement.** The chosen Bristol type is easier to see, and there is more time to add blood or mucus.
+- **Enter a value by hand or restore a backup** right from the empty lab list.
+- **Undo** after deleting a lab value and after ending a flare.
+- **“Recently deleted” on the Reports tab,** not only in the settings.
+- **An optional week for the first dose after the induction** of a medication.
+- **The German S3 guideline on ulcerative colitis** is among the sources for iron.
+
+### Changed
+
+- **Observations are worded as observations.** Body values are “higher than usual” or “lower than usual”, lab values are above or below the reference range, and times with raised inflammation values are called that. A short note says that this is no diagnosis, and no all-clear if nothing is notable.
+- **Iron values are shown side by side,** with a mark beyond a limit and no longer with a conclusion. Other units are converted.
+- **No judgement where the targets do not fit.** After removal of part of the bowel, with a stoma or pouch, or if it is unclear whether it is Crohn’s disease or ulcerative colitis, the treatment target only shows the numbers.
+- **Longer-term changes use a new method.** It finds clear changes more often and also reports gradual ones.
+- **Far fewer chance findings** in the links between lab values and in the long-term trends.
+- **Pulse, HRV, steps and bowel movements are mentioned only for shifts over several weeks.** The comparison of body data with the weeks before is shown as numbers, without an arrow.
+- **Lab values by therapy show median and range only,** no calculated effect.
+- **A high calprotectin or CRP, or a low haemoglobin or albumin, stays visible** for up to a year if no newer value follows. A value that is back within its range is no longer listed.
+- **The time between two raised calprotectin or CRP values is left out of what is usual for you,** so that a slow rise does not become the baseline.
+- **The weight hint also covers a loss of more than 10 % over more than 6 months.** An intended weight loss is no longer shown in red anywhere, and a slip in the first entry no longer causes a hint.
+- **Days since the last blood** also shows on how many days something was recorded. In the week overview, a week with blood on one day is highlighted.
+- **The PDF summary is easier to read.** It has column headings on every page, current medications first, and shows a change of laboratory for calprotectin and the direction of marked values where it is known. It is no longer stored among the reports: share it or save it after creating it.
+- **Backup asks less and explains more.** The password can be shown while typing, messages say what is wrong with it, Health Connect asks once instead of twice, and the language is restored with the settings.
+- **Android asks for the notification permission only after you tap “Allow”,** no longer when Tracking is first opened.
+- **A new flare starts as ongoing,** and the form says what is missing before it can be saved.
+- **The chosen period in History is marked,** with its dates above the charts.
+- **The bowel movement widget confirms only with “Entry saved”** while the app lock is on.
+- **A newer encryption library** for protected PDFs (Bouncy Castle 1.87).
+
+### Fixed
+
+- **A number that was probably misread is no longer taken over without asking.** It is shown with a suggestion and has to be confirmed. So do numbers with a space, and a mark that contradicts the reference range.
+- **Tables with several dates use the newest column.** If a table is not understood, its values are locked until you check them.
+- **The date of birth is never proposed as the date of a report.** More English test names are recognised, mmol/mol and mEq/L are handled correctly, and questions about uncertain tests are clearer.
+- **Days with only a bowel movement no longer count as pain-free** if no symptoms are being recorded. Assumed days are named.
+- **Recently deleted reports travel with their files in a backup,** and a failure in medications no longer discards the lab values.
+- **Restoring a large backup needs less memory.**
+- **An interrupted CSV copy is recognised and completed.**
+- **Several values from the same day count as one** for the trend arrow in the lab list, as in the details.
+- **Lab matrix:** “<50” with a limit of 50 is green, “>50” is marked as too high, normal values stay green unless they are close to a limit, and no column is cut off at the newest dates.
+- **Far-off lab values are highlighted only if the details say the same.** Values below 0.1 can be told apart in the history.
+- **Baseline and trend use only the current lab for every value,** unless you chose to ignore lab changes.
+- **A share of days can no longer change by more than 100 %.**
+- **TalkBack reads the statistics of a lab value one entry at a time,** and charts also say when the lowest and highest values were, the reference range and the course of the values.
+- **Week overview, chart titles, language selection and the bottom bar are no longer cut off** with a large font.
+- **A tap beside the window no longer discards** what you entered for a bowel movement.
+- **Categories of lab values are translated** in English.
+
+### Removed
+
+- **A statement about calprotectin** among the sources that could not be checked.
+
+## [1.5] — 2026-12-27
 
 - Accessibility: charts, tables and lists can be used with TalkBack; larger touch areas, headings to jump between
 - Hint after weight loss of more than 5 % within 6 months, with a source; mark it as intended or unintended, also shown in the PDF summary
 - Links between lab values: now a page of its own below the lab matrix, first in words, figures on request
 - Numbers on coloured cells are easier to read
 
-## 1.4 (2026-12-26)
+## [1.4] — 2026-12-26
 
 - Blood and mucus can also be recorded as symptoms, without a bowel movement; both ways count the same
 - Symptoms next to the treatment target for Crohn’s disease or ulcerative colitis
@@ -71,7 +80,7 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - Strongest symptom per day instead of a sum
 - Removed: LF/HF, SDNN and mean Bristol as trends
 
-## 1.3 (2026-12-26)
+## [1.3] — 2026-12-26
 
 - Import reads screenshots of the NHS App, Patients Know Best, HealtheLife and MyChart
 - Labcorp and Quest reports: test names and percentages are recognised
@@ -80,7 +89,7 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - German: decimal comma throughout
 - History: medication strips are no longer hidden by the title
 
-## 1.2 (2026-12-26)
+## [1.2] — 2026-12-26
 
 - English: test names are shown in English (UK spelling), dates with the day first
 - Search finds the German and the English name
@@ -89,7 +98,7 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - Calcium in mg/dl is converted
 - Photos of reports need less memory; if text recognition fails, the app now says so
 
-## 1.1 (2026-12-25)
+## [1.1] — 2026-12-25
 
 - Changed or deleted lab values show up at once, also in chart and statistics
 - Range slider: no more accidental changes while scrolling, thumbs at the screen edge can be dragged
@@ -99,6 +108,14 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - Tabs readable with large font and on narrow phones
 - Older body data that appears in Health Connect later is now picked up
 
-## 1.0 (2026-12-25)
+## [1.0] — 2026-12-25
 
 First release.
+
+[1.6]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.6
+[1.5]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.5
+[1.4]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.4
+[1.3]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.3
+[1.2]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.2
+[1.1]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.1
+[1.0]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.0

@@ -295,7 +295,7 @@ internal fun Heatmap(
     Row(Modifier.fillMaxWidth()) {
         Column(Modifier.width(labelW)) {
             Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_week_from), style = MaterialTheme.typography.labelSmall) }
-            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_phase), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_row), Modifier.semantics { contentDescription = phase }, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             for (m in metrics) Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) {
                 Text(stringResource(m.labelRes), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

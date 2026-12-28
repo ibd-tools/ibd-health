@@ -15,9 +15,9 @@
     <string name="add_value_unit_label">Einheit</string>
     <string name="add_value_reference_label">Referenz (z. B. 3 - 10, ≤ 5, > 8)</string>
     <string name="add_value_rating">Bewertung: %1$s</string>
-    <string name="add_value_flag_high">erhöht (+)</string>
-    <string name="add_value_flag_low">erniedrigt (−)</string>
-    <string name="add_value_flag_normal">im Normbereich bzw. ohne Bewertung</string>
+    <string name="add_value_flag_high">über dem Referenzbereich (+)</string>
+    <string name="add_value_flag_low">unter dem Referenzbereich (−)</string>
+    <string name="add_value_flag_normal">im Referenzbereich bzw. ohne Bewertung</string>
     <string name="add_value_error_choose_param">Bitte einen Parameter aus der Liste wählen oder neu anlegen.</string>
     <string name="add_value_confirm">Hinzufügen</string>
     <string name="add_value_cancel">Abbrechen</string>

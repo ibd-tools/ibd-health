@@ -26,7 +26,7 @@
     <string name="pdf_months">%1$d months</string>
     <string name="pdf_name">Name, date of birth (optional)</string>
     <string name="pdf_period">Period: %1$s to %2$s</string>
-    <string name="pdf_source">Compiled from imported lab reports, Health Connect and own entries. Values marked ↑, ↓ or ! are outside the reference range or were flagged by the lab.</string>
+    <string name="pdf_source">Compiled from imported lab reports, Health Connect and own entries. Values marked ↑, ↓ or ! are outside the reference range or were flagged by the lab. The app does not make a diagnosis.</string>
     <string name="pdf_footer">IBD Health · %1$s · page %2$d</string>
     <string name="pdf_none">No entries in this period.</string>
     <string name="pdf_therapies">Medications</string>

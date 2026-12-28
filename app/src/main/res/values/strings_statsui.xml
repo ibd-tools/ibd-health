@@ -18,7 +18,7 @@
     <string name="stats_change_within">Within the previous variation.</string>
     <string name="stats_change_lab_note">" Lab change: compared as multiples of the respective upper limit."</string>
     <string name="stats_next_range">Expected range of the next value</string>
-    <string name="stats_next_range_note" formatted="false">Last value ± usual variation (≈ 95%), assuming the same lab. A value outside points to a real change.</string>
+    <string name="stats_next_range_note" formatted="false">Last value ± usual variation (≈ 95%), assuming the same lab. A value outside is statistically unusual; the calculation does not say whether it matters medically.</string>
     <string name="stats_lab_changes">Lab changes</string>
     <string name="stats_lab_changes_value">%1$d× (different lab or different reference range)</string>
     <string name="stats_lab_changes_note">Steps across a change do not count towards the usual variation, because they contain method differences. For calprotectin, tests differed up to 5-fold on the same samples (see Sources); baseline and trend therefore use only values from the current lab.</string>
@@ -37,9 +37,9 @@
     <string name="stats_iron_title">Iron values</string>
     <string name="stats_general_notes">Notes: small samples, irregular intervals, observational data. Temporal autocorrelation can make p/q values appear too small and confidence intervals too narrow. Abnormalities are a reason to take a look, not a diagnosis. Robust methods (median/MAD, Theil-Sen, Mann-Kendall, Spearman); values “&lt;x” count as x/2 in distribution, therapy comparison and correlations, and are left out elsewhere.</string>
     <string name="stats_alerts_computing">Calculating lab alerts …</string>
-    <string name="stats_alerts_none">No lab alerts (reference change value / baseline)</string>
+    <string name="stats_alerts_none">No notable lab values (reference change value / baseline)</string>
     <string name="stats_alerts_too_few">Too few measurements yet to compare with earlier values</string>
-    <string name="stats_alerts_count">Lab alerts (%1$d)</string>
+    <string name="stats_alerts_count">Notable lab values (%1$d)</string>
     <string name="stats_alerts_jumps_header">Unusual change from previous value (reference change value, RCV 95%%, ~%1$s chance hits expected)</string>
     <string name="stats_alerts_far_header">Far from personal baseline (≥ 2.5 σ, more with few values; ~%1$s chance hits expected)</string>
     <string name="stats_corr_computing">Calculating corrected correlations …</string>

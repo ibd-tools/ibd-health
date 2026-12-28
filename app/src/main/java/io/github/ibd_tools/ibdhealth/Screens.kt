@@ -320,7 +320,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             onTab = { if (it != tab) { listState.reset() }; tab = it },
             home = startTab,
             onSettings = { push(Screen.Settings()) },
-            reports = { DocsTab(data, onSettings = { push(Screen.Settings()) }, onReminders = { push(Screen.Reminders) },
+            reports = { DocsTab(data, onSettings = { push(Screen.Settings()) }, onReminders = { push(Screen.Reminders) }, onDeleted = { push(Screen.Deleted) },
                 shared = shared, onSharedTaken = onSharedTaken) },
             tracking = { TrackingTab(trackPage, { trackPage = it }, lab.therapies, onDoses = { push(Screen.Doses(it)) }, onSettings = { push(Screen.Settings()) }) },
             insights = {
