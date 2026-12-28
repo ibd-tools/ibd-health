@@ -27,7 +27,8 @@ backup is switched off for the app.
 
 The lock asks for fingerprint, face or the device PIN on every return and hides the content in the app overview. It protects against
 someone who picks up your unlocked phone. It is **not** encryption, anyone who knows the device PIN can open it, and widgets stay visible.
-While the lock is on, notifications only say “Reminder”, without the text you entered.
+While the lock is on, reminders only say “Reminder”, without the text you entered, and the bowel movement widget confirms with “Entry
+saved”. Its buttons for adding blood or mucus stay.
 
 ## Backups
 

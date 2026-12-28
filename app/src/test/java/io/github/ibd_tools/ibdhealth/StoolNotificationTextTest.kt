@@ -18,6 +18,11 @@ class StoolNotificationTextTest {
         assertEquals(UiText(R.string.stool_notification_saved_blood_mucus, 6), StoolNotificationText.title(6, true, true))
     }
 
+    @Test fun appLockHidesWhatWasLogged() {
+        for (blood in listOf(false, true)) for (mucus in listOf(false, true))
+            assertEquals(UiText(R.string.stool_notification_public), StoolNotificationText.title(6, blood, mucus, locked = true))
+    }
+
     @Test fun timeInEntryZone() {
         assertEquals("08:15", StoolNotificationText.time(t, "Europe/Berlin"))
         assertEquals("02:15", StoolNotificationText.time(t, "America/New_York"))

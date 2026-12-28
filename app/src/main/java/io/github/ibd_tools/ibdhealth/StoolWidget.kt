@@ -175,9 +175,10 @@ class StoolWidgetReceiver : BroadcastReceiver() {
     /** Shows the confirmation; texts and actions follow the entry's flags (blood/mucus). */
     private fun notifySaved(ctx: Context, e: StoolEntry) {
         val blood = e.blood; val mucus = e.mucus
+        val locked = AppLock.enabled(ctx)
         if (!canNotify(ctx)) {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(ctx, StoolNotificationText.title(e.bristol, blood, mucus).resolve(ctx), Toast.LENGTH_SHORT).show()
+                Toast.makeText(ctx, StoolNotificationText.title(e.bristol, blood, mucus, locked).resolve(ctx), Toast.LENGTH_SHORT).show()
             }
             return
         }
@@ -194,8 +195,8 @@ class StoolWidgetReceiver : BroadcastReceiver() {
         }
         val b = NotificationCompat.Builder(ctx, StoolWidgetIds.CHANNEL)
             .setSmallIcon(R.drawable.ic_stool_notify)
-            .setContentTitle(StoolNotificationText.title(e.bristol, blood, mucus).resolve(ctx))
-            .setContentText(StoolNotificationText.detail(e.time, e.zoneId).resolve(ctx))
+            .setContentTitle(StoolNotificationText.title(e.bristol, blood, mucus, locked).resolve(ctx))
+            .setContentText(if (locked) null else StoolNotificationText.detail(e.time, e.zoneId).resolve(ctx))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOnlyAlertOnce(true)
             .setSilent(true)

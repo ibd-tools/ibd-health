@@ -35,6 +35,7 @@ object Sources {
         Group(R.string.sources_iron_title, R.string.sources_iron_text, listOf(
             Ref(R.string.sources_ref_dignass, "10.1093/ecco-jcc/jju009"),
             Ref(R.string.sources_ref_gordon, "10.1093/ecco-jcc/jjad108"),
+            Ref(R.string.sources_ref_dgvs_uc, "10.1055/a-2769-2192"),
         )),
         Group(R.string.sources_inflammation_title, R.string.sources_inflammation_text, listOf(
             Ref(R.string.sources_ref_aga_uc, "10.1053/j.gastro.2022.12.007"),

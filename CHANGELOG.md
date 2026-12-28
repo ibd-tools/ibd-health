@@ -41,6 +41,10 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - PDF summary: values the laboratory marked as very high, very low or only as abnormal show the direction as an arrow where it is known
 - Labs: several values from the same day count as one for the trend arrow in the list, as in the details
 - Longer-term changes: a share of days can no longer change by more than 100 %
+- Body: the comparison with the weeks before is shown as numbers, without an arrow
+- With the app lock on, the bowel movement widget confirms only with “Entry saved”
+- Sources: German S3 guideline on ulcerative colitis added for iron; a statement about calprotectin that could not be checked removed
+- Newer version of the encryption library used for protected PDFs
 
 ## 1.5
 

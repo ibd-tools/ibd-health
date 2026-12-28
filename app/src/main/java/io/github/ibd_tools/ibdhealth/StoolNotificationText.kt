@@ -12,7 +12,8 @@ object StoolNotificationText {
     fun time(time: Long, zoneId: String): String =
         HHMM.format(Instant.ofEpochMilli(time).atZone(zoneOrDefault(zoneId)))
 
-    fun title(bristol: Int, withBlood: Boolean = false, withMucus: Boolean = false): UiText = UiText(
+    /** With the app lock on ([locked]) the confirmation does not say what was logged, like the reminders. */
+    fun title(bristol: Int, withBlood: Boolean = false, withMucus: Boolean = false, locked: Boolean = false): UiText = if (locked) PUBLIC else UiText(
         when {
             withBlood && withMucus -> R.string.stool_notification_saved_blood_mucus
             withBlood -> R.string.stool_notification_saved_blood

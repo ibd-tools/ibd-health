@@ -102,13 +102,8 @@ class TrendStat(
     val baseMean: Double, val baseSd: Double?, val nBase: Int,
     val pct: Double?, val sigmas: Double?,
 ) {
-    /** ▲ ▼ →, or null if the recent days are too few for a statement: single days scatter far more than weekly means. */
-    val arrow: String? get() = when {
-        nRecent < MIN_WEEK_DAYS -> null
-        sigmas != null -> if (sigmas >= 1) "▲" else if (sigmas <= -1) "▼" else "→"
-        pct != null -> if (pct >= 5) "▲" else if (pct <= -5) "▼" else "→"
-        else -> "→"
-    }
+    /** Enough recent days for a comparison: single days scatter far more than weekly means. No arrow: one week alone crosses 1 σ too often by chance. */
+    val comparable: Boolean get() = nRecent >= MIN_WEEK_DAYS
 }
 
 /** Days with a value that a 7-day mean needs, in the baseline and in the week compared with it. */

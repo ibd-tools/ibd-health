@@ -10,7 +10,7 @@
     <string name="body_last_date">zuletzt %1$s</string>
     <string name="body_too_few_values">zu wenige Werte</string>
     <string name="body_base">x̃ (Wochenmittel) = %1$s</string>
-    <string name="body_trend_line">"%1$s %2$s  gegen Basis davor: %3$s (%4$s)"</string>
+    <string name="body_trend_line">"%1$s  gegen Basis davor: %2$s (%3$s)"</string>
     <string name="body_trend_too_few">Trend: zu wenige Basiswerte</string>
     <string name="body_trend_few_recent">Trend: zu wenige Tage in der letzten Woche</string>
     <string name="body_back">Zurück</string>
