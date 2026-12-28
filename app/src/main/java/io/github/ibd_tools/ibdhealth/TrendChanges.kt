@@ -258,7 +258,7 @@ private fun change(
     delta: Double,
 ) = TrendChange(spec.id, spec.label, spec.unit, spec.log, pattern, from, to,
     // A share cannot change by more than 100 points, the fitted lines can
-    if (spec.unit == "%" && !spec.log) delta.coerceIn(-100.0, 100.0) else delta, spec.labelRes, spec.unitRes)
+    if ((spec.unit == "%" || spec.unitRes == R.string.trends_core_unit_percent_days) && !spec.log) delta.coerceIn(-100.0, 100.0) else delta, spec.labelRes, spec.unitRes)
 
 private const val ISOLATED_SIGMA_MULTIPLIER = 4.0
 

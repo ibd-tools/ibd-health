@@ -63,10 +63,10 @@ object DoctorSummary {
         return Weights(first, last, other(s.minBy { it.v }), other(s.maxBy { it.v }))
     }
 
-    /** „<x“ and „>x“ right at the limit count like in [LabPoint.abnormal]. */
+    /** „<x“ and „>x“ right at the limit count like in [LabPoint.abnormal]. A flag without a direction ("A") leaves it to the range. */
     fun mark(p: LabPoint) = when (p.flag) {
-        "H" -> "↑"; "L" -> "↓"
-        null -> if (p.value != null && p.refHigh != null && isHigh(p.value, p.comparator, p.refHigh)) "↑" else if (p.value != null && p.refLow != null && isLow(p.value, p.comparator, p.refLow)) "↓" else "!"
+        "H", "HH" -> "↑"; "L", "LL" -> "↓"
+        null, "A", "AA" -> if (p.value != null && p.refHigh != null && isHigh(p.value, p.comparator, p.refHigh)) "↑" else if (p.value != null && p.refLow != null && isLow(p.value, p.comparator, p.refLow)) "↓" else "!"
         else -> "!"
     }
 

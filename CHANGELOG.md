@@ -38,6 +38,9 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - Import: the date of birth from the profile is never proposed as the date of a report
 - An interrupted CSV copy is recognised and completed
 - PDF summary: column headings on every page, current medications first, a change of laboratory is visible for calprotectin
+- PDF summary: values the laboratory marked as very high, very low or only as abnormal show the direction as an arrow where it is known
+- Labs: several values from the same day count as one for the trend arrow in the list, as in the details
+- Longer-term changes: a share of days can no longer change by more than 100 %
 
 ## 1.5
 

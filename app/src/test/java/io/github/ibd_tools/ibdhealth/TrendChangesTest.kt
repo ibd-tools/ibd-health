@@ -46,6 +46,16 @@ class TrendChangesTest {
         assertGradual(values)
     }
 
+    @Test fun aShareOfDaysNeverChangesByMoreThanAllDays() {
+        val ramps = (4..30).map { n -> List(8) { 0.0 } + List(n) { 100.0 * (it + 1) / (n + 1) } + List(8) { 100.0 } }
+        val found = ramps.flatMap { r ->
+            val s = spec(r)
+            detectTrendChanges(TrackSpec("BLOOD", "", "", 0, false, false, s.daily, emptyList(), null, 1, false, 5.0, unitRes = R.string.trends_core_unit_percent_days))
+        }
+        assertTrue(found.isNotEmpty())
+        assertTrue("${found.map { it.delta }}", found.all { abs(it.delta) <= 100.0 })
+    }
+
     @Test fun persistentShiftIsDetectedAfterSustainedNewLevel() {
         val values = List(12) { 10.0 } + List(12) { 15.0 }
         val changes = detectTrendChanges(spec(values))

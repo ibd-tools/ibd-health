@@ -122,6 +122,17 @@ class StatsTest {
         assertFalse(Stats.isMaintenance(pred))
     }
 
+    @Test fun severalValuesOfOneDayAreOnePointOfTheTrend() {
+        // Four dates, each value reported three times: list and details must agree that this is too little for a clear trend
+        val start = LocalDate.of(2030, 1, 7)
+        val pts = (0 until 12).map { i -> val v = 10.0 + i; LabPoint(start.plusDays(i / 3 * 60L), v, null, fmt(v), null, null, null) }
+        val s = LabSeries("A", "A", null, "u", listOf("X"), pts)
+        assertNull(Stats.seriesStats(s, emptyList())!!.trend)
+        val i = Stats.indicator(s)!!
+        assertFalse(i.strongTrend)
+        assertEquals(2.0 / 24, i.trendP!!, 1e-9)   // exact: 2 of the 4! orders of four dates
+    }
+
     @Test fun indicatorVitaminDLike() {
         // lab changes are ignored in the list view: raw values of all labs
         fun p(d: String, v: Double, lo: Double, hi: Double?) = LabPoint(LocalDate.parse(d), v, null, v.toString(), lo, hi, null)

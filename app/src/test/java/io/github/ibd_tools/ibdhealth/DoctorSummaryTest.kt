@@ -44,6 +44,10 @@ class DoctorSummaryTest {
         assertEquals(listOf("↑", "↓", "↑", "↓", "!"), listOf(p(50.0, ">"), p(12.0, "<", lo = 12.0), p(51.0), p(9.0, lo = 12.0), p(20.0, flag = "A")).map(DoctorSummary::mark))
     }
 
+    @Test fun criticalAndUnspecificFlagsShowTheDirectionToo() {
+        assertEquals(listOf("↑", "↓", "↑", "↓", "!"), listOf(p(51.0, flag = "HH"), p(9.0, flag = "LL"), p(51.0, flag = "A"), p(9.0, lo = 12.0, flag = "A"), p(20.0, flag = "A")).map(DoctorSummary::mark))
+    }
+
     @Test fun tablesKeepTitleHeadingsAndFirstRowTogether() {
         val rows = List(5) { 20f }
         assertEquals(listOf(0..4), DoctorSummary.pages(rows, 30f, 10f, 200f, 200f))

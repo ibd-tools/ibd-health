@@ -15,7 +15,7 @@
     <string name="trends_signals_hrv_night_low">HRV (nachts) niedrig</string>
     <string name="trends_signals_rhr_high">Ruhepuls erhöht</string>
     <string name="trends_signals_stools_high">Stuhlfrequenz erhöht</string>
-    <string name="trends_signals_share_high">Anteil weicher Stühle erhöht</string>
+    <string name="trends_signals_share_high">Anteil dünner Stühle erhöht</string>
     <string name="trends_signals_steps_low">Schritte niedrig</string>
     <string name="trends_signals_weight">Gewicht in den letzten 6 Monaten um %1$s %% gesunken (seit %2$s: %3$s → %4$s kg)</string>
     <string name="trends_signals_lab_stale">%1$s %2$s %3$s am %4$s, seit %5$d Tagen kein neuer Wert</string>

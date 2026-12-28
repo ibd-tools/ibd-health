@@ -680,10 +680,12 @@ object Stats {
         var relPerYear: Double? = null
         var trendP: Double? = null
         // Trend over the same values as the level (Theil-Sen/Mann-Kendall are rank-based and robust enough)
+        // One value per day like in [seriesStats]: the same day reported several times is no longer series
         val tw = pp.filter { !it.censored && !it.date.isBefore(last.date.minusMonths(TREND_MONTHS)) }
-        if (tw.size >= 4 && ChronoUnit.DAYS.between(tw.first().date, tw.last().date) >= MIN_TREND_DAYS) {
-            val t = tw.map { years(tw.first().date, it.date) }
-            val ys = tw.map { p -> statValue(p)!!.let { v -> if (positive) ln(v) else v } }
+            .groupBy { it.date }.map { (d, l) -> d to median(l.map(::y)) }.sortedBy { it.first }
+        if (tw.size >= 4 && ChronoUnit.DAYS.between(tw.first().first, tw.last().first) >= MIN_TREND_DAYS) {
+            val t = tw.map { years(tw.first().first, it.first) }
+            val ys = tw.map { it.second }
             val slope = theilSen(t, ys)
             val p = mannKendall(ys).second
             val scale = sigma?.takeIf { it > 0 } ?: madSigma(ys).takeIf { it > 0 }
