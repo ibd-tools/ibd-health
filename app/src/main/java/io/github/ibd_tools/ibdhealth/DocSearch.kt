@@ -87,8 +87,8 @@ object DocSuggest {
 
     private fun month(name: String): Int? = DocSearch.fold(name).let { n -> MONTHS.indexOfFirst { l -> l.any { it.startsWith(n) } } }.takeIf { it >= 0 }?.plus(1)
 
-    /** [text] with one printed line per line. */
-    fun find(text: String, today: LocalDate): Found {
+    /** [text] with one printed line per line. [born]: date of birth from the profile, if entered; it and anything before it is never proposed. */
+    fun find(text: String, today: LocalDate, born: LocalDate? = null): Found {
         val score = LinkedHashMap<LocalDate, Int>(); val birth = HashSet<LocalDate>()
         fun date(y: String, m: Int?, d: String): LocalDate? {
             val year = y.toInt().let { if (y.length == 2) (if (2000 + it <= today.year) 2000 + it else 1900 + it) else it }
@@ -104,7 +104,7 @@ object DocSuggest {
                 DAY_FIRST.findAll(line).map { it.range.first to date(it.groupValues[3], month(it.groupValues[2]), it.groupValues[1]) } +
                 MONTH_FIRST.findAll(line).map { it.range.first to date(it.groupValues[3], month(it.groupValues[1]), it.groupValues[2]) }
             for ((at, d) in hits.sortedBy { it.first }) {
-                if (d == null || d.isAfter(today) || d.year < 1950) continue
+                if (d == null || d.isAfter(today) || d.year < 1950 || born != null && !d.isAfter(born)) continue
                 val start = line.substring(0, at)
                 val before = DocSearch.fold((if (start.isBlank() && LABEL.containsMatchIn(DocSearch.fold(above))) "$above " else start).takeLast(40))
                 if (BIRTH.containsMatchIn(before)) { birth += d; continue }

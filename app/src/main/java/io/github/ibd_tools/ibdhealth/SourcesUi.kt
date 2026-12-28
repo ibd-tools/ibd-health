@@ -56,6 +56,9 @@ object Sources {
             Ref(R.string.sources_ref_stride, "10.1053/j.gastro.2020.12.031"),
             Ref(R.string.sources_ref_khanna, "10.1111/apt.13001"),
         )),
+        Group(R.string.sources_warning_title, R.string.sources_warning_text, listOf(
+            Ref(R.string.sources_ref_bsg, "10.1136/gutjnl-2024-334395"),
+        )),
         Group(R.string.sources_statistics_title, R.string.sources_statistics_text, listOf(
             Ref(R.string.sources_ref_mann, "10.2307/1907187"),
             Ref(R.string.sources_ref_kendall, "10.1093/biomet/30.1-2.81"),

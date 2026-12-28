@@ -112,10 +112,14 @@ fun FlareScreen() {
         },
     ) { pad ->
         if (flares.isEmpty()) {
-            Text(stringResource(R.string.flare_empty), Modifier.padding(pad).padding(16.dp),
-                style = MaterialTheme.typography.bodyMedium)
+            Column(Modifier.padding(pad).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(R.string.flare_empty), style = MaterialTheme.typography.bodyMedium)
+                WarningSigns()
+            }
         } else LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Always the same text: it does not depend on any entry
+            item(key = "warning") { WarningSigns() }
             items(flares, key = { it.id }) { f ->
                 Card(Modifier.fillMaxWidth()) { EntryItem({ edit = f }, { deleteWithUndo(f) }) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

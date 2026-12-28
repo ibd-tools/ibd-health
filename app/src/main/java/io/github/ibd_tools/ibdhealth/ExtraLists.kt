@@ -71,6 +71,7 @@ object ExtraLists {
         DayMark.LIST,
         Question.list,
         Profile.list,
+        PastEvent.LIST,
         DoseLog.plans,
         DoseLog.doses,
         Reminders.list,

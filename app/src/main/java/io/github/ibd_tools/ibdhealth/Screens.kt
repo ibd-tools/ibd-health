@@ -147,6 +147,7 @@ private sealed interface Screen {
     data object Therapies : Screen
     class Doses(val target: DoseTarget) : Screen
     data object Reminders : Screen
+    data object Profile : Screen
     data object Deleted : Screen
     data object Licenses : Screen
     data object Privacy : Screen
@@ -163,6 +164,7 @@ private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, 
                 Screen.Import -> arrayListOf("import")
                 Screen.Therapies -> arrayListOf("therapies")
                 Screen.Reminders -> arrayListOf("reminders")
+                Screen.Profile -> arrayListOf("profile")
                 else -> null
             }
         }.takeWhile { it != null }.filterNotNull())
@@ -174,6 +176,7 @@ private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, 
                 "multi" -> Screen.Multi(s[1], s.drop(2))
                 "import" -> Screen.Import
                 "therapies" -> Screen.Therapies
+                "profile" -> Screen.Profile
                 else -> Screen.Reminders
             }
         }
@@ -377,13 +380,14 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
                 if (rep.hcOk) ImportLog.markDeleted(context, b.id)
                 rep.text(context)
             },
-            onBatchDeleted = onRefresh, onReminders = { push(Screen.Reminders) }, onDeleted = { push(Screen.Deleted) }, onLicenses = { push(Screen.Licenses) }, onPrivacy = { push(Screen.Privacy) })
+            onBatchDeleted = onRefresh, onReminders = { push(Screen.Reminders) }, onDeleted = { push(Screen.Deleted) }, onLicenses = { push(Screen.Licenses) }, onPrivacy = { push(Screen.Privacy) }, onProfile = { push(Screen.Profile) })
         Screen.Licenses -> LicensesScreen(onBack = ::pop)
         Screen.Privacy -> RationaleScreen(onClose = ::pop)
         is Screen.Report -> DocRepo.entries.firstOrNull { it.id == s.id }?.let { DocViewer(it, onEdit = null, onBack = ::pop) }
         Screen.Therapies -> TherapyScreen(lab.therapies, onBack = ::pop, onDoses = { push(Screen.Doses(it)) })
         is Screen.Doses -> DoseScreen(s.target, Med.all(lab.therapies, ownTherapies), onBack = ::pop)
         Screen.Reminders -> ReminderScreen(onTherapies = { push(Screen.Therapies) }, onBack = ::pop)
+        Screen.Profile -> ProfileScreen(onBack = ::pop)
         Screen.Deleted -> DeletedScreen(onRefresh, onBack = ::pop)
         Screen.LoincReconcile -> LoincReconcileScreen(rawData.series, loincStore, onBack = ::pop)
         Screen.Packages -> PackagesScreen(data, packageStore,

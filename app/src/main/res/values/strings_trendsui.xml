@@ -93,6 +93,7 @@
     <string name="goal_at_most">%1$s (target ≤ %2$s)</string>
     <string name="goal_none">%1$s (target 0)</string>
     <string name="goal_usual">%1$s (target: normal for you)</string>
+    <string name="goal_special">Your medical history lists a stoma, a pouch or a colectomy. The figures are therefore not judged.</string>
     <string name="goal_note">Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation. With a stoma or pouch, after bowel surgery or with inflammation of the rectum only, your own target agreed with your doctor applies.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d day without a symptom entry counted as 0.</item>

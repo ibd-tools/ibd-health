@@ -31,7 +31,7 @@ fun WelcomeDialog(onDone: () -> Unit) = PickerSwap {
         title = { Text(stringResource(R.string.welcome_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                for ((head, body) in listOf(R.string.welcome_medical_title to R.string.welcome_medical_text, R.string.welcome_data_title to R.string.welcome_data_text)) Column {
+                for ((head, body) in listOf(R.string.welcome_medical_title to R.string.welcome_medical_text, R.string.warning_title to R.string.warning_text, R.string.welcome_data_title to R.string.welcome_data_text)) Column {
                     Text(stringResource(head), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(body), style = MaterialTheme.typography.bodyMedium)
                 }
@@ -42,4 +42,11 @@ fun WelcomeDialog(onDone: () -> Unit) = PickerSwap {
         },
         confirmButton = { TextButton(onDone) { Text(stringResource(R.string.welcome_ok)) } },
     )
+}
+
+/** When not to wait for the next appointment. General information, never triggered by values. */
+@Composable
+fun WarningSigns() = Column {
+    Text(stringResource(R.string.warning_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.warning_text), style = MaterialTheme.typography.bodySmall)
 }

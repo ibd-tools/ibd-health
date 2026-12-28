@@ -251,7 +251,7 @@ fun SettingsScreen(
     onReminders: () -> Unit = {},
     onDeleted: () -> Unit = {},
     onLicenses: () -> Unit = {},
-    onPrivacy: () -> Unit = {},
+    onPrivacy: () -> Unit = {}, onProfile: () -> Unit = {},
 ) {
     val context = LocalContext.current
     var batches by remember { mutableStateOf<List<Batch>>(emptyList()) }
@@ -308,6 +308,7 @@ fun SettingsScreen(
                     val x = LocalContext.current
                     if (Feedback.FORM.isNotEmpty()) OutlinedButton({ Feedback.open(x) }) { Text(stringResource(R.string.feedback_title)) }
                     OutlinedButton(onLicenses) { Text(stringResource(R.string.licenses_title)) }
+                    OutlinedButton(onProfile) { Text(stringResource(R.string.profile_title)) }
                 }
             }
             mark(sectionDisplay)

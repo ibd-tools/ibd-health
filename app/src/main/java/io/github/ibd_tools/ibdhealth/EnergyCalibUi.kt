@@ -66,7 +66,8 @@ fun EnergyCalibSettings() {
         val num = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = androidx.compose.ui.text.input.ImeAction.Done)
         val done = androidx.compose.foundation.text.KeyboardActions(onDone = { saveAll(); fm.clearFocus() })
         val onFocus = Modifier.fillMaxWidth().onFocusChanged { if (!it.isFocused) saveAll() }
-        OutlinedTextField(birth, { birth = it.filter { c -> c.isDigit() }.take(4) }, onFocus,
+        // Known from the profile: not asked for twice
+        if (Profile.current(ctx)?.birth == null) OutlinedTextField(birth, { birth = it.filter { c -> c.isDigit() }.take(4) }, onFocus,
             label = { Text(stringResource(R.string.energy_calib_birth_year)) }, singleLine = true, keyboardOptions = num, keyboardActions = done, isError = eBirth,
             supportingText = { if (eBirth) Text(stringResource(R.string.energy_calib_birth_year_range, year.toString())) })
         OutlinedTextField(hrMax, { hrMax = it.filter { c -> c.isDigit() }.take(3) }, onFocus,

@@ -195,7 +195,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     val reading by produceState<DocReading?>(null, incoming) {
         value = null
         if (incoming.isNotEmpty()) try {
-            val full = DocText.read(ctx, incoming) { t -> withContext(Dispatchers.Main) { if (value == null) value = DocReading(DocSuggest.find(t, LocalDate.now()), null) } }
+            val full = DocText.read(ctx, incoming) { t -> withContext(Dispatchers.Main) { if (value == null) value = DocReading(DocSuggest.find(t, LocalDate.now(), Profile.current(ctx)?.birth), null) } }
             value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), full)
         } catch (x: CancellationException) { throw x }
         catch (x: Throwable) { value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), null) }   // tried again later by catchUp

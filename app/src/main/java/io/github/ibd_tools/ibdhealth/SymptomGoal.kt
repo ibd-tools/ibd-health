@@ -23,7 +23,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
-enum class IbdKind(@StringRes val label: Int) { CROHN(R.string.goal_crohn), UC(R.string.goal_uc) }
+enum class IbdKind(@StringRes val label: Int) { CROHN(R.string.goal_crohn), UC(R.string.goal_uc);
+
+    /** One choice for the whole app: next to the treatment target and in the profile. */
+    companion object {
+        private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("ui", Context.MODE_PRIVATE)
+        fun saved(ctx: Context) = entries.firstOrNull { it.name == prefs(ctx).getString(SymptomGoal.K, null) }
+        fun save(ctx: Context, k: IbdKind?) = prefs(ctx).edit().apply { if (k == null) remove(SymptomGoal.K) else putString(SymptomGoal.K, k.name) }.apply()
+    }
+}
 
 /**
  * The two items of the PRO2 next to their targets for clinical remission in adults (STRIDE-II, Turner et al., Gastroenterology
@@ -71,29 +79,31 @@ object SymptomGoal {
 @Composable
 internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate) {
     val ctx = LocalContext.current
-    val prefs = remember { ctx.applicationContext.getSharedPreferences("ui", Context.MODE_PRIVATE) }
-    var kind by remember { mutableStateOf(IbdKind.entries.firstOrNull { it.name == prefs.getString(SymptomGoal.K, null) }) }
+    var kind by remember { mutableStateOf(IbdKind.saved(ctx)) }
+    // The limits were not made for a stoma, a pouch or after removal of the colon: show the figures without a judgement
+    val special = PastEvent.changesStools(PastEvent.LIST.entries(ctx))
     val f = remember(stools, symptoms, marks, today) { SymptomGoal.of(stools, symptoms, marks, today) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.goal_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (k in IbdKind.entries) FilterChip(kind == k, { kind = k; prefs.edit().putString(SymptomGoal.K, k.name).apply() }, label = { Text(stringResource(k.label)) })
+                for (k in IbdKind.entries) FilterChip(kind == k, { kind = k; IbdKind.save(ctx, k) }, label = { Text(stringResource(k.label)) })
             }
             when (kind) {
                 IbdKind.CROHN -> {
-                    GoalRow(R.string.goal_pain, f.pain?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "1") }, (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
+                    GoalRow(R.string.goal_pain, f.pain?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "1") }, !special && (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
                     if (f.painAssumed > 0) Text(pluralStringResource(R.plurals.goal_pain_assumed, f.painAssumed, f.painAssumed), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    GoalRow(R.string.goal_loose, f.loosePerDay?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "3") }, (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
+                    GoalRow(R.string.goal_loose, f.loosePerDay?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "3") }, !special && (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
                 }
                 IbdKind.UC -> {
-                    GoalRow(R.string.goal_blood, f.bloodDays?.let { stringResource(R.string.goal_none, "$it") }, (f.bloodDays ?: 0) > 0)
+                    GoalRow(R.string.goal_blood, f.bloodDays?.let { stringResource(R.string.goal_none, "$it") }, !special && (f.bloodDays ?: 0) > 0)
                     GoalRow(R.string.goal_stools, f.stoolsPerDay?.let { stringResource(R.string.goal_usual, fmtNum(it, 1)) }, false)
                 }
                 null -> {}
             }
             if (kind != null) {
+                if (special) Text(stringResource(R.string.goal_special), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.goal_note), style = MaterialTheme.typography.bodySmall)
                 SourcesLink()
             }

@@ -99,7 +99,7 @@ fun energyProfileFromPrefs(ctx: Context): BodyProfile {
     val p = ctx.getSharedPreferences("energy_calib", Context.MODE_PRIVATE)
     fun i(k: String) = p.getInt(k, 0).takeIf { it > 0 }
     return BodyProfile(
-        birthYear = i("birth_year"), maxHeartRateBpm = i("hr_max"),
+        birthYear = Profile.current(ctx)?.birth?.year ?: i("birth_year"), maxHeartRateBpm = i("hr_max"),
         weightKg = p.getFloat("weight_kg", 0f).takeIf { it > 0f }?.toDouble(),
         restingHeartRateBpm = i("rest_hr"),
         sex = when (p.getString("sex", "")) { "M" -> BiologicalSex.MALE; "F" -> BiologicalSex.FEMALE; else -> null },
