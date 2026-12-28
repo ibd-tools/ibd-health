@@ -170,6 +170,32 @@ sTFR=sTfR
 sTFR/log(Ferritin)=sTfR/log(ferritin)
 """.trim().lines().associate { it.substringBefore('=') to it.substringAfter('=') }
 
+    /** Categories of [Presets.CATEGORY_ORDER]. As with the names, the German one is stored. */
+    private val CATEGORIES: Map<String, String> = """
+Entzündung=Inflammation
+Blutbild=Blood count
+Differentialblutbild=White cell differential
+Eisenstoffwechsel=Iron metabolism
+Vitamine=Vitamins
+Elektrolyte=Electrolytes
+Niere=Kidney
+Leber=Liver
+Pankreas=Pancreas
+Eiweiß/Elektrophorese=Protein/electrophoresis
+Immunglobuline=Immunoglobulins
+Gerinnung=Coagulation
+Glukosestoffwechsel=Glucose metabolism
+Lipide=Lipids
+Schilddrüse=Thyroid
+TDM=TDM
+Autoimmun/IBD-Serologie=Autoimmune/IBD serology
+Infektionsserologie=Infection serology
+Tumormarker=Tumour markers
+Enzyme (sonstige)=Enzymes (other)
+Genetik=Genetics
+Pharmakogenetik=Pharmacogenetics
+""".trim().lines().associate { it.substringBefore('=') to it.substringAfter('=') }
+
     private const val COMPUTED = " (berechnet)"
 
     fun english(stored: String): String? = ENGLISH[stored]
@@ -178,6 +204,14 @@ sTFR/log(Ferritin)=sTfR/log(ferritin)
     /** Resources are German for German and English for every other language; the same rule applies here. */
     fun label(stored: String, locale: Locale = Locale.getDefault()): String =
         if (locale.language == "de") stored else english(stored.trim()) ?: stored
+
+    /** Display name of a category; own ones of the user stay as they are. */
+    fun category(stored: String, locale: Locale = Locale.getDefault()): String =
+        if (locale.language == "de") stored else CATEGORIES[stored.trim()] ?: stored
+
+    /** Stored form of what stands in the input field: “a;b” with known English names turned back into the German ones. */
+    fun storedCategories(typed: String): String = typed.split(';').map { it.trim() }.filter { it.isNotEmpty() }
+        .joinToString(";") { t -> CATEGORIES.entries.firstOrNull { it.value.equals(t, ignoreCase = true) }?.key ?: t }
 
     /** Search in the German as well as the English name, whatever language is shown; US spelling finds the UK name. */
     fun matches(stored: String, query: String): Boolean {

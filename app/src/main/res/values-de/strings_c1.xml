@@ -14,7 +14,7 @@
     <string name="a11y_move_down">Nach unten</string>
     <string name="a11y_previous_day">Tag zurück</string>
     <string name="a11y_next_day">Tag vor</string>
-    <string name="a11y_chart_summary">%1$s bis %2$s: zuletzt %3$s, niedrigster Wert %4$s, höchster Wert %5$s.</string>
+    <string name="a11y_chart_summary">%1$s bis %2$s: zuletzt %3$s, niedrigster Wert %4$s (%5$s), höchster Wert %6$s (%7$s).</string>
     <string name="a11y_dots">%1$s, %2$d angezeigt. Mit Eintrag: %3$s</string>
     <string name="a11y_heart_rate">Puls: Mittel %1$d, niedrigster %2$d, höchster %3$d Schläge pro Minute</string>
     <string name="a11y_poincare">Punktwolke: jeder Abstand zwischen zwei Herzschlägen gegen den nächsten</string>
@@ -28,8 +28,19 @@
     <string name="a11y_below">unter dem Referenzbereich</string>
     <string name="a11y_unfavourable">ungünstig</string>
     <string name="a11y_noticeable">auffällig</string>
+    <string name="a11y_rising">steigend</string>
+    <string name="a11y_falling">fallend</string>
+    <string name="a11y_level">etwa gleichbleibend</string>
+    <string name="a11y_first_then">erst %1$s, dann %2$s</string>
+    <string name="a11y_course">Verlauf: %1$s. Median im ersten Drittel der Werte %2$s, im mittleren %3$s, im letzten %4$s.</string>
+    <string name="a11y_reference">Referenzbereich %1$s bis %2$s.</string>
+    <string name="a11y_reference_up_to">Referenzbereich bis %1$s.</string>
+    <string name="a11y_reference_from">Referenzbereich ab %1$s.</string>
+    <string name="a11y_reference_none">Kein Referenzbereich hinterlegt.</string>
+    <string name="a11y_lowest_highest">Niedrigster Wert %1$s am %2$s, höchster Wert %3$s am %4$s.</string>
+    <string name="a11y_outside_count">Außerhalb des Referenzbereichs: %1$d von %2$d Werten.</string>
     <plurals name="chart_description">
-        <item quantity="one">Diagramm %2$s: %1$d Wert im Zeitraum, zuletzt %3$s am %4$s</item>
-        <item quantity="other">Diagramm %2$s: %1$d Werte im Zeitraum, zuletzt %3$s am %4$s</item>
+        <item quantity="one">Diagramm %2$s: %1$d Wert im Zeitraum, zuletzt am %4$s: %3$s</item>
+        <item quantity="other">Diagramm %2$s: %1$d Werte im Zeitraum, zuletzt am %4$s: %3$s</item>
     </plurals>
 </resources>

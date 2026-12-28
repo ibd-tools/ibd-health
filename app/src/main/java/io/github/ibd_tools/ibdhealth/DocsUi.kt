@@ -87,6 +87,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import java.util.UUID
 
 /** A report being stored: nothing is assumed, only a set filter preselects its category. */
@@ -146,6 +149,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     }
     var view by remember { mutableStateOf<String?>(null) }
     var summary by remember { mutableStateOf(false) }
+    var made by rememberSaveable { mutableStateOf<String?>(null) }   // path of the PDF summary being shown
     var question by rememberSaveable { mutableStateOf<Question?>(null) }
     var profile by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
@@ -161,21 +165,35 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) incoming = it }
 
     /** Saves the entry together with its new files. */
-    fun save(e: DocEntry, uris: List<Uri>, make: (suspend (File) -> Unit)? = null) {
+    fun save(e: DocEntry, uris: List<Uri>) {
         busy = true
         scope.launch {
             try {
                 withContext(Dispatchers.IO + NonCancellable) {
-                    val names = if (make == null) copyIn(ctx, uris) else DocumentFiles.newName("pdf").let { n ->
-                        val f = File(DocumentFiles.dir(ctx).apply { mkdirs() }, n); try { make(f) } catch (x: Exception) { f.delete(); throw x }; listOf(n)
-                    }
-                    if (!core.put(e.copy(files = names))) throw IOException((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: "?")
+                    if (!core.put(e.copy(files = copyIn(ctx, uris)))) throw IOException((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: "?")
                     CaptureCache.delete(ctx, uris)
                 }
-                DocRepo.refresh(ctx); incoming = emptyList(); summary = false
-                if (make != null) view = e.id
+                DocRepo.refresh(ctx); incoming = emptyList()
             } catch (x: CancellationException) { throw x }
             catch (x: Exception) { DocRepo.refresh(ctx); say(ctx.getString(R.string.import_save_failed, x.message ?: x.javaClass.simpleName)) }
+            busy = false
+        }
+    }
+
+    /** Writes the PDF summary and shows it. It stays outside the stored reports: those are for documents from others. */
+    fun createSummary(x: DoctorPdf.Input) {
+        busy = true
+        scope.launch {
+            try {
+                val f = withContext(Dispatchers.IO + NonCancellable) {
+                    val name = ctx.getString(R.string.pdf_title) + LocalDateTime.now().format(DateTimeFormatter.ofPattern("_yyyy-MM-dd_HHmmss", Locale.ROOT)) + ".pdf"
+                    File(File(ctx.cacheDir, CaptureCache.SUMMARIES).apply { mkdirs() }, name).also {
+                        try { DoctorPdf.write(ctx, x, it, if (x.parts.weight) BodyRepo(ctx).weight(x.from, x.to) else emptyList()) } catch (e: Exception) { it.delete(); throw e }
+                    }
+                }
+                summary = false; made = f.path
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { say(ctx.getString(R.string.import_save_failed, e.message ?: e.javaClass.simpleName)) }
             busy = false
         }
     }
@@ -196,6 +214,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
 
     if (scanning) { ScannerScreen(onDone = { scanning = false; if (it.isNotEmpty()) incoming = it }, onCancel = { scanning = false }); return }
     if (profile) { ProfileScreen { profile = false }; return }
+    made?.let(::File)?.takeIf { it.isFile }?.let { SummaryViewer(it) { made = null }; return }
     val shown = DocRepo.entries.firstOrNull { it.id == view }
     if (shown != null) { DocViewer(shown, onEdit = { edit = shown; view = null }, onBack = { view = null }); return }
 
@@ -261,9 +280,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
             remove(e.id); edit = null
         }) { n -> changed(core.put(n.copy(text = DocRepo.entries.firstOrNull { it.id == n.id }?.text))); edit = null }   // the text may have been read meanwhile
     }
-    if (summary) SummaryDialog(data, busy, onDismiss = { summary = false }) { x ->
-        save(DocEntry(UUID.randomUUID().toString(), LocalDate.now(), DocCategory.DOCTOR, ctx.getString(R.string.pdf_title), "", emptyList(), 0), emptyList()) { DoctorPdf.write(ctx, x, it, if (x.parts.weight) BodyRepo(ctx).weight(x.from, x.to) else emptyList()) }
-    }
+    if (summary) SummaryDialog(data, busy, onDismiss = { summary = false }) { createSummary(it) }
 }
 
 /** What was read from new files so far; [full] is there once all pages are done. */
@@ -360,11 +377,11 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
 
 private class DocPage(val file: File, val index: Int)
 
-private fun share(ctx: Context, d: DocEntry) {
-    val uris = ArrayList(d.files.map { File(DocumentFiles.dir(ctx), it) }.filter { it.isFile }.map { FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", it) })
+private fun share(ctx: Context, files: List<File>) {
+    val uris = ArrayList(files.filter { it.isFile }.map { FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", it) })
     if (uris.isEmpty()) return
     val i = (if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]) else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris))
-        .setType(d.files.map(DocumentFiles::mime).distinct().singleOrNull() ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        .setType(files.map { DocumentFiles.mime(it.name) }.distinct().singleOrNull() ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     i.clipData = ClipData.newRawUri(null, uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
     ctx.startActivity(Intent.createChooser(i, null))
 }
@@ -373,21 +390,50 @@ private fun share(ctx: Context, d: DocEntry) {
 @Composable
 internal fun DocViewer(d: DocEntry, onEdit: (() -> Unit)?, onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val category = stringResource(d.category.labelRes)
+    PagesViewer(d.title.ifBlank { category }, DATE_LONG.format(d.date) + " · " + category + if (d.note.isBlank()) "" else "\n" + d.note,
+        remember(d.files) { d.files.map { File(DocumentFiles.dir(ctx), it) } }, onBack) {
+        if (onEdit != null) IconButton(onEdit) { Icon(Icons.Filled.Edit, stringResource(R.string.doc_edit)) }
+    }
+}
+
+/** The PDF summary just made: share it or save it to a folder; the app keeps no copy. */
+@Composable
+private fun SummaryViewer(f: File, onBack: () -> Unit) {
+    val ctx = LocalContext.current; val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
+    val target = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) scope.launch {
+            val said = try {
+                withContext(Dispatchers.IO + NonCancellable) { (ctx.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("open")).use { o -> f.inputStream().use { it.copyTo(o) } } }
+                ctx.getString(R.string.pdf_saved)
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { ctx.getString(R.string.import_save_failed, e.message ?: e.javaClass.simpleName) }
+            snack.showSnackbar(said)
+        }
+    }
+    PagesViewer(stringResource(R.string.pdf_title), stringResource(R.string.pdf_not_kept), remember(f) { listOf(f) }, onBack, snack) {
+        TextButton({ target.launch(f.name) }) { Text(stringResource(R.string.flare_save)) }
+    }
+}
+
+@Composable
+private fun PagesViewer(title: String, head: String, files: List<File>, onBack: () -> Unit, snack: SnackbarHostState? = null, actions: @Composable () -> Unit) {
+    val ctx = LocalContext.current
     BackHandler(onBack = onBack)
-    val pages by produceState<List<DocPage>?>(null, d.files) {
+    val pages by produceState<List<DocPage>?>(null, files) {
         value = withContext(Dispatchers.IO) {
-            d.files.map { File(DocumentFiles.dir(ctx), it) }.flatMap { f ->
+            files.flatMap { f ->
                 if (f.extension != "pdf") listOf(DocPage(f, 0))
                 else try { PdfRenderer(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)).use { r -> (0 until r.pageCount).map { DocPage(f, it) } } }
                     catch (e: Exception) { listOf(DocPage(f, 0)) }
             }
         }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text(d.title.ifBlank { stringResource(d.category.labelRes) }, maxLines = 1) },
+    Scaffold(snackbarHost = { if (snack != null) SnackbarHost(snack) }, topBar = { TopAppBar(title = { Text(title, maxLines = 1) },
         navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } },
         actions = {
-            IconButton({ share(ctx, d) }) { Icon(Icons.Filled.Share, stringResource(R.string.doc_share)) }
-            if (onEdit != null) IconButton(onEdit) { Icon(Icons.Filled.Edit, stringResource(R.string.doc_edit)) }
+            IconButton({ share(ctx, files) }) { Icon(Icons.Filled.Share, stringResource(R.string.doc_share)) }
+            actions()
         }) }) { pad ->
         var scale by remember { mutableStateOf(1f) }; var offset by remember { mutableStateOf(Offset.Zero) }
         val zoom = rememberTransformableState { z, pan, _ -> scale = (scale * z).coerceIn(1f, 5f); offset = if (scale == 1f) Offset.Zero else offset + pan }
@@ -396,7 +442,7 @@ internal fun DocViewer(d: DocEntry, onEdit: (() -> Unit)?, onBack: () -> Unit) {
         else LazyColumn(Modifier.fillMaxSize().padding(pad).clipToBounds().transformable(zoom, canPan = { scale > 1f })
             .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y),
             contentPadding = PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            item { Text(DATE_LONG.format(d.date) + " · " + stringResource(d.category.labelRes) + if (d.note.isBlank()) "" else "\n" + d.note, Modifier.padding(8.dp)) }
+            item { Text(head, Modifier.padding(8.dp)) }
             items(l.size) { i -> PageImage(l[i]) }
         }
     }

@@ -2,6 +2,13 @@
 
 The same texts as in the release notes. Versions follow the tags in this repository.
 
+## 1.6
+
+- TalkBack: statistics of a lab value are read one entry at a time instead of in small pieces
+- TalkBack: charts also say when the lowest and highest values were, the reference range and the course of the values
+- English: categories of lab values are translated
+- The PDF summary for a visit is no longer stored among the reports; share it or save it after creating it
+
 ## 1.5
 
 - Accessibility: charts, tables and lists can be used with TalkBack; larger touch areas, headings to jump between

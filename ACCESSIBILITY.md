@@ -6,8 +6,8 @@ This page describes the current state. The app has not been audited, and we do n
 
 ## What the app does
 
-- **Screen reader**: most charts are read out as a sentence, many with the period and the last, lowest and highest
-  value; the chart of a lab value with the number of values and the last one.
+- **Screen reader**: most charts are read out as a sentence, many with the period, the last, lowest and highest
+  value and the course (rising, falling, about level); charts of lab values also with the reference range. Up to five values are read out one by one.
   Section titles are marked as headings, so that you can jump between them.
 - **No gesture needed**: many time charts can be moved and zoomed with TalkBack actions, and entries can be deleted with one.
 - **Not by colour alone**: for lab values outside the reference range, TalkBack also says so in words.

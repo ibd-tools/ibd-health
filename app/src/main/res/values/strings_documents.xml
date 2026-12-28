@@ -46,7 +46,9 @@
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>
     </plurals>
-    <string name="pdf_name_hint">Printed in the PDF as typed here. The PDF is stored under “Reports” and is part of the backup.</string>
+    <string name="pdf_saved">PDF saved.</string>
+    <string name="pdf_not_kept">Share or save this PDF now: the app does not keep it.</string>
+    <string name="pdf_name_hint">Printed in the PDF as typed here. The app keeps no copy of the PDF: share it or save it afterwards.</string>
     <string name="doc_too_large">A file may be at most %1$d MB.</string>
     <string name="doc_today">Today</string>
     <string name="doc_need_date">To save, choose the date of the report.</string>

@@ -131,7 +131,7 @@ private fun ObservationContextCard(obs: LoincReconcile.ObservationSummary, modif
             val meta = listOfNotNull(
                 referenceText(obs)?.let { stringResource(R.string.loinc_rec_ref, it) } ?: stringResource(R.string.loinc_rec_ref_unknown),
                 obs.lab?.let { stringResource(R.string.loinc_rec_lab, it) },
-                obs.categories?.let { stringResource(R.string.loinc_rec_category, it) },
+                obs.categories?.let { stringResource(R.string.loinc_rec_category, it.split(", ").joinToString(", ") { c -> ParamNames.category(c) }) },
                 "n = ${obs.count}",
             ).joinToString(" · ")
             Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

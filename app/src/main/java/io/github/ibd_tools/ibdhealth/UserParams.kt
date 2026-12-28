@@ -313,7 +313,7 @@ fun NewParamDialog(
     val catSuggestions = remember(name, unit, code, series) {
         if (name.isBlank()) emptyList() else suggestCategories(name, unit, code.takeIf { loincValid(it) }, series, 3)
     }
-    val allCats = remember(categories, series) { (categories + allCategories(series)).filter { it.isNotBlank() && it != NO_CATEGORY }.distinct().sorted() }
+    val allCats = remember(categories, series) { (categories + allCategories(series)).filter { it.isNotBlank() && it != NO_CATEGORY }.distinct().sortedBy { ParamNames.category(it).lowercase() } }
     val canCreate = name.isNotBlank() && norm.isNotEmpty() && !dup && (code.isEmpty() || !checked || valid)
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -329,13 +329,13 @@ fun NewParamDialog(
                         trailingIcon = { TextButton({ catMenu = !catMenu }) { Text("▾") } })
                     DropdownMenu(catMenu, { catMenu = false }) {
                         allCats.forEach { c ->
-                            DropdownMenuItem(text = { Text(c) }, onClick = { cat = c; catMenu = false })
+                            DropdownMenuItem(text = { Text(ParamNames.category(c)) }, onClick = { cat = ParamNames.category(c); catMenu = false })
                         }
                     }
                 }
                 if (catSuggestions.isNotEmpty()) {
                     Text(stringResource(R.string.user_params_category_suggestions), style = MaterialTheme.typography.bodySmall)
-                    Row { catSuggestions.forEach { c -> TextButton({ cat = c }) { Text(c) } } }
+                    Row { catSuggestions.forEach { c -> ParamNames.category(c).let { l -> TextButton({ cat = l }) { Text(l) } } } }
                 }
                 OutlinedTextField(ref, { ref = it }, label = { Text(stringResource(R.string.user_params_reference_label)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(loinc, { loinc = it }, label = { Text(stringResource(R.string.user_params_loinc_label)) }, singleLine = true,
@@ -371,7 +371,7 @@ fun NewParamDialog(
         },
         confirmButton = {
             TextButton(enabled = canCreate, onClick = {
-                onCreate(UserParam(name.trim(), unit.trim(), cat.trim(), code, checked && valid, ref.trim()))
+                onCreate(UserParam(name.trim(), unit.trim(), ParamNames.storedCategories(cat), code, checked && valid, ref.trim()))
             }) { Text(stringResource(R.string.user_params_create)) }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.user_params_cancel)) } },

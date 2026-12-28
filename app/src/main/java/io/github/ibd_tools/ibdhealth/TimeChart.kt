@@ -85,6 +85,8 @@ sealed interface ChartLayer {
     data class Bars(val points: List<TimePt>, val color: Color, val widthDays: Double = 0.7, val label: String? = null) : ChartLayer
 }
 
+private class SpokenLayer(val name: String?, val points: List<TimePt>, val line: Boolean)
+
 private class TimeFrame(val left: Float, val top: Float, val w: Float, val h: Float)
 
 private fun Density.timeFrame(width: Float, height: Float, compact: Boolean, right: Dp, rangeStrip: Boolean): TimeFrame {
@@ -279,15 +281,18 @@ fun TimeChart(
         val spoken = if (compact && !interactive) Modifier else {
             val all = layers.mapNotNull { l ->
                 when (l) {
-                    is ChartLayer.Line -> l.label to l.points
-                    is ChartLayer.Bars -> l.label to l.points
-                    is ChartLayer.Points -> l.label to l.points
+                    is ChartLayer.Line -> SpokenLayer(l.label, l.points, true)
+                    is ChartLayer.Bars -> SpokenLayer(l.label, l.points, false)
+                    is ChartLayer.Points -> SpokenLayer(l.label, l.points, false)
                     else -> null
                 }
-            }.map { (n, p) -> n to p.filter { it.x in window && !it.y.isNaN() }.sortedBy { it.x } }.filter { it.second.isNotEmpty() }
-            val said = all.filter { it.first != null }.ifEmpty { all.take(1) }.map { (n, p) ->
-                chartSummary(p.map { LocalDate.ofEpochDay(floor(it.x).toLong()).format(DATE_LONG) to it.y }, n, valueFormat)
-            }
+            }.map { l -> SpokenLayer(l.name, l.points.filter { it.x in window && !it.y.isNaN() }.sortedBy { it.x }, l.line) }.filter { it.points.isNotEmpty() }
+            // The course is told once, for the main line: more would take too long to listen to
+            val shown = all.filter { it.name != null }.ifEmpty { all.take(1) }
+            val main = shown.firstOrNull { it.line } ?: shown.firstOrNull()
+            val said = shown.map { l ->
+                chartSummary(l.points.map { LocalDate.ofEpochDay(floor(it.x).toLong()).format(DATE_LONG) to it.y }, l.name, l === main, valueFormat)
+            } + (if (shown.isEmpty()) emptyList() else layers.filterIsInstance<ChartLayer.HBand>()).filter { it.limitLines || it.limitLabels }.map { b -> referenceText(b.lo?.let(valueFormat), b.hi?.let(valueFormat)) }
             fun move(f: (TimeWindow) -> TimeWindow) { val nw = f(holder.value); if (nw != holder.value) { holder.value = nw; onWindowChange?.invoke(nw) } }
             Modifier.drawingText(said.filterNotNull().joinToString(" ").ifEmpty { empty }, if (!interactive) emptyList() else listOf(
                 stringResource(R.string.a11y_earlier) to { move { TimeAxis.pan(it, -0.5, domain, minSpanDays) } },

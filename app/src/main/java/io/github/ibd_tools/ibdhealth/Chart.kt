@@ -1,8 +1,5 @@
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -264,13 +261,7 @@ fun LabChart(
             Text(stringResource(R.string.chart_no_values_in_range), Modifier.align(Alignment.Center),
                 style = MaterialTheme.typography.bodySmall)
         }
-        val description = pts.lastOrNull().let { last ->
-            if (last == null) stringResource(R.string.chart_no_values_in_range)
-            else pluralStringResource(R.plurals.chart_description, pts.size, pts.size, displayName(series),
-                "${last.shown} ${series.shownUnit}".trim() + abnormalMark(last).let { if (it.isEmpty()) "" else " $it" },
-                last.date.format(DATE_LONG))
-        }
-        Canvas(Modifier.matchParentSize().semantics { contentDescription = description }.then(gestures)) {
+        Canvas(Modifier.matchParentSize().drawingText(labChartText(series, pts)).then(gestures)) {
             val f = frame(size.width, size.height, compact, strip)
             fun x(d: LocalDate) = f.left + (d.toEpochDay() - range.start.toEpochDay()).toFloat() / range.days * f.w
             fun y(v: Double) = f.top + ((yHi - v) / (yHi - yLo)).toFloat() * f.h

@@ -709,7 +709,7 @@ private fun ListScreen(
                     }
                 }
                 item {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.asOneBlock().padding(16.dp)) {
                         Text(
                             pluralStringResource(R.plurals.screens_count_parameters, data.series.size, data.series.size) + " · " +
                                 data.series.sumOf { it.points.size }.let { pluralStringResource(R.plurals.screens_count_values, it, it) } + " · " +
@@ -906,7 +906,7 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
             startThumb = { SliderDefaults.Thumb(fromTouch, Modifier.semantics { stateDescription = range.start.format(DATE_LONG) }) },
             endThumb = { SliderDefaults.Thumb(toTouch, Modifier.semantics { stateDescription = range.end.format(DATE_LONG) }) },
         )
-        Row(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().asOneBlock()) {
             Text(range.start.format(DATE_LONG), style = MaterialTheme.typography.labelMedium)
             Text(stringResource(R.string.screens_range_hint), Modifier.weight(1f),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -921,7 +921,7 @@ fun TherapyLegend(therapies: List<Therapy>, range: DateRange) {
     val shown = therapies.filter { !(it.end ?: range.end).isBefore(range.start) && !it.start.isAfter(range.end) }
     if (shown.isEmpty()) return
     FlowRow(
-        Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+        Modifier.asOneBlock().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         shown.forEach { t ->
@@ -977,7 +977,7 @@ fun DetailScreen(
     Scaffold(topBar = {
         TopAppBar(
             title = {
-                Column {
+                Column(Modifier.asOneBlock()) {
                     Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(listOfNotNull(s.shownUnit.ifEmpty { null }, s.loinc?.let { "LOINC $it" }).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -1010,7 +1010,7 @@ fun DetailScreen(
                 item { StatsCard(s, therapies) }
             }
             item {
-                Text(stringResource(R.string.screens_values_header), Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+                Text(stringResource(R.string.screens_values_header), Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
                     style = MaterialTheme.typography.titleMedium)
             }
             item {
@@ -1141,7 +1141,7 @@ private fun PackagesScreen(
 
 @Composable
 private fun SectionHeader(t: String) {
-    Text(t, Modifier.padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
+    Text(t, Modifier.asHeading().padding(start = 16.dp, top = 16.dp, bottom = 4.dp),
         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
 }
 

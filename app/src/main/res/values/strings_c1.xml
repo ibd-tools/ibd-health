@@ -14,7 +14,7 @@
     <string name="a11y_move_down">Move down</string>
     <string name="a11y_previous_day">Previous day</string>
     <string name="a11y_next_day">Next day</string>
-    <string name="a11y_chart_summary">%1$s to %2$s: last %3$s, lowest %4$s, highest %5$s.</string>
+    <string name="a11y_chart_summary">%1$s to %2$s: last %3$s, lowest %4$s (%5$s), highest %6$s (%7$s).</string>
     <string name="a11y_dots">%1$s, %2$d shown. With an entry: %3$s</string>
     <string name="a11y_heart_rate">Heart rate: mean %1$d, lowest %2$d, highest %3$d beats per minute</string>
     <string name="a11y_poincare">Scatter plot: each heartbeat interval against the next one</string>
@@ -28,8 +28,19 @@
     <string name="a11y_below">below the reference range</string>
     <string name="a11y_unfavourable">unfavourable</string>
     <string name="a11y_noticeable">notable</string>
+    <string name="a11y_rising">rising</string>
+    <string name="a11y_falling">falling</string>
+    <string name="a11y_level">about level</string>
+    <string name="a11y_first_then">first %1$s, then %2$s</string>
+    <string name="a11y_course">Course: %1$s. Median of the first third of the values %2$s, of the middle third %3$s, of the last third %4$s.</string>
+    <string name="a11y_reference">Reference range %1$s to %2$s.</string>
+    <string name="a11y_reference_up_to">Reference range up to %1$s.</string>
+    <string name="a11y_reference_from">Reference range from %1$s.</string>
+    <string name="a11y_reference_none">No reference range stored.</string>
+    <string name="a11y_lowest_highest">Lowest value %1$s on %2$s, highest value %3$s on %4$s.</string>
+    <string name="a11y_outside_count">Outside the reference range: %1$d of %2$d values.</string>
     <plurals name="chart_description">
-        <item quantity="one">Chart %2$s: %1$d value in this period, last %3$s on %4$s</item>
-        <item quantity="other">Chart %2$s: %1$d values in this period, last %3$s on %4$s</item>
+        <item quantity="one">Chart %2$s: %1$d value in this period, last on %4$s: %3$s</item>
+        <item quantity="other">Chart %2$s: %1$d values in this period, last on %4$s: %3$s</item>
     </plurals>
 </resources>

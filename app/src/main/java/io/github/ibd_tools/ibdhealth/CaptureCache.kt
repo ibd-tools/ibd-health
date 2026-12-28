@@ -5,12 +5,14 @@ import android.net.Uri
 import java.io.File
 
 /**
- * Report photos and debug zips in the cache (cacheDir/fotos and cacheDir/debug). They show complete lab reports, so they must
+ * Report photos, debug zips and PDF summaries in the cache. They show complete lab reports or a health summary, so they must
  * not stay behind: used photos are deleted after saving, everything else after [MAX_AGE_MS] at the next app start.
  */
 object CaptureCache {
     const val MAX_AGE_MS = 24 * 60 * 60_000L
-    private val DIRS = listOf("fotos", "debug")
+    /** PDF summaries for a visit: only for viewing, sharing and saving elsewhere, never among the stored reports. */
+    const val SUMMARIES = "uebersicht"
+    private val DIRS = listOf("fotos", "debug", SUMMARIES)
 
     /** Files in [dir] last changed more than [MAX_AGE_MS] before [now] (a photo being taken right now must survive a restart of the activity). */
     fun stale(dir: File, now: Long): List<File> = dir.listFiles().orEmpty().filter { it.isFile && now - it.lastModified() > MAX_AGE_MS }

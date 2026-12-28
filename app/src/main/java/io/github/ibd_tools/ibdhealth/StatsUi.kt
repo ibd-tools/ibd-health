@@ -109,7 +109,7 @@ private fun trendStabilityText(t: Stats.Trend): String = stringResource(
 
 @Composable
 private fun StatRow(label: String, value: String, highlight: Boolean = false, note: String? = null) {
-    Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+    Column(Modifier.fillMaxWidth().asOneBlock().padding(horizontal = 16.dp, vertical = 6.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyMedium,
             color = if (highlight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
@@ -126,7 +126,7 @@ fun StatsCard(s: LabSeries, therapies: List<Therapy>) {
     val st = remember(s, therapies, statsOpts) { Stats.seriesStats(s, therapies, statsOpts) } ?: return
     val u = s.shownUnit
     ElevatedCard(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Text(stringResource(R.string.stats_card_title), Modifier.padding(start = 16.dp, top = 14.dp, bottom = 4.dp),
+        Text(stringResource(R.string.stats_card_title), Modifier.asHeading().padding(start = 16.dp, top = 14.dp, bottom = 4.dp),
             style = MaterialTheme.typography.titleMedium)
         StatRow(stringResource(R.string.stats_distribution),
             stringResource(R.string.stats_distribution_value, sig(st.median), u, sig(st.q1), sig(st.q3), st.n))
@@ -165,7 +165,7 @@ fun StatsCard(s: LabSeries, therapies: List<Therapy>) {
             Text(stringResource(R.string.stats_by_therapy), Modifier.padding(start = 16.dp, top = 8.dp),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             st.therapies.forEach { t ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+                Row(Modifier.fillMaxWidth().asOneBlock().padding(horizontal = 16.dp, vertical = 2.dp)) {
                     Text(t.name ?: stringResource(R.string.stats_no_therapy), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     Text("${sig(t.median)} (${sig(t.q1)}–${sig(t.q3)}), n = ${t.n}",
                         style = MaterialTheme.typography.bodyMedium)

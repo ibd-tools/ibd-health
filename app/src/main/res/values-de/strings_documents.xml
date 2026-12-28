@@ -46,7 +46,9 @@
         <item quantity="one">%1$d Datei</item>
         <item quantity="other">%1$d Dateien</item>
     </plurals>
-    <string name="pdf_name_hint">Steht so im PDF, wie du es hier eintippst. Das PDF wird unter „Berichte“ abgelegt und ist Teil der Sicherung.</string>
+    <string name="pdf_saved">PDF gespeichert.</string>
+    <string name="pdf_not_kept">Teile oder speichere dieses PDF jetzt: Die App bewahrt es nicht auf.</string>
+    <string name="pdf_name_hint">Steht so im PDF, wie du es hier eintippst. Die App behält keine Kopie des PDFs: Teile oder speichere es danach.</string>
     <string name="doc_too_large">Eine Datei darf höchstens %1$d MB groß sein.</string>
     <string name="doc_today">Heute</string>
     <string name="doc_need_date">Zum Speichern wähle das Datum des Berichts.</string>

@@ -71,7 +71,8 @@ These are calculated hints, not a diagnosis. The methods and their sources are l
 
 - Store doctor's letters, endoscopy, histology, ultrasound, MRI and other documents as PDF or photos. The app reads their text, so
   you can search it.
-- **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose.
+- **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
+  save it to a folder: the app does not keep it.
 - **Questions for the next appointment**, a **profile** of the illness and **reminders** are here as well.
 
 ## Settings

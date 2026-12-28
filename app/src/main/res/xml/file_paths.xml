@@ -2,5 +2,6 @@
 <paths>
     <cache-path name="fotos" path="fotos/" />
     <cache-path name="debug" path="debug/" />
+    <cache-path name="uebersicht" path="uebersicht/" />
     <files-path name="berichte" path="berichte/" />
 </paths>

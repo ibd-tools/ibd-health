@@ -10,7 +10,7 @@ const val OBS_CATEGORY = "http://terminology.hl7.org/CodeSystem/observation-cate
 const val LOCAL_CATEGORY = FlavorIds.FHIR_BASE + "CodeSystem/kategorie"
 /** Stands for "none"; internal key, also in saved packages. Shown with [categoryLabel]. */
 const val NO_CATEGORY = "Ohne Kategorie"
-fun categoryLabel(ctx: android.content.Context, c: String): String = if (c == NO_CATEGORY) ctx.getString(R.string.no_category) else c
+fun categoryLabel(ctx: android.content.Context, c: String): String = if (c == NO_CATEGORY) ctx.getString(R.string.no_category) else ParamNames.category(c)
 
 /** A measured value. Censored values ("<0.6") have value = limit and comparator = "<". */
 data class LabPoint(

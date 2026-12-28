@@ -1,10 +1,12 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -28,11 +30,93 @@ fun Modifier.drawingText(text: String, actions: List<Pair<String, () -> Unit>> =
     if (actions.isNotEmpty()) customActions = actions.map { (label, run) -> CustomAccessibilityAction(label) { run(); true } }
 }
 
-/** First and last day, last, lowest and highest value of a chart in one sentence; null without values. */
+/** Read as one piece: one swipe instead of one for each text. Buttons inside stay on their own. */
+fun Modifier.asOneBlock(): Modifier = semantics(mergeDescendants = true) {}
+
+/** Shape of a series of values, as somebody looking at the chart would sum it up. */
+internal object ChartCourse {
+    /** Up to this many values are read out one by one. */
+    const val LISTED = 5
+    /** Changes smaller than this share of the span between lowest and highest value count as level. */
+    private const val LEVEL = 0.25
+    enum class Step(@StringRes val word: Int) { UP(R.string.a11y_rising), DOWN(R.string.a11y_falling), LEVEL(R.string.a11y_level) }
+    /** One step, or two if the direction changes; medians of the first, middle and last third of the values. */
+    data class Course(val steps: List<Step>, val medians: List<Double>)
+
+    /** [v] in order of time; null for so few values that they are read out anyway. */
+    fun of(v: List<Double>): Course? {
+        if (v.size <= LISTED) return null
+        val m = (0..2).map { Stats.median(v.subList(it * v.size / 3, (it + 1) * v.size / 3)) }
+        val band = (v.max() - v.min()) * LEVEL
+        fun step(a: Double, b: Double) = if (b - a > band) Step.UP else if (a - b > band) Step.DOWN else Step.LEVEL
+        val first = step(m[0], m[1]); val second = step(m[1], m[2])
+        // Two small steps in the same direction can add up to a clear one
+        return Course(if (first != second) listOf(first, second) else listOf(if (first == Step.LEVEL) step(m[0], m[2]) else first), m)
+    }
+}
+
+/** The course in one or two sentences; null for few values. */
 @Composable
-internal fun chartSummary(values: List<Pair<String, Double>>, name: String? = null, format: (Double) -> String): String? {
+internal fun courseText(values: List<Double>, format: (Double) -> String): String? {
+    val c = ChartCourse.of(values) ?: return null
+    val words = c.steps.map { stringResource(it.word) }
+    val shape = if (words.size == 1) words[0] else stringResource(R.string.a11y_first_then, words[0], words[1])
+    return stringResource(R.string.a11y_course, shape, format(c.medians[0]), format(c.medians[1]), format(c.medians[2]))
+}
+
+/** Reference range in words; null without limits. */
+@Composable
+internal fun referenceText(low: String?, high: String?): String? = when {
+    low != null && high != null -> stringResource(R.string.a11y_reference, low, high)
+    high != null -> stringResource(R.string.a11y_reference_up_to, high)
+    low != null -> stringResource(R.string.a11y_reference_from, low)
+    else -> null
+}
+
+/**
+ * What a chart shows, in sentences; null without values. [values] in order of time, each with its day or period.
+ * Few values are read out one by one, otherwise period, last, lowest and highest value and with [course] the shape.
+ */
+@Composable
+internal fun chartSummary(values: List<Pair<String, Double>>, name: String? = null, course: Boolean = true, format: (Double) -> String): String? {
     if (values.isEmpty()) return null
-    val s = stringResource(R.string.a11y_chart_summary, values.first().first, values.last().first,
-        format(values.last().second), format(values.minOf { it.second }), format(values.maxOf { it.second }))
+    val s = if (course && values.size <= ChartCourse.LISTED) values.joinToString("; ", postfix = ".") { "${it.first}: ${format(it.second)}" } else {
+        val low = values.minBy { it.second }; val high = values.maxBy { it.second }
+        val sum = stringResource(R.string.a11y_chart_summary, values.first().first, values.last().first,
+            format(values.last().second), format(low.second), low.first, format(high.second), high.first)
+        listOfNotNull(sum, if (course) courseText(values.map { it.second }, format) else null).joinToString(" ")
+    }
     return if (name.isNullOrEmpty()) s else "$name: $s"
+}
+
+/** Whether a lab value is above, below or otherwise outside its range, in words; null if it is not marked. */
+@StringRes
+internal fun outsideWord(p: LabPoint): Int? = when (abnormalMark(p)) {
+    "" -> null
+    "↑", "H", "HH" -> R.string.a11y_above
+    "↓", "L", "LL" -> R.string.a11y_below
+    else -> R.string.screens_outside_reference
+}
+
+/** Chart of a lab value: [points] are the visible ones with a value, in order of time. */
+@Composable
+internal fun labChartText(series: LabSeries, points: List<LabPoint>): String {
+    val last = points.lastOrNull() ?: return stringResource(R.string.chart_no_values_in_range)
+    @Composable fun said(p: LabPoint) = listOfNotNull("${p.shown} ${series.shownUnit}".trim(), outsideWord(p)?.let { stringResource(it) }).joinToString(", ")
+    val out = ArrayList<String>()
+    out += pluralStringResource(R.plurals.chart_description, points.size, points.size, displayName(series), said(last), last.date.format(DATE_LONG)) + "."
+    val ref = series.latestRef
+    (referenceText(ref?.refLow?.let(::fmtShown), ref?.refHigh?.let(::fmtShown)) ?: stringResource(R.string.a11y_reference_none)).let { out += it }
+    if (points.size in 2..ChartCourse.LISTED) {
+        val all = ArrayList<String>()
+        for (p in points) all += "${p.date.format(DATE_LONG)}: ${said(p)}"
+        out += all.joinToString("; ", postfix = ".")
+    } else if (points.size > 1) {
+        val low = points.minBy { it.value!! }; val high = points.maxBy { it.value!! }
+        out += stringResource(R.string.a11y_lowest_highest, low.shown, low.date.format(DATE_LONG), high.shown, high.date.format(DATE_LONG))
+        val outside = points.count { it.abnormal }
+        if (ref != null || outside > 0) out += stringResource(R.string.a11y_outside_count, outside, points.size)
+        courseText(points.map { it.value!! }) { sig(it) }?.let { out += it }
+    }
+    return out.joinToString(" ")
 }

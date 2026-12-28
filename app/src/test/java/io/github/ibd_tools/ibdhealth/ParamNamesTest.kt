@@ -42,6 +42,16 @@ class ParamNamesTest {
         assertEquals("Mein Testwert", ParamNames.label("Mein Testwert", Locale.UK))   // entered by the user
     }
 
+    @Test fun categoriesAreTranslatedForDisplayOnly() {
+        val left = Presets.CATEGORY_ORDER.filter { it !in setOf("TDM") && ParamNames.category(it, Locale.UK) == it }
+        assertEquals(emptyList<String>(), left)
+        assertEquals("Inflammation", ParamNames.category("Entzündung", Locale.UK)); assertEquals("Entzündung", ParamNames.category("Entzündung", Locale.GERMAN))
+        assertEquals("My group", ParamNames.category("My group", Locale.UK))
+        for (c in Presets.CATEGORY_ORDER) assertEquals(c, ParamNames.storedCategories(ParamNames.category(c, Locale.UK)))
+        assertEquals("Entzündung;My group", ParamNames.storedCategories(" inflammation ; My group;"))
+        assertEquals("", ParamNames.storedCategories(" "))
+    }
+
     @Test fun storedNameNeverDependsOnTheLanguage() {
         val s = ser("Thrombozyten")
         assertEquals("Platelets", displayName(s, Locale.UK)); assertEquals("Thrombozyten", storedName(s))
