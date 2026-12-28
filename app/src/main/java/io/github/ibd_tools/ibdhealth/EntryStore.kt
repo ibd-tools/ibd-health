@@ -35,6 +35,14 @@ class EntryCore<T : Stamped>(
         return lastError == null
     }
 
+    /** Like [put], but an entry that could not be saved does not stay in memory either: its files are removed again. */
+    @Synchronized fun putOrForget(e: T): Boolean {
+        val before = file.get()
+        if (put(e)) return true
+        val why = lastError; file.set(before); lastError = why
+        return false
+    }
+
     @Synchronized fun delete(id: String): Boolean = file.get().firstOrNull { it.id == id }?.let { put(stamped(it, it.modified, true)) } ?: false
     @Synchronized fun undoDelete(id: String): Boolean = file.get().firstOrNull { it.id == id }?.takeIf { !it.isEmptied }?.let { put(stamped(it, it.modified, false)) } ?: false
     @Synchronized fun tidy() { if (loadError == null) merge(emptyList()) }

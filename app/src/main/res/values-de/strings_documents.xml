@@ -11,6 +11,8 @@
     <string name="doc_share">Teilen</string>
     <string name="doc_deleted">Bericht gelöscht. Die Dateien werden nach %1$d Tagen endgültig entfernt.</string>
     <string name="doc_bad_type">Nur PDF-Dateien und Bilder lassen sich ablegen.</string>
+    <string name="doc_damaged">Diese Datei ist leer, beschädigt oder in einem unbekannten Format.</string>
+    <string name="doc_password">Dieses PDF ist mit einem Passwort geschützt. Speichere eine Kopie ohne Passwort und wähle diese aus.</string>
     <string name="doc_unreadable">Diese Seite lässt sich nicht anzeigen.</string>
     <string name="doc_cat_doctor">Arztbericht</string>
     <string name="doc_cat_endoscopy">Endoskopie</string>
@@ -50,6 +52,7 @@
     <string name="pdf_not_kept">Teile oder speichere dieses PDF jetzt: Die App bewahrt es nicht auf.</string>
     <string name="pdf_name_hint">Steht so im PDF, wie du es hier eintippst. Die App behält keine Kopie des PDFs: Teile oder speichere es danach.</string>
     <string name="doc_too_large">Eine Datei darf höchstens %1$d MB groß sein.</string>
+    <string name="doc_too_many_pixels">Ein Bild darf höchstens %1$d Megapixel haben.</string>
     <string name="doc_today">Heute</string>
     <string name="doc_need_date">Zum Speichern wähle das Datum des Berichts.</string>
     <string name="doc_need_category">Zum Speichern wähle eine Kategorie.</string>

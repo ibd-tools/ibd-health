@@ -12,7 +12,9 @@ object CaptureCache {
     const val MAX_AGE_MS = 24 * 60 * 60_000L
     /** PDF summaries for a visit: only for viewing, sharing and saving elsewhere, never among the stored reports. */
     const val SUMMARIES = "uebersicht"
-    private val DIRS = listOf("fotos", "debug", SUMMARIES)
+    /** Checked copies of picked or shared documents until they are stored as a report. */
+    const val INCOMING = "eingang"
+    private val DIRS = listOf("fotos", "debug", SUMMARIES, INCOMING)
 
     /** Files in [dir] last changed more than [MAX_AGE_MS] before [now] (a photo being taken right now must survive a restart of the activity). */
     fun stale(dir: File, now: Long): List<File> = dir.listFiles().orEmpty().filter { it.isFile && now - it.lastModified() > MAX_AGE_MS }
@@ -34,9 +36,9 @@ object CaptureCache {
         return name.takeIf { own }
     }
 
-    /** Deletes the photos taken by the app among [uris]. */
+    /** Deletes the photos taken by the app and the copies of incoming documents among [uris]. */
     fun delete(ctx: Context, uris: Collection<Uri>) {
-        val dir = File(ctx.cacheDir, "fotos")
-        for (u in uris) ownPhotoName(u.scheme, u.authority, u.path, dir.path, ctx.packageName)?.let { File(dir, it).delete() }
+        for (dir in listOf(File(ctx.cacheDir, "fotos"), File(ctx.cacheDir, INCOMING)))
+            for (u in uris) ownPhotoName(u.scheme, u.authority, u.path, dir.path, ctx.packageName)?.let { File(dir, it).delete() }
     }
 }

@@ -4,6 +4,7 @@ package io.github.ibd_tools.ibdhealth
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import android.content.ClipData
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -40,6 +41,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -78,10 +80,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -105,37 +109,9 @@ class NewDoc(val category: DocCategory?) {
     }
 }
 
-/** Copies picked or scanned files into the app, all or none; returns their names. Blocking. */
-private fun copyIn(ctx: Context, uris: List<Uri>): List<String> {
-    val dir = DocumentFiles.dir(ctx).apply { mkdirs() }; val done = ArrayList<String>()
-    try {
-        for (u in uris) {
-            val mime = if (u.scheme == "file") "image/jpeg" else ctx.contentResolver.getType(u)
-            var ext = DocumentFiles.ext(mime)
-            // Other image formats (e.g. HEIC) become JPEG, so that they can be shown and shared everywhere
-            val convert = ext == null && mime?.startsWith("image/") == true
-            if (convert) ext = "jpg"
-            val f = File(dir, DocumentFiles.newName(ext ?: throw IOException(ctx.getString(R.string.doc_bad_type))))
-            done += f.name
-            if (convert) {
-                val b = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ctx.contentResolver, u)) { d, _, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE }
-                f.outputStream().use { if (!b.compress(Bitmap.CompressFormat.JPEG, 92, it)) throw IOException("JPEG") }
-            } else (ctx.contentResolver.openInputStream(u) ?: throw IOException("open")).use { i -> f.outputStream().use { o ->
-                val buf = ByteArray(65536); var size = 0L
-                while (true) {
-                    val n = i.read(buf); if (n < 0) break
-                    size += n; if (size > BackupArchive.MAX_FILE) throw IOException(ctx.getString(R.string.doc_too_large, BackupArchive.MAX_FILE shr 20))
-                    o.write(buf, 0, n)
-                }
-            } }
-        }
-    } catch (e: Exception) { done.forEach { File(dir, it).delete() }; throw e }
-    return done
-}
-
 /** Tab “Reports”: stored documents by category, and the PDF summary for a doctor's visit. */
 @Composable
-fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, onReminders: () -> Unit = {}) {
+fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {}, shared: List<Uri> = emptyList(), onSharedTaken: () -> Unit = {}) {
     val ctx = LocalContext.current
     val core = remember { DocRepo.core(ctx) }
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
@@ -153,6 +129,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     var question by rememberSaveable { mutableStateOf<Question?>(null) }
     var profile by rememberSaveable { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var receiving by remember { mutableStateOf(false) }
     fun say(t: String) { scope.launch { snack.showSnackbar(t, duration = SnackbarDuration.Long) } }
     fun changed(ok: Boolean) { DocRepo.refresh(ctx); if (!ok) say((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: ctx.getString(R.string.flare_not_saved)) }
     fun remove(id: String) {
@@ -162,7 +139,20 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
                 changed(core.undoDelete(id))
         }
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) incoming = it }
+    /** Checks picked files before the form opens: whoever has filled it in should not learn only then that a file is damaged. */
+    suspend fun receive(uris: List<Uri>) {
+        receiving = true
+        try { incoming = withContext(Dispatchers.IO) { DocIntake.receive(ctx, uris).also { if (!isActive) CaptureCache.delete(ctx, it) } } }
+        catch (x: CancellationException) { throw x }
+        catch (x: DocIntake.Refused) { say(x.say(ctx)) }
+        catch (x: Exception) { say(ctx.getString(R.string.import_save_failed, x.message ?: x.javaClass.simpleName)) }
+        finally { receiving = false }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) scope.launch { receive(it) } }
+
+    // Shared documents open the same form as picked ones, as soon as nothing else is open
+    val free = incoming.isEmpty() && !scanning && !adding && !busy && !summary && edit == null && question == null
+    LaunchedEffect(shared, free) { if (shared.isNotEmpty() && free) { receive(shared); onSharedTaken() } }
 
     /** Saves the entry together with its new files. */
     fun save(e: DocEntry, uris: List<Uri>) {
@@ -170,11 +160,14 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
         scope.launch {
             try {
                 withContext(Dispatchers.IO + NonCancellable) {
-                    if (!core.put(e.copy(files = copyIn(ctx, uris)))) throw IOException((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: "?")
+                    DocIntake.store(uris.map { File(it.path.orEmpty()) }, DocumentFiles.dir(ctx)) { names ->
+                        if (!core.putOrForget(e.copy(files = names))) throw IOException((core.lastError ?: core.loadError)?.resolveNested(ctx) ?: "?")
+                    }
                     CaptureCache.delete(ctx, uris)
                 }
                 DocRepo.refresh(ctx); incoming = emptyList()
             } catch (x: CancellationException) { throw x }
+            catch (x: DocIntake.Refused) { say(x.say(ctx)) }
             catch (x: Exception) { DocRepo.refresh(ctx); say(ctx.getString(R.string.import_save_failed, x.message ?: x.javaClass.simpleName)) }
             busy = false
         }
@@ -221,16 +214,16 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
     Scaffold(
         topBar = { RootTopBar(stringResource(R.string.doc_title), onSettings) },
         snackbarHost = { SnackbarHost(snack) },
-        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy) adding = true }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.doc_add)) }, text = { Text(stringResource(R.string.doc_add)) }) },
+        floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy && !receiving) adding = true }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.doc_add)) }, text = { Text(stringResource(R.string.doc_add)) }) },
     ) { pad ->
         val all = DocRepo.entries
+        if (receiving) LinearProgressIndicator(Modifier.padding(pad).fillMaxWidth().zIndex(1f))   // above the list, so that nothing moves
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 96.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton({ summary = true }, enabled = !busy) { Text(stringResource(R.string.pdf_create)) }
                     TextButton({ profile = true }) { Text(stringResource(R.string.profile_title)) }
                     ReminderButton(onReminders)
-                    TextButton(onDeleted) { Text(stringResource(R.string.deleted_title)) }
                 }
             }
             item { QuestionsCard(snack, scope) { question = it } }
@@ -245,7 +238,8 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
                     for (c in DocCategory.entries) if (all.any { it.category == c } || filter == c) FilterChip(filter == c, { filter = c }, label = { Text(stringResource(c.labelRes)) })
                 }
             }
-            val hits = all.filter { (filter == null || it.category == filter) && (words.isEmpty() || DocSearch.matches(folded(it), words)) }
+            val hits = all.filter { (filter == null || it.category == filter) && (words.isEmpty() ||
+                DocSearch.matches(indexed(it), words, DocSearch.index(ctx.getString(it.category.labelRes) + " " + DATE_LONG.format(it.date) + " " + it.date.year))) }
             if (all.isNotEmpty() && hits.isEmpty()) item { Text(stringResource(R.string.doc_search_none), style = MaterialTheme.typography.bodyMedium) }
             items(hits, key = { it.id }) { d ->
                 Card(Modifier.fillMaxWidth()) { EntryItem({ view = d.id }, { remove(d.id) }) {
@@ -270,7 +264,9 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onDeleted: () -> Unit = {}, o
         val fresh = remember(incoming) { DocEntry(UUID.randomUUID().toString(), LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), 0) }
         // Scanned pages exist only here: a tap beside the dialog must not throw them away
         var discard by remember(incoming) { mutableStateOf(false) }
-        DocDialog(fresh, busy, onDismiss = { if (incoming.any { it.scheme == "file" }) discard = true else incoming = emptyList() }, onDelete = null, start = NewDoc(filter), hidden = discard, reading = reading) { save(it.copy(text = reading?.full), incoming) }
+        DocDialog(fresh, busy, onDismiss = {
+            if (incoming.any { File(it.path.orEmpty()).parentFile?.name != CaptureCache.INCOMING }) discard = true else { CaptureCache.delete(ctx, incoming); incoming = emptyList() }
+        }, onDelete = null, start = NewDoc(filter), hidden = discard, reading = reading) { save(it.copy(text = reading?.full), incoming) }
         if (discard) AlertDialog({ discard = false }, title = { Text(stringResource(R.string.doc_discard_title)) }, text = { Text(pluralStringResource(R.plurals.doc_files, incoming.size, incoming.size)) },
             confirmButton = { TextButton({ CaptureCache.delete(ctx, incoming); incoming = emptyList() }) { Text(stringResource(R.string.doc_discard)) } },
             dismissButton = { TextButton({ discard = false }) { Text(stringResource(R.string.flare_back)) } })
@@ -298,9 +294,9 @@ private fun Proposals(reading: DocReading?, category: DocCategory?, date: LocalD
         }
     }
 
-private val foldedTexts = java.util.WeakHashMap<DocEntry, String>()
+private val indexedTexts = java.util.WeakHashMap<DocEntry, String>()
 /** Everything about a report that can be searched; kept, so that typing stays fast with many pages. */
-private fun folded(e: DocEntry): String = foldedTexts.getOrPut(e) { DocSearch.fold(listOf(e.title, e.note, e.text.orEmpty()).joinToString("\n")) }
+private fun indexed(e: DocEntry): String = indexedTexts.getOrPut(e) { DocSearch.index(listOf(e.title, e.note, e.text.orEmpty()).joinToString("\n")) }
 
 @Composable
 private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelete: (() -> Unit)?, start: NewDoc? = null, hidden: Boolean = false, reading: DocReading? = null, onSave: (DocEntry) -> Unit) {
@@ -383,7 +379,8 @@ private fun share(ctx: Context, files: List<File>) {
     val i = (if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]) else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris))
         .setType(files.map { DocumentFiles.mime(it.name) }.distinct().singleOrNull() ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     i.clipData = ClipData.newRawUri(null, uris[0]).also { c -> uris.drop(1).forEach { c.addItem(ClipData.Item(it)) } }
-    ctx.startActivity(Intent.createChooser(i, null))
+    // Stored reports need not come back in as new ones
+    ctx.startActivity(Intent.createChooser(i, null).putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(ctx, MainActivity::class.java))))
 }
 
 /** Shows the pages inside the app, so that no other app has to open the document. */

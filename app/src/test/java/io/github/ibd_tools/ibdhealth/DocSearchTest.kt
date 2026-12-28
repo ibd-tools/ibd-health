@@ -63,4 +63,53 @@ class DocSearchTest {
         for (t in listOf(null, "", "Befund\n„x“")) assertEquals(t, DocEntry.fromJson(DocEntry.toJson(e.copy(text = t))).text)
         assertNull(e.copy(text = "Befund").emptied().text)
     }
+
+    @Test fun searchFindsSharpSAndDividedWords() {
+        fun hit(text: String, query: String) = DocSearch.matches(DocSearch.index(text), DocSearch.words(query))
+        assertTrue(hit("großflächige Maßnahme", "grossflachig MASSNAHME")); assertTrue(hit("grossflächig", "groß"))
+        for (h in listOf("-", "\u00AD", "\u2010", "\u2011")) assertTrue(hit("Entzün$h\ndung", "Entzündung"))
+        assertTrue(hit("Ent\u00ADzündung", "Entzündung")); assertTrue(hit("Crohn-\nPatient 2-3", "crohn- patient 2-3"))
+        assertFalse(hit("Masse", "Maße nicht"))
+        val t = "ß".repeat(60) + " Anfang " + "wort ".repeat(20) + "die Entzün\u00AD\ndung ende"
+        assertTrue(DocSearch.snippet(t, DocSearch.words("entzundung"))!!.endsWith("wort die Entzündung ende"))
+    }
+
+    @Test fun searchFindsCategoryAndYear() {
+        val head = DocSearch.index("Endoskopie 04.03.2024 2024"); val text = DocSearch.index("Ileum unauffällig")
+        assertTrue(DocSearch.matches(text, DocSearch.words("endoskopie 2024 ileum"), head))
+        assertFalse(DocSearch.matches(text, DocSearch.words("endoskopie 2023"), head))
+    }
+
+    @Test fun linesJoinWordsAtTypographicHyphens() {
+        fun w(t: String, y: Float) = OcrWord(t, 0f, y - 10, 50f, y + 10)
+        for (h in listOf("-", "\u00AD", "\u2010")) assertEquals("Entzündung", DocSuggest.lines(listOf(w("Entzün$h", 100f), w("dung", 125f))))
+    }
+
+    @Test fun birthDatesAreFoundInOtherSpellings() {
+        assertEquals(listOf(d("2030-01-19")), dates("19th January 2030\nRe: Sample, Kim  D.O.B.: 03.12.1982"))
+        assertEquals(listOf(d("2030-01-25")), dates("Patient: Muster, Kim\nGeburtsdatum:\n03.11.1978\nEntlassung am 25.01.2030"))
+        assertEquals(listOf(d("2030-01-25")), dates("geb.\n03.11.1978\n25.01.2030"))
+    }
+
+    @Test fun earlierReportsComeAfterTheOwnDate() {
+        assertEquals(listOf(d("2030-02-10"), d("2029-06-14")), dates("Vorbefund vom 14.06.2029\nMusterstadt, 10.02.2030"))
+        assertEquals(listOf(d("2030-02-10"), d("2029-06-14")), dates("Compared with MRI performed 14 June 2029\n10 February 2030"))
+    }
+
+    @Test fun slashDatesOnlyWhenUnambiguous() {
+        assertEquals(listOf(d("2030-02-22")), dates("Date: 22/02/2030")); assertEquals(listOf(d("2030-02-22")), dates("Date: 02/22/2030"))
+        assertEquals(listOf(d("2030-04-04")), dates("Date: 04/04/2030"))
+        assertEquals(emptyList<LocalDate>(), dates("Date: 03/04/2026, 22/22/2030, 30/02/2030, 1/22/02/2030"))
+        assertEquals(emptyList<LocalDate>(), dates("Date: 03/04/2026\nPrinted 04/03/2026"))
+        assertEquals(listOf(d("2030-03-01")), dates("March 1st, 2030"))
+    }
+
+    @Test fun lettersKeepTheirCategoryWhateverTheyMention() {
+        fun c(t: String) = DocSuggest.find(t, today).category
+        assertEquals(DocCategory.DOCTOR, c("Outpatient Clinic Letter\nColonoscopy in 2029\nRepeat colonoscopy planned\nMRI normal"))
+        assertEquals(DocCategory.DOCTOR, c("Ambulanzbericht\nIleokoloskopie unauffällig\nKoloskopie geplant"))
+        assertEquals(DocCategory.MRI, c("MR-Sellink")); assertEquals(DocCategory.MRI, c("MR Enterography (MRE)"))
+        assertEquals(DocCategory.ULTRASOUND, c("IUS-Befund")); assertEquals(DocCategory.ULTRASOUND, c("Darmsono"))
+        assertEquals(DocCategory.ENDOSCOPY, c("ÖGD-Befund"))
+    }
 }

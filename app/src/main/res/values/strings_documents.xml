@@ -11,6 +11,8 @@
     <string name="doc_share">Share</string>
     <string name="doc_deleted">Report deleted. The files are removed for good after %1$d days.</string>
     <string name="doc_bad_type">Only PDF files and images can be stored.</string>
+    <string name="doc_damaged">This file is empty, damaged or in an unknown format.</string>
+    <string name="doc_password">This PDF is protected with a password. Save a copy without a password and choose that one.</string>
     <string name="doc_unreadable">This page cannot be shown.</string>
     <string name="doc_cat_doctor">Doctor’s letter</string>
     <string name="doc_cat_endoscopy">Endoscopy</string>
@@ -50,6 +52,7 @@
     <string name="pdf_not_kept">Share or save this PDF now: the app does not keep it.</string>
     <string name="pdf_name_hint">Printed in the PDF as typed here. The app keeps no copy of the PDF: share it or save it afterwards.</string>
     <string name="doc_too_large">A file may be at most %1$d MB.</string>
+    <string name="doc_too_many_pixels">An image may have at most %1$d megapixels.</string>
     <string name="doc_today">Today</string>
     <string name="doc_need_date">To save, choose the date of the report.</string>
     <string name="doc_need_category">To save, choose a category.</string>

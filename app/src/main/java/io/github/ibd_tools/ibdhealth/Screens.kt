@@ -122,7 +122,7 @@ private const val ABNORMAL = "__auffaellig__"
 /** „Zuletzt auffällig“: only values from the last `recentDays` days before the newest date, without infection serology/genetics. */
 private val NOT_ALERTING = setOf("Infektionsserologie", "Genetik", "Pharmakogenetik")
 
-private fun recentAbnormal(data: LabData, recentDays: Long): (LabSeries) -> Boolean {
+internal fun recentAbnormal(data: LabData, recentDays: Long): (LabSeries) -> Boolean {
     val newest = data.series.maxOfOrNull { it.latest.date }
     return { s ->
         newest != null && s.latest.value != null && s.latest.abnormal &&
@@ -181,14 +181,15 @@ private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, 
 )
 
 @Composable
-fun App(state: UiState, reloading: Boolean, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit) {
+fun App(state: UiState, reloading: Boolean, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit,
+        shared: List<android.net.Uri> = emptyList(), onSharedTaken: () -> Unit = {}) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         UpkeepOnResume()
         AutoBackupNotice()
         // Only the very first read blocks: diary, reports, settings and backup work without Health Connect
         if (state == UiState.Loading) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         else Box(Modifier.fillMaxSize()) {
-            Navigator(state, onRefresh, onRequestPermissions, onOpenSettings)
+            Navigator(state, onRefresh, onRequestPermissions, onOpenSettings, shared, onSharedTaken)
             if (reloading) LinearProgressIndicator(Modifier.fillMaxWidth().statusBarsPadding().align(Alignment.TopCenter))
         }
         val failed = (state as? UiState.Ready)?.reloadError
@@ -246,7 +247,8 @@ private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSe
 private val NO_LAB_DATA = LabData(emptyList(), emptyList(), 0)
 
 @Composable
-private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit) {
+private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit,
+                      shared: List<android.net.Uri>, onSharedTaken: () -> Unit) {
     val ready = state as? UiState.Ready
     val lab = ready?.data ?: NO_LAB_DATA
     val context = LocalContext.current
@@ -296,6 +298,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
     val startCtx = androidx.compose.ui.platform.LocalContext.current
     val startTab = remember { StartTab.load(startCtx) }
     var tab by rememberSaveable { mutableStateOf(startTab) }
+    LaunchedEffect(shared) { if (shared.isNotEmpty()) tab = MainTab.BERICHTE }
     var insightPage by rememberSaveable { mutableStateOf(0) }
     var trackPage by rememberSaveable { mutableStateOf(0) }
     val labNotice: (@Composable () -> Unit)? =
@@ -312,7 +315,8 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             onTab = { if (it != tab) { listState.reset() }; tab = it },
             home = startTab,
             onSettings = { push(Screen.Settings) },
-            reports = { DocsTab(data, onSettings = { push(Screen.Settings) }, onDeleted = { push(Screen.Deleted) }, onReminders = { push(Screen.Reminders) }) },
+            reports = { DocsTab(data, onSettings = { push(Screen.Settings) }, onReminders = { push(Screen.Reminders) },
+                shared = shared, onSharedTaken = onSharedTaken) },
             tracking = { TrackingTab(trackPage, { trackPage = it }, lab.therapies, onDoses = { push(Screen.Doses(it)) }, onSettings = { push(Screen.Settings) }) },
             insights = {
                 InsightsTab(
@@ -808,7 +812,7 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onSe
                 }
                 val statsOpts = LocalStatsOpts.current
                 val ind = remember(s, therapies, statsOpts) { Stats.indicator(s, therapies, statsOpts) }
-                val big = ind != null && ((ind.z?.let { kotlin.math.abs(it) >= 2 } ?: false) || ind.strongTrend)
+                val big = ind != null && (ind.far || ind.strongTrend)
                 val col = if (big) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 Spacer(Modifier.width(4.dp))
                 // Fixed columns: arrow (36 dp, vertically centered, as tall as value + short display) directly before the

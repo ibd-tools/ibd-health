@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import android.app.Application
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -87,6 +88,13 @@ class MainActivity : ComponentActivity() {
 
     private val cover = LockCover(this)
 
+    /** Documents shared by another app: [arrived] waits for the lock, [shared] is on its way to the reports. */
+    private var arrived = emptyList<Uri>()
+    private var shared by mutableStateOf<List<Uri>>(emptyList())
+
+    /** The intent is not kept: one with the action of the privacy text would lift the lock from an open app. */
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); arrived = DocIntake.shared(intent) }
+
     override fun onStart() {
         super.onStart()
         // The privacy text shows no data and must stay reachable from the system dialog without unlocking
@@ -97,6 +105,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // The lock screen may finish before this activity was ever stopped; then onStart is not called again
         if (AppLock.state.unlocked) cover.hide()
+        if (arrived.isNotEmpty() && (AppLock.state.unlocked || !AppLock.enabled(this))) { shared = arrived; arrived = emptyList() }
     }
 
     override fun onStop() {
@@ -122,11 +131,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         // Launched from the Health Connect permission dialog („Datenschutzerklärung“)
         val rationale = isRationale()
+        // Not again when the activity is recreated or reopened from the recent apps
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) arrived = DocIntake.shared(intent)
         setContent {
             AppTheme {
                 if (rationale) {
                     RationaleScreen(onClose = { finish() })
                 } else {
+                    var welcome by remember { mutableStateOf(Welcome.needed(this@MainActivity)) }
                     App(
                         state = vm.state,
                         reloading = vm.reloading,
@@ -135,8 +147,9 @@ class MainActivity : ComponentActivity() {
                             startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
                         },
                         onRefresh = vm::refresh,
+                        shared = if (welcome) emptyList() else shared,
+                        onSharedTaken = { shared = emptyList() },
                     )
-                    var welcome by remember { mutableStateOf(Welcome.needed(this@MainActivity)) }
                     if (welcome) WelcomeDialog { Welcome.done(this@MainActivity); welcome = false }
                     else { LanguageNoticeDialog(); AppLockNotice() }
                 }
