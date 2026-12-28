@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatigue_scale">Fatigue (0–4)</string>
+    <string name="fatigue_old_scale">Fatigue (1–3)</string>
+    <string name="fatigue_0">0 keine</string>
+    <string name="fatigue_1">1 leicht</string>
+    <string name="fatigue_2">2 mittel</string>
+    <string name="fatigue_3">3 stark</string>
+    <string name="fatigue_4">4 sehr stark</string>
+    <string name="fatigue_hint">Fatigue 0–4 für den ganzen Tag. Eigene Einteilung der App, kein validierter Fragebogen.</string>
+    <string name="fatigue_circle">Leerer Kreis: keine Fatigue (0 oder beschwerdefrei).</string>
+    <string name="week_fatigue">Tage mit Fatigue 0 / 1 / 2 / 3 / 4</string>
+    <string name="pdf_fatigue">Fatigue (0–4): erfasste Tage %1$d, davon ohne Fatigue %2$d. Mittel %3$s, höchster Wert %4$d. Beschwerdefreie Tage zählen als 0.</string>
+    <string name="checkin_title">Tagesabfrage</string>
+    <string name="checkin_hint">Nur antippen, was zutrifft; noch einmal tippen nimmt es zurück. Was leer bleibt, gilt als „nicht erfasst“.</string>
+    <string name="checkin_free_hint">Ein Tipp speichert sofort. Nicht wählbar, wenn für den Tag Beschwerden erfasst sind.</string>
+    <string name="checkin_more">Weitere Symptome</string>
+    <string name="checkin_several">%1$d Einträge an diesem Tag; gezeigt wird der stärkste.</string>
+    <string name="checkin_at_stool">Schon beim Stuhlgang eingetragen. Ändern geht nur dort.</string>
+    <string name="checkin_saved">Tagesabfrage gespeichert</string>
+    <string name="checkin_unchanged">Nichts geändert</string>
+    <string name="checkin_unsaved">Noch nicht gespeichert.</string>
+    <string name="checkin_notification">Tagesabfrage für %1$s</string>
+    <string name="checkin_setting">Täglich nach Symptomen fragen</string>
+    <string name="checkin_setting_hint">Eine Benachrichtigung öffnet einen kurzen Fragebogen. Sie entfällt an Tagen, die als beschwerdefrei markiert oder schon beantwortet sind.</string>
+    <string name="checkin_asks_today">Fragt nach demselben Tag.</string>
+    <string name="checkin_asks_yesterday">Vor 12:00 Uhr: fragt nach dem Vortag.</string>
+    <string name="checkin_choose">Symptome auswählen</string>
+    <string name="checkin_choose_hint">Angehakte Symptome erscheinen sofort, die übrigen unter „Weitere Symptome“.</string>
+    <string name="checkin_auto">App wählen lassen</string>
+</resources>

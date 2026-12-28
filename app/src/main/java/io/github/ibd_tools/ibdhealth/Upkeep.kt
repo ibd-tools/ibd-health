@@ -14,6 +14,13 @@ import kotlinx.coroutines.withContext
 object Upkeep {
     private const val EVERY_MS = 3_600_000L
     private var last = 0L
+    /**
+     * Creates every process-wide object with observable state. To be called on the main thread before the first screen is composed: if [run]
+     * or a reload creates one in the background while a screen is being composed, that screen cannot read it and the app crashes.
+     */
+    fun createStates(): List<Any> = ExtraLists.all +
+        listOf(DocRepo, TherapyRepo, FlareRepo, StoolRepo, CsvMirror, HrvStore, Reminders, AutoBackup, ChartMarks, CheckInPage, AppLock)
+
     /** Called whenever the app comes to the front: Android may keep the process for days. */
     suspend fun run(ctx: Context) {
         val now = android.os.SystemClock.elapsedRealtime()

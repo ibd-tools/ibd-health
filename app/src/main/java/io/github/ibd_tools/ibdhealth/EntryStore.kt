@@ -101,17 +101,21 @@ data class DocEntry(
     val text: String? = null,
     /** What the report says, as entered by the user. */
     val result: ExamResult = ExamResult.NONE,
+    /** Suggestions from the text the user does not want to see again, see [ExamText.Suggestion.key]. */
+    val rejected: Set<String> = emptySet(),
 ) : Stamped {
     override fun emptied() = DocEntry(id, LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), modified, true)
     companion object {
         const val FILE = "berichte.json"
         fun toJson(e: DocEntry): JSONObject = JSONObject().put("id", e.id).put("date", e.date.toString()).put("c", e.category.token).put("t", e.title)
-            .put("note", e.note).put("f", JSONArray(e.files)).put("m", e.modified).put("d", e.deleted).also { o -> e.text?.let { o.put("x", it) }; if (!e.result.blank) o.put("r", ExamResult.toJson(e.result)) }
+            .put("note", e.note).put("f", JSONArray(e.files)).put("m", e.modified).put("d", e.deleted).also { o -> e.text?.let { o.put("x", it) }; if (!e.result.blank) o.put("r", ExamResult.toJson(e.result))
+                if (e.rejected.isNotEmpty()) o.put("rx", JSONArray(e.rejected)) }
         fun fromJson(o: JSONObject): DocEntry {
             val f = o.getJSONArray("f")
             return DocEntry(o.getString("id"), LocalDate.parse(o.getString("date")), DocCategory.of(o.optString("c")), o.optString("t"), o.optString("note"),
                 (0 until f.length()).map { f.getString(it) }.filter(DocumentFiles::valid), o.getLong("m"), o.optBoolean("d"),
-                if (o.has("x")) o.getString("x") else null, ExamResult.fromJson(o.optJSONObject("r")))
+                if (o.has("x")) o.getString("x") else null, ExamResult.fromJson(o.optJSONObject("r")),
+                o.optJSONArray("rx")?.let { a -> (0 until a.length()).mapTo(LinkedHashSet()) { a.optString(it) } }.orEmpty())
         }
         fun core(io: StoolIo, clock: () -> Long = System::currentTimeMillis) =
             EntryCore(io, FILE, clock, ::fromJson, ::toJson, { it.date.toEpochDay() }) { e, m, d -> e.copy(modified = m, deleted = d) }

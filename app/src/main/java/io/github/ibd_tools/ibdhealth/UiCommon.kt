@@ -2,21 +2,27 @@
 
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
@@ -37,9 +43,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /** Top bar of the root tabs: title, actions of the tab, settings always last. */
@@ -76,6 +91,12 @@ fun CheckRow(checked: Boolean, label: String, modifier: Modifier = Modifier, ena
     Row(modifier.fillMaxWidth().toggleable(checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(checked, null, Modifier.padding(12.dp), enabled = enabled); Text(label, style = style)
     }
+
+/** Small print such as „no diagnosis“: always there, below what it is about, but quieter than it. Warnings about emergencies do not belong here. */
+@Composable
+fun FinePrint(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier, style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic, lineHeight = MaterialTheme.typography.labelSmall.fontSize * 1.25f),
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** Setting with a switch at the end; the whole row reacts. [below] is for further lines under the hint. */
 @Composable
@@ -122,4 +143,24 @@ fun pickerOpener(picker: @Composable (close: () -> Unit) -> Unit): () -> Unit {
 fun NoDim() {
     val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
     androidx.compose.runtime.SideEffect { window?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND) }
+}
+
+/**
+ * Steps of a scale in one row over the full width, however narrow the dialog is; chips would wrap. [said]: for screen readers, [word]: small
+ * below the number. Tapping the chosen step again calls [onChange] as well.
+ */
+@Composable
+fun StepRow(steps: List<Int>, chosen: Int?, said: (Int) -> String, word: ((Int) -> String)? = null, onChange: (Int) -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        for (k in steps) {
+            val on = k == chosen; val shape = RoundedCornerShape(8.dp); val color = if (on) cs.onPrimary else cs.onSurface; val text = said(k)
+            Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp).clip(shape).background(if (on) cs.primary else Color.Transparent)
+                .border(1.dp, if (on) cs.primary else cs.outline, shape).selectable(on, role = Role.RadioButton) { onChange(k) }
+                .semantics { contentDescription = text }.padding(2.dp, 4.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                Text("$k", Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium, color = color)
+                if (word != null) Text(word(k), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.labelSmall, color = color, textAlign = TextAlign.Center)
+            }
+        }
+    }
 }

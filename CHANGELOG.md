@@ -2,6 +2,28 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
+## [Unreleased]
+
+Reports show how examinations of one kind developed, and an optional daily check-in asks about symptoms.
+
+### Added
+
+- **A history for each type of examination.** Choose endoscopy, histology, ultrasound or MRI in Reports to see all examinations one below the other, with result and conclusion. A score with values on at least two days gets a chart; different scores are never combined.
+- **Suggestions from the text of a report.** The app looks for named scores, such as “SES-CD 4”, and shows them with the passage they come from. Nothing is entered without a tap, and unclear or earlier values are left out.
+- **An optional daily check-in.** A notification at a time you choose opens a short form for symptoms; before 12:00 it asks about the day before. It does not come on days marked as symptom-free or already answered. It is off until you turn it on under Reminders.
+- **Fatigue from 0 to 4,** one value per day, with its own row in the symptom chart, its own track in History and a line in the PDF summary.
+
+### Changed
+
+- **Fatigue is no longer recorded from 1 to 3.** Earlier entries stay as they are, are labelled “Fatigue (1–3)” and are not converted.
+- **The Bristol types are in one row** when recording a bowel movement with details, no longer in two.
+- **Notes such as “not a diagnosis” take less room.** They are shorter, in small italics and below what they are about.
+
+### Fixed
+
+- **The app icon marks both values outside the reference range.** Before, only the one above it was marked.
+- **A rare crash when opening the app is fixed.** It could happen when reports or flares were loaded in the background at the very moment the first screen was drawn; it was seen with the app lock on.
+
 ## [1.6] — 2026-12-28
 
 Results of endoscopy, ultrasound, MRI and histology can be entered with a report, the profile has a medical history, and reports can be shared to the app from elsewhere. Import asks before it takes over a number that was probably misread. The insights rest on new methods with far fewer chance findings, and their wording says that they are statistical observations, not a diagnosis.

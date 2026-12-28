@@ -446,7 +446,7 @@ fun TimeChart(
                 }
                 for (l in layers) when (l) {
                     is ChartLayer.Line -> add(l.label, l.points)
-                    is ChartLayer.Points -> add(l.label, l.points)
+                    is ChartLayer.Points -> if (layers.none { it is ChartLayer.Line && it.points === l.points }) add(l.label, l.points)   // dots of a line: said already
                     is ChartLayer.Bars -> add(l.label, l.points)
                     else -> {}
                 }

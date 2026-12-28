@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -261,8 +262,11 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
     val style = TextStyle(fontSize = 10.sp, color = cs.onSurfaceVariant)
     val small = TextStyle(fontSize = 9.sp, color = cs.onSurfaceVariant)
     val ctx = LocalContext.current
-    val rows = listOf(stringResource(R.string.stool_charts_blood), stringResource(R.string.stool_charts_mucus)) + categories.map { StoolDefaults.label(ctx, it) } +
+    val rows = listOf(stringResource(R.string.stool_charts_blood), stringResource(R.string.stool_charts_mucus)) + categories.map { StoolDefaults.entryLabel(ctx, it) } +
+        (if (stats.any { it.fatigue != null }) listOf(stringResource(R.string.fatigue_scale)) else emptyList()) +
         if (stats.any { it.symptomFreeDays > 0 }) listOf(stringResource(R.string.diary_symptom_free)) else emptyList()
+    val fatigueRow = if (stats.any { it.fatigue != null }) categories.size + 2 else -1
+    val freeRow = categories.size + if (fatigueRow < 0) 2 else 3
     val dayFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month_padded)
     val xTitle = stringResource(periodAxisName(period))
     val rowH = 24.dp
@@ -273,7 +277,8 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
     val counts = rows.mapIndexed { r, name -> name to stats.count { p -> when (r) {
         0 -> p.bloodDays > 0
         1 -> p.mucusDays > 0
-        categories.size + 2 -> p.symptomFreeDays > 0
+        fatigueRow -> (p.fatigue ?: 0) > 0
+        freeRow -> p.symptomFreeDays > 0
         else -> p.symptoms[categories[r - 2]] != null
     } } }
     val said = if (stats.isEmpty()) stringResource(R.string.time_chart_empty) else stringResource(R.string.a11y_dots, xTitle, stats.size, counts.joinToString { "${it.first} ${it.second}" })
@@ -292,7 +297,10 @@ internal fun SymptomDotChart(stats: List<PeriodStat>, period: StoolPeriod, categ
                     if (stats[i].bloodDays > 0) drawCircle(bloodColor, 6.dp.toPx(), Offset(x, cy))
                 } else if (r == 1) {
                     if (stats[i].mucusDays > 0) drawCircle(mucusColor, 6.dp.toPx(), Offset(x, cy))
-                } else if (r == categories.size + 2) {
+                } else if (r == fatigueRow) {
+                    // An empty circle: asked, and there was none
+                    stats[i].fatigue?.let { if (it > 0) drawCircle(symColor, (3 + it * 1.2f).dp.toPx(), Offset(x, cy)) else drawCircle(symColor, 3.dp.toPx(), Offset(x, cy), style = Stroke(1.dp.toPx())) }
+                } else if (r == freeRow) {
                     if (stats[i].symptomFreeDays > 0) drawCircle(freeColor, 6.dp.toPx(), Offset(x, cy))
                 } else {
                     val agg = stats[i].symptoms[categories[r - 2]] ?: continue

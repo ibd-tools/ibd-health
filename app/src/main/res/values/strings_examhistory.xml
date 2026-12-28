@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_history_show">Show history: %1$s</string>
+    <string name="exam_history_title">History: %1$s</string>
+    <string name="exam_history_note">Quotes and suggestions come from the recognised text and may have been misread; what counts is the report itself.</string>
+    <string name="exam_open_report">Open report</string>
+    <string name="exam_from_report">Recognised in the report:</string>
+    <string name="exam_quoted">“%1$s”</string>
+    <string name="exam_suggested">Suggestion: %1$s</string>
+    <string name="exam_accept">Accept</string>
+    <string name="exam_reject">Reject</string>
+    <string name="exam_accepted">%1$s entered.</string>
+    <string name="exam_rejected">Suggestion rejected.</string>
+    <string name="exam_no_score">No score that can be suggested was recognised in the text.</string>
+</resources>

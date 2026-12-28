@@ -41,6 +41,8 @@ enum class TrendMetric(
     BLOOD(R.string.trends_core_metric_blood, "", MetricGroup.STUHL, +1, 5.0, 0, unitRes = R.string.trends_core_unit_percent_days),   // 5: one day with blood in a full week (14 %) must stand out
     MUCUS(R.string.trends_core_metric_mucus, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
     SYMPTOMS(R.string.trends_core_metric_symptoms, "", MetricGroup.STUHL, +1, 0.5, 1),
+    /** One value per day from 0 to 4 ([Fatigue]): only its track, without comparison, colour or signal. */
+    FATIGUE(R.string.fatigue_scale, "", MetricGroup.STUHL, +1, 0.5, 1),
     /** Ticked additions ([StoolExtras]): shown, no signal. */
     NIGHT(R.string.trends_core_metric_night, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
     URGENT(R.string.trends_core_metric_urgent, "", MetricGroup.STUHL, +1, 10.0, 0, unitRes = R.string.trends_core_unit_percent_days),
@@ -49,6 +51,9 @@ enum class TrendMetric(
     WEIGHT(R.string.trends_core_metric_weight, "kg", MetricGroup.KOERPER, -1, 0.5, 1, 1);
 
     val isLab get() = group == MetricGroup.LABOR
+
+    /** Not part of the current status, the week overview and the longer-term changes. */
+    val trackOnly get() = this == FATIGUE
 
     /** Daily values that are only partial on the current day (sums); today is left out. */
     val cumulative get() = this == STEPS || this == STOOLS || this == SYMPTOMS
@@ -496,7 +501,7 @@ fun dayMean(items: List<Pair<LocalDate, Double>>): Map<LocalDate, Double> =
 
 fun buildDaily(
     body: BodyData?, stools: List<StoolEntry>, symptoms: List<SymptomEntry>, threshold: Int, morning: List<HrvRecord>,
-    today: LocalDate = LocalDate.now(), marks: DayMarks = DayMarks.NONE,
+    today: LocalDate = LocalDate.now(), marks: DayMarks = DayMarks.NONE, fatigue: List<FatigueEntry> = emptyList(),
 ): Map<TrendMetric, Map<LocalDate, Double>> {
     val w = LinkedHashMap<TrendMetric, Map<LocalDate, Double>>()
     if (body != null) {
@@ -536,6 +541,7 @@ fun buildDaily(
         sym[d] = max(sym[d] ?: 0.0, e.intensity.toDouble())   // strongest of the day: a sum would grow with the number of entries
     }
     w[TrendMetric.SYMPTOMS] = sym
+    w[TrendMetric.FATIGUE] = Fatigue.counted(fatigue, marks.symptomFree).mapValues { it.value.toDouble() }
     // For sums and the strongest symptom the current day is only a partial value and is left out
     return w.mapValues { (m, d) -> java.util.TreeMap(if (m.cumulative) d.filterKeys { it.isBefore(today) } else d) }
         .filterValues { it.isNotEmpty() }
@@ -577,9 +583,10 @@ fun buildModel(
     calpro: List<LabSample>, crp: List<LabSample>, otherLabs: List<FlagLab>, morning: List<HrvRecord>,
     therapies: List<Therapy>, today: LocalDate, cfg: SignalConfig = SignalConfig(), flares: List<Flare> = emptyList(),
     customs: List<CustomDef> = emptyList(), labOf: (String) -> Pair<String, List<LabSample>>? = { null },
-    marks: DayMarks = DayMarks.NONE,
+    marks: DayMarks = DayMarks.NONE, fatigue: List<FatigueEntry> = emptyList(),
 ): TrendModel {
-    val daily = buildDaily(body, stools, symptoms, threshold, morning, today, marks)
+    val daily = buildDaily(body, stools, symptoms, threshold, morning, today, marks, fatigue)
+    val compared = daily.filterKeys { !it.trackOnly }
     // Calprotectin limit from the settings instead of the lab flag (uniform for phases, signals and event groups)
     val calproC = calpro.map { it.copy(high = isHigh(it.value, it.comparator ?: "<".takeIf { _ -> it.censored }, cfg.calproHigh), refHigh = cfg.calproHigh) }
     val labs = LinkedHashMap<TrendMetric, List<LabSample>>()
@@ -593,9 +600,9 @@ fun buildModel(
     val baselines = HashMap<TrendMetric, Baseline>()
     for ((m, d) in daily) baselineAt(m, d, today.minusDays(TrendParams.RECENT_DAYS.toLong()), excluded, weights[m])?.let { baselines[m] = it }
     for ((m, l) in labs) labBaseline(l, today, m.minScale)?.let { baselines[m] = it }
-    val statuses = daily.mapNotNull { (m, d) -> currentStatus(m, d, today, excluded, weights[m]) }
+    val statuses = compared.mapNotNull { (m, d) -> currentStatus(m, d, today, excluded, weights[m]) }
     val labStatuses = labs.map { (m, l) -> l.last().let { LabStatus(m, it, ChronoUnit.DAYS.between(it.date, today)) } }
-    val fixedSignals = computeSignals(daily, labs, otherLabs, symptomMax(symptoms), excluded, today, cfg, weights)
+    val fixedSignals = computeSignals(compared, labs, otherLabs, symptomMax(symptoms), excluded, today, cfg, weights)
     val custom = buildCustom(customs, body, labOf, excluded, today, cfg)
     val signals = fixedSignals + custom.signals
     val specs = LinkedHashMap<String, TrackSpec>()
@@ -607,11 +614,12 @@ fun buildModel(
             labelRes = m.labelRes, unitRes = m.unitRes)
     }
     for (c in custom.specs) specs[c.id] = c
-    val changes = specs.values.flatMap(::detectTrendChanges)
+    val quiet = TrendMetric.entries.filter { it.trackOnly }.mapTo(HashSet()) { it.name }
+    val changes = specs.values.filter { it.id !in quiet }.flatMap(::detectTrendChanges)
     val weeks = weekAxis(today, SHOW_WEEKS)
     val earliest = (daily.values.mapNotNull { it.keys.minOrNull() } + labs.values.mapNotNull { l -> l.minOfOrNull { it.date } }).minOrNull()
     return TrendModel(today, daily, labs, baselines, statuses, labStatuses, signals, inflammationPhases(calproC, crp), therapies,
-        weeks, weeklyCells(daily, labs, excluded, weeks), flares, earliest, specs, custom.rows, changes)
+        weeks, weeklyCells(compared, labs, excluded, weeks), flares, earliest, specs, custom.rows, changes)
 }
 
 /** Order of the tracks: saved ones first (unknown names are dropped), new ones at the end. */

@@ -76,6 +76,7 @@ object ExtraLists {
         DoseLog.doses,
         Reminders.list,
         WeightNote.LIST,
+        Fatigue.LIST,
     )
 
     val names: Set<String> get() = all.mapTo(HashSet()) { it.file }

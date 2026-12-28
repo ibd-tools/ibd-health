@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -128,6 +129,8 @@ data class ExamResult(val assessment: String? = null, val scores: Map<String, St
 internal fun ExamFields(category: DocCategory, assessment: String?, scores: Map<String, String>, onAssessment: (String?) -> Unit, onScores: (Map<String, String>) -> Unit) {
     val ctx = LocalContext.current
     var open by rememberSaveable { mutableStateOf(assessment != null || scores.isNotEmpty()) }
+    // An accepted suggestion must be seen where it can be corrected
+    if (!open && scores.values.any { it.isNotBlank() }) LaunchedEffect(Unit) { open = true }
     if (!open) { TextButton({ open = true }) { Text(stringResource(R.string.exam_add)) }; return }
     val kind = remember { IbdKind.saved(ctx) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

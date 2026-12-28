@@ -39,7 +39,7 @@
     <string name="trends_signals_multiple">Several signals at the same time.</string>
     <string name="trends_changes_title">Longer-term changes</string>
     <string name="trends_changes_title_count">Longer-term changes (%1$d)</string>
-    <string name="trends_changes_help">Changes lasting about four weeks or more, calculated from weekly values. Single outliers are left out. Calculated hints, not a diagnosis; seasons and strongly varying values can trigger them too.</string>
+    <string name="trends_changes_help">Calculated from weekly values over about four weeks or more, without single outliers. Not a diagnosis; seasons and strongly varying values can be behind it too.</string>
     <string name="trends_changes_none">No longer-term change detected.</string>
     <string name="trends_change_shift">Possible sustained level shift from %1$s: %2$s</string>
     <string name="trends_change_gradual">Possibly changed gradually %1$s–%2$s: %3$s</string>
@@ -96,7 +96,7 @@
     <string name="goal_none">%1$s (target 0)</string>
     <string name="goal_usual">%1$s (target: normal for you)</string>
     <string name="goal_special">Your medical history lists a stoma, a pouch or an operation that removed part of the bowel. The figures are therefore not judged.</string>
-    <string name="goal_note">Compares your entries with figures from guidelines; not a diagnosis, and no statement on whether you are in remission. Last 7 days without today, for adults. Few symptoms do not prove that there is no inflammation. With a stoma or pouch, after bowel surgery or with inflammation of the rectum only, your own target agreed with your doctor applies.</string>
+    <string name="goal_note">Last 7 days without today, compared with figures from guidelines for adults. Not a diagnosis and no statement on remission; there can be inflammation even with few symptoms. After bowel surgery, with a stoma or pouch, or with inflammation of the rectum only, the target agreed with your doctor applies.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d day without a symptom entry counted as 0.</item>
         <item quantity="other">%1$d days without a symptom entry counted as 0.</item>
@@ -110,5 +110,5 @@
         <item quantity="one">%1$s (%2$d day ago)</item>
         <item quantity="other">%1$s (%2$d days ago)</item>
     </plurals>
-    <string name="trends_observation_note">Statistical observations by fixed rules of thumb, not a medical diagnosis. There can be inflammation even if nothing is notable. The assessment is up to your doctor.</string>
+    <string name="trends_observation_note">Statistical observations by rules of thumb, not a diagnosis. There can be inflammation even if nothing is notable; the assessment is up to your doctor.</string>
 </resources>

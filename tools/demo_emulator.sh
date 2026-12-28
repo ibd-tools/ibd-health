@@ -20,6 +20,7 @@ a() { "$ADB" -s "$SERIAL" "$@"; }
 for o in $(a shell cmd overlay list | tr -d '\r' | awk '/^\[x\].*\.emulation\./ { print $2 }'); do a shell cmd overlay disable --user 0 "$o"; done
 
 a uninstall "$APP" > /dev/null 2>&1 || true
+a uninstall "$APP.test" > /dev/null 2>&1 || true   # may be signed with another debug key
 a install -r app/build/outputs/apk/debug/app-debug.apk
 a install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 a shell pm grant "$APP" android.permission.POST_NOTIFICATIONS

@@ -2,29 +2,14 @@
 
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.runtime.saveable.rememberSaveable
-import android.content.Intent
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import kotlinx.coroutines.launch
 import android.Manifest
-import androidx.annotation.StringRes
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,13 +18,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -51,6 +37,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,6 +49,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,18 +58,25 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private val TIME_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 private const val HINT_MS = 12_000L
@@ -90,6 +89,7 @@ private sealed class ListRow {
     data class Header(val text: String) : ListRow()
     data class Stool(val e: StoolEntry) : ListRow()
     data class Symptom(val e: SymptomEntry) : ListRow()
+    data class Tired(val e: FatigueEntry) : ListRow()
     data class Mark(val day: LocalDate, val kind: String) : ListRow()
 }
 
@@ -97,11 +97,11 @@ private fun fmtAt(time: Long, zone: String, f: DateTimeFormatter): String =
     f.format(Instant.ofEpochMilli(time).atZone(zoneOrDefault(zone)))
 
 /** Newest first, grouped by day (header dd.MM.yyyy), at most [MAX_LIST] entries. */
-private fun buildRows(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, symptomSection: Boolean): List<ListRow> {
+private fun buildRows(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, fatigue: List<FatigueEntry>, symptomSection: Boolean): List<ListRow> {
     val out = ArrayList<ListRow>()
     var last: LocalDate? = null
     val entries = if (!symptomSection) stools.map { StoolStats.localDate(it.time, it.zoneId) to ListRow.Stool(it) } + marks.noStool.map { it to ListRow.Mark(it, DayMark.NO_STOOL) }
-        else symptoms.map { StoolStats.localDate(it.time, it.zoneId) to ListRow.Symptom(it) } + marks.symptomFree.map { it to ListRow.Mark(it, DayMark.SYMPTOM_FREE) }
+        else symptoms.map { StoolStats.localDate(it.time, it.zoneId) to ListRow.Symptom(it) } + fatigue.map { it.day to ListRow.Tired(it) } + marks.symptomFree.map { it to ListRow.Mark(it, DayMark.SYMPTOM_FREE) }
     for ((d, r) in entries.sortedByDescending { it.first }.take(MAX_LIST)) {
         if (d != last) { out.add(ListRow.Header(DATE_LONG.format(d))); last = d }
         out.add(r)
@@ -128,6 +128,8 @@ fun StoolPage(symptomPage: Boolean) {
     var showMore by rememberSaveable { mutableStateOf(false) }
     var editStool by rememberSaveable { mutableStateOf<StoolEntry?>(null) }
     var symCat by rememberSaveable { mutableStateOf<String?>(null) }
+    var addFatigue by rememberSaveable { mutableStateOf(false) }
+    var editFatigue by rememberSaveable { mutableStateOf<FatigueEntry?>(null) }
     var editSym by rememberSaveable { mutableStateOf<SymptomEntry?>(null) }
 
     // Notice after a tap on the widget: the permission is asked for only on the card below the entries (Android 13+)
@@ -156,6 +158,7 @@ fun StoolPage(symptomPage: Boolean) {
     LaunchedEffect(confirmToken) {
         if (confirmToken != null) { delay(HINT_MS); if (confirm?.token == confirmToken) confirm = null }
     }
+    val fatigue = Fatigue.LIST.entries(ctx)
     // A snackbar stays visible wherever the list is scrolled to
     fun offerUndo(undo: () -> Unit) {
         scope.launch {
@@ -171,6 +174,9 @@ fun StoolPage(symptomPage: Boolean) {
         val err = DayMark.set(ctx, m.day, m.kind, on) ?: return true
         Toast.makeText(ctx, err.resolve(ctx), Toast.LENGTH_LONG).show(); return false
     }
+    fun failed(e: UiText?): Boolean { if (e != null) Toast.makeText(ctx, e.resolveNested(ctx), Toast.LENGTH_LONG).show(); return e != null }
+    fun deleteFatigue(e: FatigueEntry) { if (!failed(Fatigue.LIST.delete(ctx, e.id))) offerUndo { failed(Fatigue.LIST.undoDelete(ctx, e.id)) } }
+    fun saveFatigue(day: LocalDate, level: Int) { if (fatigue.none { it.day == day && it.level == level }) failed(Fatigue.LIST.put(ctx, Fatigue.of(day, level))) }
     val treePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             CsvMirror.setTree(ctx, uri)
@@ -183,15 +189,15 @@ fun StoolPage(symptomPage: Boolean) {
     val symptoms = store.symptoms
     val threshold = prefs.bristolThreshold
     val markEntries = DayMark.LIST.entries(ctx)
-    val marks = remember(markEntries, stools, symptoms) { DayMarks.of(markEntries, stools, symptoms) }
+    val marks = remember(markEntries, stools, symptoms, fatigue) { DayMarks.of(markEntries, stools, symptoms, fatigue) }
     val stoolDays = remember(stools) { stools.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) } }
-    val symptomDays = remember(stools, symptoms) { symptoms.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) }.also { it += FindingDays.of(stools, symptoms).any } }
-    val stats = remember(stools, symptoms, marks, period, threshold, today) {
-        val all = StoolStats.aggregate(stools, symptoms, period, today, threshold, marks = marks)
+    val symptomDays = remember(stools, symptoms, fatigue) { symptoms.mapTo(HashSet()) { StoolStats.localDate(it.time, it.zoneId) }.also { it += FindingDays.of(stools, symptoms).any; it += Fatigue.daysWith(fatigue) } }
+    val stats = remember(stools, symptoms, marks, fatigue, period, threshold, today) {
+        val all = StoolStats.aggregate(stools, symptoms, period, today, threshold, marks = marks, fatigue = fatigue)
         // The time range starts at the first entry; without entries the list stays empty
         val zone = ZoneId.systemDefault()
         val first = (stools.filter { !it.deleted }.map { it.time } + symptoms.filter { !it.deleted }.map { it.time }).minOrNull()
-        val firstDay = (listOfNotNull(first?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) + marks.noStool + marks.symptomFree).minOrNull()
+        val firstDay = (listOfNotNull(first?.let { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }) + marks.noStool + marks.symptomFree + fatigue.map { it.day }).minOrNull()
         if (firstDay == null) emptyList() else {
             val d = firstDay
             val from = StoolStats.periodStart(d, period)
@@ -203,7 +209,7 @@ fun StoolPage(symptomPage: Boolean) {
         val seen = stats.flatMap { it.symptoms.keys }.toSet()
         (allCats + seen.filter { it !in allCats }).filter { it in seen }
     }
-    val rows = remember(stools, symptoms, marks, symptomPage) { buildRows(stools, symptoms, marks, symptomPage) }
+    val rows = remember(stools, symptoms, marks, fatigue, symptomPage) { buildRows(stools, symptoms, marks, fatigue, symptomPage) }
 
     fun quick(b: Int) {
         val e = store.addNow(b)
@@ -237,7 +243,9 @@ fun StoolPage(symptomPage: Boolean) {
                     BristolHelpLink()
                 }
             } else item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (c in allCats) FilterChip(false, { symCat = c }, label = { Text(StoolDefaults.label(ctx, c)) }) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (c in allCats) FilterChip(false, { if (c == Fatigue.CATEGORY) addFatigue = true else symCat = c },
+                    label = { Text(if (c == Fatigue.CATEGORY) StoolDefaults.label(ctx, c) else StoolDefaults.entryLabel(ctx, c)) }) }
+                CheckInButton()
             }
             item {
                 (CsvMirror.status ?: store.saveError)?.let { Text(it.joinResolved(ctx), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -288,7 +296,8 @@ fun StoolPage(symptomPage: Boolean) {
                     ChartTitle(stringResource(R.string.stool_ui_dots_title), stringResource(R.string.stool_ui_dots_sub))
                     SymptomDotChart(stats, period, shownCats)
                     MarksLegend()
-                    if (shownCats.isEmpty() && stats.none { it.bloodDays + it.mucusDays > 0 }) Text(stringResource(R.string.stool_ui_no_symptoms), style = MaterialTheme.typography.bodySmall,
+                    if (stats.any { it.fatigue == 0 }) Text(stringResource(R.string.fatigue_circle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (shownCats.isEmpty() && stats.none { it.fatigue != null } && stats.none { it.bloodDays + it.mucusDays > 0 }) Text(stringResource(R.string.stool_ui_no_symptoms), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -308,9 +317,11 @@ fun StoolPage(symptomPage: Boolean) {
                         onDelete = { delete(true, r.e.id) },
                     )
                     is ListRow.Mark -> DayMarkRow(r.kind) { if (setMark(r, false)) offerUndo { setMark(r, true) } }
+                    is ListRow.Tired -> EntryRow("", stringResource(R.string.fatigue_scale) + ": " + stringResource(Fatigue.levelRes(r.e.level)),
+                        onClick = { editFatigue = r.e }, onDelete = { deleteFatigue(r.e) })
                     is ListRow.Symptom -> EntryRow(
                         fmtAt(r.e.time, r.e.zoneId, TIME_FMT),
-                        "${StoolDefaults.label(ctx, r.e.category)} · " + stringResource(R.string.stool_ui_intensity_value, r.e.intensity) + (if (r.e.note.isNotBlank()) " · ${r.e.note}" else ""),
+                        "${StoolDefaults.entryLabel(ctx, r.e.category)} · " + stringResource(R.string.stool_ui_intensity_value, r.e.intensity) + (if (r.e.note.isNotBlank()) " · ${r.e.note}" else ""),
                         onClick = { editSym = r.e },
                         onDelete = { delete(false, r.e.id) },
                     )
@@ -348,6 +359,8 @@ fun StoolPage(symptomPage: Boolean) {
     if (sc != null) SymptomDialog(sc, null, { symCat = null }, { t, z, n, note ->
         store.addSymptom(sc, n, note, t, z); symCat = null
     }, null)
+    if (addFatigue) FatigueDialog(null, Fatigue.perDay(fatigue), { addFatigue = false }, null) { d, l -> saveFatigue(d, l); addFatigue = false }
+    editFatigue?.let { e -> FatigueDialog(e, Fatigue.perDay(fatigue), { editFatigue = null }, { deleteFatigue(e); editFatigue = null }) { d, l -> saveFatigue(d, l); editFatigue = null } }
     val esy = editSym
     if (esy != null) SymptomDialog(esy.category, esy, { editSym = null }, { t, z, n, note ->
         store.updateSymptom(esy.copy(time = t, zoneId = z, intensity = n, note = note)); editSym = null
@@ -443,12 +456,7 @@ private fun StoolEntryDialog(
                     Text(stringResource(R.string.stool_ui_bristol_type), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                     BristolHelpLink()
                 }
-                for (grp in listOf(1..4, 5..7)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (b in grp) FilterChip(bristol == b, { bristol = b }, label = { Text("$b") }, colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primary, selectedLabelColor = MaterialTheme.colorScheme.onPrimary))
-                    }
-                }
+                stringResource(R.string.stool_ui_bristol_type).let { name -> StepRow(StoolDefaults.BRISTOL_RANGE.toList(), bristol, { "$name $it" }) { bristol = it } }
                 CheckRow(blood, stringResource(R.string.stool_ui_blood), style = MaterialTheme.typography.bodyLarge) { blood = it }
                 CheckRow(mucus, stringResource(R.string.stool_ui_mucus), style = MaterialTheme.typography.bodyLarge) { mucus = it }
                 StoolExtrasFields(extras) { extras = it }
@@ -486,7 +494,7 @@ private fun SymptomDialog(
     PickerSwap { AlertDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(dismissOnClickOutside = false),
-        title = { Text(StoolDefaults.label(LocalContext.current, category)) },
+        title = { Text(StoolDefaults.entryLabel(LocalContext.current, category)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.stool_ui_intensity), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)

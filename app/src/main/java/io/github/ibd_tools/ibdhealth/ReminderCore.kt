@@ -70,10 +70,12 @@ data class Reminder(
 /**
  * Something to be reminded of at [at] (local time wherever the device is). [dose]: the next dose of the medication [title].
  * [daily]: goes by the calendar and comes back anyway, so it is never shown as overdue.
+ * [day]: only for the daily check-in, the day it asks about. [silent]: needs no notification, but counts as told once its time has come.
  */
-data class Due(val id: String, val title: String, val at: LocalDateTime, val dose: Boolean = false, val daily: Boolean = false) {
-    /** Told once per appointment; without the time zone, so that travelling west does not repeat it. */
-    val token get() = "$id|$at"
+data class Due(val id: String, val title: String, val at: LocalDateTime, val dose: Boolean = false, val daily: Boolean = false,
+               val day: LocalDate? = null, val silent: Boolean = false) {
+    /** Told once per appointment; without the time zone, so that travelling west does not repeat it. The check-in is told once per day, also if its time is changed. */
+    val token get() = if (day != null) id else "$id|$at"
     /** A time skipped by daylight saving moves forward, one that occurs twice means the first. */
     fun millis(zone: ZoneId): Long = at.atZone(zone).toInstant().toEpochMilli()
 }
@@ -92,10 +94,11 @@ object ReminderCore {
      */
     fun step(dues: List<Due>, now: Long, zone: ZoneId, told: Set<String>, alarm: Long, quiet: Boolean, complete: Boolean = true): Step {
         val (past, future) = dues.partition { it.millis(zone) <= now }
-        val fresh = past.filter { it.token !in told }
+        // A check-in that comes much too late is left out: the day is over
+        val fresh = past.filter { it.token !in told && !it.silent && (it.day == null || now - it.millis(zone) <= CheckIn.LATE_MS) }
         // Of several missed times of the same thing only the latest
         val notify = (if (quiet) fresh.filter { alarm in 1..now && it.millis(zone) >= alarm } else fresh).groupBy { it.id }.map { (_, l) -> l.maxBy { it.at } }
         val all = told + past.map { it.token }
-        return Step(notify, if (complete) all intersect dues.mapTo(HashSet()) { it.token } else all, future.minOfOrNull { it.millis(zone) } ?: 0, past.mapTo(HashSet()) { it.id })
+        return Step(notify, if (complete) all intersect dues.mapTo(HashSet()) { it.token } else all, future.minOfOrNull { it.millis(zone) } ?: 0, past.filter { !it.silent }.mapTo(HashSet()) { it.id })
     }
 }

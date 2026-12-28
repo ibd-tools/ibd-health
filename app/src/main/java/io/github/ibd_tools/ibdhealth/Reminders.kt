@@ -13,7 +13,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.app.NotificationCompat
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.concurrent.thread
@@ -71,6 +73,7 @@ object Reminders {
     const val ACTION_DUE = "io.github.ibd_tools.ibdhealth.REMINDER_DUE"
     private const val CHANNEL = "reminders"
     private const val NOTIFICATION_ID = 7201
+    private const val K_CHECKED = "checked"   // days whose check-in was answered
     private const val K_TOLD = "told"; private const val K_ALARM = "alarm"; private const val K_PERIODS = "periods"
     // Device state, not part of the backup: only IDs and dates
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("reminder_state", Context.MODE_PRIVATE)
@@ -100,13 +103,29 @@ object Reminders {
     fun dues(ctx: Context, today: LocalDate): List<Due> =
         ReminderCore.dues(list.entries(ctx)) + DoseCore.dues(DoseLog.plans.entries(ctx), DoseLog.doses.entries(ctx), periods(ctx), today)
 
+    /** The questions of the daily check-in; not part of [dues], so they never count as overdue. */
+    private fun checkIns(ctx: Context, now: LocalDateTime): List<Due> {
+        if (!CheckInPrefs.on(ctx)) return emptyList()
+        val diary = StoolRepo.core(ctx)
+        val free = DayMarks.of(DayMark.LIST.core(ctx).visible(), diary.stools(), diary.symptoms(), Fatigue.LIST.core(ctx).visible()).symptomFree
+        return CheckIn.dues(CheckInPrefs.time(ctx), now, free + checked(ctx))
+    }
+    private fun checked(ctx: Context): Set<LocalDate> = prefs(ctx).getStringSet(K_CHECKED, null).orEmpty().mapNotNullTo(HashSet()) { runCatching { LocalDate.parse(it) }.getOrNull() }
+    fun isChecked(ctx: Context, day: LocalDate) = day in checked(ctx)
+    /** The check-in of [day] was answered, or its answer was taken back: the notification goes and does not come again. */
+    fun setChecked(ctx: Context, day: LocalDate, on: Boolean) {
+        val l = checked(ctx).filter { it.isAfter(LocalDate.now().minusDays(7)) && it != day } + listOfNotNull(day.takeIf { on })
+        prefs(ctx).edit().putStringSet(K_CHECKED, l.mapTo(HashSet()) { it.toString() }).apply(); changed(ctx)
+    }
+
     fun changed(ctx: Context) { val app = ctx.applicationContext; thread(name = "reminders") { runCatching { update(app, quiet = true) } } }
 
     /** Announces what is due and sets the alarm for what comes next. Blocking. */
     @Synchronized fun update(ctx: Context, quiet: Boolean = false) {
         val p = prefs(ctx); val zone = ZoneId.systemDefault()
         val complete = listOf(list, DoseLog.plans, DoseLog.doses).all { it.core(ctx).loadError == null }
-        val s = ReminderCore.step(dues(ctx, LocalDate.now(zone)), System.currentTimeMillis(), zone, p.getStringSet(K_TOLD, null).orEmpty(), p.getLong(K_ALARM, 0), quiet, complete)
+        val now = System.currentTimeMillis(); val local = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone)
+        val s = ReminderCore.step(dues(ctx, local.toLocalDate()) + checkIns(ctx, local), now, zone, p.getStringSet(K_TOLD, null).orEmpty(), p.getLong(K_ALARM, 0), quiet, complete)
         // Before notifying: rather one reminder lost than the same one again and again
         p.edit().putStringSet(K_TOLD, s.told).putLong(K_ALARM, s.alarm).commit()
         val am = ctx.getSystemService(AlarmManager::class.java)
@@ -126,10 +145,21 @@ object Reminders {
         return permitted(ctx) && nm.areNotificationsEnabled() && nm.getNotificationChannel(CHANNEL)?.importance != NotificationManager.IMPORTANCE_NONE
     }
 
+    /**
+     * Goes to the open app if there is one, so that nothing entered there is lost; the lock screen comes back by itself. Otherwise like a start
+     * from the launcher: with another action, a later tap on the app icon would open the app a second time.
+     */
+    private fun checkInIntent(ctx: Context, day: LocalDate) = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let {
+        it.putExtra(CheckIn.EXTRA_DAY, day.toEpochDay()).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        PendingIntent.getActivity(ctx, day.toEpochDay().toInt(), it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
     private fun notification(ctx: Context, d: Due, time: Long) = NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_reminder_notify)
-        .setContentTitle(ctx.getString(R.string.reminder_public)).setContentText(ReminderCore.shownTitle(d, AppLock.enabled(ctx))?.let { if (d.dose) ctx.getString(R.string.dose_of, it) else it })
-        .setWhen(time).setShowWhen(true).setAutoCancel(true).setCategory(NotificationCompat.CATEGORY_REMINDER)
-        .setContentIntent(ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) })
+        .setContentTitle(ctx.getString(R.string.reminder_public)).setContentText(ReminderCore.shownTitle(d, AppLock.enabled(ctx))?.let {
+            if (d.day != null) ctx.getString(R.string.checkin_notification, DATE_LONG.format(d.day)) else if (d.dose) ctx.getString(R.string.dose_of, it) else it })
+        // The check-in stays until it is answered, also if the form was closed again
+        .setWhen(time).setShowWhen(true).setAutoCancel(d.day == null).setCategory(NotificationCompat.CATEGORY_REMINDER)
+        .setContentIntent(if (d.day != null) checkInIntent(ctx, d.day) else ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)?.let { PendingIntent.getActivity(ctx, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT) })
         // Lock screen: neither the title nor that it is about a medication
         .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
         .setPublicVersion(NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_reminder_notify).setContentTitle(ctx.getString(R.string.reminder_public)).build())

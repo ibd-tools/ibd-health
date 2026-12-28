@@ -63,6 +63,9 @@ object StoolDefaults {
     /** Text for a stored category, or null for one the user added. The stored names never change: diary, CSV and backups depend on them. */
     fun labelRes(category: String): Int? = LABELS.getOrNull(SYMPTOM_CATEGORIES.indexOf(category))
     fun label(ctx: android.content.Context, category: String): String = labelRes(category)?.let(ctx::getString) ?: category
+    /** Text for a recorded intensity from 1 to 3: fatigue names its scale, because new values go from 0 to 4 ([Fatigue]). Also for an own category of that name. */
+    fun entryLabel(ctx: android.content.Context, category: String): String =
+        if (category == Fatigue.CATEGORY || category.equals(ctx.getString(R.string.symptom_fatigue), true)) ctx.getString(R.string.fatigue_old_scale) else label(ctx, category)
     const val STOOL_CSV = "stuhlgang.csv"
     const val SYMPTOM_CSV = "symptome.csv"
     const val CSV_DIR = "ibd"

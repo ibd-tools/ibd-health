@@ -117,7 +117,7 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
                 }
                 if (special) Text(stringResource(R.string.goal_special), style = MaterialTheme.typography.bodyMedium)
                 else if (!judged) Text(stringResource(R.string.goal_unclear_note), style = MaterialTheme.typography.bodyMedium)
-                Text(stringResource(R.string.goal_note), style = MaterialTheme.typography.bodySmall)
+                FinePrint(stringResource(R.string.goal_note))
                 SourcesLink()
             }
         }

@@ -44,11 +44,11 @@ class DemoData {
         check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Emulator only" }
         val ctx = InstrumentationRegistry.getInstrumentation().targetContext
         Welcome.done(ctx)
-        diary(ctx); medications(ctx); hrv(ctx); labs(ctx)
+        diary(ctx); reports(ctx); medications(ctx); hrv(ctx); labs(ctx)
     }
 
     private fun diary(ctx: Context) {
-        val stools = ArrayList<StoolEntry>(); val symptoms = ArrayList<SymptomEntry>()
+        val stools = ArrayList<StoolEntry>(); val symptoms = ArrayList<SymptomEntry>(); val fatigue = ArrayList<FatigueEntry>()
         for (back in 400L downTo 0L) {
             val d = today.minusDays(back); val a = activity(d)
             val n = if (back == 0L) 1 else 1 + (a * 5).toInt() + (if (rnd.nextDouble() < 0.35) 1 else 0)
@@ -57,15 +57,36 @@ class DemoData {
                 stools += StoolEntry("demo-s-$back-$i", millis(d, 7 + i * 14 / n, rnd.nextInt(60)), zone.id, bristol,
                     blood = rnd.nextDouble() < a * 0.5, note = "", modified = 1, mucus = rnd.nextDouble() < a * 0.4)
             }
-            for ((k, name) in listOf("Bauchschmerz", "Blähungen", "Müdigkeit").withIndex())
+            for ((k, name) in listOf("Bauchschmerz", "Blähungen").withIndex())
                 if (back > 0 && rnd.nextDouble() < 0.06 + a * 0.6)
                     symptoms += SymptomEntry("demo-y-$back-$k", millis(d, 10 + k * 3, rnd.nextInt(60)), zone.id, name, (1 + a * 2.4).toInt().coerceIn(1, 3), "", 1)
         }
+        for (back in 400L downTo 1L) if (rnd.nextDouble() < 0.8) today.minusDays(back).let { d -> fatigue += Fatigue.of(d, (activity(d) * 3 + rnd.nextDouble(0.0, 1.8)).toInt().coerceIn(0, 4)) }
+        assertEquals(null, Fatigue.LIST.putAll(ctx, fatigue))
         StoolRepo.core(ctx).run { mergeStools(stools); mergeSymptoms(symptoms); assertEquals(null, lastError) }
         FlareRepo.core(ctx).run {
             merge(listOf(Flare("demo-f-1", flareStart, flareEnd, 2, setOf(FlareKind.SYMPTOMATISCH, FlareKind.LABOR), "", 1)))
             assertEquals(null, lastError)
         }
+    }
+
+    /** Reports without a file, only with their recognised text. The newest one has no result yet, so that a suggestion is shown. */
+    private fun reports(ctx: Context) {
+        val german = InstrumentationRegistry.getArguments().getString("lang") == "de"
+        fun doc(n: Int, back: Long, score: Int, conclusion: Pair<String, String>, assessment: Assessment?) = today.minusDays(back).let { d ->
+            val said = if (german) conclusion.first else conclusion.second
+            DocEntry("demo-r-$n", d, DocCategory.ENDOSCOPY, if (german) "Koloskopie" else "Colonoscopy", "", emptyList(), 1,
+                text = if (german) "Koloskopie\nBefund:\nSES-CD $score\nBeurteilung:\n$said" else "Colonoscopy\nFindings:\nSES-CD $score\nConclusion:\n$said",
+                result = if (assessment == null) ExamResult.NONE else ExamResult(assessment.token, mapOf(ExamScore.SES_CD.token to "$score")))
+        }
+        DocRepo.core(ctx).run {
+            merge(listOf(doc(1, 690, 5, "Einzelne Aphthen im terminalen Ileum." to "A few aphthae in the terminal ileum.", Assessment.ACTIVE),
+                doc(2, 270, 14, "Ulzerationen im terminalen Ileum und im Zökum." to "Ulcers in the terminal ileum and caecum.", Assessment.ACTIVE),
+                doc(3, 120, 4, "Deutlich weniger Entzündung, kleine Aphthen im Ileum." to "Much less inflammation, small aphthae in the ileum.", Assessment.RESPONSE),
+                doc(4, 9, 2, "Weitgehend unauffällige Schleimhaut." to "Largely normal mucosa.", null)))
+            assertEquals(null, lastError)
+        }
+        DocRepo.refresh(ctx)
     }
 
     private fun medications(ctx: Context) {

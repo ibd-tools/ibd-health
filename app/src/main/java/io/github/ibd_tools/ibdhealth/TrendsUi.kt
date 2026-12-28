@@ -230,18 +230,19 @@ fun InsightsTab(
     val stools = store.stools
     val symptoms = store.symptoms
     val markEntries = DayMark.LIST.entries(ctx)
-    val marks = remember(markEntries, stools, symptoms) { DayMarks.of(markEntries, stools, symptoms) }
+    val fatigue = Fatigue.LIST.entries(ctx)
+    val marks = remember(markEntries, stools, symptoms, fatigue) { DayMarks.of(markEntries, stools, symptoms, fatigue) }
     val threshold = prefs.bristolThreshold
     val hrv = HrvStore.records
     val flares = remember { FlareStore(ctx) }.periods()
     val today by rememberToday()
-    LaunchedEffect(src, stools, symptoms, marks, threshold, hrv, cfg, flares, today, customs) {
+    LaunchedEffect(src, stools, symptoms, fatigue, marks, threshold, hrv, cfg, flares, today, customs) {
         val labOf = { key: String -> (data ?: LabCache.data)?.series?.firstOrNull { it.key == key }?.let { it.unit to labSamplesOf(it) } }
         val s = src ?: run { if (model == null) model = withContext(Dispatchers.Default) {
-            buildModel(null, stools, symptoms, threshold, emptyList(), emptyList(), emptyList(), hrv, emptyList(), today, cfg, flares, customs, labOf, marks) }; return@LaunchedEffect }
+            buildModel(null, stools, symptoms, threshold, emptyList(), emptyList(), emptyList(), hrv, emptyList(), today, cfg, flares, customs, labOf, marks, fatigue) }; return@LaunchedEffect }
         val weightOn = BodyRepo.weightOn(ctx)
         val m = withContext(Dispatchers.Default) {
-            buildModel(if (weightOn) s.bodyAll else s.bodyAll?.copy(weight = emptyList()), stools, symptoms, threshold, s.calpro, s.crp, s.others, hrv, s.therapies, today, cfg, flares, customs, labOf, marks)
+            buildModel(if (weightOn) s.bodyAll else s.bodyAll?.copy(weight = emptyList()), stools, symptoms, threshold, s.calpro, s.crp, s.others, hrv, s.therapies, today, cfg, flares, customs, labOf, marks, fatigue)
         }
         model = m; TrendsCache.model = m
     }
@@ -562,7 +563,7 @@ private fun SignalsCard(all: List<Signal>, onJump: (String?) -> Unit) {
             }
             for (s in intended) line(s, if (signals.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onErrorContainer)
             // Always there: “nothing notable” must not be read as an all-clear either
-            Text(stringResource(R.string.trends_observation_note), style = MaterialTheme.typography.bodySmall)
+            FinePrint(stringResource(R.string.trends_observation_note))
             if (all.isNotEmpty()) SourcesLink()
         }
     }
@@ -583,10 +584,6 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(if (recent.isEmpty()) stringResource(R.string.trends_changes_title) else stringResource(R.string.trends_changes_title_count, recent.size),
                 style = MaterialTheme.typography.titleSmall)
-            if (visible.isNotEmpty()) Text(
-                stringResource(R.string.trends_changes_help),
-                style = MaterialTheme.typography.bodySmall,
-            )
             if (visible.isEmpty()) {
                 Text(stringResource(R.string.trends_changes_none), style = MaterialTheme.typography.bodyMedium)
             } else {
@@ -616,6 +613,7 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
                     Text(if (showOlder) stringResource(R.string.trends_older_hide) else stringResource(R.string.trends_older_show, older.size))
                 }
             }
+            if (visible.isNotEmpty()) FinePrint(stringResource(R.string.trends_changes_help))
         }
     }
 }
@@ -638,7 +636,7 @@ private fun StatusCard(model: TrendModel, calproHigh: Double) {
                         if (kept < n) "\n" + pluralStringResource(R.plurals.trends_days_kept, kept, kept) else "", fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
                 }
             }
-            for (m in model.metrics.filter { !it.isLab }) {
+            for (m in model.metrics.filter { !it.isLab && !it.trackOnly }) {
                 val st = model.statuses.firstOrNull { it.metric == m }
                 Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(m.labelRes), Modifier.weight(1f), fontSize = 13.sp, maxLines = 1)

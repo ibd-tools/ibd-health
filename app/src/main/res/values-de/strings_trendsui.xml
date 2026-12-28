@@ -39,7 +39,7 @@
     <string name="trends_signals_multiple">Mehrere Signale gleichzeitig.</string>
     <string name="trends_changes_title">Längerfristige Veränderungen</string>
     <string name="trends_changes_title_count">Längerfristige Veränderungen (%1$d)</string>
-    <string name="trends_changes_help">Veränderungen ab etwa vier Wochen, berechnet aus Wochenwerten. Einzelne Ausschläge werden weggelassen. Rechnerische Hinweise, keine Diagnose; auch Jahreszeiten und stark schwankende Werte können sie auslösen.</string>
+    <string name="trends_changes_help">Aus Wochenwerten ab etwa vier Wochen berechnet, einzelne Ausschläge weggelassen. Keine Diagnose; auch Jahreszeiten und stark schwankende Werte können dahinterstecken.</string>
     <string name="trends_changes_none">Keine längerfristige Veränderung erkannt.</string>
     <string name="trends_change_shift">Möglicher anhaltender Niveauwechsel ab %1$s: %2$s</string>
     <string name="trends_change_gradual">Möglicherweise allmählich verändert %1$s–%2$s: %3$s</string>
@@ -96,7 +96,7 @@
     <string name="goal_none">%1$s (Ziel 0)</string>
     <string name="goal_usual">%1$s (Ziel: wie für dich normal)</string>
     <string name="goal_special">In deiner Vorgeschichte steht ein Stoma, ein Pouch oder eine Operation, bei der ein Teil des Darms entfernt wurde. Die Werte werden deshalb nicht bewertet.</string>
-    <string name="goal_note">Vergleich deiner Einträge mit Zahlen aus Leitlinien, keine Diagnose und keine Aussage, ob eine Remission vorliegt. Letzte 7 Tage ohne heute, für Erwachsene. Wenig Beschwerden heißen nicht sicher, dass keine Entzündung da ist. Bei Stoma oder Pouch, nach einer Darm-OP oder wenn nur der Enddarm entzündet ist, zählt dein eigenes, mit der Praxis vereinbartes Ziel.</string>
+    <string name="goal_note">Letzte 7 Tage ohne heute, verglichen mit Zahlen aus Leitlinien für Erwachsene. Keine Diagnose, keine Aussage zur Remission; auch bei wenig Beschwerden kann eine Entzündung da sein. Nach einer Darm-OP, mit Stoma oder Pouch oder bei Entzündung nur im Enddarm gilt das mit deiner Praxis vereinbarte Ziel.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d Tag ohne Symptomeintrag als 0 gezählt.</item>
         <item quantity="other">%1$d Tage ohne Symptomeintrag als 0 gezählt.</item>
@@ -110,5 +110,5 @@
         <item quantity="one">%1$s (vor %2$d Tag)</item>
         <item quantity="other">%1$s (vor %2$d Tagen)</item>
     </plurals>
-    <string name="trends_observation_note">Statistische Beobachtungen nach festen Faustregeln, keine medizinische Diagnose. Auch ohne Auffälligkeit kann eine Entzündung da sein. Die Beurteilung gehört in deine Praxis.</string>
+    <string name="trends_observation_note">Statistische Beobachtungen nach Faustregeln, keine Diagnose. Auch ohne Auffälligkeit kann eine Entzündung da sein; die Beurteilung gehört in deine Praxis.</string>
 </resources>

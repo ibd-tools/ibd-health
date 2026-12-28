@@ -41,6 +41,8 @@ data class PeriodStat(
     val sdStoolsPerRecordedDay: Double? = null,
     val sdHighPerRecordedDay: Double? = null,
     val symptomFreeDays: Int = 0,
+    /** Highest fatigue value from 0 to 4; null = not recorded. Its own scale, so it is not among [symptoms]. */
+    val fatigue: Int? = null,
 ) {
     /** E.g. „5/7 Tage“ */
     val daysLabel: UiText get() = UiText(R.string.stool_stats_days, recordedDays, totalDays)
@@ -94,11 +96,12 @@ object StoolStats {
     fun aggregate(
         stools: List<StoolEntry>, symptoms: List<SymptomEntry>, period: StoolPeriod, today: LocalDate,
         threshold: Int, count: Int = defaultCount(period), fallback: ZoneId = ZoneId.systemDefault(),
-        marks: DayMarks = DayMarks.NONE,
+        marks: DayMarks = DayMarks.NONE, fatigue: List<FatigueEntry> = emptyList(),
     ): List<PeriodStat> {
         val live = stools.filter { !it.deleted }
         val days = perDay(live, threshold, fallback, marks.noStool)
         val found = FindingDays.of(stools, symptoms, fallback)
+        val tired = Fatigue.counted(fatigue, marks.symptomFree)
         // Individual values per period for mean/SD (over all bowel movements of the recorded days)
         val bristolsByStart = HashMap<LocalDate, MutableList<Int>>()
         for (e in live) {
@@ -146,6 +149,7 @@ object StoolStats {
                 sdStoolsPerRecordedDay = sdStools,
                 sdHighPerRecordedDay = sdHigh,
                 symptomFreeDays = marks.symptomFree.count { !it.isBefore(s) && !it.isAfter(end) },
+                fatigue = tired.filterKeys { it in s..end }.values.maxOrNull(),
             )
         }
     }

@@ -25,6 +25,7 @@ import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 sealed interface UiState {
     data object Loading : UiState
@@ -91,9 +92,14 @@ class MainActivity : ComponentActivity() {
     /** Documents shared by another app: [arrived] waits for the lock, [shared] is on its way to the reports. */
     private var arrived = emptyList<Uri>()
     private var shared by mutableStateOf<List<Uri>>(emptyList())
+    /** Day of a check-in opened from its notification; waits for the lock like [arrived]. */
+    private var asked: LocalDate? = null
 
     /** The intent is not kept: one with the action of the privacy text would lift the lock from an open app. */
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); arrived = DocIntake.shared(intent) }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent); val day = CheckIn.day(intent)
+        if (day != null) asked = day else arrived = DocIntake.shared(intent)
+    }
 
     override fun onStart() {
         super.onStart()
@@ -105,7 +111,10 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // The lock screen may finish before this activity was ever stopped; then onStart is not called again
         if (AppLock.state.unlocked) cover.hide()
-        if (arrived.isNotEmpty() && (AppLock.state.unlocked || !AppLock.enabled(this))) { shared = arrived; arrived = emptyList() }
+        if (AppLock.state.unlocked || !AppLock.enabled(this)) {
+            if (arrived.isNotEmpty()) { shared = arrived; arrived = emptyList() }
+            asked?.let { CheckInPage.wanted = it; asked = null }
+        }
     }
 
     override fun onStop() {
@@ -128,12 +137,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Upkeep.createStates()
         CsvMirror.adoptMisplaced(this)
         enableEdgeToEdge()
         // Launched from the Health Connect permission dialog („Datenschutzerklärung“)
         val rationale = isRationale()
         // Not again when the activity is recreated or reopened from the recent apps
-        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) arrived = DocIntake.shared(intent)
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) { arrived = DocIntake.shared(intent); asked = CheckIn.day(intent) }
         setContent {
             AppTheme {
                 if (rationale) {
@@ -152,7 +162,7 @@ class MainActivity : ComponentActivity() {
                         onSharedTaken = { shared = emptyList() },
                     )
                     if (welcome) WelcomeDialog { Welcome.done(this@MainActivity); welcome = false }
-                    else { LanguageNoticeDialog(); AppLockNotice() }
+                    else { LanguageNoticeDialog(); AppLockNotice(); CheckInHost() }
                 }
             }
         }

@@ -36,7 +36,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.math.BigDecimal
 import java.math.MathContext
@@ -285,11 +284,6 @@ fun LongTermAndIronContent(
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.stats_iron_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        pluralStringResource(R.plurals.stats_iron_explain, iron.size, iron.size),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    SourcesLink()
                     if (iron.isEmpty()) {
                         val otherUnit = data.series.any { it.numeric && matchesSpec(it.name, it.loinc, LabSpecs.FERRITIN) }
                         Text(stringResource(if (otherUnit) R.string.stats_iron_unit else R.string.stats_iron_none), style = MaterialTheme.typography.bodyMedium)
@@ -306,7 +300,9 @@ fun LongTermAndIronContent(
                                 for (v in f.values) IronLine(v)
                             }
                         }
+                        FinePrint(pluralStringResource(R.plurals.stats_iron_explain, iron.size, iron.size))
                     }
+                    SourcesLink()
                 }
             }
         }
@@ -353,13 +349,7 @@ fun LongTermAndIronContent(
             }
         }
         item(key = "notes") {
-            Text(
-                stringResource(R.string.stats_general_notes),
-                Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Start,
-            )
+            FinePrint(stringResource(R.string.stats_general_notes), Modifier.padding(4.dp))
         }
     }
 }

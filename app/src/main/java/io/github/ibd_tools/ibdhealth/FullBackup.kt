@@ -118,6 +118,7 @@ object FullBackup {
             DocRepo.core(app).run { merge(o.documents); lastError?.let { problems += it } }; DocRepo.refresh(app)
         }
         for (l in o.lists) step(l.title) { l.merge(app)?.let { problems += it } }
+        Reminders.changed(app)   // the settings of the daily check-in may have changed
         return BackupRestore.Result(r.reports, r.hcWritten, problems, r.held.with(heldTherapies, heldDocs, heldLists))
     }
 }

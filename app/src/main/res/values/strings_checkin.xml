@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fatigue_scale">Fatigue (0–4)</string>
+    <string name="fatigue_old_scale">Fatigue (1–3)</string>
+    <string name="fatigue_0">0 none</string>
+    <string name="fatigue_1">1 mild</string>
+    <string name="fatigue_2">2 moderate</string>
+    <string name="fatigue_3">3 severe</string>
+    <string name="fatigue_4">4 very severe</string>
+    <string name="fatigue_hint">Fatigue 0–4 for the whole day. The app’s own scale, not a validated questionnaire.</string>
+    <string name="fatigue_circle">Empty circle: no fatigue (0 or symptom-free).</string>
+    <string name="week_fatigue">Days with fatigue 0 / 1 / 2 / 3 / 4</string>
+    <string name="pdf_fatigue">Fatigue (0–4): days recorded %1$d, of which without fatigue %2$d. Mean %3$s, highest value %4$d. Symptom-free days count as 0.</string>
+    <string name="checkin_title">Daily check-in</string>
+    <string name="checkin_hint">Tap only what applies; tap again to take it back. Whatever stays blank counts as “not recorded”.</string>
+    <string name="checkin_free_hint">One tap saves straight away. Not available if symptoms are recorded for this day.</string>
+    <string name="checkin_more">More symptoms</string>
+    <string name="checkin_several">%1$d entries on this day; the strongest is shown.</string>
+    <string name="checkin_at_stool">Already recorded with a bowel movement. Change it there.</string>
+    <string name="checkin_saved">Check-in saved</string>
+    <string name="checkin_unchanged">Nothing changed</string>
+    <string name="checkin_unsaved">Not saved yet.</string>
+    <string name="checkin_notification">Daily check-in for %1$s</string>
+    <string name="checkin_setting">Ask about symptoms every day</string>
+    <string name="checkin_setting_hint">A notification opens a short form. It does not come on days marked as symptom-free or already answered.</string>
+    <string name="checkin_asks_today">Asks about the same day.</string>
+    <string name="checkin_asks_yesterday">Before 12:00: asks about the day before.</string>
+    <string name="checkin_choose">Choose symptoms</string>
+    <string name="checkin_choose_hint">Ticked symptoms are shown straight away, the others under “More symptoms”.</string>
+    <string name="checkin_auto">Let the app choose</string>
+</resources>

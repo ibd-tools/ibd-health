@@ -87,6 +87,8 @@ object DoctorPdf {
             }
             fun section(id: Int) { title = s(id) }
 
+            val fatigue = Fatigue.LIST.entries(ctx); val free = x.marks.symptomFree
+
             p.next()
             text(s(R.string.pdf_title), paint(18f, true))
             if (x.name.isNotBlank()) text(x.name.trim(), bold)
@@ -159,7 +161,7 @@ object DoctorPdf {
             }
             if (x.parts.week) {
                 section(R.string.week_title)
-                val rows = WeekSummary.table(ctx, x.stools, x.symptoms, x.marks, x.to)
+                val rows = WeekSummary.table(ctx, x.stools, x.symptoms, x.marks, x.to, fatigue)
                 table(rows.first(), rows.drop(1).map { r -> r.mapIndexed { j, t -> t to if (j == 0) bold else normal } }, listOf(5f, 4f, 4f))
                 text(WeekSummary.note(ctx), p.small)
             }
@@ -180,10 +182,11 @@ object DoctorPdf {
             if (x.parts.symptoms) {
                 section(R.string.pdf_symptoms)
                 val l = DoctorSummary.symptoms(x.symptoms, x.from, x.to, x.stools)
-                val free = x.marks.symptomFree.count { !it.isBefore(x.from) && !it.isAfter(x.to) }
-                if (free > 0) text(s(R.string.week_free_total, free))
-                if (l.isEmpty()) { if (free == 0) text(s(R.string.pdf_none)) } else {
-                    table(listOf(R.string.pdf_symptom, R.string.pdf_days, R.string.pdf_intensity).map { s(it) }, l.map { r -> listOf(StoolDefaults.label(ctx, r.category), "${r.days}", r.meanIntensity?.let { "%.1f".format(it) } ?: "–").map { it to normal } }, listOf(4f, 2f, 4f))
+                val freeDays = free.count { !it.isBefore(x.from) && !it.isAfter(x.to) }; val tired = Fatigue.summary(fatigue, x.from, x.to, free)
+                if (freeDays > 0) text(s(R.string.week_free_total, freeDays))
+                tired?.let { text(s(R.string.pdf_fatigue, it.days, it.none, "%.1f".format(it.mean), it.max)); text(s(R.string.fatigue_hint), p.small) }
+                if (l.isEmpty()) { if (freeDays == 0 && tired == null) text(s(R.string.pdf_none)) } else {
+                    table(listOf(R.string.pdf_symptom, R.string.pdf_days, R.string.pdf_intensity).map { s(it) }, l.map { r -> listOf(StoolDefaults.entryLabel(ctx, r.category), "${r.days}", r.meanIntensity?.let { "%.1f".format(it) } ?: "–").map { it to normal } }, listOf(4f, 2f, 4f))
                 }
             }
             p.finish()

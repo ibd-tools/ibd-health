@@ -19,8 +19,8 @@ data class DayMark(
         fun fromJson(o: JSONObject) = DayMark(o.getString("id"), LocalDate.parse(o.getString("day")), o.optString("k"), o.getLong("m"), o.optBoolean("d"))
         fun labelRes(kind: String) = when (kind) { NO_STOOL -> R.string.diary_no_stool; SYMPTOM_FREE -> R.string.diary_symptom_free; else -> R.string.diary_marks }
 
-        val LIST = ExtraList("tage.json", R.string.diary_marks, ::fromJson, ::toJson, { it.day.toEpochDay() },
-            { e, m, d -> e.copy(modified = m, deleted = d) }, { ctx, e -> ctx.getString(labelRes(e.kind)) to DATE_LONG.format(e.day) })
+        val LIST: ExtraList<DayMark> = ExtraList("tage.json", R.string.diary_marks, ::fromJson, ::toJson, { it.day.toEpochDay() },
+            { e, m, d -> e.copy(modified = m, deleted = d) }, { ctx, e -> ctx.getString(labelRes(e.kind)) to DATE_LONG.format(e.day) }) { Reminders.changed(it) }
 
         /** null = saved. Setting again revives the deleted mark, so that switching to and fro does not pile up deleted ones. */
         fun set(ctx: Context, day: LocalDate, kind: String, on: Boolean): UiText? {
@@ -40,14 +40,15 @@ data class DayMark(
 data class DayMarks(val noStool: Set<LocalDate> = emptySet(), val symptomFree: Set<LocalDate> = emptySet()) {
     companion object {
         val NONE = DayMarks()
-        /** Blood or mucus ends a symptom-free day too, whichever way it was recorded. */
-        fun of(marks: List<DayMark>, stools: List<StoolEntry>, symptoms: List<SymptomEntry>): DayMarks {
+        /** Blood, mucus or fatigue ends a symptom-free day too, whichever way it was recorded. Fatigue 0 („none“) does not. */
+        fun of(marks: List<DayMark>, stools: List<StoolEntry>, symptoms: List<SymptomEntry>, fatigue: List<FatigueEntry> = emptyList()): DayMarks {
             fun days(kind: String) = marks.filter { !it.deleted && it.kind == kind }.mapTo(HashSet()) { it.day }
             return DayMarks(
                 days(DayMark.NO_STOOL).also { d -> for (e in stools) if (!e.deleted) d -= StoolStats.localDate(e.time, e.zoneId) },
                 days(DayMark.SYMPTOM_FREE).also { d ->
                     for (e in symptoms) if (!e.deleted) d -= StoolStats.localDate(e.time, e.zoneId)
                     d -= FindingDays.of(stools, symptoms).any
+                    d -= Fatigue.daysWith(fatigue)
                 })
         }
     }

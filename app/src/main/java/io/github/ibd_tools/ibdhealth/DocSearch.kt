@@ -85,7 +85,7 @@ object DocSuggest {
         DocCategory.DOCTOR to Regex("arztbrief|entlassungsbrief|entlassbrief|entlassungsbericht|epikrise|ambulanzbericht|discharge (?:summary|letter)|(?:clinic|consultation) letter"),
     )
 
-    private fun month(name: String): Int? = DocSearch.fold(name).let { n -> MONTHS.indexOfFirst { l -> l.any { it.startsWith(n) } } }.takeIf { it >= 0 }?.plus(1)
+    internal fun month(name: String): Int? = DocSearch.fold(name).let { n -> MONTHS.indexOfFirst { l -> l.any { it.startsWith(n) } } }.takeIf { it >= 0 }?.plus(1)
 
     /** [text] with one printed line per line. [born]: date of birth from the profile, if entered; it and anything before it is never proposed. */
     fun find(text: String, today: LocalDate, born: LocalDate? = null): Found {

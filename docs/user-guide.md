@@ -56,6 +56,12 @@ Four pages, swipe sideways:
   count as “not recorded”.
 - **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings. Blood and mucus can be recorded here
   without a bowel movement, or ticked on the bowel movement. Both count the same, once per day.
+- **Fatigue** has one value per day from 0 (none) to 4 (very severe). This is the app's own scale, not a validated questionnaire.
+  Earlier entries from 1 to 3 are kept separately.
+- **Daily check-in**: turn on **Ask about symptoms every day** under **Reminders** and choose a time. Before 12:00 it asks about the day
+  before. Tap **Symptom-free**, or only what applies, then **Save**. Whatever stays blank counts as "not recorded". Blood or mucus
+  recorded with a bowel movement is shown and can only be changed there. You can choose which symptoms appear straight away, and open
+  the form at any time from the symptoms page.
 - **Medications** with form, rhythm and an optional induction, if needed with its own week for the first dose after it. The app only calculates with what you enter and suggests no intervals.
 - **Flares** with start, end, severity and type. Several types can apply at once, for example only endoscopy, histology or imaging.
 
@@ -84,6 +90,11 @@ These are statistical observations by fixed rules of thumb, not a diagnosis, and
   you can search it.
 - **Add result (optional)** in the form of an endoscopy, ultrasound, MRI or histology report stores what the report says: an assessment
   such as remission or response, a score such as SES-CD or Mayo, or both. The app does not derive an assessment from a score.
+- **Show history** appears when you choose endoscopy, histology, ultrasound or MRI above the list. It shows these examinations with the
+  newest first, with the result you entered and the conclusion quoted from the report. Tap one to open the report.
+- If the app recognises a score in the text, it offers it as a **suggestion** with the passage beside it. **Accept** enters it, **Reject**
+  hides it for good. Compare it with the report first: words and numbers can be misread. If the app is not sure, for example with several
+  values or an earlier finding, it suggests nothing, and you can enter the score yourself.
 - You can also share a PDF or photo from another app, such as your mail, with this app.
 - **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
   save it to a folder: the app does not keep it.

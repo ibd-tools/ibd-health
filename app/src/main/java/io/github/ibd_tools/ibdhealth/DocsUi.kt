@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -124,6 +125,8 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
         mutableStateOf<DocEntry?>(null)
     }
     var view by remember { mutableStateOf<String?>(null) }
+    var history by rememberSaveable { mutableStateOf<DocCategory?>(null) }
+    val historyList = rememberSaveable(history, saver = LazyListState.Saver) { LazyListState() }   // keeps its place while a report is open
     var summary by remember { mutableStateOf(false) }
     var made by rememberSaveable { mutableStateOf<String?>(null) }   // path of the PDF summary being shown
     var question by rememberSaveable { mutableStateOf<Question?>(null) }
@@ -137,6 +140,17 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
         scope.launch {
             if (snack.showSnackbar(ctx.getString(R.string.doc_deleted, Trash.DAYS), ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed)
                 changed(core.undoDelete(id))
+        }
+    }
+    /** Changes the report as it is stored now and offers to take that back. */
+    fun suggestion(id: String, said: String, change: (DocEntry) -> DocEntry, undo: (DocEntry) -> DocEntry) {
+        fun put(f: (DocEntry) -> DocEntry): Boolean {
+            val e = core.visible().firstOrNull { it.id == id } ?: return false
+            return core.put(f(e)).also(::changed)
+        }
+        if (put(change)) scope.launch {
+            snack.currentSnackbarData?.dismiss()
+            if (snack.showSnackbar(said, ctx.getString(R.string.flare_undo), duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed) put(undo)
         }
     }
     /** Checks picked files before the form opens: whoever has filled it in should not learn only then that a file is damaged. */
@@ -195,10 +209,10 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     val reading by produceState<DocReading?>(null, incoming) {
         value = null
         if (incoming.isNotEmpty()) try {
-            val full = DocText.read(ctx, incoming) { t -> withContext(Dispatchers.Main) { if (value == null) value = DocReading(DocSuggest.find(t, LocalDate.now(), Profile.current(ctx)?.birth), null) } }
-            value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), full)
+            val full = DocText.read(ctx, incoming) { t -> withContext(Dispatchers.Main) { if (value == null) value = DocReading(DocSuggest.find(t, LocalDate.now(), Profile.current(ctx)?.birth), null, false) } }
+            value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), full, true)
         } catch (x: CancellationException) { throw x }
-        catch (x: Throwable) { value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), null) }   // tried again later by catchUp
+        catch (x: Throwable) { value = DocReading(value?.found ?: DocSuggest.Found(emptyList(), null), null, true) }   // tried again later by catchUp
     }
     val unread = DocRepo.entries.count { it.text == null }
     LaunchedEffect(unread > 0 && incoming.isEmpty() && !scanning) { if (unread > 0 && incoming.isEmpty() && !scanning) DocText.catchUp(ctx) }
@@ -211,7 +225,11 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     val shown = DocRepo.entries.firstOrNull { it.id == view }
     if (shown != null) { DocViewer(shown, onEdit = { edit = shown; view = null }, onBack = { view = null }); return }
 
-    Scaffold(
+    val past = history
+    if (past != null) ExamHistoryScreen(past, DocRepo.entries, historyList, snack, onBack = { history = null }, onOpen = { view = it.id }, onDelete = { remove(it.id) },
+        onAccept = { d, s -> suggestion(d.id, ctx.getString(R.string.exam_accepted, s.shown(ctx)), { ExamHistory.accept(it, s) }) { ExamHistory.undoAccept(it, s) } },
+        onReject = { d, s -> suggestion(d.id, ctx.getString(R.string.exam_rejected), { ExamHistory.reject(it, s) }) { ExamHistory.undoReject(it, s) } })
+    else Scaffold(
         topBar = { RootTopBar(stringResource(R.string.doc_title), onSettings) },
         snackbarHost = { SnackbarHost(snack) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = { if (!busy && !receiving) adding = true }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.doc_add)) }, text = { Text(stringResource(R.string.doc_add)) }) },
@@ -237,6 +255,9 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(filter == null, { filter = null }, label = { Text(stringResource(R.string.doc_all)) })
                     for (c in DocCategory.entries) if (all.any { it.category == c } || filter == c) FilterChip(filter == c, { filter = c }, label = { Text(stringResource(c.labelRes)) })
+                }
+                filter?.takeIf { c -> c in ExamResult.CATEGORIES && all.any { it.category == c } }?.let { c ->
+                    TextButton({ history = c }) { Text(stringResource(R.string.exam_history_show, stringResource(c.labelRes))) }
                 }
             }
             val hits = all.filter { (filter == null || it.category == filter) && (words.isEmpty() ||
@@ -281,8 +302,8 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     if (summary) SummaryDialog(data, busy, onDismiss = { summary = false }) { createSummary(it) }
 }
 
-/** What was read from new files so far; [full] is there once all pages are done. */
-private class DocReading(val found: DocSuggest.Found, val full: String?)
+/** What was read from new files so far; [full] is there once all pages are done, but not if they could not be read. */
+private class DocReading(val found: DocSuggest.Found, val full: String?, val done: Boolean)
 
 /** Date and category found in the text. Nothing is taken over without a tap. */
 @Composable
@@ -307,6 +328,7 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
     var title by rememberSaveable(e.id) { mutableStateOf(e.title) }; var note by rememberSaveable(e.id) { mutableStateOf(e.note) }
     var assessment by rememberSaveable(e.id) { mutableStateOf(e.result.assessment) }
     var scores by rememberSaveable(e.id) { mutableStateOf(e.result.scores.mapValues { (_, v) -> shownNumber(v) }) }
+    var rejected by rememberSaveable(e.id) { mutableStateOf(ArrayList(e.rejected)) }
     val result = c?.let { ExamResult.of(it, assessment, scores) }
     // While hidden (question whether to discard) the entered values stay
     if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
@@ -319,7 +341,12 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
                 }
                 if (start != null) Proposals(reading, c, date, { c = it }) { date = it }
                 NewDoc.missing(date, c)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-                c?.takeIf { it in ExamResult.CATEGORIES }?.let { k -> ExamFields(k, assessment, scores, { assessment = it }) { scores = it } }
+                c?.takeIf { it in ExamResult.CATEGORIES }?.let { k ->
+                    // Without the date it is not clear which values belong to this examination
+                    date?.let { d -> ExamProposals(if (start == null) e.text else reading?.full, k, d, start != null && reading?.done != true, start != null, assessment != null, scores, rejected.toSet(),
+                        onAccept = { scores = scores + (it.score.token to shownNumber(it.value)) }) { rejected = ArrayList(rejected + it.key) } }
+                    ExamFields(k, assessment, scores, { assessment = it }) { scores = it }
+                }
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.doc_name)) }, singleLine = true)
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.flare_note)) })
                 if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
@@ -327,7 +354,7 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
         },
         confirmButton = { TextButton({
             val d = date; val k = c
-            if (d != null && k != null && result != null) onSave(e.copy(result = result, category = k, date = d, title = title.trim(), note = note.trim()))
+            if (d != null && k != null && result != null) onSave(e.copy(result = result, rejected = rejected.toSet(), category = k, date = d, title = title.trim(), note = note.trim()))
         }, enabled = !busy && NewDoc.missing(date, c) == null && result != null) { Text(stringResource(R.string.flare_save)) } },
         dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } }) }
 }
@@ -372,7 +399,7 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
         confirmButton = { TextButton({
             val st = StoolStore(ctx)
             onCreate(DoctorPdf.Input(name, from, to, parts, data, keys, st.stools, st.symptoms, FlareStore(ctx).periods(),
-                DayMarks.of(DayMark.LIST.entries(ctx), st.stools, st.symptoms),
+                DayMarks.of(DayMark.LIST.entries(ctx), st.stools, st.symptoms, Fatigue.LIST.entries(ctx)),
                 profile = if (notes.profile) profileLines(ctx) else emptyList(), questions = if (notes.questions) questionLines(ctx) else emptyList(),
                 weightNotes = WeightNote.LIST.entries(ctx), exams = exams))
         }, enabled = !busy) { Text(stringResource(R.string.pdf_create_now)) } },

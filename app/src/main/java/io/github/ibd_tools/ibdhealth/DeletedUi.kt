@@ -53,7 +53,7 @@ private fun deletedItems(ctx: Context): List<DeletedItem> {
     val diary = StoolRepo.core(ctx); val flares = FlareRepo.core(ctx); val meds = TherapyRepo.core(ctx); val docs = DocRepo.core(ctx)
     for (e in recent(diary.allStools())) out += DeletedItem(e.id, ctx.getString(R.string.deleted_stool, e.bristol), day(e.time) + note(e.note), e.modified) {
         result(StoolStore(ctx).undoDelete(e.id), diary.lastError) }
-    for (e in recent(diary.allSymptoms())) out += DeletedItem(e.id, ctx.getString(R.string.deleted_symptom, StoolDefaults.label(ctx, e.category), e.intensity), day(e.time) + note(e.note), e.modified) {
+    for (e in recent(diary.allSymptoms())) out += DeletedItem(e.id, ctx.getString(R.string.deleted_symptom, StoolDefaults.entryLabel(ctx, e.category), e.intensity), day(e.time) + note(e.note), e.modified) {
         result(StoolStore(ctx).undoDeleteSymptom(e.id), diary.lastError) }
     for (e in recent(flares.all())) out += DeletedItem(e.id, ctx.getString(R.string.deleted_flare), DATE_LONG.format(e.start) + note(e.note), e.modified) {
         result(FlareStore(ctx).undoDelete(e.id), flares.lastError) }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_history_show">Verlauf zeigen: %1$s</string>
+    <string name="exam_history_title">Verlauf: %1$s</string>
+    <string name="exam_history_note">Zitate und Vorschläge stammen aus dem erkannten Text und können falsch gelesen sein; es gilt der Bericht selbst.</string>
+    <string name="exam_open_report">Bericht öffnen</string>
+    <string name="exam_from_report">Aus dem Bericht erkannt:</string>
+    <string name="exam_quoted">„%1$s“</string>
+    <string name="exam_suggested">Vorschlag: %1$s</string>
+    <string name="exam_accept">Übernehmen</string>
+    <string name="exam_reject">Ablehnen</string>
+    <string name="exam_accepted">%1$s eingetragen.</string>
+    <string name="exam_rejected">Vorschlag abgelehnt.</string>
+    <string name="exam_no_score">Im Text wurde kein Score erkannt, der sich vorschlagen lässt.</string>
+</resources>
