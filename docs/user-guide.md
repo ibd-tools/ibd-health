@@ -50,7 +50,7 @@ Four pages, swipe sideways:
 - **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings. Blood and mucus can be recorded here
   without a bowel movement, or ticked on the bowel movement. Both count the same, once per day.
 - **Medications** with form, rhythm and an optional induction, if needed with its own week for the first dose after it. The app only calculates with what you enter and suggests no intervals.
-- **Flares** with start, end, severity and type. Several types can apply at once.
+- **Flares** with start, end, severity and type. Several types can apply at once, for example only endoscopy, histology or imaging.
 
 Press and hold an entry to delete it. **Undo** brings it back.
 
@@ -62,6 +62,9 @@ Two **widgets** log a bowel movement from the home screen.
   after a loss of more than 5 % within 6 months; three weeks with a value are enough. Tap
   **Intended** or **Unintended**; the answer is saved and appears in the PDF summary. Choose Crohn’s
   disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target.
+  After a colectomy, or with a stoma or pouch, the numbers are shown without a judgement.
+- **Longer-term changes** compares weekly values and names lasting, temporary and gradual changes. Changes that are small or only a few
+  weeks old are often missed.
 - **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
 - **Weeks** and **Lab matrix** for looking more closely. At the end of the lab matrix, **Links between lab values** lists values that mostly move together; figures and matrix appear on request.
 
@@ -71,11 +74,14 @@ These are calculated hints, not a diagnosis. The methods and their sources are l
 
 - Store doctor's letters, endoscopy, histology, ultrasound, MRI and other documents as PDF or photos. The app reads their text, so
   you can search it.
+- You can also share a PDF or photo from another app, such as your mail, with this app.
 - **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
   save it to a folder: the app does not keep it.
 - **Questions for the next appointment**, a **profile** of the illness and **reminders** are here as well.
+- The **profile** also takes your date of birth, so that it is not suggested as the date of a report, and your **medical history**:
+  operations such as resection, colectomy, pouch or stoma, and complications such as fistulas, strictures or acute severe colitis.
 
 ## Settings
 
-App lock, backup, language, thresholds, hidden parameters, LOINC codes, and **Recently deleted**, where items can be restored for
+Profile, app lock, backup, language, thresholds, hidden parameters, LOINC codes, and **Recently deleted**, where items can be restored for
 30 days.

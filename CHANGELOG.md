@@ -25,6 +25,15 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - An intended weight loss is no longer shown in red anywhere; a slip in the first entry no longer causes a hint
 - Lab values below 0.1 can be told apart in the history
 - If lab changes are not ignored, baseline and trend use only the current lab for every value
+- Longer-term changes: new method that finds clear changes more often and also reports gradual ones
+- Profile: date of birth, and a medical history with operations and complications, also past ones; open it from the settings too
+- After a colectomy, or with a stoma or pouch, the treatment target shows numbers without judging them
+- General note on when not to wait for the next appointment, at the first start and on the Flares page
+- Reports: share a PDF or photo from another app; damaged and password-protected files are named before the form opens
+- Flares: confirmed by histology, or by ultrasound or MRI
+- Backup: recently deleted reports travel with their files; a failure in medications no longer discards the lab values
+- An interrupted CSV copy is recognised and completed
+- PDF summary: column headings on every page, current medications first, a change of laboratory is visible for calprotectin
 
 ## 1.5
 
