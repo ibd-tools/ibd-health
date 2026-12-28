@@ -1,10 +1,13 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package io.github.ibd_tools.ibdhealth
 
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
@@ -23,7 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 
-enum class IbdKind(@StringRes val label: Int) { CROHN(R.string.goal_crohn), UC(R.string.goal_uc);
+enum class IbdKind(@StringRes val label: Int) { CROHN(R.string.goal_crohn), UC(R.string.goal_uc), UNCLEAR(R.string.goal_unclear);
 
     /** One choice for the whole app: next to the treatment target and in the profile. */
     companion object {
@@ -80,30 +83,40 @@ object SymptomGoal {
 internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks, today: LocalDate) {
     val ctx = LocalContext.current
     var kind by remember { mutableStateOf(IbdKind.saved(ctx)) }
-    // The limits were not made for a stoma, a pouch or after removal of the colon: show the figures without a judgement
+    // The limits were not made for a stoma, a pouch or after removal of a part of the bowel: show the figures without a judgement
     val special = PastEvent.changesStools(PastEvent.LIST.entries(ctx))
+    val judged = !special && kind != IbdKind.UNCLEAR
+    val exams = remember { DocRepo.core(ctx); DocRepo }.entries.let { l -> remember(l, today) { ExamResult.latest(l, today) } }
     val f = remember(stools, symptoms, marks, today) { SymptomGoal.of(stools, symptoms, marks, today) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.goal_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in IbdKind.entries) FilterChip(kind == k, { kind = k; IbdKind.save(ctx, k) }, label = { Text(stringResource(k.label)) })
             }
+            // Without a judgement the targets are left out as well
+            @Composable fun pain() {
+                GoalRow(R.string.goal_pain, f.pain?.let { fmtNum(it, 1) }?.let { if (judged) stringResource(R.string.goal_at_most, it, "1") else it }, judged && (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
+                if (f.painAssumed > 0) Text(pluralStringResource(R.plurals.goal_pain_assumed, f.painAssumed, f.painAssumed), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            @Composable fun loose() = GoalRow(R.string.goal_loose, f.loosePerDay?.let { fmtNum(it, 1) }?.let { if (judged) stringResource(R.string.goal_at_most, it, "3") else it },
+                judged && (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
+            @Composable fun blood() = GoalRow(R.string.goal_blood, f.bloodDays?.let { if (judged) stringResource(R.string.goal_none, "$it") else "$it" }, judged && (f.bloodDays ?: 0) > 0)
+            @Composable fun count() = GoalRow(R.string.goal_stools, f.stoolsPerDay?.let { fmtNum(it, 1) }?.let { if (judged) stringResource(R.string.goal_usual, it) else it }, false)
             when (kind) {
-                IbdKind.CROHN -> {
-                    GoalRow(R.string.goal_pain, f.pain?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "1") }, !special && (f.pain ?: 0.0) > SymptomGoal.MAX_PAIN)
-                    if (f.painAssumed > 0) Text(pluralStringResource(R.plurals.goal_pain_assumed, f.painAssumed, f.painAssumed), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    GoalRow(R.string.goal_loose, f.loosePerDay?.let { stringResource(R.string.goal_at_most, fmtNum(it, 1), "3") }, !special && (f.loosePerDay ?: 0.0) > SymptomGoal.MAX_LOOSE)
-                }
-                IbdKind.UC -> {
-                    GoalRow(R.string.goal_blood, f.bloodDays?.let { stringResource(R.string.goal_none, "$it") }, !special && (f.bloodDays ?: 0) > 0)
-                    GoalRow(R.string.goal_stools, f.stoolsPerDay?.let { stringResource(R.string.goal_usual, fmtNum(it, 1)) }, false)
-                }
+                IbdKind.CROHN -> { pain(); loose() }
+                IbdKind.UC -> { blood(); count() }
+                IbdKind.UNCLEAR -> { pain(); loose(); blood(); count() }
                 null -> {}
             }
             if (kind != null) {
+                for (e in exams) Column(Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.exam_last, stringResource(e.category.labelRes), DATE_LONG.format(e.date)), style = MaterialTheme.typography.bodySmall)
+                    Text(e.result.line(ctx) { judged && it.kind == kind }, style = MaterialTheme.typography.bodyMedium)
+                }
                 if (special) Text(stringResource(R.string.goal_special), style = MaterialTheme.typography.bodyMedium)
+                else if (!judged) Text(stringResource(R.string.goal_unclear_note), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.goal_note), style = MaterialTheme.typography.bodySmall)
                 SourcesLink()
             }

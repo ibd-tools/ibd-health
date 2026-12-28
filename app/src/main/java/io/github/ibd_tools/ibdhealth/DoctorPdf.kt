@@ -20,14 +20,16 @@ import java.time.temporal.ChronoUnit
 /** Draws the PDF summary for a doctor's visit (A4, light, printable). */
 object DoctorPdf {
     data class Parts(val therapies: Boolean = true, val flares: Boolean = true, val labs: Boolean = true, val stools: Boolean = true, val symptoms: Boolean = true,
-                     val week: Boolean = true, val weight: Boolean = false)
+                     val week: Boolean = true, val weight: Boolean = false, val exams: Boolean = true)
     class Input(val name: String, val from: LocalDate, val to: LocalDate, val parts: Parts, val data: LabData, val labKeys: Set<String>,
                 val stools: List<StoolEntry>, val symptoms: List<SymptomEntry>, val flares: List<Flare>,
                 val marks: DayMarks = DayMarks.NONE,
                 /** Own notes printed at the top, already as text; empty = left out. */
                 val profile: List<String> = emptyList(), val questions: List<String> = emptyList(),
                 /** Weight losses the user called intended or unintended. */
-                val weightNotes: List<WeightNote> = emptyList())
+                val weightNotes: List<WeightNote> = emptyList(),
+                /** Reports with a result, see [ExamResult.inPeriod]. */
+                val exams: List<DocEntry> = emptyList())
 
     private const val W = 595; private const val H = 842; private const val M = 42f
     private const val PLOT = 54f
@@ -118,6 +120,11 @@ object DoctorPdf {
                 if (l.isEmpty()) text(s(R.string.pdf_none))
                 table(null, l.map { f -> listOf("${df.format(f.start)} – ${f.end?.let { df.format(it) } ?: s(R.string.flare_running)}" to bold,
                     s(FlareDefaults.severityLabelRes(f.severity)) + " · " + flareKinds(ctx, f.kinds) to normal, f.note to normal) }, listOf(4f, 4f, 4f))
+            }
+            if (x.parts.exams && x.exams.isNotEmpty()) {
+                section(R.string.pdf_exams)
+                table(null, x.exams.map { e -> listOf(df.format(e.date) to bold, s(e.category.labelRes) to normal, e.result.line(ctx) to normal) }, listOf(2.5f, 3f, 6f))
+                text(s(R.string.pdf_exams_note), p.small)
             }
             if (x.parts.labs) {
                 section(R.string.pdf_labs)

@@ -99,17 +99,19 @@ data class DocEntry(
     override val modified: Long, override val deleted: Boolean = false,
     /** Recognised text for the search; null = not read yet, empty = nothing found. */
     val text: String? = null,
+    /** What the report says, as entered by the user. */
+    val result: ExamResult = ExamResult.NONE,
 ) : Stamped {
     override fun emptied() = DocEntry(id, LocalDate.EPOCH, DocCategory.OTHER, "", "", emptyList(), modified, true)
     companion object {
         const val FILE = "berichte.json"
         fun toJson(e: DocEntry): JSONObject = JSONObject().put("id", e.id).put("date", e.date.toString()).put("c", e.category.token).put("t", e.title)
-            .put("note", e.note).put("f", JSONArray(e.files)).put("m", e.modified).put("d", e.deleted).also { o -> e.text?.let { o.put("x", it) } }
+            .put("note", e.note).put("f", JSONArray(e.files)).put("m", e.modified).put("d", e.deleted).also { o -> e.text?.let { o.put("x", it) }; if (!e.result.blank) o.put("r", ExamResult.toJson(e.result)) }
         fun fromJson(o: JSONObject): DocEntry {
             val f = o.getJSONArray("f")
             return DocEntry(o.getString("id"), LocalDate.parse(o.getString("date")), DocCategory.of(o.optString("c")), o.optString("t"), o.optString("note"),
                 (0 until f.length()).map { f.getString(it) }.filter(DocumentFiles::valid), o.getLong("m"), o.optBoolean("d"),
-                if (o.has("x")) o.getString("x") else null)
+                if (o.has("x")) o.getString("x") else null, ExamResult.fromJson(o.optJSONObject("r")))
         }
         fun core(io: StoolIo, clock: () -> Long = System::currentTimeMillis) =
             EntryCore(io, FILE, clock, ::fromJson, ::toJson, { it.date.toEpochDay() }) { e, m, d -> e.copy(modified = m, deleted = d) }

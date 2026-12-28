@@ -27,7 +27,8 @@ The same texts as in the release notes. Versions follow the tags in this reposit
 - If lab changes are not ignored, baseline and trend use only the current lab for every value
 - Longer-term changes: new method that finds clear changes more often and also reports gradual ones
 - Profile: date of birth, and a medical history with operations and complications, also past ones; open it from the settings too
-- After a colectomy, or with a stoma or pouch, the treatment target shows numbers without judging them
+- After removal of part of the bowel, with a stoma or pouch, or if it is unclear whether it is Crohn’s disease or ulcerative colitis, the treatment target shows numbers without judging them
+- Reports: optional result for endoscopy, ultrasound, MRI and histology, as an assessment, a score or both; shown in the list, in the PDF summary and next to the treatment target
 - General note on when not to wait for the next appointment, at the first start and on the Flares page
 - Reports: share a PDF or photo from another app; damaged and password-protected files are named before the form opens
 - Flares: confirmed by histology, or by ultrasound or MRI

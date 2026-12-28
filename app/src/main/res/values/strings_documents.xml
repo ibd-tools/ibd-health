@@ -76,4 +76,18 @@
     <string name="pdf_weight_no_access">Not read: no permission for weight in Health Connect.</string>
     <string name="pdf_lab_change">Laboratory changed.</string>
     <string name="pdf_lab_change_line">Laboratory changed: the line is interrupted there.</string>
+    <string name="exam_add">Add result (optional)</string>
+    <string name="exam_title">Result as stated in the report</string>
+    <string name="exam_remission">Remission</string>
+    <string name="exam_response">Response</string>
+    <string name="exam_no_response">No response</string>
+    <string name="exam_active">Active inflammation</string>
+    <string name="exam_mayo">Mayo (endoscopic)</string>
+    <string name="exam_wall">Bowel wall thickness</string>
+    <string name="exam_target">(target %1$s)</string>
+    <string name="exam_last">Last result: %1$s, %2$s</string>
+    <string name="exam_bad">This value does not fit the score.</string>
+    <string name="exam_bad_rutgeerts">i0 to i4, also i2a or i2b</string>
+    <string name="pdf_exams">Examinations</string>
+    <string name="pdf_exams_note">Results as entered from the reports. If there was none of a type in this period, the last earlier one is listed.</string>
 </resources>

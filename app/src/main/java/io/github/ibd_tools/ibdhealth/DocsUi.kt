@@ -247,6 +247,7 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
                         Text(d.title.ifBlank { stringResource(d.category.labelRes) }, style = MaterialTheme.typography.titleMedium)
                         Text(DATE_LONG.format(d.date) + " · " + stringResource(d.category.labelRes) + " · " + pluralStringResource(R.plurals.doc_files, d.files.size, d.files.size),
                             style = MaterialTheme.typography.bodyMedium)
+                        d.result.line(ctx).let { if (it.isNotEmpty()) Text(it, style = MaterialTheme.typography.bodyMedium) }
                         if (d.note.isNotBlank()) Text(d.note, maxLines = 3, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (words.isNotEmpty()) remember(d.text, words) { d.text?.let { DocSearch.snippet(it, words) } }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                     }
@@ -303,6 +304,9 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
     var c by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.category else start.category) }
     var date by rememberSaveable(e.id) { mutableStateOf(if (start == null) e.date else null) }
     var title by rememberSaveable(e.id) { mutableStateOf(e.title) }; var note by rememberSaveable(e.id) { mutableStateOf(e.note) }
+    var assessment by rememberSaveable(e.id) { mutableStateOf(e.result.assessment) }
+    var scores by rememberSaveable(e.id) { mutableStateOf(e.result.scores.mapValues { (_, v) -> shownNumber(v) }) }
+    val result = c?.let { ExamResult.of(it, assessment, scores) }
     // While hidden (question whether to discard) the entered values stay
     if (!hidden) PickerSwap { AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(if (onDelete == null) R.string.doc_add else R.string.doc_edit)) },
         text = {
@@ -314,6 +318,7 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
                 }
                 if (start != null) Proposals(reading, c, date, { c = it }) { date = it }
                 NewDoc.missing(date, c)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+                c?.takeIf { it in ExamResult.CATEGORIES }?.let { k -> ExamFields(k, assessment, scores, { assessment = it }) { scores = it } }
                 OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.doc_name)) }, singleLine = true)
                 OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.flare_note)) })
                 if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }
@@ -321,8 +326,8 @@ private fun DocDialog(e: DocEntry, busy: Boolean, onDismiss: () -> Unit, onDelet
         },
         confirmButton = { TextButton({
             val d = date; val k = c
-            if (d != null && k != null) onSave(e.copy(category = k, date = d, title = title.trim(), note = note.trim()))
-        }, enabled = !busy && NewDoc.missing(date, c) == null) { Text(stringResource(R.string.flare_save)) } },
+            if (d != null && k != null && result != null) onSave(e.copy(result = result, category = k, date = d, title = title.trim(), note = note.trim()))
+        }, enabled = !busy && NewDoc.missing(date, c) == null && result != null) { Text(stringResource(R.string.flare_save)) } },
         dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } }) }
 }
 
@@ -337,6 +342,7 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
     val available = remember(data, months) { data.series.filter { s -> s.points.any { !it.date.isBefore(from) } }.sortedBy { displayName(it).lowercase() } }
     var keys by remember(data, months) { mutableStateOf(DoctorSummary.preselect(data.series, from, to)) }
     var choose by remember { mutableStateOf(false) }
+    val exams = remember(months) { ExamResult.inPeriod(DocRepo.entries, from, to) }
     val notes = remember { NotesChoice() }
     @Composable fun option(on: Boolean, label: String, set: (Boolean) -> Unit) = CheckRow(on, label, style = MaterialTheme.typography.bodyLarge, onChange = set)
     AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, title = { Text(stringResource(R.string.pdf_create)) },
@@ -353,6 +359,7 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
                 option(parts.week, stringResource(R.string.week_title)) { parts = parts.copy(week = it) }
                 option(parts.stools, stringResource(R.string.pdf_stools)) { parts = parts.copy(stools = it) }
                 option(parts.symptoms, stringResource(R.string.pdf_symptoms)) { parts = parts.copy(symptoms = it) }
+                if (exams.isNotEmpty()) option(parts.exams, stringResource(R.string.pdf_exams)) { parts = parts.copy(exams = it) }
                 if (weightOn) option(parts.weight, stringResource(R.string.body_stats_title_weight)) { parts = parts.copy(weight = it) }
                 option(parts.labs, stringResource(R.string.pdf_labs)) { parts = parts.copy(labs = it) }
                 if (parts.labs) {
@@ -366,7 +373,7 @@ private fun SummaryDialog(data: LabData, busy: Boolean, onDismiss: () -> Unit, o
             onCreate(DoctorPdf.Input(name, from, to, parts, data, keys, st.stools, st.symptoms, FlareStore(ctx).periods(),
                 DayMarks.of(DayMark.LIST.entries(ctx), st.stools, st.symptoms),
                 profile = if (notes.profile) profileLines(ctx) else emptyList(), questions = if (notes.questions) questionLines(ctx) else emptyList(),
-                weightNotes = WeightNote.LIST.entries(ctx)))
+                weightNotes = WeightNote.LIST.entries(ctx), exams = exams))
         }, enabled = !busy) { Text(stringResource(R.string.pdf_create_now)) } },
         dismissButton = { TextButton(onDismiss, enabled = !busy) { Text(stringResource(R.string.flare_cancel)) } })
 }
@@ -388,7 +395,7 @@ private fun share(ctx: Context, files: List<File>) {
 internal fun DocViewer(d: DocEntry, onEdit: (() -> Unit)?, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val category = stringResource(d.category.labelRes)
-    PagesViewer(d.title.ifBlank { category }, DATE_LONG.format(d.date) + " · " + category + if (d.note.isBlank()) "" else "\n" + d.note,
+    PagesViewer(d.title.ifBlank { category }, DATE_LONG.format(d.date) + " · " + category + listOf(d.result.line(ctx), d.note).filter { it.isNotBlank() }.joinToString("") { "\n" + it },
         remember(d.files) { d.files.map { File(DocumentFiles.dir(ctx), it) } }, onBack) {
         if (onEdit != null) IconButton(onEdit) { Icon(Icons.Filled.Edit, stringResource(R.string.doc_edit)) }
     }

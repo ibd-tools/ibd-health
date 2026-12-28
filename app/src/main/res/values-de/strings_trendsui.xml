@@ -86,6 +86,8 @@
     <string name="goal_title">Beschwerden und Therapieziel</string>
     <string name="goal_crohn">Morbus Crohn</string>
     <string name="goal_uc">Colitis ulcerosa</string>
+    <string name="goal_unclear">Unklar</string>
+    <string name="goal_unclear_note">Die Ziele sind bei Morbus Crohn und Colitis ulcerosa verschieden. Die Werte werden deshalb nicht bewertet.</string>
     <string name="goal_pain">Bauchschmerz (0–3), Mittel</string>
     <string name="goal_loose">Breiige oder flüssige Stühle pro Tag (Bristol 6–7)</string>
     <string name="goal_blood">Tage mit Blut</string>
@@ -93,7 +95,7 @@
     <string name="goal_at_most">%1$s (Ziel ≤ %2$s)</string>
     <string name="goal_none">%1$s (Ziel 0)</string>
     <string name="goal_usual">%1$s (Ziel: wie für dich normal)</string>
-    <string name="goal_special">In deiner Vorgeschichte steht ein Stoma, ein Pouch oder eine Kolektomie. Die Werte werden deshalb nicht bewertet.</string>
+    <string name="goal_special">In deiner Vorgeschichte steht ein Stoma, ein Pouch oder eine Operation, bei der ein Teil des Darms entfernt wurde. Die Werte werden deshalb nicht bewertet.</string>
     <string name="goal_note">Letzte 7 Tage ohne heute, für Erwachsene. Wenig Beschwerden heißen nicht sicher, dass keine Entzündung da ist. Bei Stoma oder Pouch, nach einer Darm-OP oder wenn nur der Enddarm entzündet ist, zählt dein eigenes, mit der Praxis vereinbartes Ziel.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d Tag ohne Symptomeintrag als 0 gezählt.</item>

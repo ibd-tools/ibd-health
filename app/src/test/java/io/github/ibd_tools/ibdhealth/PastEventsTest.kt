@@ -24,7 +24,8 @@ class PastEventsTest {
 
     @Test fun stoolLimitsDoNotApplyAfterSomeOperations() {
         assertTrue(PastEvent.changesStools(listOf(e("kolektomie", 2001)))); assertTrue(PastEvent.changesStools(listOf(e("stoma", 2001, true))))
-        assertFalse(PastEvent.changesStools(listOf(e("stoma", 2001)))); assertFalse(PastEvent.changesStools(listOf(e("ileozoekal", 2001), e("fistel", 2001, true))))
+        assertFalse(PastEvent.changesStools(listOf(e("stoma", 2001)))); assertFalse(PastEvent.changesStools(listOf(e("strikturoplastik", 2001), e("fistel", 2001, true))))
+        for (k in listOf("ileozoekal", "duenndarm", "dickdarm")) assertTrue(k, PastEvent.changesStools(listOf(e(k, 2001))))
     }
 
     @Test fun dateOfBirthIsReadDayFirst() {

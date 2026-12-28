@@ -56,6 +56,7 @@ object Sources {
         Group(R.string.sources_goal_title, R.string.sources_goal_text, listOf(
             Ref(R.string.sources_ref_stride, "10.1053/j.gastro.2020.12.031"),
             Ref(R.string.sources_ref_khanna, "10.1111/apt.13001"),
+            Ref(R.string.sources_ref_ecco_scores, "10.1093/ecco-jcc/jjaf107"),
         )),
         Group(R.string.sources_warning_title, R.string.sources_warning_text, listOf(
             Ref(R.string.sources_ref_bsg, "10.1136/gutjnl-2024-334395"),

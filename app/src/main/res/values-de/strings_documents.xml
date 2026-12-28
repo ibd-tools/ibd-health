@@ -76,4 +76,18 @@
     <string name="pdf_weight_no_access">Nicht gelesen: keine Berechtigung für das Gewicht in Health Connect.</string>
     <string name="pdf_lab_change">Laborwechsel.</string>
     <string name="pdf_lab_change_line">Laborwechsel: Die Linie ist dort unterbrochen.</string>
+    <string name="exam_add">Ergebnis eintragen (freiwillig)</string>
+    <string name="exam_title">Ergebnis laut Bericht</string>
+    <string name="exam_remission">Remission</string>
+    <string name="exam_response">Ansprechen</string>
+    <string name="exam_no_response">Kein Ansprechen</string>
+    <string name="exam_active">Aktive Entzündung</string>
+    <string name="exam_mayo">Mayo (endoskopisch)</string>
+    <string name="exam_wall">Darmwanddicke</string>
+    <string name="exam_target">(Ziel %1$s)</string>
+    <string name="exam_last">Letztes Ergebnis: %1$s, %2$s</string>
+    <string name="exam_bad">Dieser Wert passt nicht zum Score.</string>
+    <string name="exam_bad_rutgeerts">i0 bis i4, auch i2a oder i2b</string>
+    <string name="pdf_exams">Untersuchungen</string>
+    <string name="pdf_exams_note">Ergebnisse, wie aus den Berichten eingetragen. Gab es von einer Art keine in diesem Zeitraum, steht hier die letzte davor.</string>
 </resources>

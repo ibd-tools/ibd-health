@@ -7,6 +7,7 @@ import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,7 +75,7 @@ fun ProfileScreen(onBack: () -> Unit) {
             OutlinedTextField(birth, { birth = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.profile_birth)) }, singleLine = true, isError = badBirth,
                 supportingText = { Text(birthDate?.let { DATE_LONG.format(it) } ?: stringResource(R.string.profile_birth_hint)) })
             // The same choice as next to the treatment target
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in IbdKind.entries) FilterChip(kind == k, { kind = k.takeIf { it != kind }; IbdKind.save(ctx, kind) }, label = { Text(stringResource(k.label)) })
             }
             PastEventsCard(snack, scope)

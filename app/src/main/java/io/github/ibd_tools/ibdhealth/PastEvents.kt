@@ -47,8 +47,9 @@ data class PastEvent(
         /** Oldest first, without a year at the end. */
         fun sorted(l: List<PastEvent>) = l.filter { !it.deleted }.sortedWith(compareBy<PastEvent> { it.year ?: Int.MAX_VALUE }.thenBy { it.modified })
 
-        /** Stool counts mean something else then: no colon any more, or a pouch or stoma that is still there. */
-        fun changesStools(l: List<PastEvent>) = l.any { !it.deleted && (it.known == PastKind.COLECTOMY || it.ongoing && (it.known == PastKind.POUCH || it.known == PastKind.STOMA)) }
+        private val REMOVED = setOf(PastKind.COLECTOMY, PastKind.ILEOCAECAL, PastKind.SMALL_BOWEL, PastKind.LARGE_BOWEL)
+        /** Stool counts mean something else then: part of the bowel removed, or a pouch or stoma that is still there. */
+        fun changesStools(l: List<PastEvent>) = l.any { !it.deleted && (it.known in REMOVED || it.ongoing && (it.known == PastKind.POUCH || it.known == PastKind.STOMA)) }
 
         val LIST = ExtraList("vorgeschichte.json", R.string.past_title, ::fromJson, ::toJson, { (it.year ?: 0).toLong() },
             { e, m, d -> e.copy(modified = m, deleted = d) }, { ctx, e -> ctx.getString(R.string.past_title) to e.line(ctx) })

@@ -68,8 +68,9 @@ Two **widgets** log a bowel movement from the home screen.
 - **Overview**: alerts, longer-term changes and the days since the last blood. Single outliers in body data are left out on purpose. Weight: a hint appears
   after a loss of more than 5 % within 6 months; three weeks with a value are enough. Tap
   **Intended** or **Unintended**; the answer is saved and appears in the PDF summary. Choose Crohn’s
-  disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target.
-  After a colectomy, or with a stoma or pouch, the numbers are shown without a judgement.
+  disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target, or **Unclear**.
+  With **Unclear**, after removal of part of the bowel, or with a stoma or pouch, the numbers are shown without a judgement.
+  Below them are the last results you entered with your reports.
 - **Longer-term changes** compares weekly values and names lasting, temporary and gradual changes. Changes that are small or only a few
   weeks old are often missed.
 - **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
@@ -81,6 +82,8 @@ These are calculated hints, not a diagnosis. The methods and their sources are l
 
 - Store doctor's letters, endoscopy, histology, ultrasound, MRI and other documents as PDF or photos. The app reads their text, so
   you can search it.
+- **Add result (optional)** in the form of an endoscopy, ultrasound, MRI or histology report stores what the report says: an assessment
+  such as remission or response, a score such as SES-CD or Mayo, or both. The app does not derive an assessment from a score.
 - You can also share a PDF or photo from another app, such as your mail, with this app.
 - **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
   save it to a folder: the app does not keep it.
