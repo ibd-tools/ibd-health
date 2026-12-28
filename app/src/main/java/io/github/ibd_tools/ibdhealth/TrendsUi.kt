@@ -594,6 +594,8 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
                     val description = when (change.pattern) {
                         ChangePattern.PERSISTENT_SHIFT ->
                             stringResource(R.string.trends_change_shift, change.from.format(DATE_SHORT), delta)
+                        ChangePattern.GRADUAL ->
+                            stringResource(R.string.trends_change_gradual, change.from.format(DATE_SHORT), change.to.format(DATE_SHORT), delta)
                         ChangePattern.TEMPORARY_EXCURSION ->
                             stringResource(R.string.trends_change_excursion, change.from.format(DATE_SHORT), change.to.format(DATE_SHORT), delta)
                     }

@@ -29,14 +29,21 @@ class TrendChangesTest {
         changeFloor = floor,
     )
 
+    /** [values] rise steadily: one gradual change over nearly the whole time, no sudden one. */
+    private fun assertGradual(values: List<Double>) {
+        val c = detectTrendChanges(spec(values))
+        assertEquals("$c", ChangePattern.GRADUAL, c.single().pattern)
+        assertEquals("$c", values.last() - values.first(), c.single().delta, 0.25 * (values.last() - values.first()))
+    }
+
     @Test fun gradualLinearTrendIsNotReportedAsLevelShift() {
         val values = (0 until 28).map { 10.0 + it * 0.4 + listOf(0.0, 0.1, -0.1, 0.0)[it % 4] }
-        assertTrue(detectTrendChanges(spec(values)).isEmpty())
+        assertGradual(values)
     }
 
     @Test fun smoothCurvedTrendIsNotReportedAsAnAbruptShift() {
         val values = (0 until 36).map { 10.0 + it * 0.15 + it * it * 0.004 + listOf(0.0, 0.1, -0.1, 0.0)[it % 4] }
-        assertTrue("Unexpected candidates: ${detectTrendChanges(spec(values))}", detectTrendChanges(spec(values)).isEmpty())
+        assertGradual(values)
     }
 
     @Test fun persistentShiftIsDetectedAfterSustainedNewLevel() {
@@ -116,8 +123,7 @@ class TrendChangesTest {
             detectTrendChanges(spec(noisyFlat, floor = 0.5)).isEmpty())
 
         val noisyDrift = noise.mapIndexed { i, n -> 10.0 + 0.35 * i + n * 0.6 }
-        assertTrue("Unexpected candidates on noisy drift: ${detectTrendChanges(spec(noisyDrift, floor = 0.5))}",
-            detectTrendChanges(spec(noisyDrift, floor = 0.5)).isEmpty())
+        assertGradual(noisyDrift)
     }
 
     @Test fun outlierDoesNotDisturbThePersistentShift() {
@@ -254,6 +260,22 @@ class TrendChangesTest {
         assertEquals(ChangePattern.PERSISTENT_SHIFT, shift.pattern)
         assertEquals(weekOf(start.plusDays(40L * 20L)), shift.from)
         assertEquals(6.0, shift.delta, 1e-12)
+    }
+
+    /** One year of daily values with SD 3 and autocorrelation 0.5, higher by [add] from day [from] until [to]. */
+    private fun year(rng: Random, add: Double, from: Int, to: Int = 364): TrackSpec {
+        var e = rng.nextGaussian()
+        val v = (0 until 364).map { d -> e = 0.5 * e + sqrt(0.75) * rng.nextGaussian(); 60 + 3 * e + if (d in from until to) add else 0.0 }
+        return spec(v, stepDays = 1, floor = 1.5)
+    }
+
+    @Test fun clearChangesAreFoundAndStableSeriesStaySilent() {
+        val rng = Random(7L); val n = 200
+        fun share(add: Double, from: Int, to: Int = 364, p: ChangePattern? = null) =
+            (0 until n).count { detectTrendChanges(year(rng, add, from, to)).any { p == null || it.pattern == p } }.toDouble() / n
+        val none = share(0.0, 0); val half = share(4.5, 182, p = ChangePattern.PERSISTENT_SHIFT); val quarter = share(4.5, 273); val past = share(6.0, 140, 196, ChangePattern.TEMPORARY_EXCURSION)
+        val all = "none $none, half a year $half, quarter $quarter, eight weeks in the past $past"
+        assertTrue(all, none <= 0.04); assertTrue(all, half >= 0.85); assertTrue(all, quarter >= 0.8); assertTrue(all, past >= 0.7)
     }
 
     @Test fun fiveYearWeeklySeriesCompletesQuickly() {

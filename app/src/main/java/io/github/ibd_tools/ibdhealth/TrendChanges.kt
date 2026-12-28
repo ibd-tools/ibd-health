@@ -12,7 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Only changes over weeks to months; single outliers are left out on purpose (they say nothing about the course). */
-enum class ChangePattern { PERSISTENT_SHIFT, TEMPORARY_EXCURSION }
+enum class ChangePattern { PERSISTENT_SHIFT, TEMPORARY_EXCURSION, GRADUAL }
 
 data class TrendChange(
     val trackId: String,
@@ -30,19 +30,25 @@ data class TrendChange(
 
 private data class ChangePoint(val date: LocalDate, val value: Double)
 private data class SeasonalityResult(val isPeriodic: Boolean, val deseasonalized: DoubleArray)
-private data class ShiftCandidate(val score: Double, val splitRel: Int, val delta: Double)
 
+/** Every level needs at least four weekly values over four weeks (first to last week: 21 days); shorter peaks are left out. */
 private const val MIN_SEGMENT_POINTS = 4
-private const val MIN_SEGMENT_DAYS = 28L
+private const val MIN_SEGMENT_DAYS = 21L
 private const val CHANGE_HISTORY_DAYS = 1826L
 private const val MAX_EXCURSION_WEEKS = 26
-/** A temporary change must last at least four weeks (first to last weekly value) and be supported by several of them. */
-private const val MIN_EXCURSION_DAYS = 21L
-private const val MIN_EXCURSION_POINTS = 3
+/** Steps in the same direction at most this far apart are one gradual change. */
+private const val GRADUAL_GAP_DAYS = 91L
 private const val RECENT_EXCURSION_DAYS = 90L
 private const val RECENT_SHIFT_DAYS = 180L
-private const val AR1_VIF_CAP = 2.0
-private const val AR1_R1_DEADZONE = 0.20
+/**
+ * Limit for the test in [Segmentation]. From simulation for this app, one year of weekly values: up to about 2 % of stable series
+ * give a change (autocorrelation from week to week up to 0.3; with 0.7 about 8 %, with half a year of values 13 %). A lasting shift of
+ * 1.5 daily SD (daily autocorrelation 0.5) is found in about 71 % after 8 weeks and in over 90 % after 13.
+ */
+private const val CHANGE_LIMIT = 5.0
+private const val MAX_R1 = 0.8
+/** Most levels in a row compared with a straight line at once; further ones are found when the parts are searched. */
+private const val MAX_LEVELS = 4
 private const val SEASONAL_MIN_POINTS = 78
 private const val SEASONAL_R_SIN_MIN = 0.55
 private const val SEASONAL_R_LAG52_MIN = 0.30
@@ -53,6 +59,7 @@ private const val SEASONAL_LAG_TOLERANCE_DAYS = 21L
 fun isRecentTrendChange(change: TrendChange, today: LocalDate): Boolean = when (change.pattern) {
     ChangePattern.TEMPORARY_EXCURSION -> ChronoUnit.DAYS.between(change.to, today) <= RECENT_EXCURSION_DAYS
     ChangePattern.PERSISTENT_SHIFT -> ChronoUnit.DAYS.between(change.from, today) <= RECENT_SHIFT_DAYS
+    ChangePattern.GRADUAL -> ChronoUnit.DAYS.between(change.to, today) <= RECENT_SHIFT_DAYS
 }
 
 fun recentTrendChanges(changes: List<TrendChange>, today: LocalDate): List<TrendChange> =
@@ -81,24 +88,166 @@ fun detectTrendChanges(spec: TrackSpec): List<TrendChange> {
     val clean = weekly.filterIndexed { index, _ -> index !in isolatedIndices }
     if (clean.size < MIN_SEGMENT_POINTS * 2) return emptyList()
 
-    val cleanCache = buildLineFitCache(clean)
-    val cleanNoise = estimateGlobalNoise(cleanCache.values)
-    val changes = findTemporaryExcursions(cleanCache, spec.changeFloor, cleanNoise).map { (from, to, delta) ->
-        change(spec, ChangePattern.TEMPORARY_EXCURSION, from, to, delta)
-    }.toMutableList()
-    val seasonal = seasonalityCheck52w(cleanCache.dayOffsets, cleanCache.values)
-    val shiftChanges = if (seasonal.isPeriodic) {
-        val deseasCache = LineFitCache(cleanCache.dates, cleanCache.dayOffsets, cleanCache.t0, seasonal.deseasonalized)
-        val deseasNoise = estimateGlobalNoise(deseasCache.values)
-        findPersistentShifts(deseasCache, spec.changeFloor, deseasNoise)
-    } else {
-        findPersistentShifts(cleanCache, spec.changeFloor, cleanNoise)
+    val days = LongArray(clean.size) { ChronoUnit.DAYS.between(clean[0].date, clean[it].date) }
+    val seasonal = seasonalityCheck52w(days, DoubleArray(clean.size) { clean[it].value })
+    return Segmentation(clean.map { it.date }, days, seasonal.deseasonalized, max(spec.changeFloor, 1e-9) * 1.5).changes()
+        .map { (pattern, from, to, delta) -> change(spec, pattern, from, to, delta) }
+}
+
+/**
+ * Splits weekly values into stretches of the same level by circular binary segmentation (Olshen et al., Biostatistics 2004;5(4):557-572,
+ * doi:10.1093/biostatistics/kxh008): the stretch that differs most from the rest is cut out if the difference is beyond a limit, then the
+ * parts are searched in the same way. Differences to the paper, own choices: the limit comes from simulation instead of permutations, the
+ * noise takes the autocorrelation into account, and where a straight line fits better than one or several steps the change counts as gradual.
+ */
+private class Segmentation(private val dates: List<LocalDate>, private val days: LongArray, private val x: DoubleArray, private val minDelta: Double) {
+    /** Points [ix] with one level, or with a line if [slope] (per day) is set. */
+    private inner class Part(val ix: IntArray, val slope: Double? = null) {
+        val from: LocalDate get() = dates[ix.first()]
+        val to: LocalDate get() = dates[ix.last()]
+        private val span = days[ix.last()] - days[ix.first()]
+        private val mid = level(ix)
+        val start = mid - (slope ?: 0.0) * span / 2
+        val end = mid + (slope ?: 0.0) * span / 2
     }
-    changes += shiftChanges.map { (date, delta) ->
-        change(spec, ChangePattern.PERSISTENT_SHIFT, date, clean.last().date, delta)
+    private class Best(val t: Double, val i: Int, val j: Int, val delta: Double, val slope: Double?)
+    data class Found(val pattern: ChangePattern, val from: LocalDate, val to: LocalDate, val delta: Double)
+
+    private fun level(ix: IntArray) = medianInPlace(DoubleArray(ix.size) { x[ix[it]] })
+
+    /** Autocorrelation at lag 1, corrected for its bias in short series. */
+    private fun lag1(r: DoubleArray): Double {
+        val ss = r.sumOf { it * it }
+        if (ss < 1e-18) return 0.0
+        val raw = (1 until r.size).sumOf { r[it] * r[it - 1] } / ss
+        return (raw + (1 + 4 * raw) / r.size).coerceIn(0.0, MAX_R1)
     }
-    return changes.sortedWith(compareBy<TrendChange> { it.from }.thenBy { it.pattern.ordinal })
-        .distinctBy { Triple(it.pattern, it.from, it.to) }
+
+    /** σ of the residuals, enlarged for autocorrelation. */
+    private fun noise(r: DoubleArray): Double {
+        val ss = r.sumOf { it * it }
+        if (ss < 1e-18) return 1e-9
+        val r1 = lag1(r)
+        return sqrt(ss / (r.size - 3) * (1 + r1) / (1 - r1))
+    }
+
+    /** Residuals of the best fits with 3 up to [MAX_LEVELS] levels in a row (least squares, dynamic programming). */
+    private fun staircases(p: IntArray): List<Pair<Int, DoubleArray>> {
+        val n = p.size; val m = MIN_SEGMENT_POINTS; val mean = p.sumOf { x[it] } / n
+        val s1 = DoubleArray(n + 1); val s2 = DoubleArray(n + 1)
+        for (k in 0 until n) { val v = x[p[k]] - mean; s1[k + 1] = s1[k] + v; s2[k + 1] = s2[k] + v * v }
+        fun cost(a: Int, b: Int): Double { val d = s1[b] - s1[a]; return s2[b] - s2[a] - d * d / (b - a) }
+        var prev = DoubleArray(n + 1) { if (it >= m) cost(0, it) else Double.POSITIVE_INFINITY }
+        val cuts = ArrayList<IntArray>(); val out = ArrayList<Pair<Int, DoubleArray>>()
+        for (levels in 2..minOf(MAX_LEVELS, n / m)) {
+            val cur = DoubleArray(n + 1) { Double.POSITIVE_INFINITY }; val cut = IntArray(n + 1)
+            for (b in levels * m..n) for (a in (levels - 1) * m..b - m) {
+                val c = prev[a] + cost(a, b)
+                if (c < cur[b]) { cur[b] = c; cut[b] = a }
+            }
+            cuts += cut; prev = cur
+            if (levels < 3) continue
+            val r = DoubleArray(n); var b = n
+            for (l in cuts.size downTo 0) {
+                val a = if (l == 0) 0 else cuts[l - 1][b]; val own = mean + (s1[b] - s1[a]) / (b - a)
+                for (k in a until b) r[k] = x[p[k]] - own
+                b = a
+            }
+            out += levels to r
+        }
+        return out
+    }
+
+    /**
+     * Residuals of a staircase that explains [p] better than the straight line with the residuals [line], or null. Compared by BIC; every
+     * step costs two parameters (place and height), the number of values is reduced for autocorrelation.
+     */
+    private fun staircase(p: IntArray, line: DoubleArray): DoubleArray? {
+        val ssLine = line.sumOf { it * it }
+        return staircases(p).map { (levels, r) ->
+            val r1 = lag1(r); val nEff = max(p.size * (1 - r1) / (1 + r1), 3.0)
+            r to nEff * ln(max(r.sumOf { it * it }, 1e-18) / max(ssLine, 1e-18)) + (2 * (levels - 1) - 1) * ln(nEff)
+        }.filter { it.second < 0 }.minByOrNull { it.second }?.first
+    }
+
+    private fun best(p: IntArray): Best {
+        val n = p.size; val mean = p.sumOf { x[it] } / n
+        val sum = DoubleArray(n + 1); for (k in 0 until n) sum[k + 1] = sum[k] + x[p[k]] - mean
+        var ss = -1.0; var bi = 0; var bj = 0
+        for (i in 0..n - MIN_SEGMENT_POINTS) if (i == 0 || i >= MIN_SEGMENT_POINTS) for (j in i + MIN_SEGMENT_POINTS..n) {
+            val len = j - i
+            if (n - len < MIN_SEGMENT_POINTS || j != n && n - j < MIN_SEGMENT_POINTS) continue
+            val d = sum[j] - sum[i]; val s = d * d * (1.0 / len + 1.0 / (n - len))
+            if (s > ss) { ss = s; bi = i; bj = j }
+        }
+        val len = bj - bi; val inside = mean + (sum[bj] - sum[bi]) / len; val outside = mean - (sum[bj] - sum[bi]) / (n - len)
+        val steps = DoubleArray(n) { x[p[it]] - if (it in bi until bj) inside else outside }
+        val tm = p.sumOf { days[it].toDouble() } / n; val stt = p.sumOf { (days[it] - tm) * (days[it] - tm) }
+        val slope = p.sumOf { (days[it] - tm) * (x[it] - mean) } / stt
+        val line = DoubleArray(n) { x[p[it]] - mean - slope * (days[p[it]] - tm) }
+        val step = { r: DoubleArray -> Best(sqrt(ss) / noise(r), bi, bj, inside - outside, null) }
+        if (line.sumOf { it * it } >= steps.sumOf { it * it }) return step(steps)
+        // One cut fits several steps in a row worse than a line does, so compare the line with whole staircases too
+        staircase(p, line)?.let { return step(it) }
+        return Best(abs(slope) * sqrt(stt) / noise(line), 0, n, slope * (days[p.last()] - days[p.first()]), slope)
+    }
+
+    private fun split(all: IntArray): List<Part> {
+        var p = all
+        while (p.size >= 2 * MIN_SEGMENT_POINTS) {
+            val b = best(p)
+            if (b.t < CHANGE_LIMIT || abs(b.delta) < minDelta) break
+            if (b.slope != null) return listOf(Part(p, b.slope))
+            val now = p
+            val inside = level(now.copyOfRange(b.i, b.j)); val outside = level(now.copyOfRange(0, b.i) + now.copyOfRange(b.j, now.size))
+            fun near(k: Int, a: Double, c: Double) = abs(x[now[k]] - a) < abs(x[now[k]] - c)
+            // Weeks at the edges go to the level they fit better
+            var i = b.i; var j = b.j
+            if (i > 0) while (i < j && near(i, outside, inside)) i++
+            if (j < now.size) while (j > i && near(j - 1, outside, inside)) j--
+            // A part whose own level is reached in a few weeks only is a short peak: leave these weeks out and look again
+            val short = listOf(Triple(0, i, false), Triple(i, j, true), Triple(j, now.size, false)).filter { it.second > it.first }.firstNotNullOfOrNull { (from, to, inner) ->
+                val own = (from until to).filter { if (inner) near(it, inside, outside) else near(it, outside, inside) }
+                own.takeIf { it.size < MIN_SEGMENT_POINTS || days[now[it.last()]] - days[now[it.first()]] < MIN_SEGMENT_DAYS }
+            }
+            if (short == null) return listOf(0 to i, i to j, j to now.size).filter { it.second > it.first }.flatMap { split(now.copyOfRange(it.first, it.second)) }
+            if (short.isEmpty()) break
+            p = now.filterIndexed { k, _ -> k !in short }.toIntArray()
+        }
+        return listOf(Part(p))
+    }
+
+    fun changes(): List<Found> {
+        val parts = split(IntArray(x.size) { it }); val out = ArrayList<Found>(); val steps = ArrayList<Found>()
+        /** Steps close together in one direction are one gradual change. */
+        fun flush() {
+            if (steps.size == 1) out += steps[0]
+            else if (steps.isNotEmpty()) out += Found(ChangePattern.GRADUAL, steps.first().from, steps.last().from, steps.sumOf { it.delta })
+            steps.clear()
+        }
+        parts.firstOrNull()?.takeIf { it.slope != null }?.let { out += Found(ChangePattern.GRADUAL, it.from, it.to, it.end - it.start) }
+        var k = 1
+        while (k < parts.size) {
+            val before = parts[k - 1]; val p = parts[k]; val after = parts.getOrNull(k + 1)
+            val up = p.start - before.end
+            if (after != null && p.slope == null && ChronoUnit.WEEKS.between(p.from, p.to) < MAX_EXCURSION_WEEKS) {
+                val back = after.start - p.end
+                if (up * back < 0 && abs(after.start - before.end) < 0.5 * minOf(abs(up), abs(back))) {
+                    flush(); out += Found(ChangePattern.TEMPORARY_EXCURSION, p.from, p.to, p.start - (before.end + after.start) / 2)
+                    if (after.slope != null) out += Found(ChangePattern.GRADUAL, after.from, after.to, after.end - after.start)
+                    k += 2; continue
+                }
+            }
+            if (abs(up) >= minDelta) {
+                if (steps.isNotEmpty() && (steps.last().delta * up < 0 || ChronoUnit.DAYS.between(steps.last().from, p.from) > GRADUAL_GAP_DAYS)) flush()
+                steps += Found(ChangePattern.PERSISTENT_SHIFT, p.from, dates.last(), up)
+            }
+            if (p.slope != null) { flush(); out += Found(ChangePattern.GRADUAL, p.from, p.to, p.end - p.start) }
+            k++
+        }
+        flush()
+        return out.sortedBy { it.from }
+    }
 }
 
 private fun change(
@@ -112,110 +261,6 @@ private fun change(
     if (spec.unit == "%" && !spec.log) delta.coerceIn(-100.0, 100.0) else delta, spec.labelRes, spec.unitRes)
 
 private const val ISOLATED_SIGMA_MULTIPLIER = 4.0
-private const val EXCURSION_SIGMA_MULTIPLIER = 3.5
-private const val SHIFT_SIGMA_MULTIPLIER = 3.2
-
-private class LineFitCache(
-    val dates: List<LocalDate>,
-    val dayOffsets: LongArray,
-    val t0: DoubleArray,
-    val values: DoubleArray,
-) {
-    val n: Int = values.size
-    private val stride: Int = n + 1
-    private val slopeCache = DoubleArray(stride * stride)
-    private val levelCache = DoubleArray(stride * stride)
-    private val computed = BooleanArray(stride * stride)
-
-    private fun ensureFitted(start: Int, end: Int): Int {
-        val idx = start * stride + end
-        if (!computed[idx]) {
-            fitSlopeLevel(start, end, idx)
-            computed[idx] = true
-        }
-        return idx
-    }
-
-    private fun fitSlopeLevel(start: Int, end: Int, idx: Int) {
-        val count = end - start
-        if (count <= 0) return
-        var sumT = 0.0
-        var sumV = 0.0
-        for (i in start until end) {
-            sumT += t0[i]
-            sumV += values[i]
-        }
-        val meanT = sumT / count
-        val meanV = sumV / count
-        var varT = 0.0
-        var cov = 0.0
-        for (i in start until end) {
-            val dt = t0[i] - meanT
-            varT += dt * dt
-            cov += dt * (values[i] - meanV)
-        }
-        val slope = if (varT == 0.0) 0.0 else cov / varT
-        val intercepts = DoubleArray(count) { k ->
-            val i = start + k
-            values[i] - slope * t0[i]
-        }
-        slopeCache[idx] = slope
-        levelCache[idx] = medianInPlace(intercepts)
-    }
-
-    fun slope(start: Int, end: Int): Double = slopeCache[ensureFitted(start, end)]
-
-    fun level0(start: Int, end: Int): Double = levelCache[ensureFitted(start, end)]
-
-    fun levelAt(start: Int, end: Int, refDayOffset: Long): Double =
-        level0(start, end) + slope(start, end) * (refDayOffset / 365.25)
-
-    fun residuals(start: Int, end: Int): DoubleArray {
-        val idx = ensureFitted(start, end)
-        val s = slopeCache[idx]
-        val l0 = levelCache[idx]
-        return DoubleArray(end - start) { k ->
-            val i = start + k
-            values[i] - (l0 + s * t0[i])
-        }
-    }
-
-    fun sse(start: Int, end: Int): Double {
-        val idx = ensureFitted(start, end)
-        val s = slopeCache[idx]
-        val l0 = levelCache[idx]
-        var sum = 0.0
-        for (i in start until end) {
-            val r = values[i] - (l0 + s * t0[i])
-            sum += r * r
-        }
-        return sum
-    }
-
-    fun longEnough(start: Int, end: Int): Boolean =
-        (end - start) >= MIN_SEGMENT_POINTS &&
-            (dayOffsets[end - 1] - dayOffsets[start]) >= MIN_SEGMENT_DAYS
-}
-
-private fun buildLineFitCache(points: List<ChangePoint>): LineFitCache {
-    val n = points.size
-    val dates = ArrayList<LocalDate>(n)
-    val dayOffsets = LongArray(n)
-    val t0 = DoubleArray(n)
-    val values = DoubleArray(n)
-    if (n > 0) {
-        val origin = points.first().date
-        for (i in 0 until n) {
-            val p = points[i]
-            dates.add(p.date)
-            val d = ChronoUnit.DAYS.between(origin, p.date)
-            dayOffsets[i] = d
-            t0[i] = d / 365.25
-            values[i] = p.value
-        }
-    }
-    return LineFitCache(dates, dayOffsets, t0, values)
-}
 
 private fun sortedMedian(sorted: DoubleArray): Double {
     val n = sorted.size
@@ -230,30 +275,11 @@ private fun medianInPlace(arr: DoubleArray): Double {
     return sortedMedian(arr)
 }
 
-private fun median(arr: DoubleArray): Double {
-    if (arr.isEmpty()) return 0.0
-    return medianInPlace(arr.copyOf())
-}
-
 private fun robustSigmaInPlace(arr: DoubleArray): Double {
     if (arr.isEmpty()) return 0.0
     val med = medianInPlace(arr)
     for (i in arr.indices) arr[i] = abs(arr[i] - med)
     return 1.4826 * medianInPlace(arr)
-}
-
-private fun robustSigma(arr: DoubleArray): Double {
-    if (arr.isEmpty()) return 0.0
-    return robustSigmaInPlace(arr.copyOf())
-}
-
-private fun robustSigma(a: DoubleArray, b: DoubleArray): Double {
-    val total = a.size + b.size
-    if (total == 0) return 0.0
-    val combined = DoubleArray(total)
-    a.copyInto(combined, destinationOffset = 0)
-    b.copyInto(combined, destinationOffset = a.size)
-    return robustSigmaInPlace(combined)
 }
 
 /**
@@ -266,119 +292,37 @@ private fun estimateGlobalNoise(values: DoubleArray): Double {
     return robustSigmaInPlace(diffs) / sqrt(2.0)
 }
 
-private fun halvesStable(values: DoubleArray, maxDifference: Double): Boolean {
-    if (values.size < 4) return false
-    val mid = values.size / 2
-    return abs(median(values.copyOfRange(0, mid)) - median(values.copyOfRange(mid, values.size))) <= maxDifference
-}
-
-private fun lag1AutocorrResiduals(res1: DoubleArray, res2: DoubleArray): Double {
-    var num = 0.0
-    var den = 0.0
-    fun accumulate(r: DoubleArray) {
-        val n = r.size
-        if (n < 4) return
-        var sum = 0.0
-        for (i in 0 until n) sum += r[i]
-        val mean = sum / n
-        var prev = r[0] - mean
-        den += prev * prev
-        for (i in 1 until n) {
-            val cur = r[i] - mean
-            num += prev * cur
-            den += cur * cur
-            prev = cur
+/** Least-squares coefficients of [y] on [columns] (normal equations, Gaussian elimination), or null if they are not unique. */
+private fun leastSquares(columns: Array<DoubleArray>, y: DoubleArray): DoubleArray? {
+    val m = columns.size
+    val a = Array(m) { r -> DoubleArray(m + 1) { c -> val o = if (c < m) columns[c] else y; y.indices.sumOf { columns[r][it] * o[it] } } }
+    for (col in 0 until m) {
+        val pivotRow = (col until m).maxByOrNull { abs(a[it][col]) }!!
+        if (abs(a[pivotRow][col]) <= 1e-9) return null
+        a[col] = a[pivotRow].also { a[pivotRow] = a[col] }
+        for (row in 0 until m) if (row != col) {
+            val f = a[row][col] / a[col][col]
+            for (k in col..m) a[row][k] -= f * a[col][k]
         }
     }
-    accumulate(res1)
-    accumulate(res2)
-    return if (den <= 1e-12) 0.0 else num / den
-}
-
-private fun ar1Vif(res1: DoubleArray, res2: DoubleArray): Double {
-    val r1 = lag1AutocorrResiduals(res1, res2)
-    if (r1 <= AR1_R1_DEADZONE) return 1.0
-    val r1Clamped = minOf(r1, 0.95)
-    return minOf(sqrt((1.0 + r1Clamped) / (1.0 - r1Clamped)), AR1_VIF_CAP)
+    return DoubleArray(m) { a[it][m] / a[it][it] }
 }
 
 private fun seasonalityCheck52w(dayOffsets: LongArray, values: DoubleArray): SeasonalityResult {
     val n = values.size
     if (n < SEASONAL_MIN_POINTS) return SeasonalityResult(false, values)
 
-    val t = DoubleArray(n) { dayOffsets[it] / 365.25 }
-    var sumT = 0.0
-    var sumY = 0.0
-    for (i in 0 until n) {
-        sumT += t[i]
-        sumY += values[i]
-    }
-    val tm = sumT / n
-    val ym = sumY / n
-    var vt = 0.0
-    var cov = 0.0
-    for (i in 0 until n) {
-        val dt = t[i] - tm
-        vt += dt * dt
-        cov += dt * (values[i] - ym)
-    }
-    val slope = if (vt == 0.0) 0.0 else cov / vt
-    val res = DoubleArray(n) { i -> values[i] - (ym + slope * (t[i] - tm)) }
-
-    val cosT = DoubleArray(n)
-    val sinT = DoubleArray(n)
-    val a = Array(3) { DoubleArray(4) }
     val twoPiOverPeriod = 2.0 * PI / SEASONAL_PERIOD_DAYS
-    for (i in 0 until n) {
-        val theta = twoPiOverPeriod * dayOffsets[i]
-        val cs = cos(theta)
-        val sn = sin(theta)
-        cosT[i] = cs
-        sinT[i] = sn
-        val r = res[i]
-        a[0][0] += 1.0
-        a[0][1] += cs
-        a[0][2] += sn
-        a[1][1] += cs * cs
-        a[1][2] += cs * sn
-        a[2][2] += sn * sn
-        a[0][3] += r
-        a[1][3] += cs * r
-        a[2][3] += sn * r
-    }
-    a[1][0] = a[0][1]
-    a[2][0] = a[0][2]
-    a[2][1] = a[1][2]
-
-    for (col in 0 until 3) {
-        var pivotRow = col
-        var maxVal = abs(a[col][col])
-        for (row in col + 1 until 3) {
-            val v = abs(a[row][col])
-            if (v > maxVal) {
-                maxVal = v
-                pivotRow = row
-            }
-        }
-        if (maxVal <= 1e-12) return SeasonalityResult(false, values)
-        if (pivotRow != col) {
-            val tmp = a[col]
-            a[col] = a[pivotRow]
-            a[pivotRow] = tmp
-        }
-        val pivot = a[col][col]
-        for (row in col + 1 until 3) {
-            val factor = a[row][col] / pivot
-            for (k in col until 4) {
-                a[row][k] -= factor * a[col][k]
-            }
-        }
-    }
-    val c2 = a[2][3] / a[2][2]
-    val c1 = (a[1][3] - a[1][2] * c2) / a[1][1]
-    val c0 = (a[0][3] - a[0][1] * c1 - a[0][2] * c2) / a[0][0]
-
-    val fittedHarm = DoubleArray(n) { i -> c0 + c1 * cosT[i] + c2 * sinT[i] }
+    val cosT = DoubleArray(n) { cos(twoPiOverPeriod * dayOffsets[it]) }
+    val sinT = DoubleArray(n) { sin(twoPiOverPeriod * dayOffsets[it]) }
+    // The yearly rhythm is fitted together with a line or one step, whichever fits better: a step minus a line looks like a rhythm itself
+    val line = DoubleArray(n) { dayOffsets[it] / 365.25 }
+    val fits = sequenceOf(line) + (MIN_SEGMENT_POINTS..n - MIN_SEGMENT_POINTS).asSequence().map { c -> DoubleArray(n) { if (it >= c) 1.0 else 0.0 } }
+    val (base, coef) = fits.mapNotNull { b -> leastSquares(arrayOf(DoubleArray(n) { 1.0 }, b, cosT, sinT), values)?.let { b to it } }
+        .minByOrNull { (b, c) -> (0 until n).sumOf { i -> (values[i] - c[0] - c[1] * b[i] - c[2] * cosT[i] - c[3] * sinT[i]).let { it * it } } }
+        ?: return SeasonalityResult(false, values)
+    val res = DoubleArray(n) { values[it] - coef[0] - coef[1] * base[it] }
+    val fittedHarm = DoubleArray(n) { coef[2] * cosT[it] + coef[3] * sinT[it] }
     var resMean = 0.0
     var harmMean = 0.0
     for (i in 0 until n) {
@@ -460,236 +404,4 @@ private fun findIsolatedPoints(values: DoubleArray, floor: Double, globalNoise: 
         }
     }
     return out
-}
-
-private fun findTemporaryExcursions(
-    cache: LineFitCache,
-    floor: Double,
-    globalNoise: Double,
-): List<Triple<LocalDate, LocalDate, Double>> {
-    val dates = cache.dates
-    val dayOffsets = cache.dayOffsets
-    val values = cache.values
-    val n = cache.n
-    val localFloor = max(floor, 1e-9)
-    val minDelta = max(globalNoise * EXCURSION_SIGMA_MULTIPLIER, localFloor * 1.5)
-    val yearsApart = if (n > 0) (dayOffsets[n - 1] - dayOffsets[0]) / 365.25 else 0.0
-    val candidates = ArrayList<Triple<Double, Triple<LocalDate, LocalDate, Double>, IntRange>>()
-    for (start in MIN_SEGMENT_POINTS until n - MIN_SEGMENT_POINTS - 1) {
-        val maxEnd = minOf(start + MAX_EXCURSION_WEEKS, n - MIN_SEGMENT_POINTS - 1)
-        for (end in start + 1..maxEnd) {
-            if (!cache.longEnough(0, start) || !cache.longEnough(end + 1, n)) continue
-            if (dayOffsets[end] - dayOffsets[start] < 7L) continue
-
-            val refDay = dayOffsets[start + (end - start) / 2]
-            val bLevel = cache.levelAt(0, start, refDay)
-            val aLevel = cache.levelAt(end + 1, n, refDay)
-            val eLevel = cache.levelAt(start, end + 1, refDay)
-            val base = 0.5 * (bLevel + aLevel)
-            val delta = eLevel - base
-            if (abs(delta) < minDelta) continue
-
-            val bRes = cache.residuals(0, start)
-            val aRes = cache.residuals(end + 1, n)
-            val baseNoise = max(robustSigma(bRes, aRes), globalNoise)
-            val noise = baseNoise * ar1Vif(bRes, aRes)
-            val stableLimit = max(noise * 2.0, localFloor)
-            if (abs(bLevel - aLevel) > stableLimit) continue
-
-            val bSlope = cache.slope(0, start)
-            val aSlope = cache.slope(end + 1, n)
-            if (abs(bSlope - aSlope) * yearsApart > stableLimit) continue
-
-            val threshold = max(noise * EXCURSION_SIGMA_MULTIPLIER, localFloor * 1.5)
-            if (abs(delta) < threshold) continue
-
-            val score = abs(delta) / max(noise, localFloor)
-            val baseSlope = 0.5 * (bSlope + aSlope)
-            val deltaSign = sign(delta)
-            var firstAnom = -1
-            var lastAnom = -1
-            var anomalous = 0
-            for (idx in start..end) {
-                val years = (dayOffsets[idx] - refDay) / 365.25
-                val adjusted = values[idx] - baseSlope * years
-                val pointDelta = adjusted - base
-                if (sign(pointDelta) == deltaSign && abs(pointDelta) >= threshold) {
-                    if (firstAnom == -1) firstAnom = idx
-                    lastAnom = idx
-                    anomalous++
-                }
-            }
-            if (anomalous < MIN_EXCURSION_POINTS || dayOffsets[lastAnom] - dayOffsets[firstAnom] < MIN_EXCURSION_DAYS) continue
-            candidates += Triple(score, Triple(dates[firstAnom], dates[lastAnom], delta), start..end)
-        }
-    }
-    val selected = ArrayList<Triple<LocalDate, LocalDate, Double>>()
-    val used = ArrayList<IntRange>()
-    for ((_, event, range) in candidates.sortedByDescending { it.first }) {
-        if (used.any { it.first <= range.last && range.first <= it.last }) continue
-        selected += event
-        used += range
-        if (selected.size == 3) break
-    }
-    return selected
-}
-
-private fun evalShiftPair(
-    cache: LineFitCache,
-    segStart: Int,
-    splitAbs: Int,
-    segEnd: Int,
-    floor: Double,
-    globalNoise: Double,
-): Pair<Double, Double>? {
-    if (!cache.longEnough(segStart, splitAbs) || !cache.longEnough(splitAbs, segEnd)) return null
-    val localFloor = max(floor, 1e-9)
-    val refDay = cache.dayOffsets[splitAbs]
-    val bLevel = cache.levelAt(segStart, splitAbs, refDay)
-    val aLevel = cache.levelAt(splitAbs, segEnd, refDay)
-    val delta = aLevel - bLevel
-    val minDelta = max(globalNoise * SHIFT_SIGMA_MULTIPLIER, localFloor * 1.5)
-    if (abs(delta) < minDelta) return null
-
-    val bRes = cache.residuals(segStart, splitAbs)
-    val aRes = cache.residuals(splitAbs, segEnd)
-    val baseNoise = max(robustSigma(bRes, aRes), globalNoise)
-    val noise = baseNoise * ar1Vif(bRes, aRes)
-    val stableLimit = max(noise * 2.0, localFloor)
-    if (!halvesStable(bRes, stableLimit) || !halvesStable(aRes, stableLimit)) return null
-
-    val bSlope = cache.slope(segStart, splitAbs)
-    val aSlope = cache.slope(splitAbs, segEnd)
-    val yearsApart = (cache.dayOffsets[segEnd - 1] - cache.dayOffsets[segStart]) / 365.25
-    if (abs(bSlope - aSlope) * yearsApart > stableLimit) return null
-
-    if (abs(delta) < max(noise * SHIFT_SIGMA_MULTIPLIER, localFloor * 1.5)) return null
-    val score = abs(delta) / max(noise, localFloor)
-    return score to delta
-}
-
-private fun staircaseFallbackSplit(
-    cache: LineFitCache,
-    segStart: Int,
-    segEnd: Int,
-    floor: Double,
-    globalNoise: Double,
-    bestSingle: (Int, Int) -> ShiftCandidate?,
-): ShiftCandidate? {
-    val segLen = segEnd - segStart
-    if (segLen < 15) return null
-    val localFloor = max(floor, 1e-9)
-    val sseWhole = cache.sse(segStart, segEnd)
-    var best: ShiftCandidate? = null
-
-    fun tryAccept(
-        s0: Int,
-        s1: Int,
-        s2: Int,
-        s3: Int,
-        d1: Double,
-        d2: Double,
-        splitRel: Int,
-        score: Double,
-        deltaHere: Double,
-    ) {
-        if (d1 * d2 <= 0.0) return
-        val sse3 = cache.sse(s0, s1) + cache.sse(s1, s2) + cache.sse(s2, s3)
-        if (sse3 > 1e-12 && sseWhole > 1e-12 && segLen * ln(sse3 / sseWhole) + 4.0 * ln(segLen.toDouble()) >= 0.0) {
-            return
-        }
-        if (best == null || score > best!!.score) {
-            best = ShiftCandidate(score, splitRel, deltaHere)
-        }
-    }
-
-    for (splitRel in 5 until segLen - 9) {
-        val splitAbs = segStart + splitRel
-        if (!cache.longEnough(segStart, splitAbs) || !cache.longEnough(splitAbs, segEnd)) continue
-        val bRes = cache.residuals(segStart, splitAbs)
-        val bNoise = max(robustSigma(bRes), globalNoise)
-        if (!halvesStable(bRes, max(bNoise * 2.0, localFloor))) continue
-        val rightChild = bestSingle(splitAbs, segEnd) ?: continue
-        val split2Abs = splitAbs + rightChild.splitRel
-        val pair = evalShiftPair(cache, segStart, splitAbs, split2Abs, floor, globalNoise) ?: continue
-        tryAccept(segStart, splitAbs, split2Abs, segEnd, pair.second, rightChild.delta, splitRel, pair.first, pair.second)
-    }
-
-    for (splitRel in 10 until segLen - 4) {
-        val splitAbs = segStart + splitRel
-        if (!cache.longEnough(segStart, splitAbs) || !cache.longEnough(splitAbs, segEnd)) continue
-        val aRes = cache.residuals(splitAbs, segEnd)
-        val aNoise = max(robustSigma(aRes), globalNoise)
-        if (!halvesStable(aRes, max(aNoise * 2.0, localFloor))) continue
-        val leftChild = bestSingle(segStart, splitAbs) ?: continue
-        val split0Abs = segStart + leftChild.splitRel
-        val pair = evalShiftPair(cache, split0Abs, splitAbs, segEnd, floor, globalNoise) ?: continue
-        tryAccept(segStart, split0Abs, splitAbs, segEnd, leftChild.delta, pair.second, splitRel, pair.first, pair.second)
-    }
-
-    return best
-}
-
-private fun findPersistentShifts(
-    cache: LineFitCache,
-    floor: Double,
-    globalNoise: Double,
-): List<Pair<LocalDate, Double>> {
-    val output = ArrayList<Pair<LocalDate, Double>>()
-    val singleShiftCache = HashMap<Long, ShiftCandidate?>()
-
-    fun bestSingle(segStart: Int, segEnd: Int): ShiftCandidate? {
-        val key = (segStart.toLong() shl 32) or (segEnd.toLong() and 0xffffffffL)
-        if (singleShiftCache.containsKey(key)) return singleShiftCache[key]
-        val segLen = segEnd - segStart
-        var best: ShiftCandidate? = null
-        for (splitRel in MIN_SEGMENT_POINTS..segLen - MIN_SEGMENT_POINTS) {
-            val pair = evalShiftPair(cache, segStart, segStart + splitRel, segEnd, floor, globalNoise) ?: continue
-            val (score, delta) = pair
-            if (best == null || score > best.score) {
-                best = ShiftCandidate(score, splitRel, delta)
-            }
-        }
-        singleShiftCache[key] = best
-        return best
-    }
-
-    fun search(segStart: Int, segEnd: Int, depth: Int) {
-        if (depth >= 4 || (segEnd - segStart) < MIN_SEGMENT_POINTS * 2) return
-        val best = bestSingle(segStart, segEnd)
-            ?: (if (depth < 3) staircaseFallbackSplit(cache, segStart, segEnd, floor, globalNoise, ::bestSingle) else null)
-            ?: return
-        val splitRel = best.splitRel
-        output += refineShiftDate(cache.dates, cache.values, segStart, segEnd, splitRel) to best.delta
-        val splitAbs = segStart + splitRel
-        search(segStart, splitAbs, depth + 1)
-        search(splitAbs, segEnd, depth + 1)
-    }
-
-    search(0, cache.n, 0)
-    return output.sortedBy { it.first }
-}
-
-private fun refineShiftDate(
-    dates: List<LocalDate>,
-    values: DoubleArray,
-    segStart: Int,
-    segEnd: Int,
-    splitRel: Int,
-): LocalDate {
-    val segLen = segEnd - segStart
-    val start = max(MIN_SEGMENT_POINTS, splitRel - 4)
-    val end = minOf(segLen - MIN_SEGMENT_POINTS, splitRel + 4)
-    var bestBoundary = splitRel
-    var bestDifference = Double.NEGATIVE_INFINITY
-    for (boundary in start..end) {
-        if (boundary !in 1 until segLen) continue
-        val absIdx = segStart + boundary
-        val difference = abs(values[absIdx] - values[absIdx - 1])
-        if (difference > bestDifference) {
-            bestDifference = difference
-            bestBoundary = boundary
-        }
-    }
-    return dates[segStart + bestBoundary]
 }

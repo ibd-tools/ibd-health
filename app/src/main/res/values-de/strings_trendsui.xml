@@ -42,6 +42,7 @@
     <string name="trends_changes_help">Veränderungen ab etwa vier Wochen, berechnet aus Wochenwerten. Einzelne Ausschläge werden weggelassen. Rechnerische Hinweise, keine Diagnose; auch Jahreszeiten und stark schwankende Werte können sie auslösen.</string>
     <string name="trends_changes_none">Keine längerfristige Veränderung erkannt.</string>
     <string name="trends_change_shift">Möglicher anhaltender Niveauwechsel ab %1$s: %2$s</string>
+    <string name="trends_change_gradual">Möglicherweise allmählich verändert %1$s–%2$s: %3$s</string>
     <string name="trends_change_excursion">Möglicherweise vorübergehend verändert %1$s–%2$s, danach wieder wie vorher: %3$s</string>
     <string name="trends_older_hide">Ältere ausblenden</string>
     <string name="trends_older_show">Ältere anzeigen (%1$d)</string>

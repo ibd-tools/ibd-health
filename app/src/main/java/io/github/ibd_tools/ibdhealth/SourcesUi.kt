@@ -60,6 +60,7 @@ object Sources {
             Ref(R.string.sources_ref_mann, "10.2307/1907187"),
             Ref(R.string.sources_ref_kendall, "10.1093/biomet/30.1-2.81"),
             Ref(R.string.sources_ref_sen, "10.1080/01621459.1968.10480934"),
+            Ref(R.string.sources_ref_olshen, "10.1093/biostatistics/kxh008"),
             Ref(R.string.sources_ref_lucas, "10.1080/00401706.1990.10484583"),
             Ref(R.string.sources_ref_besag, "10.1093/biomet/78.2.301"),
             Ref(R.string.sources_ref_benjamini, "10.1111/j.2517-6161.1995.tb02031.x"),

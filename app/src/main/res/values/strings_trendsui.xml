@@ -42,6 +42,7 @@
     <string name="trends_changes_help">Changes lasting about four weeks or more, calculated from weekly values. Single outliers are left out. Calculated hints, not a diagnosis; seasons and strongly varying values can trigger them too.</string>
     <string name="trends_changes_none">No longer-term change detected.</string>
     <string name="trends_change_shift">Possible sustained level shift from %1$s: %2$s</string>
+    <string name="trends_change_gradual">Possibly changed gradually %1$s–%2$s: %3$s</string>
     <string name="trends_change_excursion">Possibly changed for a time, %1$s–%2$s, then back to the previous level: %3$s</string>
     <string name="trends_older_hide">Hide older</string>
     <string name="trends_older_show">Show older (%1$d)</string>
