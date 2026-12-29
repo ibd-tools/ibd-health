@@ -3,7 +3,7 @@
     <string name="doc_title">Berichte</string>
     <string name="doc_add">Bericht hinzufügen</string>
     <string name="doc_edit">Bericht bearbeiten</string>
-    <string name="doc_add_hint">PDF oder Fotos auswählen oder die Seiten scannen. Die App liest den Text auf diesem Gerät, damit du ihn durchsuchen kannst. Dateien und Text bleiben in der App und in ihrer verschlüsselten Sicherung.</string>
+    <string name="doc_add_hint">PDF oder Fotos auswählen oder die Seiten scannen. Die App liest den Text auf diesem Gerät, damit Du ihn durchsuchen kannst. Dateien und Text bleiben in der App und in ihrer verschlüsselten Sicherung.</string>
     <string name="doc_empty">Noch keine Berichte. Hier lassen sich Arztberichte, Endoskopie, Histologie, MRT und Ultraschall ablegen.</string>
     <string name="doc_all">Alle</string>
     <string name="doc_date">Datum</string>
@@ -50,7 +50,7 @@
     </plurals>
     <string name="pdf_saved">PDF gespeichert.</string>
     <string name="pdf_not_kept">Teile oder speichere dieses PDF jetzt: Die App bewahrt es nicht auf.</string>
-    <string name="pdf_name_hint">Steht so im PDF, wie du es hier eintippst. Die App behält keine Kopie des PDFs: Teile oder speichere es danach.</string>
+    <string name="pdf_name_hint">Steht so im PDF, wie Du es hier eintippst. Die App behält keine Kopie des PDFs: Teile oder speichere es danach.</string>
     <string name="doc_too_large">Eine Datei darf höchstens %1$d MB groß sein.</string>
     <string name="doc_too_many_pixels">Ein Bild darf höchstens %1$d Megapixel haben.</string>
     <string name="doc_today">Heute</string>

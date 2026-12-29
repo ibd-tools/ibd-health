@@ -56,15 +56,15 @@
     <string name="loinc_rec_group_weak">Zu wenig Hinweise</string>
     <string name="loinc_rec_group_weak_hint">Keine sichere Empfehlung möglich. Das heißt nicht, dass es keinen LOINC-Code gibt – bitte selbst suchen oder prüfen.</string>
     <string name="loinc_rec_catalog_not_loaded">LOINC-Katalog nicht geladen: %1$s</string>
-    <string name="loinc_rec_summary">%1$d mit LOINC, %2$d ohne, %3$d von dir zugeordnet</string>
+    <string name="loinc_rec_summary">%1$d mit LOINC, %2$d ohne, %3$d von Dir zugeordnet</string>
     <string name="loinc_rec_computing">Vorschläge werden berechnet …</string>
-    <string name="loinc_rec_unconfirmed_note">Vorschläge sind unbestätigt. Prüfe den Code (Name, Material, Messart, Einheit), bevor du ihn übernimmst. LOINC kennt keine feste Einheit je Code; die Einheit-Anzeige vergleicht nur mit den UCUM-Beispieleinheiten.</string>
+    <string name="loinc_rec_unconfirmed_note">Vorschläge sind unbestätigt. Prüfe den Code (Name, Material, Messart, Einheit), bevor Du ihn übernimmst. LOINC kennt keine feste Einheit je Code; die Einheit-Anzeige vergleicht nur mit den UCUM-Beispieleinheiten.</string>
     <string name="loinc_rec_catalog_unavailable">Der mitgelieferte LOINC-Katalog ist nicht verfügbar; es gibt nur die kleine App-Liste.</string>
     <string name="loinc_rec_all_have_code">Alle Parameter haben einen LOINC-Code.</string>
     <string name="loinc_rec_rest_skipped">Alles übrige übersprungen.</string>
     <string name="loinc_rec_few_hints">zu wenig Hinweise</string>
     <string name="loinc_rec_no_suggestion_long">Derzeit zu wenig Hinweise für einen Vorschlag. Das bedeutet nicht, dass kein passender LOINC-Code existiert.</string>
-    <string name="loinc_rec_assigned_by_you">Von dir zugeordnet (%1$d)</string>
+    <string name="loinc_rec_assigned_by_you">Von Dir zugeordnet (%1$d)</string>
     <string name="loinc_rec_ref_short">Ref %1$s</string>
     <string name="loinc_rec_unit_missing">Einheit fehlt · wird nur bei Reihen ohne Einheit angewendet</string>
     <string name="loinc_rec_examples">Beispiele: %1$s</string>
@@ -75,7 +75,7 @@
     <string name="loinc_rec_no_unit">keine Einheit</string>
     <string name="loinc_rec_alias_unit_note">Aliase werden nur bei kompatibler Einheit verwendet (%1$s).</string>
     <string name="loinc_rec_alias_saved">Alias gespeichert.</string>
-    <string name="loinc_rec_export_description">Exportiert nur Parametername, Einheit, Status, LOINC-Code und Kataloginfos (keine Messwerte). Nach Bearbeitung kannst du die Datei hier wieder importieren.</string>
+    <string name="loinc_rec_export_description">Exportiert nur Parametername, Einheit, Status, LOINC-Code und Kataloginfos (keine Messwerte). Nach Bearbeitung kannst Du die Datei hier wieder importieren.</string>
     <string name="loinc_rec_export_unsure">Unsichere / offene (Mehrdeutig, Zu wenig Hinweise)</string>
     <string name="loinc_rec_export_manual">Manuell zugeordnete (%1$d)</string>
     <string name="loinc_rec_export_strong">Starke Kandidaten (noch unbestätigt)</string>

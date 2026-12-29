@@ -10,10 +10,10 @@
     <string name="dose_other_day">Anderer Tag</string>
     <string name="dose_edit">Gabe bearbeiten</string>
     <string name="dose_last">Letzte eingetragene Gabe: %1$s</string>
-    <string name="dose_next">Nächste Gabe nach deinem Plan: %1$s</string>
-    <string name="dose_next_past">Nächste Gabe nach deinem Plan: %1$s (dieser Tag ist vorbei)</string>
+    <string name="dose_next">Nächste Gabe nach Deinem Plan: %1$s</string>
+    <string name="dose_next_past">Nächste Gabe nach Deinem Plan: %1$s (dieser Tag ist vorbei)</string>
     <string name="dose_interval">Rhythmus: %1$s</string>
-    <string name="dose_hint">Die App rechnet nur mit deinen Angaben. „Außerplanmäßig“ trägt eine zusätzliche Gabe ein, ohne den Plan zu verschieben. „Termin festlegen“ ändert nur den nächsten Termin. Einen Eintrag antippen, um ihn zu ändern.</string>
+    <string name="dose_hint">Die App rechnet nur mit Deinen Angaben. „Außerplanmäßig“ trägt eine zusätzliche Gabe ein, ohne den Plan zu verschieben. „Termin festlegen“ ändert nur den nächsten Termin. Einen Eintrag antippen, um ihn zu ändern.</string>
     <string name="dose_remind">Erinnern</string>
     <string name="dose_deleted">Gabe gelöscht</string>
     <string name="dose_preview">Nächste Termine, wenn jede Gabe wie geplant ist:</string>

@@ -9,7 +9,7 @@
     <string name="user_params_duplicate">Diesen Parameter gibt es schon.</string>
     <string name="user_params_unit_label">Einheit</string>
     <string name="user_params_category_label">Kategorie (wählen oder neu eintippen)</string>
-    <string name="user_params_category_suggestions">Kategorie-Vorschläge (aus deinen Werten):</string>
+    <string name="user_params_category_suggestions">Kategorie-Vorschläge (aus Deinen Werten):</string>
     <string name="user_params_reference_label">Referenzbereich (optional)</string>
     <string name="user_params_loinc_label">LOINC-Code (optional, z. B. 2345-7)</string>
     <string name="user_params_loinc_valid">Format und Prüfziffer stimmen.</string>

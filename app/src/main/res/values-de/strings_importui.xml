@@ -40,11 +40,11 @@
     <string name="import_choose_folder">Ordner wählen</string>
     <string name="import_change_folder">ändern</string>
     <string name="import_ocr_selftest">OCR-Selbsttest (Debug-Export)</string>
-    <string name="import_first_import_hint">Erster Laborimport? Unbekannte Parameter kannst du direkt als eigene Parameter anlegen. Referenzbereiche dieses Befunds bleiben am Messwert erhalten.</string>
+    <string name="import_first_import_hint">Erster Laborimport? Unbekannte Parameter kannst Du direkt als eigene Parameter anlegen. Referenzbereiche dieses Befunds bleiben am Messwert erhalten.</string>
     <string name="import_page_skipped">Datei %1$d, Seite %2$d: kein Laborbefund (keine Ergebnisspalten, keine Zeilen aus Name, Zahl und Einheit) – übersprungen.</string>
     <string name="import_read_anyway">Trotzdem als Befund lesen</string>
     <string name="import_hc_failed_explanation">Sie stehen in der CSV, aber nicht in Health Connect und nicht unter „Zuletzt hinzugefügt“. Meist liegt schon ein Wert desselben Parameters am selben Tag (anderes Labor) vor.</string>
-    <string name="import_intro">Texterkennung läuft komplett auf dem Handy. Nach dem Lesen prüfst du jede Zeile gegen den Befund, erst dann wird gespeichert.</string>
+    <string name="import_intro">Texterkennung läuft komplett auf dem Handy. Nach dem Lesen prüfst Du jede Zeile gegen den Befund, erst dann wird gespeichert.</string>
     <string name="import_date_missing">Datum fehlt</string>
     <string name="import_report_header">Befund %1$d: %2$s · %3$s</string>
     <string name="import_lab">Labor</string>
@@ -68,11 +68,11 @@
     <string name="import_desc_loinc">%1$s · LOINC %2$s</string>
     <string name="import_desc_no_values">noch keine Werte in der App</string>
     <string name="import_desc_same_loinc">Gleiche LOINC auch bei: %1$s</string>
-    <string name="import_entered_by_you">Von dir eingegeben: %1$s</string>
+    <string name="import_entered_by_you">Von Dir eingegeben: %1$s</string>
     <string name="import_choose_other_param">anderen Parameter wählen</string>
-    <string name="import_entered_choose">Von dir eingegeben – bitte den Parameter wählen.</string>
+    <string name="import_entered_choose">Von Dir eingegeben – bitte den Parameter wählen.</string>
     <string name="import_choose_param">Parameter wählen</string>
-    <string name="import_assigned_by_you">Zugeordnet (von dir gewählt): %1$s</string>
+    <string name="import_assigned_by_you">Zugeordnet (von Dir gewählt): %1$s</string>
     <string name="import_choose_other">anderen wählen</string>
     <string name="import_undo_choice">Wahl zurücknehmen</string>
     <string name="import_known">Bekannt: %1$s</string>
@@ -85,7 +85,7 @@
     <string name="import_unsure_yes">Ja, es ist %1$s</string>
     <string name="import_ambiguous_choose">Mehrdeutig – bitte wählen:</string>
     <string name="import_candidate">%1$s (LOINC %2$s)</string>
-    <string name="import_not_in_list">Noch nicht in deiner Parameterliste. Lege ihn hier an oder ordne ihn einem bestehenden Parameter zu.</string>
+    <string name="import_not_in_list">Noch nicht in Deiner Parameterliste. Lege ihn hier an oder ordne ihn einem bestehenden Parameter zu.</string>
     <string name="import_create_param">Neuen Parameter anlegen</string>
     <string name="import_assign_existing">bestehendem zuordnen</string>
     <string name="import_note_without_value">Hinweis ohne Messwert – wird nicht als Wert übernommen.</string>
@@ -144,7 +144,7 @@
     <string name="import_lock_misread">„%1$s“ ist keine Zahl und wurde wohl falsch gelesen. Gemeint sein könnte %2$s. Bitte mit dem Befund vergleichen, dann übernehmen oder korrigieren.</string>
     <string name="import_lock_spacing">„%1$s“ enthält ein Leerzeichen und wurde als %2$s gelesen. Gehören die Ziffern zusammen? Bitte mit dem Befund vergleichen.</string>
     <string name="import_lock_comparator">Das Vergleichszeichen steht am Namen, gehört aber vermutlich zum Wert: %1$s</string>
-    <string name="import_lock_name">„%1$s“ ist nicht bekannt. Meinst du „%2$s“? Ähnliche Namen können verschiedene Tests sein.</string>
+    <string name="import_lock_name">„%1$s“ ist nicht bekannt. Meinst Du „%2$s“? Ähnliche Namen können verschiedene Tests sein.</string>
     <string name="import_lock_unit">Einheit „%1$s“ ist für %2$s nicht bekannt. Wähle die Einheit, die auf dem Befund steht. Ohne passende Einheit kommt der Wert nicht nach Health Connect.</string>
     <string name="import_lock_specimen">Probe laut Befund: %1$s. Der Wert wird nicht als Blutwert „%2$s“ gespeichert. Ordne ihn bei Bedarf selbst zu.</string>
     <string name="import_lock_flag">Die Markierung „%1$s“ widerspricht Wert und Referenzbereich. Bitte Wert, Komma und Markierung mit dem Befund vergleichen.</string>

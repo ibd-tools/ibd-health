@@ -13,7 +13,7 @@
     <string name="selftest_failed">Fehlgeschlagen: %1$s</string>
     <string name="selftest_title">OCR-Selbsttest</string>
     <string name="selftest_back">Zurück</string>
-    <string name="selftest_intro">Wähle Fotos oder PDFs von Befunden, die schon in deiner Datenbank stehen. Die App liest sie neu und vergleicht jede Zeile mit dem Wert in Health Connect am selben Tag. Deine Daten werden nicht geändert und nichts wird gesendet. Das Ergebnis ist ein Zip mit deinen Befundbildern und Werten. Es bleibt im Zwischenspeicher der App, bis du es selbst teilst oder in den Sync-Ordner legst.</string>
+    <string name="selftest_intro">Wähle Fotos oder PDFs von Befunden, die schon in Deiner Datenbank stehen. Die App liest sie neu und vergleicht jede Zeile mit dem Wert in Health Connect am selben Tag. Deine Daten werden nicht geändert und nichts wird gesendet. Das Ergebnis ist ein Zip mit Deinen Befundbildern und Werten. Es bleibt im Zwischenspeicher der App, bis Du es selbst teilst oder in den Sync-Ordner legst.</string>
     <string name="selftest_with_legacy">Alten Spaltenleser zum Vergleich mitlaufen lassen (Debug)</string>
     <string name="selftest_with_anchor">Bisherigen Anchor-Parser zum Vergleich mitlaufen lassen (Debug)</string>
     <string name="selftest_pick_files">Befund-Fotos / PDFs wählen</string>
@@ -34,5 +34,5 @@
     </plurals>
     <string name="selftest_saving">Zip wird gespeichert …</string>
     <string name="selftest_save_to_sync">In den Sync-Ordner legen</string>
-    <string name="selftest_save_to_sync_hint">Das Zip ist nicht verschlüsselt und wird nicht automatisch gelöscht. Wird der Ordner abgeglichen, verlassen deine Befunde dieses Gerät.</string>
+    <string name="selftest_save_to_sync_hint">Das Zip ist nicht verschlüsselt und wird nicht automatisch gelöscht. Wird der Ordner abgeglichen, verlassen Deine Befunde dieses Gerät.</string>
 </resources>

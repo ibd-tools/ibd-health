@@ -19,16 +19,16 @@
     <string name="backup_import_title">Sicherung importieren?</string>
     <string name="backup_created">Erstellt %1$s</string>
     <string name="backup_summary">Stuhlgänge: %1$d, Symptome: %2$d, Schübe: %3$d, HRV: %4$d, Befunde: %5$d, Health Connect: %6$d Laborwerte und %7$d Medikamente.</string>
-    <string name="backup_merge_note">Die Daten kommen zu den vorhandenen dazu. Beim selben Tagebucheintrag gilt die neuere Änderung. Was du hier gelöscht oder geändert hast, bleibt so; du wirst danach gefragt.</string>
+    <string name="backup_merge_note">Die Daten kommen zu den vorhandenen dazu. Beim selben Tagebucheintrag gilt die neuere Änderung. Was Du hier gelöscht oder geändert hast, bleibt so; Du wirst danach gefragt.</string>
     <string name="backup_option_settings">Einstellungen übernehmen (ersetzt die jetzigen)</string>
-    <string name="backup_option_settings_own">Dabei wird ersetzt, was du hier angelegt hast: %1$s.</string>
+    <string name="backup_option_settings_own">Dabei wird ersetzt, was Du hier angelegt hast: %1$s.</string>
     <string name="backup_own_params">eigene Laborparameter</string>
     <string name="backup_own_packages">Parameter-Pakete</string>
     <string name="backup_own_categories">Symptomkategorien</string>
     <string name="backup_own_loinc">LOINC-Zuordnungen</string>
     <string name="backup_own_labs">gelernte Labore</string>
     <string name="backup_own_tracks">eigene Auswertungsspuren</string>
-    <string name="backup_option_hc">%1$d Laborwerte und Medikamente nach Health Connect kopieren (nötig, wenn sie dort noch fehlen, sonst siehst du sie nicht)</string>
+    <string name="backup_option_hc">%1$d Laborwerte und Medikamente nach Health Connect kopieren (nötig, wenn sie dort noch fehlen, sonst siehst Du sie nicht)</string>
     <string name="backup_hc_denied">Health Connect ist nicht verfügbar oder Schreiben ist nicht erlaubt.</string>
     <string name="backup_hc_failed">Health Connect: %1$d Einträge nicht geschrieben, erster: %2$s</string>
     <string name="backup_step_failed">%1$s nicht importiert: %2$s</string>
@@ -50,7 +50,7 @@
     <string name="backup_password_warning">Die Datei wird verschlüsselt. Ohne dieses Passwort kann sie niemand öffnen, und es lässt sich nicht wiederherstellen. Mindestens %1$d Zeichen, am besten im Passwortmanager aufbewahren.</string>
     <string name="backup_password_wrong">Falsches Passwort, oder die Datei ist beschädigt.</string>
     <string name="auto_backup_title">Automatische Sicherung</string>
-    <string name="auto_backup_hint">Schreibt beim Öffnen der App eine verschlüsselte Sicherung in einen Ordner deiner Wahl, sobald der Abstand erreicht ist. Es bleiben die neuesten %1$d und je eine aus den letzten %2$d Monaten. Dateien anderer Geräte werden nie gelöscht.</string>
+    <string name="auto_backup_hint">Schreibt beim Öffnen der App eine verschlüsselte Sicherung in einen Ordner Deiner Wahl, sobald der Abstand erreicht ist. Es bleiben die neuesten %1$d und je eine aus den letzten %2$d Monaten. Dateien anderer Geräte werden nie gelöscht.</string>
     <string name="auto_backup_daily">Täglich</string>
     <string name="auto_backup_weekly">Wöchentlich</string>
     <string name="auto_backup_monthly">Monatlich</string>
@@ -63,7 +63,7 @@
     <string name="auto_backup_incomplete">Die Datei wurde geschrieben, aber einige Daten ließen sich nicht lesen. Ältere Sicherungen wurden behalten.</string>
     <string name="backup_without_meds">Medikamente aus Health Connect sind nicht dabei, weil die Freigabe dafür fehlt.</string>
     <string name="backup_missing_files">In dieser Sicherung fehlen Dateien zu: %1$s</string>
-    <string name="backup_held_deleted">%1$d Einträge der Sicherung hast du hier später gelöscht. Sie bleiben gelöscht.</string>
+    <string name="backup_held_deleted">%1$d Einträge der Sicherung hast Du hier später gelöscht. Sie bleiben gelöscht.</string>
     <string name="backup_held_restored">%1$d gelöschte Einträge wiederhergestellt.</string>
     <string name="backup_differing">%1$d Laborwerte weichen von den jetzigen ab. Die jetzigen bleiben.</string>
     <string name="backup_differing_replaced">%1$d Laborwerte aus der Sicherung übernommen.</string>
@@ -74,10 +74,10 @@
     <string name="backup_plain_confirm">Ich kenne diese Datei und will sie trotzdem importieren</string>
     <string name="backup_no_space">Nicht genug freier Speicher, etwa %1$d MB nötig.</string>
     <string name="backup_settings_skipped">Einstellungen, die nicht zu dieser App-Version passen, wurden ausgelassen: %1$s</string>
-    <string name="backup_left_out">%1$d Laborwerte oder Medikamente aus der Sicherung stehen nicht in Health Connect. Die App zeigt Laborwerte nur aus Health Connect. Ohne die Kopie siehst du sie nicht.</string>
+    <string name="backup_left_out">%1$d Laborwerte oder Medikamente aus der Sicherung stehen nicht in Health Connect. Die App zeigt Laborwerte nur aus Health Connect. Ohne die Kopie siehst Du sie nicht.</string>
     <string name="backup_password_short">Mindestens %1$d Zeichen</string>
     <string name="backup_password_differs">Die Passwörter stimmen nicht überein.</string>
     <string name="backup_password_show">Passwort anzeigen</string>
     <string name="backup_done_content">In der Sicherung: %1$s</string>
-    <string name="backup_done_folder">Falls du einen Sync-Ordner nutzt, wähle ihn unter „Befund einlesen“ neu.</string>
+    <string name="backup_done_folder">Falls Du einen Sync-Ordner nutzt, wähle ihn unter „Befund einlesen“ neu.</string>
 </resources>

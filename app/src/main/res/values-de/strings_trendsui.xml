@@ -28,7 +28,7 @@
     <string name="trends_legend_ongoing">laufend</string>
     <string name="trends_legend_inflammation">Entzündungswerte erhöht (Labor)</string>
     <string name="trends_legend_flare">erfasster Schub</string>
-    <string name="trends_timeline_help">Zwei Finger = zoomen, horizontal wischen = verschieben. Auflösung jetzt: %1$s. Graues Band = Basis (Median ± σ der Wochenmittel, 13 Wochen ohne Schübe und Zeiten mit erhöhten Entzündungswerten; im z-Modus dieselbe Skala wie bei Stand jetzt), farbige Streifen oben = Therapiezeitraum, gestrichelt = Therapiebeginn, Labor als Punkte an den Messtagen (gestrichelt verbunden, Zwischenzeit unbekannt, Skala logarithmisch, grün gestrichelt = Referenz, bei Calprotectin deine Schwelle).</string>
+    <string name="trends_timeline_help">Zwei Finger = zoomen, horizontal wischen = verschieben. Auflösung jetzt: %1$s. Graues Band = Basis (Median ± σ der Wochenmittel, 13 Wochen ohne Schübe und Zeiten mit erhöhten Entzündungswerten; im z-Modus dieselbe Skala wie bei Stand jetzt), farbige Streifen oben = Therapiezeitraum, gestrichelt = Therapiebeginn, Labor als Punkte an den Messtagen (gestrichelt verbunden, Zwischenzeit unbekannt, Skala logarithmisch, grün gestrichelt = Referenz, bei Calprotectin Deine Schwelle).</string>
     <string name="trends_empty_weeks">Noch keine Daten für die Wochenübersicht.</string>
     <string name="trends_week_title">%1$s, Woche ab %2$s</string>
     <string name="trends_show_in_timeline">Im Verlauf zeigen</string>
@@ -94,9 +94,9 @@
     <string name="goal_stools">Stuhlgänge pro Tag</string>
     <string name="goal_at_most">%1$s (Ziel ≤ %2$s)</string>
     <string name="goal_none">%1$s (Ziel 0)</string>
-    <string name="goal_usual">%1$s (Ziel: wie für dich normal)</string>
-    <string name="goal_special">In deiner Vorgeschichte steht ein Stoma, ein Pouch oder eine Operation, bei der ein Teil des Darms entfernt wurde. Die Werte werden deshalb nicht bewertet.</string>
-    <string name="goal_note">Letzte 7 Tage ohne heute, verglichen mit Zahlen aus Leitlinien für Erwachsene. Keine Diagnose, keine Aussage zur Remission; auch bei wenig Beschwerden kann eine Entzündung da sein. Nach einer Darm-OP, mit Stoma oder Pouch oder bei Entzündung nur im Enddarm gilt das mit deiner Praxis vereinbarte Ziel.</string>
+    <string name="goal_usual">%1$s (Ziel: wie für Dich normal)</string>
+    <string name="goal_special">In Deiner Vorgeschichte steht ein Stoma, ein Pouch oder eine Operation, bei der ein Teil des Darms entfernt wurde. Die Werte werden deshalb nicht bewertet.</string>
+    <string name="goal_note">Letzte 7 Tage ohne heute, verglichen mit Zahlen aus Leitlinien für Erwachsene. Keine Diagnose, keine Aussage zur Remission; auch bei wenig Beschwerden kann eine Entzündung da sein. Nach einer Darm-OP, mit Stoma oder Pouch oder bei Entzündung nur im Enddarm gilt das mit Deiner Praxis vereinbarte Ziel.</string>
     <plurals name="goal_pain_assumed">
         <item quantity="one">%1$d Tag ohne Symptomeintrag als 0 gezählt.</item>
         <item quantity="other">%1$d Tage ohne Symptomeintrag als 0 gezählt.</item>
@@ -110,5 +110,5 @@
         <item quantity="one">%1$s (vor %2$d Tag)</item>
         <item quantity="other">%1$s (vor %2$d Tagen)</item>
     </plurals>
-    <string name="trends_observation_note">Statistische Beobachtungen nach Faustregeln, keine Diagnose. Auch ohne Auffälligkeit kann eine Entzündung da sein; die Beurteilung gehört in deine Praxis.</string>
+    <string name="trends_observation_note">Rechnerische Beobachtungen, keine Diagnose. Die Beurteilung liegt bei Deinem Behandlungsteam.</string>
 </resources>

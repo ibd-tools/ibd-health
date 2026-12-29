@@ -10,7 +10,7 @@
     <string name="therapy_end">Ende</string>
     <string name="therapy_deleted">Medikament gelöscht</string>
     <string name="therapy_long_term">Dauertherapie</string>
-    <string name="therapy_long_term_hint">Bei einer Dauertherapie vergleicht die Statistik deine Werte mit der Zeit unter diesem Medikament.</string>
+    <string name="therapy_long_term_hint">Bei einer Dauertherapie vergleicht die Statistik Deine Werte mit der Zeit unter diesem Medikament.</string>
     <string name="therapy_acute">Akut</string>
     <string name="therapy_use">Anwendungsdauer</string>
     <string name="therapy_form">Anwendungsform (optional)</string>

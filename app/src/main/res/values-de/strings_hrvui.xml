@@ -19,7 +19,7 @@
     <string name="hrv_back">Zurück</string>
     <string name="hrv_instructions">Brustgurt anfeuchten und anlegen, ruhig liegen oder sitzen, nicht sprechen. Gemessen werden %1$d min, die ersten %2$d s (Einschwingzeit) werden verworfen, ausgewertet werden %3$d s.</string>
     <string name="hrv_settle_time">Einschwingzeit %1$d s</string>
-    <string name="hrv_settle_hint">30 s sind Standard. Hast du dich gerade aufgerichtet oder den Gurt frisch angelegt, nimm eher 60 s.</string>
+    <string name="hrv_settle_hint">30 s sind Standard. Hast Du Dich gerade aufgerichtet oder den Gurt frisch angelegt, nimm eher 60 s.</string>
     <string name="hrv_duration_hint">Standard sind %1$d min; für RMSSD reicht das (siehe Quellen). SDNN ist die Standardabweichung der Abstände zwischen den Herzschlägen.</string>
     <string name="hrv_start_morning">Morgenmessung starten</string>
     <string name="hrv_start_spot">Spot-Messung (beliebige Zeit)</string>

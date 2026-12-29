@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="screens_lab_only_hint">Tracking, Körperdaten, Berichte, Einstellungen und Sicherung gehen auch ohne.</string>
-    <string name="screens_no_values_start">Lies deinen ersten Befund ein, trag einen Wert von Hand ein oder stelle eine Sicherung wieder her.</string>
+    <string name="screens_no_values_start">Lies Deinen ersten Befund ein, trag einen Wert von Hand ein oder stelle eine Sicherung wieder her.</string>
     <string name="screens_restore_backup">Sicherung wiederherstellen</string>
     <string name="screens_no_values_details">Technische Details</string>
     <string name="screens_outside_reference">außerhalb des Referenzbereichs</string>

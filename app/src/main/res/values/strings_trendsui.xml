@@ -110,5 +110,5 @@
         <item quantity="one">%1$s (%2$d day ago)</item>
         <item quantity="other">%1$s (%2$d days ago)</item>
     </plurals>
-    <string name="trends_observation_note">Statistical observations by rules of thumb, not a diagnosis. There can be inflammation even if nothing is notable; the assessment is up to your doctor.</string>
+    <string name="trends_observation_note">Numerical observations, not a diagnosis. The assessment is up to your healthcare providers.</string>
 </resources>

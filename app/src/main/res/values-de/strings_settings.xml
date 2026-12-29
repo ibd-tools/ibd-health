@@ -40,7 +40,7 @@
     <string name="settings_delete">Löschen</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_symptom_defaults">Standard: %1$s</string>
-    <string name="settings_loinc_counts">%1$d mit LOINC, %2$d ohne, %3$d von dir zugeordnet.</string>
+    <string name="settings_loinc_counts">%1$d mit LOINC, %2$d ohne, %3$d von Dir zugeordnet.</string>
     <string name="settings_backfill_checking">Health Connect wird geprüft …</string>
     <string name="settings_backfill_nothing">Keine eigenen Health-Connect-Werte mit neuem LOINC zu aktualisieren.</string>
     <string name="settings_backfill_check">Health-Connect-Werte mit neuem LOINC prüfen</string>
@@ -50,7 +50,7 @@
     <string name="settings_delete_hc_irreversible">30 Tage lang lässt es sich unter „Kürzlich gelöscht“ wiederherstellen.</string>
     <string name="settings_delete_csv_moved">Die CSV wird nach befunde/geloescht/ verschoben und nach 30 Tagen endgültig gelöscht.</string>
     <string name="settings_delete_failed">Löschen fehlgeschlagen: %1$s</string>
-    <string name="settings_backfill_explanation">Nur eigene Einträge der Quelle „IBD Health“ werden ersetzt (gleiche ID, gleicher Inhalt, zusätzlich mit dem von dir bestätigten LOINC-Code). Werte aus anderen Quellen bleiben unverändert.</string>
+    <string name="settings_backfill_explanation">Nur eigene Einträge der Quelle „IBD Health“ werden ersetzt (gleiche ID, gleicher Inhalt, zusätzlich mit dem von Dir bestätigten LOINC-Code). Werte aus anderen Quellen bleiben unverändert.</string>
     <string name="settings_backfill_failed">Aktualisieren fehlgeschlagen: %1$s</string>
     <string name="settings_batch_lab_unknown">Labor unbekannt</string>
     <string name="settings_batch_hide_values">Werte ausblenden</string>

@@ -83,7 +83,7 @@ Two **widgets** log a bowel movement from the home screen.
 - **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
 - **Weeks** and **Lab matrix** for looking more closely. At the end of the lab matrix, **Links between lab values** lists values that mostly move together; figures and matrix appear on request.
 
-These are statistical observations by fixed rules of thumb, not a diagnosis, and no all-clear if nothing is notable. The methods and their sources are linked in the app.
+These are numerical observations by fixed rules of thumb, not a diagnosis, and no all-clear if nothing is notable. The methods and their sources are linked in the app.
 
 ## Reports
 

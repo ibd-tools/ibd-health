@@ -2,6 +2,13 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
+## [Unreleased]
+
+### Changed
+
+- **The note under the observations in the overview is shorter:** numerical observations, not a diagnosis; the assessment is up to your healthcare providers.
+- **German texts now write the form of address with a capital letter** (“Du”, “Dein”).
+
 ## [1.8] — 2026-12-29
 
 The app is easier to use with a screen reader: what belongs together is read in one go, so it takes fewer swipes. Nothing changes in how the app looks, apart from small details.

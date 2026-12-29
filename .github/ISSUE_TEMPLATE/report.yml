@@ -11,7 +11,7 @@ body:
     id: description
     attributes:
       label: "Beschreibung / Description"
-      description: "Bei Fehlern: Was ist passiert, was hast du erwartet? / For bugs: what happened, what did you expect?"
+      description: "Bei Fehlern: Was ist passiert, was hast Du erwartet? / For bugs: what happened, what did you expect?"
     validations:
       required: true
   - type: input
