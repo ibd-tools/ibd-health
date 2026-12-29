@@ -2,6 +2,8 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.AssistChip
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -230,7 +232,7 @@ fun StoolPage(symptomPage: Boolean) {
                     for (b in 1..7) {
                         val desc = StoolNotificationText.buttonDescription(b).resolve(ctx)
                         Button({ quick(b) }, Modifier.weight(1f).heightIn(min = 52.dp).semantics { contentDescription = desc }, shape = RoundedCornerShape(14.dp), contentPadding = PaddingValues(0.dp)) {
-                            Text("$b", style = MaterialTheme.typography.headlineSmall)
+                            Text("$b", Modifier.unspoken(), style = MaterialTheme.typography.headlineSmall)
                         }
                     }
                 }
@@ -241,12 +243,13 @@ fun StoolPage(symptomPage: Boolean) {
                     BristolHelpLink()
                 }
             } else item {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (c in allCats) FilterChip(false, { if (c == Fatigue.CATEGORY) addFatigue = true else symCat = c },
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (c in allCats) AssistChip({ if (c == Fatigue.CATEGORY) addFatigue = true else symCat = c },
+                    colors = AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.onSurfaceVariant),   // opens a form, nothing is chosen here
                     label = { Text(if (c == Fatigue.CATEGORY) StoolDefaults.label(ctx, c) else StoolDefaults.entryLabel(ctx, c)) }) }
                 CheckInButton()
             }
             item {
-                (CsvMirror.status ?: store.saveError)?.let { Text(it.joinResolved(ctx), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                (CsvMirror.status ?: store.saveError)?.let { Text(it.joinResolved(ctx), Modifier.announced().padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 if (symptomPage) DayMarkButtons(DayMark.SYMPTOM_FREE, today, marks.symptomFree, symptomDays) else DayMarkButtons(DayMark.NO_STOOL, today, marks.noStool, stoolDays)
             }
             item { SectionTitle(R.string.stool_ui_section_course) }
@@ -276,7 +279,7 @@ fun StoolPage(symptomPage: Boolean) {
                     item { ChartTitle(stringResource(R.string.stool_ui_numbers)) }
                     items(stats.size) { i ->
                         val s = stats[stats.size - 1 - i]
-                        Column(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                        Column(Modifier.fillMaxWidth().asOneBlock().padding(vertical = 3.dp)) {
                             Text("${periodTitle(s, period)} · ${s.daysLabel.text()}", style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 if (s.recordedDays == 0) stringResource(R.string.stool_ui_not_recorded) else
@@ -307,7 +310,7 @@ fun StoolPage(symptomPage: Boolean) {
             }
             items(rows.size) { i ->
                 when (val r = rows[i]) {
-                    is ListRow.Header -> Text(r.text, Modifier.padding(top = 10.dp, bottom = 2.dp), style = MaterialTheme.typography.titleSmall)
+                    is ListRow.Header -> Text(r.text, Modifier.asHeading().padding(top = 10.dp, bottom = 2.dp), style = MaterialTheme.typography.titleSmall)
                     is ListRow.Stool -> EntryRow(
                         fmtAt(r.e.time, r.e.zoneId, TIME_FMT),
                         stringResource(R.string.stool_ui_bristol_value, r.e.bristol) + (if (r.e.blood) " · " + stringResource(R.string.stool_ui_blood) else "") + (if (r.e.mucus) " · " + stringResource(R.string.stool_ui_mucus) else "") + r.e.extras.text() + (if (r.e.note.isNotBlank()) " · ${r.e.note}" else ""),

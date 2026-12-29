@@ -1,6 +1,5 @@
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import android.content.Context
@@ -546,14 +545,14 @@ private fun SignalsCard(all: List<Signal>, onJump: (String?) -> Unit) {
                 for (k in listOf(WeightNote.INTENDED, WeightNote.UNINTENDED))
                     FilterChip(kind == k, { error = WeightNote.toggle(ctx, l, k) }, label = { Text(stringResource(WeightNote.labelRes(k))) })
             }
-            error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
+            error?.let { Text(it.text(), Modifier.announced(), color = MaterialTheme.colorScheme.error) }
         }
     }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
         containerColor = if (signals.isEmpty()) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.errorContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (signals.isEmpty()) {
-                Text(stringResource(R.string.trends_signals_none), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.trends_signals_none), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
             } else {
                 Text(stringResource(R.string.trends_signals_title, signals.size), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 for (s in signals.sortedWith(compareBy({ it.weak }, { !it.strong }))) {
@@ -582,7 +581,7 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
     val visible = if (showOlder) recent + older else recent
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(if (recent.isEmpty()) stringResource(R.string.trends_changes_title) else stringResource(R.string.trends_changes_title_count, recent.size),
+            Text(if (recent.isEmpty()) stringResource(R.string.trends_changes_title) else stringResource(R.string.trends_changes_title_count, recent.size), Modifier.asHeading(),
                 style = MaterialTheme.typography.titleSmall)
             if (visible.isEmpty()) {
                 Text(stringResource(R.string.trends_changes_none), style = MaterialTheme.typography.bodyMedium)
@@ -644,11 +643,11 @@ private fun StatusCard(model: TrendModel, calproHigh: Double) {
                     else {
                         val bad = model.signals.any { it.metric == m && it.weightKind(weightNotes) != WeightNote.INTENDED }
                         val arrow = if (kotlin.math.abs(st.z) < 0.3) "→" else if (st.z > 0) "↑" else "↓"
+                        val value = "${fmtNum(st.recent, m.decimals)} ${resOr(m.unitRes, m.unit)}"; val change = st.deltaPct?.let { signedNum(it, 0) + " %" }
+                        val said = listOfNotNull(value, if (bad) noticeable else null, stringResource(arrowWord(st.z)), change, "z ${signedNum(st.z, 1)}").joinToString(", ")
                         Text(
-                            "${fmtNum(st.recent, m.decimals)} ${resOr(m.unitRes, m.unit)}  $arrow " +
-                                (st.deltaPct?.let { signedNum(it, 0) + " %" } ?: "") +
-                                "  z ${signedNum(st.z, 1)}",
-                            modifier = if (bad) Modifier.semantics { stateDescription = noticeable } else Modifier,
+                            "$value  $arrow ${change.orEmpty()}  z ${signedNum(st.z, 1)}",
+                            modifier = Modifier.semantics { contentDescription = said },
                             fontSize = 12.sp, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                         )
                     }
@@ -662,7 +661,9 @@ private fun StatusCard(model: TrendModel, calproHigh: Double) {
                     val st = c.stat; val last = c.last
                     if (st != null) {
                         val arrow = if (kotlin.math.abs(st.z) < 0.3) "→" else if (st.z > 0) "↑" else "↓"
-                        Text("${fmtNum(st.recent, c.decimals)} ${prettyUnit(c.unit)}  $arrow  z ${signedNum(st.z, 1)}", fontSize = 12.sp, color = col)
+                        val value = "${fmtNum(st.recent, c.decimals)} ${prettyUnit(c.unit)}"
+                        val said = listOfNotNull(value, if (c.signal) noticeable else null, stringResource(arrowWord(st.z)), "z ${signedNum(st.z, 1)}").joinToString(", ")
+                        Text("$value  $arrow  z ${signedNum(st.z, 1)}", Modifier.semantics { contentDescription = said }, fontSize = 12.sp, color = col)
                     } else if (last != null) {
                         Text("${fmtNum(last.value, c.decimals)} ${prettyUnit(c.unit)} · ${last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}", fontSize = 12.sp, color = col)
                     } else Text(stringResource(R.string.trends_too_little_data), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -100,7 +100,7 @@ internal fun readableOn(bg: Color): Color = if (bg.luminance() > 0.179f) Color.B
 fun CorrelationsScreen(data: LabData, analysis: Stats.Analysis?, minN: Int, onMulti: (String, List<String>) -> Unit, onBack: () -> Unit, packages: List<Preset>) {
     var figures by rememberSaveable { mutableStateOf(false) }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.heatmap_title)) },
+        TopAppBar(title = { Text(stringResource(R.string.heatmap_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.heatmap_back)) } })
     }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
@@ -180,7 +180,7 @@ private fun CorrelationMatrix(data: LabData, minN: Int, onMulti: (String, List<S
                 Box(Modifier.width(112.dp))
                 series.indices.forEach { j ->
                     Box(Modifier.size(cellDp), contentAlignment = Alignment.Center) {
-                        Text("${j + 1}", style = MaterialTheme.typography.labelMedium)
+                        Text("${j + 1}", Modifier.unspoken(), style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -203,7 +203,8 @@ private fun CorrelationMatrix(data: LabData, minN: Int, onMulti: (String, List<S
                         }
                         Box(
                             Modifier.size(cellDp).padding(1.dp).background(bg)
-                                .then(if (i == j) Modifier else Modifier.clickable { picked = i to j }.semantics { contentDescription = said }),
+                                .then(if (i == j) Modifier else Modifier.clickable { picked = i to j }.semantics { contentDescription = said })
+                                .then(if (i < j) Modifier else Modifier.unspoken()),   // every pair is there twice
                             contentAlignment = Alignment.Center,
                         ) {
                             val txt = when {
@@ -224,7 +225,7 @@ private fun CorrelationMatrix(data: LabData, minN: Int, onMulti: (String, List<S
         picked?.let { (i, j) ->
             val a = series[i]; val b = series[j]; val c = m[i][j]
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                Text("${displayName(a)} ↔ ${displayName(b)}", style = MaterialTheme.typography.titleSmall)
+                Text("${displayName(a)} ↔ ${displayName(b)}", Modifier.asHeading().announced(), style = MaterialTheme.typography.titleSmall)
                 Text(
                     when {
                         c.trivial -> stringResource(R.string.heatmap_pair_trivial)

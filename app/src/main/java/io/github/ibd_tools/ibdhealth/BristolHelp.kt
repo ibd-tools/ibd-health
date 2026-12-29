@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.Role
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -58,14 +59,14 @@ private fun BristolHelpDialog(onClose: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 BristolHelp.TYPES.forEachIndexed { i, text ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.asOneBlock(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("${i + 1}", style = MaterialTheme.typography.titleLarge)
                         BristolPictogram(i + 1)
                         Text(stringResource(text), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
                 Text(stringResource(R.string.bristol_help_note), style = MaterialTheme.typography.bodySmall)
-                Column(Modifier.fillMaxWidth().clickable { runCatching { browser.openUri("https://doi.org/" + BristolHelp.DOI) } }) {
+                Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { browser.openUri("https://doi.org/" + BristolHelp.DOI) } }) {
                     Text(stringResource(R.string.sources_ref_lewis), style = MaterialTheme.typography.bodySmall)
                     Text("doi:" + BristolHelp.DOI, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }

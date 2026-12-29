@@ -2,6 +2,9 @@
 
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.semantics.selected
@@ -18,7 +21,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -216,7 +218,7 @@ private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSe
     ) {
         when (state) {
             UiState.NeedPermission -> {
-                Text(stringResource(R.string.screens_permission_title), style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.screens_permission_title), Modifier.asHeading(), style = MaterialTheme.typography.headlineSmall)
                 Spacer(Modifier.height(12.dp))
                 Text(stringResource(R.string.screens_permission_text), style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(24.dp))
@@ -431,15 +433,14 @@ fun abnormalMark(p: LabPoint): String {
 @Composable
 private fun ValuePill(p: LabPoint, unit: String = "") {
     val bad = p.abnormal
-    val outside = stringResource(R.string.screens_outside_reference)
+    val said = outsideWord(p)?.let { "${p.shown} $unit".trim() + ", " + stringResource(it) }   // instead of the arrow or letter
     Surface(
-        modifier = if (bad) Modifier.semantics { stateDescription = outside } else Modifier,
         shape = RoundedCornerShape(8.dp),
         color = if (bad) MaterialTheme.colorScheme.errorContainer else Color.Transparent,
     ) {
         Text(
             ("${p.shown} $unit").trim() + abnormalMark(p).let { if (it.isEmpty()) "" else " $it" },
-            Modifier.padding(horizontal = if (bad) 8.dp else 0.dp, vertical = 2.dp),
+            Modifier.semantics { if (said != null) contentDescription = said }.padding(horizontal = if (bad) 8.dp else 0.dp, vertical = 2.dp),
             color = if (bad) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (bad) FontWeight.SemiBold else FontWeight.Normal,
             style = MaterialTheme.typography.bodyLarge,
@@ -521,7 +522,7 @@ private fun ListScreen(
         modifier = Modifier.nestedScroll(scroll.nestedScrollConnection),
         topBar = {
             TopAppBar(
-                title = { Text(if (selected.isEmpty()) stringResource(R.string.screens_title) else stringResource(R.string.screens_selected_count, selected.size)) },
+                title = { Text(if (selected.isEmpty()) stringResource(R.string.screens_title) else stringResource(R.string.screens_selected_count, selected.size), modifier = Modifier.asHeading()) },
                 navigationIcon = {
                     if (selected.isNotEmpty()) {
                         IconButton({ selected = emptyList() }) { Icon(Icons.Filled.Close, stringResource(R.string.screens_clear_selection)) }
@@ -709,7 +710,7 @@ private fun ListScreen(
                     }
                     items(abnormal, key = { "abn|${it.key}" }) { s ->
                         SeriesRow(
-                            s, selected = s.key in selected, therapies = data.therapies,
+                            s, selected = s.key in selected, selecting = selected.isNotEmpty(), therapies = data.therapies,
                             onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) },
                             onSelect = if (s.numeric) ({ toggle(s) }) else null,
                         )
@@ -729,7 +730,7 @@ private fun ListScreen(
                     }
                     items(inCat, key = { "$c|${it.key}" }) { s ->
                         SeriesRow(
-                            s, selected = s.key in selected, therapies = data.therapies,
+                            s, selected = s.key in selected, selecting = selected.isNotEmpty(), therapies = data.therapies,
                             onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) },
                             onSelect = if (s.numeric) ({ toggle(s) }) else null,
                         )
@@ -793,14 +794,42 @@ private fun TrendArrow(angle: Float, color: Color, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onSelect: (() -> Unit)?,
+private fun trendWord(i: Stats.Indicator): String? {
+    val p = i.trendP ?: return null
+    val word = stringResource(when (trendDirection(i.angle)) {
+        1 -> R.string.screens_trend_rising
+        -1 -> R.string.screens_trend_falling
+        else -> R.string.screens_trend_flat
+    })
+    return if (p < 0.2) word else stringResource(R.string.screens_trend_uncertain, word)
+}
+
+/** A row for screen readers: name, value and date first, so that one can move on without waiting for the statistics. */
+@Composable
+private fun seriesText(s: LabSeries, i: Stats.Indicator?, trend: String?): String {
+    val p = s.latest; val ref = s.latestRef
+    val value = listOfNotNull("${p.shown} ${s.shownUnit}".trim(), outsideWord(p)?.let { stringResource(it) }, p.date.format(DATE_LONG)).joinToString(", ")
+    val usual = i?.median?.let { m ->
+        val change = i.pct?.let { signedNum(it * 100, 1) + " %" }
+        if (change == null) stringResource(R.string.a11y_usual, sig(m, 3)) else stringResource(R.string.a11y_usual_change, sig(m, 3), change)
+    }
+    return listOfNotNull("${displayName(s)}: $value.", referenceText(ref?.refLow?.let(::fmtShown), ref?.refHigh?.let(::fmtShown)), trend?.let { "$it." }, usual).joinToString(" ")
+}
+
+@Composable
+private fun SeriesRow(s: LabSeries, selected: Boolean, selecting: Boolean, onClick: () -> Unit, onSelect: (() -> Unit)?,
                       therapies: List<Therapy> = emptyList()) {
     val latest = s.latest
     val ref = s.latestRef
     val selectLabel = stringResource(if (selected) R.string.a11y_unselect else R.string.a11y_select)
+    val statsOpts = LocalStatsOpts.current
+    val ind = remember(s, therapies, statsOpts) { Stats.indicator(s, therapies, statsOpts) }
+    val trend = ind?.let { trendWord(it) }
+    val said = seriesText(s, ind, trend)
     ListItem(
-        modifier = Modifier.clickable(onClick = onClick).semantics {
-            this.selected = selected
+        modifier = Modifier.clickable(onClickLabel = if (selecting) selectLabel else null, onClick = onClick).semantics {
+            contentDescription = said
+            if (selecting) this.selected = selected   // otherwise every single row would begin with “not selected”
             if (onSelect != null) customActions = listOf(CustomAccessibilityAction(selectLabel) { onSelect(); true })
         },
         colors = ListItemDefaults.colors(
@@ -833,8 +862,6 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onSe
                 if (roomy) Box(Modifier.size(width = 76.dp, height = 34.dp)) {
                     if (s.numeric && s.points.count { it.value != null } >= 2) Sparkline(s, Modifier.fillMaxSize())
                 }
-                val statsOpts = LocalStatsOpts.current
-                val ind = remember(s, therapies, statsOpts) { Stats.indicator(s, therapies, statsOpts) }
                 val big = ind != null && (ind.far || ind.strongTrend)
                 val col = if (big) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant
                 Spacer(Modifier.width(4.dp))
@@ -844,14 +871,7 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, onClick: () -> Unit, onSe
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         // Angle = Theil-Sen slope; faded if the trend is not reliable (Mann-Kendall p ≥ 0.2)
                         ind?.takeIf { it.trendP != null }?.let {
-                            val word = stringResource(when (trendDirection(it.angle)) {
-                                1 -> R.string.screens_trend_rising
-                                -1 -> R.string.screens_trend_falling
-                                else -> R.string.screens_trend_flat
-                            })
-                            val desc = if (it.trendP!! < 0.2) word else stringResource(R.string.screens_trend_uncertain, word)
-                            TrendArrow(it.angle, if (it.trendP < 0.2) col else col.copy(alpha = 0.35f),
-                                Modifier.fillMaxSize().semantics { contentDescription = desc })
+                            TrendArrow(it.angle, if (it.trendP!! < 0.2) col else col.copy(alpha = 0.35f), Modifier.fillMaxSize())
                         }
                     }
                     Spacer(Modifier.width(2.dp))
@@ -891,7 +911,10 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
                     selected = r == range,
                     onClick = { onChange(r); LabSpanPref.save(spanCtx, sp) },
                     shape = SegmentedButtonDefaults.itemShape(i, presets.size),
-                    label = { Text(stringResource(sp.labelRes)) },
+                    label = {
+                        val long = sp.months?.toInt()?.let { if (it % 12 == 0) pluralStringResource(R.plurals.a11y_years, it / 12, it / 12) else pluralStringResource(R.plurals.a11y_months, it, it) }
+                        Text(stringResource(sp.labelRes), if (long == null) Modifier else Modifier.semantics { contentDescription = long })
+                    },
                 )
             }
         }
@@ -900,7 +923,8 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
         val fromTouch = remember { MutableInteractionSource() }; val toTouch = remember { MutableInteractionSource() }
         RangeSlider(
             // The thumbs start at the screen edge: without the exclusion, dragging them triggers the back gesture
-            modifier = Modifier.systemGestureExclusion().pointerInput(Unit) {
+            // Its thumbs announce days since 1970; the line below does the same for screen readers in words
+            modifier = Modifier.unspoken().systemGestureExclusion().pointerInput(Unit) {
                 awaitEachGesture {
                     scrolling[0] = false
                     try {
@@ -929,11 +953,17 @@ private fun RangeControls(range: DateRange, full: DateRange, series: List<LabSer
             },
             valueRange = full.start.toEpochDay().toFloat()..full.end.toEpochDay().toFloat(),
             startInteractionSource = fromTouch, endInteractionSource = toTouch,
-            // Dates instead of percentages for screen readers
-            startThumb = { SliderDefaults.Thumb(fromTouch, Modifier.semantics { stateDescription = range.start.format(DATE_LONG) }) },
-            endThumb = { SliderDefaults.Thumb(toTouch, Modifier.semantics { stateDescription = range.end.format(DATE_LONG) }) },
+            startThumb = { SliderDefaults.Thumb(fromTouch) },
+            endThumb = { SliderDefaults.Thumb(toTouch) },
         )
-        Row(Modifier.fillMaxWidth().asOneBlock()) {
+        val said = range.start.format(DATE_LONG) + " – " + range.end.format(DATE_LONG)
+        val moves = listOf(
+            stringResource(R.string.a11y_earlier) to { range.panBy(-range.days / 2, full) },
+            stringResource(R.string.a11y_later) to { range.panBy(range.days / 2, full) },
+            stringResource(R.string.a11y_shorter) to { range.zoomBy(2f, 1f, full) },
+            stringResource(R.string.a11y_longer) to { range.zoomBy(0.5f, 1f, full) },
+        ).map { (label, to) -> CustomAccessibilityAction(label) { onChange(to()); true } }
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = said; liveRegion = LiveRegionMode.Polite; customActions = moves }) {
             Text(range.start.format(DATE_LONG), style = MaterialTheme.typography.labelMedium)
             Text(stringResource(R.string.screens_range_hint), Modifier.weight(1f),
                 style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1004,7 +1034,7 @@ fun DetailScreen(
     Scaffold(topBar = {
         TopAppBar(
             title = {
-                Column(Modifier.asOneBlock()) {
+                Column(Modifier.asOneBlock().asHeading()) {
                     Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(listOfNotNull(s.shownUnit.ifEmpty { null }, s.loinc?.let { "LOINC $it" }).joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
@@ -1081,7 +1111,7 @@ private fun MultiScreen(
     val spanCtx0 = androidx.compose.ui.platform.LocalContext.current
     val full = remember(series) { rangeFor(series, Span.ALL) }
     var range by remember(series) { mutableStateOf(LabSpanPref.initial(spanCtx0, series, full)) }   // shared time axis
-    Scaffold(topBar = { TopAppBar(title = { Text(title) }, navigationIcon = { BackIcon(onBack) }) }) { pad ->
+    Scaffold(topBar = { TopAppBar(title = { Text(title, modifier = Modifier.asHeading()) }, navigationIcon = { BackIcon(onBack) }) }) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(bottom = 24.dp)) {
             item { RangeControls(range, full, series) { range = it } }
             item { MarksLegend(Modifier.padding(horizontal = 16.dp)); TherapyLegend(therapies, range) }
@@ -1103,7 +1133,7 @@ private fun MultiScreen(
                     LabChart(s, therapies, range,
                         Modifier.fillMaxWidth().height(150.dp).padding(horizontal = 4.dp, vertical = 6.dp),
                         compact = true, full = full, onRangeChange = { range = it })
-                    TextButton({ addFor = s.key }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.screens_add_value)) }
+                    TextButton({ addFor = s.key }, Modifier.padding(horizontal = 8.dp)) { ButtonFor(stringResource(R.string.screens_add_value), displayName(s)) }
                 }
             }
         }
@@ -1128,7 +1158,7 @@ private fun PackagesScreen(
             .map { c -> c to data.series.filter { c in it.categories && it.numeric } }
             .filter { it.second.isNotEmpty() }
     }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.screens_packages)) }, navigationIcon = { BackIcon(onBack) }) }) { pad ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.screens_packages), modifier = Modifier.asHeading()) }, navigationIcon = { BackIcon(onBack) }) }) { pad ->
         LazyColumn(Modifier.padding(pad)) {
             item { SectionHeader(stringResource(R.string.screens_section_presets)) }
             item { TextButton({ onEdit(null) }, Modifier.padding(horizontal = 8.dp)) { Text(stringResource(R.string.screens_new_package)) } }
@@ -1176,7 +1206,7 @@ private fun SectionHeader(t: String) {
 
 @Composable
 fun RationaleScreen(onClose: () -> Unit) {
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.screens_privacy_title)) }, navigationIcon = {
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.screens_privacy_title), modifier = Modifier.asHeading()) }, navigationIcon = {
         IconButton(onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.screens_close)) }
     }) }) { pad ->
         Column(Modifier.padding(pad).verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

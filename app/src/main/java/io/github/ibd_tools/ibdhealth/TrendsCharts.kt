@@ -1,6 +1,9 @@
 package io.github.ibd_tools.ibdhealth
 
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
@@ -218,7 +221,7 @@ private fun Track(
             context.resOr(spec.labelRes, spec.label) + (context.resOr(spec.unitRes, spec.unit).let { u -> if (data.zMode) " (z)" else if (u.isNotEmpty()) " ($u)" else "" }) + lastTxt,
             fontSize = 11.sp, lineHeight = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
             color = if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(start = CHART_LEFT + 2.dp),
+            modifier = Modifier.asHeading().padding(start = CHART_LEFT + 2.dp),
         )
         Box(
             Modifier.fillMaxWidth().clipToBounds().layout { measurable, constraints ->
@@ -276,6 +279,29 @@ private val CELL_W = 24.dp
 private val CELL_H = 28.dp
 private val LABEL_W = 118.dp
 
+/** A row of the overview for screen readers: the newest week and how many were unfavourable; a tap opens the newest one, actions move from week to week. */
+@Composable
+private fun weekRow(model: TrendModel, m: TrendMetric, weeks: List<LocalDate>, chosen: LocalDate?, zOn: Double, onSel: (Pair<TrendMetric, LocalDate>?) -> Unit): Modifier {
+    val cells = model.weekly[m].orEmpty(); val filled = weeks.filter { it in cells }
+    val ctx = LocalContext.current; val unfavourableWord = stringResource(R.string.a11y_unfavourable)
+    @Composable fun said(w: LocalDate) = cells.getValue(w).let { c ->
+        stringResource(R.string.a11y_week, w.format(DATE_LONG), "${fmtNum(c.value, m.decimals)} ${ctx.resOr(m.unitRes, m.unit)}".trim()) + if (unfavourable(m, c.z) >= zOn) ", $unfavourableWord" else ""
+    }
+    val last = filled.lastOrNull() ?: return Modifier
+    val text = stringResource(m.labelRes) + ": " + said(last) + ". " + stringResource(R.string.a11y_weeks_unfavourable, filled.count { unfavourable(m, cells.getValue(it).z) >= zOn }, filled.size)
+    val state = chosen?.takeIf { it in cells }?.let { said(it) }
+    val i = filled.indexOf(chosen)
+    val open = stringResource(R.string.a11y_open_week); val before = stringResource(R.string.a11y_previous_week); val after = stringResource(R.string.a11y_next_week)
+    return Modifier.semantics {
+        contentDescription = text
+        if (state != null) stateDescription = state
+        onClick(open) { onSel(if (chosen == last) null else m to last); true }
+        customActions = listOfNotNull(
+            filled.getOrNull(if (i < 0) filled.lastIndex - 1 else i - 1)?.let { w -> CustomAccessibilityAction(before) { onSel(m to w); true } },
+            if (i < 0) null else filled.getOrNull(i + 1)?.let { w -> CustomAccessibilityAction(after) { onSel(m to w); true } })
+    }
+}
+
 @Composable
 internal fun Heatmap(
     model: TrendModel, sel: Pair<TrendMetric, LocalDate>?, zOn: Double, onSel: (Pair<TrendMetric, LocalDate>?) -> Unit,
@@ -288,19 +314,22 @@ internal fun Heatmap(
     val scroll = rememberScrollState()
     val weekFmt = LocalContext.current.dateFormatter(R.string.time_chart_day_month)
     val phase = stringResource(R.string.trends_charts_inflammation_phase)
+    val phaseSaid = model.phases.filter { (a, b) -> weeks.any { w -> !w.plusDays(6).isBefore(a) && !w.isAfter(b) } }
+        .let { l -> if (l.isEmpty()) phase else phase + ": " + l.joinToString("; ") { (a, b) -> a.format(DATE_LONG) + " – " + b.format(DATE_LONG) } }
     LaunchedEffect(weeks.size) { scroll.scrollTo(scroll.maxValue) }
     val bad = MaterialTheme.colorScheme.error
     val neutral = MaterialTheme.colorScheme.surfaceVariant
     val infl = remember(model) { weeks.filter { w -> model.phases.any { (a, b) -> !w.plusDays(6).isBefore(a) && !w.isAfter(b) } }.toSet() }
     Row(Modifier.fillMaxWidth()) {
         Column(Modifier.width(labelW)) {
-            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_week_from), style = MaterialTheme.typography.labelSmall) }
-            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_row), Modifier.semantics { contentDescription = phase }, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_week_from), Modifier.unspoken(), style = MaterialTheme.typography.labelSmall) }
+            Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) { Text(stringResource(R.string.trends_charts_inflammation_row), Modifier.semantics { contentDescription = phaseSaid }, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             for (m in metrics) Box(Modifier.height(cellH), contentAlignment = Alignment.CenterStart) {
-                Text(stringResource(m.labelRes), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(m.labelRes), weekRow(model, m, weeks, sel?.takeIf { it.first == m }?.second, zOn, onSel), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Column(Modifier.horizontalScroll(scroll)) {
+        // Screen readers get each row in one piece from its label, with actions for the single weeks
+        Column(Modifier.unspoken().horizontalScroll(scroll)) {
             Row {
                 weeks.forEachIndexed { i, w ->
                     Box(Modifier.size(CELL_W, cellH), contentAlignment = Alignment.CenterEnd) {
@@ -311,7 +340,7 @@ internal fun Heatmap(
             }
             Row {
                 for (w in weeks) Box(Modifier.size(CELL_W, cellH).padding(1.dp), contentAlignment = Alignment.Center) {
-                    if (w in infl) Box(Modifier.semantics { contentDescription = "$phase, ${w.format(weekFmt)}" }.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp)))
+                    if (w in infl) Box(Modifier.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.outline, RoundedCornerShape(3.dp)))
                 }
             }
             for (m in metrics) Row {
@@ -324,9 +353,7 @@ internal fun Heatmap(
                         val a = (u / 3.0).coerceIn(0.0, 1.0).toFloat()
                         mod = mod.background(if (u >= zOn) bad.copy(alpha = 0.25f + 0.75f * a) else neutral.copy(alpha = 0.5f), RoundedCornerShape(3.dp))
                         if (picked) mod = mod.border(BorderStroke(2.dp, MaterialTheme.colorScheme.primary), RoundedCornerShape(3.dp))
-                        val said = stringResource(R.string.trends_week_title, stringResource(m.labelRes), w.format(weekFmt)) + ": " +
-                            fmtNum(c.value, m.decimals) + " " + LocalContext.current.resOr(m.unitRes, m.unit) + if (u >= zOn) ", " + stringResource(R.string.a11y_unfavourable) else ""
-                        mod = mod.clickable { onSel(if (picked) null else m to w) }.semantics { contentDescription = said; selected = picked }
+                        mod = mod.clickable { onSel(if (picked) null else m to w) }
                     } else {
                         mod = mod.border(BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)), RoundedCornerShape(3.dp))
                     }

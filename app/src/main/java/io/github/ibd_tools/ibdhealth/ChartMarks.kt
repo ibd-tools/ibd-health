@@ -1,5 +1,7 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import android.content.Context
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.padding
@@ -86,9 +88,11 @@ internal fun Modifier.markTaps(m: ChartMarks?, key: Any?, bottomOf: (Float) -> F
 fun MarksLegend(modifier: Modifier = Modifier, m: ChartMarks? = LocalChartMarks.current) {
     if (m == null || m.flares.isEmpty() && m.reports.isEmpty()) return
     val c = markColors(); val flare = stringResource(R.string.marks_flare); val report = stringResource(R.string.marks_report)
+    // A screen reader cannot tap a mark in the chart: it gets the periods, and the reports are on their own tab
+    val said = m.flares.sortedBy { it.start }.takeLast(3).joinToString("; ", "$flare: ") { it.start.format(DATE_LONG) + " – " + it.effectiveEnd(m.today).format(DATE_LONG) }
     Text(buildAnnotatedString {
         if (m.flares.isNotEmpty()) { withStyle(SpanStyle(color = c.flare)) { append("▬ ") }; append(flare) }
         if (m.flares.isNotEmpty() && m.reports.isNotEmpty()) append("    ")
         if (m.reports.isNotEmpty()) { withStyle(SpanStyle(color = c.report)) { append("◆ ") }; append(report) }
-    }, modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
+    }, (if (m.flares.isEmpty()) modifier.unspoken() else modifier.semantics { contentDescription = said }).padding(vertical = 4.dp), style = MaterialTheme.typography.bodySmall)
 }

@@ -203,7 +203,7 @@ private fun FlareEditDialog(
                     Text(DATE_LONG.format(start) + " – " + if (running) stringResource(R.string.flare_running) else DATE_LONG.format(end))
                 }
                 SwitchRow(running, stringResource(R.string.flare_still_running)) { running = it; error = null }
-                error?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                error?.let { Text(stringResource(it), Modifier.announced(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 Text(stringResource(R.string.flare_severity), style = MaterialTheme.typography.labelLarge)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (s in FlareDefaults.SEVERITY_RANGE)

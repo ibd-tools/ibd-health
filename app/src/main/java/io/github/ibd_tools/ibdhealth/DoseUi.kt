@@ -118,13 +118,13 @@ private fun GivenButton(med: Med, meds: List<Med>, log: DoseCore.Log, given: Jus
     fun give(l: List<DoseCore.Next>) { val (d, e) = DoseLog.givePlanned(ctx, med, meds, l); given.doses = d; e?.let(say) }
     @Composable fun date(d: LocalDate) = if (d == today) stringResource(R.string.dose_given) else stringResource(R.string.dose_given_on, DATE_LONG.format(d))
     if (open.size > 1) {
-        Button({ give(open) }) { Text(stringResource(R.string.dose_given_all, open.size)) }
-        TextButton({ give(listOf(open.last())) }) { Text(stringResource(R.string.dose_given_only, DATE_LONG.format(open.last().date))) }
-    } else if (open.size == 1) Button({ give(open) }) { Text(date(open[0].date)) }
+        Button({ give(open) }) { ButtonFor(stringResource(R.string.dose_given_all, open.size), med.name) }
+        TextButton({ give(listOf(open.last())) }) { ButtonFor(stringResource(R.string.dose_given_only, DATE_LONG.format(open.last().date)), med.name) }
+    } else if (open.size == 1) Button({ give(open) }) { ButtonFor(date(open[0].date), med.name) }
     else {
         val full = log.doses.count { it.date == today && !it.extra } >= (log.plan?.dayFull ?: 1)
         val far = log.plan?.let { !DoseCore.byClock(it, log.doses, today) } == true && log.next(med, today)?.date?.isAfter(today.plusDays(EARLY_DAYS)) == true
-        if (full || !far) Button({ val (d, e) = DoseLog.give(ctx, med, meds, today); given.set(d); e?.let(say) }, enabled = !full) { Text(stringResource(if (full) R.string.dose_given_today else R.string.dose_given)) }
+        if (full || !far) Button({ val (d, e) = DoseLog.give(ctx, med, meds, today); given.set(d); e?.let(say) }, enabled = !full) { ButtonFor(stringResource(if (full) R.string.dose_given_today else R.string.dose_given), med.name) }
     }
 }
 /** So many days ahead of its date the button for a dose is offered. */
@@ -182,7 +182,7 @@ fun DoseSummary(med: Med, meds: List<Med>, given: JustGiven, say: (UiText) -> Un
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (med.current(LocalDate.now()) && (log.last != null || log.plan?.scheduled == true)) GivenButton(med, meds, log, given, say)
         if (med.current(LocalDate.now()) && log.plan?.let { it.calendar || it.route == Route.IV } == true) AppointmentButton(med, meds, log, say)
-        TextButton(onOpen) { Text(stringResource(R.string.dose_title)) }
+        TextButton(onOpen) { ButtonFor(stringResource(R.string.dose_title), med.name) }
     }
 }
 
@@ -373,7 +373,7 @@ fun DoseScreen(target: DoseTarget, meds: List<Med>, onBack: () -> Unit) {
         }
     }
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.dose_of, med?.name ?: DoseLog.name(ctx, target.planId))) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.dose_of, med?.name ?: DoseLog.name(ctx, target.planId)), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { Column { JustGivenBar(given, ::say); SnackbarHost(snack) } },
     ) { pad ->

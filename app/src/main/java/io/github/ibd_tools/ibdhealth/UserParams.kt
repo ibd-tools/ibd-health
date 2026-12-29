@@ -366,7 +366,7 @@ fun NewParamDialog(
                 Text(
                     stringResource(R.string.user_params_health_connect_note),
                     style = MaterialTheme.typography.bodySmall)
-                error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                error?.let { Text(it.text(), Modifier.announced(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             }
         },
         confirmButton = {

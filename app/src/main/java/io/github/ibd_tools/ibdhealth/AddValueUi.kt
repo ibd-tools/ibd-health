@@ -177,7 +177,7 @@ fun AddValueDialog(
                             Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
                                 hits.forEach { n ->
                                     Text(ParamNames.label(n), Modifier.fillMaxWidth().clickable { param = n; query = ParamNames.label(n); reprefill(n, lab) }
-                                        .padding(vertical = 8.dp, horizontal = 8.dp),
+                                        .tapHeight().padding(horizontal = 8.dp),
                                         style = MaterialTheme.typography.bodyMedium)
                                 }
                             }

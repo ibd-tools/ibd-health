@@ -39,9 +39,19 @@
     <string name="a11y_reference_none">No reference range stored.</string>
     <string name="a11y_lowest_highest">Lowest value %1$s on %2$s, highest value %3$s on %4$s.</string>
     <string name="a11y_outside_count">Outside the reference range: %1$d of %2$d values.</string>
+    <string name="a11y_usual">Baseline median %1$s.</string>
+    <string name="a11y_usual_change">Baseline median %1$s, difference %2$s.</string>
+    <string name="a11y_row">%1$s: last %2$s on %3$s.</string>
+    <string name="a11y_week">week from %1$s: %2$s</string>
+    <string name="a11y_weeks_unfavourable">Unfavourable weeks: %1$d of %2$d.</string>
+    <string name="a11y_open_week">Show details</string>
+    <string name="a11y_previous_week">Previous week</string>
+    <string name="a11y_next_week">Next week</string>
     <plurals name="chart_description">
         <item quantity="one">Chart %2$s: %1$d value in this period, last on %4$s: %3$s</item>
         <item quantity="other">Chart %2$s: %1$d values in this period, last on %4$s: %3$s</item>
     </plurals>
     <string name="screens_enter_value">Enter a value by hand</string>
+    <plurals name="a11y_years"><item quantity="one">%d year</item><item quantity="other">%d years</item></plurals>
+    <plurals name="a11y_months"><item quantity="one">%d month</item><item quantity="other">%d months</item></plurals>
 </resources>

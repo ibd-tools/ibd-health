@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -269,7 +268,7 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(stringResource(R.string.loinc_rec_title)) },
+            title = { Text(stringResource(R.string.loinc_rec_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.loinc_rec_back)) } },
         )
     }) { pad ->
@@ -339,7 +338,7 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
                 if (list.isEmpty()) continue
                 item(key = "h:$title") {
                     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)) {
-                        Text("$title (${list.size})", style = MaterialTheme.typography.titleMedium)
+                        Text("$title (${list.size})", Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                         Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -522,24 +521,9 @@ fun LoincReconcileScreen(allSeries: List<LabSeries>, store: LoincAssignmentStore
                         stringResource(R.string.loinc_rec_export_description),
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    Row(Modifier.fillMaxWidth().clickable {
-                        exportOptions = exportOptions.copy(includeUnsure = !exportOptions.includeUnsure)
-                    }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(exportOptions.includeUnsure, { exportOptions = exportOptions.copy(includeUnsure = it) })
-                        Text(stringResource(R.string.loinc_rec_export_unsure), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Row(Modifier.fillMaxWidth().clickable {
-                        exportOptions = exportOptions.copy(includeManual = !exportOptions.includeManual)
-                    }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(exportOptions.includeManual, { exportOptions = exportOptions.copy(includeManual = it) })
-                        Text(stringResource(R.string.loinc_rec_export_manual, curResult.assigned.size), style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Row(Modifier.fillMaxWidth().clickable {
-                        exportOptions = exportOptions.copy(includeStrong = !exportOptions.includeStrong)
-                    }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(exportOptions.includeStrong, { exportOptions = exportOptions.copy(includeStrong = it) })
-                        Text(stringResource(R.string.loinc_rec_export_strong), style = MaterialTheme.typography.bodyMedium)
-                    }
+                    CheckRow(exportOptions.includeUnsure, stringResource(R.string.loinc_rec_export_unsure)) { exportOptions = exportOptions.copy(includeUnsure = it) }
+                    CheckRow(exportOptions.includeManual, stringResource(R.string.loinc_rec_export_manual, curResult.assigned.size)) { exportOptions = exportOptions.copy(includeManual = it) }
+                    CheckRow(exportOptions.includeStrong, stringResource(R.string.loinc_rec_export_strong)) { exportOptions = exportOptions.copy(includeStrong = it) }
                     Text(pluralStringResource(R.plurals.loinc_rec_selected, count, count), style = MaterialTheme.typography.labelMedium)
                 }
             },
@@ -650,7 +634,7 @@ fun LoincSearchDialog(
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.loinc_rec_search_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.loinc_rec_search_title), Modifier.weight(1f).asHeading(), style = MaterialTheme.typography.titleLarge)
                     TextButton(onDismiss) { Text(stringResource(R.string.loinc_rec_close)) }
                 }
                 OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.loinc_rec_search_field)) }, singleLine = true,

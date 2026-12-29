@@ -283,7 +283,7 @@ fun SettingsScreen(
     val hiddenPts = prefs.hiddenPoints.toList().sorted()
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(stringResource(R.string.settings_title)) },
+            title = { Text(stringResource(R.string.settings_title), modifier = Modifier.asHeading()) },
             navigationIcon = {
                 IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back)) }
             },
@@ -417,7 +417,7 @@ fun SettingsScreen(
             mark(sectionLabData)
             if (loincCounts != null && onLoinc != null) it1 {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("LOINC", style = MaterialTheme.typography.titleMedium)
+                    Text("LOINC", Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.settings_loinc_counts, loincCounts.first, loincCounts.second, loincCounts.third),
                         style = MaterialTheme.typography.bodyMedium)
                     if (loincProgress != null) Text(loincProgress, style = MaterialTheme.typography.bodySmall,
@@ -625,13 +625,13 @@ private fun NumberSetting(label: String, value: Int, default: Int, range: IntRan
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
         TextButton({ onChange(default); text = default.toString() }, enabled = value != default || text != default.toString()) {
-            Text(stringResource(R.string.settings_reset))
+            ButtonFor(stringResource(R.string.settings_reset), label)
         }
     }
 }
 
 @Composable
 private fun SettingsSectionHeader(title: String) {
-    Text(title, Modifier.fillMaxWidth().padding(start = 16.dp, top = 24.dp, bottom = 4.dp),
+    Text(title, Modifier.asHeading().fillMaxWidth().padding(start = 16.dp, top = 24.dp, bottom = 4.dp),
         style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
 }

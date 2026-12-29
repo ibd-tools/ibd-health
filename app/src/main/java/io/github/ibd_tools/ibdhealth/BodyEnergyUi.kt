@@ -410,11 +410,11 @@ fun BodyEnergyDetail(data: BodyData, granted: Set<String>, onBack: () -> Unit) {
         ) { DatePicker(ps) }
     }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.body_energy_title)) }, navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.body_energy_back)) } })
+        TopAppBar(title = { Text(stringResource(R.string.body_energy_title), modifier = Modifier.asHeading()) }, navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.body_energy_back)) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(12.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
+                Column(Modifier.asOneBlock().asHeading().announced()) {
                     Text(if (d == today) stringResource(R.string.body_energy_today) else if (d == today.minusDays(1)) stringResource(R.string.body_energy_yesterday) else d.format(ctx.dateFormatter(R.string.time_chart_date_full)),
                         style = MaterialTheme.typography.titleLarge)
                     Text(d.format(ctx.dateFormatter(R.string.time_chart_weekday_date)), style = MaterialTheme.typography.bodySmall)
@@ -422,8 +422,8 @@ fun BodyEnergyDetail(data: BodyData, granted: Set<String>, onBack: () -> Unit) {
                 Row {
                     val prev = stringResource(R.string.a11y_previous_day)
                     val next = stringResource(R.string.a11y_next_day)
-                    TextButton({ epochDay -= 1 }, Modifier.semantics { contentDescription = prev }) { Text("◀") }
-                    TextButton({ epochDay += 1 }, Modifier.semantics { contentDescription = next }, enabled = d < today) { Text("▶") }
+                    TextButton({ epochDay -= 1 }, Modifier.semantics { contentDescription = prev }) { Text("◀", Modifier.unspoken()) }
+                    TextButton({ epochDay += 1 }, Modifier.semantics { contentDescription = next }, enabled = d < today) { Text("▶", Modifier.unspoken()) }
                     TextButton({ picking = true }) { Text(stringResource(R.string.body_energy_calendar)) }
                 }
             }
@@ -444,9 +444,9 @@ private fun EnergyContent(t: BodyEnergyTimeline, date: LocalDate) {
     var scrub by remember(t) { mutableStateOf<BodyEnergyTimelinePoint?>(null) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().asOneBlock().asHeading(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text(stringResource(R.string.body_energy_title), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.body_energy_title), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.body_energy_estimated), style = MaterialTheme.typography.bodySmall)
                 }
                 Text("${t.currentScore}", style = MaterialTheme.typography.displaySmall)
@@ -454,8 +454,10 @@ private fun EnergyContent(t: BodyEnergyTimeline, date: LocalDate) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Stat(stringResource(R.string.body_energy_start), "${t.startScore}"); Stat(stringResource(R.string.body_energy_charged), "+${t.charged}"); Stat(stringResource(R.string.body_energy_drained), "−${t.drained}")
             }
-            Text(stringResource(R.string.body_energy_confidence), style = MaterialTheme.typography.labelMedium)
-            Text(confLabel(t.confidence), style = MaterialTheme.typography.titleSmall)
+            Column(Modifier.asOneBlock(), Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.body_energy_confidence), style = MaterialTheme.typography.labelMedium)
+                Text(confLabel(t.confidence), style = MaterialTheme.typography.titleSmall)
+            }
             Text(reasonText(LocalContext.current, t), style = MaterialTheme.typography.bodySmall)
             if (t.inputSummary.carryOverFloorApplied) Text(stringResource(R.string.body_energy_carry_over_floor), style = MaterialTheme.typography.bodySmall)
         }
@@ -480,7 +482,7 @@ private fun EnergyContent(t: BodyEnergyTimeline, date: LocalDate) {
 
 @Composable
 private fun Stat(label: String, value: String) {
-    Column {
+    Column(Modifier.asOneBlock()) {
         Text(label, style = MaterialTheme.typography.labelMedium)
         Text(value, style = MaterialTheme.typography.titleMedium)
     }
@@ -578,7 +580,7 @@ private fun InfluenceStrip(points: List<BodyEnergyTimelinePoint>, date: LocalDat
 @Composable
 private fun HourAxis() {
     val style = MaterialTheme.typography.labelSmall
-    Row(Modifier.fillMaxWidth().padding(start = LEFT_DP.dp, end = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().unspoken().padding(start = LEFT_DP.dp, end = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         for (h in listOf("00", "06", "12", "18", "24")) Text(h, style = style)
     }
 }
@@ -586,10 +588,10 @@ private fun HourAxis() {
 @Composable
 private fun Legend(points: List<BodyEnergyTimelinePoint>) {
     val present = PI.values().filter { i -> points.any { it.primaryInfluence == i } }
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.asOneBlock(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         present.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (i in row) Text("■ ${influenceLabel(i)}", color = influenceColor(i), style = MaterialTheme.typography.labelSmall)
+                for (i in row) LegendEntry(influenceColor(i), influenceLabel(i), style = MaterialTheme.typography.labelSmall)
             }
         }
     }
@@ -605,8 +607,8 @@ private fun InfluenceSummary(points: List<BodyEnergyTimelinePoint>) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.body_energy_what_moved), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             for ((i, v) in sums) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("■ ${influenceLabel(i)}", color = influenceColor(i), style = MaterialTheme.typography.bodyMedium)
+                Row(Modifier.fillMaxWidth().asOneBlock(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    LegendEntry(influenceColor(i), influenceLabel(i), style = MaterialTheme.typography.bodyMedium)
                     Text(signedNum(v.toDouble(), 0), style = MaterialTheme.typography.bodyMedium)
                 }
             }

@@ -107,7 +107,7 @@ fun BodyCards(s: BodyState.Ready, onOpen: (String) -> Unit, onHrv: () -> Unit, o
 @Composable
 private fun BodySectionHeader(t: String) {
     Text(t, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(top = 6.dp))
+        modifier = Modifier.asHeading().padding(top = 6.dp))
 }
 
 @Composable
@@ -161,7 +161,7 @@ fun BodyDetail(c: BodyCard, onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(c.titleRes)) },
+                title = { Text(stringResource(c.titleRes), modifier = Modifier.asHeading()) },
                 navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.body_back)) } },
             )
         },
@@ -215,8 +215,8 @@ private val PALETTE = listOf(Color(0xFF1E88E5), Color(0xFFEF6C00), Color(0xFF2E9
 
 @Composable
 private fun Legend(names: List<String>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        names.forEachIndexed { i, n -> Text("■ $n", color = PALETTE[i % PALETTE.size], style = MaterialTheme.typography.labelMedium) }
+    Row(Modifier.asOneBlock(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        names.forEachIndexed { i, n -> LegendEntry(PALETTE[i % PALETTE.size], n) }
     }
 }
 
@@ -289,7 +289,7 @@ fun BodyChart(
             marks = if (compact) null else LocalChartMarks.current,
         )
         if (!compact && unit.isNotEmpty()) {
-            Text(unit, Modifier.align(Alignment.TopStart), color = unitLabelColor, style = MaterialTheme.typography.labelSmall)
+            Text(unit, Modifier.unspoken().align(Alignment.TopStart), color = unitLabelColor, style = MaterialTheme.typography.labelSmall)
         }
     }
 }

@@ -63,7 +63,7 @@ fun ProfileScreen(onBack: () -> Unit) {
     fun leave() { if (changed) discard = true else onBack() }
     BackHandler { leave() }
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.profile_title)) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.profile_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton({ leave() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { SnackbarHost(snack) },
     ) { pad ->

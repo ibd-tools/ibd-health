@@ -168,7 +168,7 @@ fun ReminderScreen(onTherapies: () -> Unit, onBack: () -> Unit) {
         if (e != null) result(e) else undoable(ctx.getString(R.string.reminder_deleted)) { Reminders.list.undoDelete(ctx, r.id) }
     }
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.reminder_title)) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.reminder_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { SnackbarHost(snack) },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = { edit = Reminder(UUID.randomUUID().toString(), "", LocalDate.now().plusDays(1), Reminder.DEFAULT_TIME) },
@@ -197,7 +197,7 @@ fun ReminderScreen(onTherapies: () -> Unit, onBack: () -> Unit) {
                         if (!r.finished) DueLine(r.date.atTime(r.time), now)
                         if (r.repeat.on) Text(repeatText(r.repeat), style = MaterialTheme.typography.bodyMedium)
                         r.lastDone?.let { Text(stringResource(R.string.reminder_last_done, DATE_LONG.format(it)), style = MaterialTheme.typography.bodyMedium) }
-                        if (!r.finished) TextButton({ done(r) }) { Text(stringResource(R.string.reminder_done)) }
+                        if (!r.finished) TextButton({ done(r) }) { ButtonFor(stringResource(R.string.reminder_done), r.title) }
                     }
                 } }
             }

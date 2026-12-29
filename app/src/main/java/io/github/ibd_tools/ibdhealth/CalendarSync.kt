@@ -145,7 +145,7 @@ private fun CalendarDialog(canClear: Boolean, onClose: () -> Unit) {
     AlertDialog(onClose, title = { Text(stringResource(R.string.calendar_choose)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(if (all.isEmpty()) R.string.calendar_none else R.string.calendar_hint), style = MaterialTheme.typography.bodyMedium)
-            for (c in all) Column(Modifier.fillMaxWidth().selectable(c.id == CalendarSync.chosen(ctx), role = Role.RadioButton) { CalendarSync.choose(ctx, c); onClose() }.padding(vertical = 10.dp)) {
+            for (c in all) Column(Modifier.fillMaxWidth().selectable(c.id == CalendarSync.chosen(ctx), role = Role.RadioButton) { CalendarSync.choose(ctx, c); onClose() }.tapHeight().padding(vertical = 6.dp)) {
                 Text(c.name, style = MaterialTheme.typography.titleMedium, color = if (c.id == CalendarSync.chosen(ctx)) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
                 Text(c.account ?: stringResource(R.string.calendar_local), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

@@ -2,6 +2,25 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
+## [Unreleased]
+
+Less swiping with TalkBack: what belongs together is read in one go.
+
+### Changed
+
+- **A lab value is one sentence.** Name, value, date, reference range and trend are read in this order. Before, every row began with “Not selected” and the value came last.
+- **Tables are read row by row.** In the lab matrix, the weekly overview and the heatmaps, every cell was a stop of its own.
+- **Lines that belong together are one stop,** for example in Body Energy, the HRV measurement, recently deleted items and the figures on bowel movements.
+- **Buttons say what they act on,** for example “Restore: CRP”. Before, several buttons had the same name.
+- **The period of a lab chart can be moved, shortened and extended with TalkBack actions,** and is read as dates. Before, the slider announced a number of days.
+
+### Fixed
+
+- **Titles of screens and sections are headings everywhere,** so that you can jump between them. Many were missing.
+- **Error messages are read out when they appear.** Before, you had to find them.
+- **Arrows and marks in colour are spoken as words,** in the overview and in the lab list.
+- **More tappable lines are at least 48 dp high,** for example suggestions when entering a value.
+
 ## [1.7] — 2026-12-28
 
 Reports show how examinations of one kind developed, an optional daily check-in asks about symptoms, and fatigue has its own scale. Forms no longer lose what you entered, and a rare crash when opening the app is fixed.

@@ -187,7 +187,7 @@ fun HrvMeasureScreen(onBack: () -> Unit) {
         btPerm.launch(arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT))
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.hrv_screen_title)) }, navigationIcon = { TextButton({ ble.stop(); onBack() }) { Text(stringResource(R.string.hrv_back)) } }) }) { pad ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.hrv_screen_title), modifier = Modifier.asHeading()) }, navigationIcon = { TextButton({ ble.stop(); onBack() }) { Text(stringResource(R.string.hrv_back)) } }) }) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             when (val p = phase) {
                 Phase.Idle -> {
@@ -300,7 +300,7 @@ private fun HrvTrendSection() {
     val cs = MaterialTheme.colorScheme
     Text(stringResource(R.string.hrv_trend_title), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
     HrvTrendChart(m, sp, today)
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.unspoken(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.hrv_legend_morning), style = MaterialTheme.typography.labelSmall, color = cs.primary)
         if (hasRolling) {
             Text(stringResource(R.string.hrv_legend_rolling), style = MaterialTheme.typography.labelSmall, color = cs.tertiary)
@@ -324,7 +324,7 @@ private fun HrvHistory() {
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
             content()
         }
     }
@@ -334,7 +334,7 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun Kpi(value: String, label: String, unit: String?, modifier: Modifier = Modifier, compact: Boolean = false) {
     Card(modifier) {
-        Column(Modifier.padding(if (compact) 10.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.asOneBlock().padding(if (compact) 10.dp else 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(value, style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                 if (unit != null) Text(" $unit", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 3.dp))
@@ -347,7 +347,7 @@ private fun Kpi(value: String, label: String, unit: String?, modifier: Modifier 
 @Composable
 private fun HrvLegend(down: String, up: String, bad: String? = null) {
     val cs = MaterialTheme.colorScheme
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.asOneBlock(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
         for ((c, t) in listOf(cs.primary to up, cs.tertiary to down)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 18.dp, height = 10.dp).background(c.copy(alpha = 0.5f), RoundedCornerShape(3.dp)))

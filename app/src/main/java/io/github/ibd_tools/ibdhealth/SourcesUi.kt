@@ -1,5 +1,6 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.semantics.Role
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -97,7 +98,7 @@ private fun SourcesDialog(onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.safeDrawingPadding()) {
                 Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.sources_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.sources_title), Modifier.weight(1f).asHeading(), style = MaterialTheme.typography.titleLarge)
                     TextButton(onClose) { Text(stringResource(R.string.sources_close)) }
                 }
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -108,7 +109,7 @@ private fun SourcesDialog(onClose: () -> Unit) {
                             Text(stringResource(g.text), style = MaterialTheme.typography.bodyMedium)
                             for (r in g.refs) {
                                 // The app itself has no internet access; a tap hands the link to the browser, if there is one
-                                Column(Modifier.fillMaxWidth().clickable { runCatching { browser.openUri("https://doi.org/" + r.doi) } }) {
+                                Column(Modifier.fillMaxWidth().clickable(role = Role.Button) { runCatching { browser.openUri("https://doi.org/" + r.doi) } }) {
                                     Text(stringResource(r.citation), style = MaterialTheme.typography.bodySmall)
                                     Text("doi:" + r.doi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                 }

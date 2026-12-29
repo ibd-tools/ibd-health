@@ -467,7 +467,7 @@ private fun PagesViewer(title: String, head: String, files: List<File>, onBack: 
             }
         }
     }
-    Scaffold(snackbarHost = { if (snack != null) SnackbarHost(snack) }, topBar = { TopAppBar(title = { Text(title, maxLines = 1) },
+    Scaffold(snackbarHost = { if (snack != null) SnackbarHost(snack) }, topBar = { TopAppBar(title = { Text(title, maxLines = 1, modifier = Modifier.asHeading()) },
         navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } },
         actions = {
             IconButton({ share(ctx, files) }) { Icon(Icons.Filled.Share, stringResource(R.string.doc_share)) }

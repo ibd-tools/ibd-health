@@ -79,7 +79,7 @@ fun DeletedScreen(onRefresh: () -> Unit, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var problems by remember { mutableStateOf<List<UiText>>(emptyList()) }
     LaunchedEffect(Unit) { items = withContext(Dispatchers.IO) { deletedItems(ctx) } }
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.deleted_title)) },
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.deleted_title), modifier = Modifier.asHeading()) },
         navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) }) { pad ->
         LazyColumn(Modifier.padding(pad), contentPadding = PaddingValues(16.dp, 8.dp, 16.dp, 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item { Text(stringResource(R.string.deleted_hint, Trash.DAYS), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -89,7 +89,7 @@ fun DeletedScreen(onRefresh: () -> Unit, onBack: () -> Unit) {
             items(l, key = { it.key }) { d ->
                 Card(Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
+                        Column(Modifier.weight(1f).asOneBlock()) {
                             Text(d.title, style = MaterialTheme.typography.titleMedium)
                             Text(d.detail, maxLines = 3, style = MaterialTheme.typography.bodyMedium)
                             Text(stringResource(R.string.deleted_on, DATE_LONG.format(Instant.ofEpochMilli(d.time).atZone(ZoneId.systemDefault()))),
@@ -101,7 +101,7 @@ fun DeletedScreen(onRefresh: () -> Unit, onBack: () -> Unit) {
                                 problems = try { withContext(Dispatchers.IO) { d.restore() } } catch (e: Exception) { listOf(UiText(R.string.deleted_text, e.message ?: e.javaClass.simpleName)) }
                                 items = withContext(Dispatchers.IO) { deletedItems(ctx) }; busy = false; onRefresh()
                             }
-                        }, enabled = !busy) { Text(stringResource(R.string.deleted_restore)) }
+                        }, enabled = !busy) { ButtonFor(stringResource(R.string.deleted_restore), d.title) }
                     }
                 }
             }

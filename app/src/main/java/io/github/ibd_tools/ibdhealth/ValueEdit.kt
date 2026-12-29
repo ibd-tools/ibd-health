@@ -173,7 +173,7 @@ fun PointActionHost(
                             Text(stringResource(R.string.add_value_pick_date))
                         }
                     }
-                    error?.let { Text(it, Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.error) }
+                    error?.let { Text(it, Modifier.announced().padding(top = 8.dp), color = MaterialTheme.colorScheme.error) }
                 }
             },
             confirmButton = { TextButton({ withWrite { runEdit() } }) { Text(stringResource(R.string.value_edit_save)) } },

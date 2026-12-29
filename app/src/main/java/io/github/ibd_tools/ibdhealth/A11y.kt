@@ -1,5 +1,15 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -32,6 +42,25 @@ fun Modifier.drawingText(text: String, actions: List<Pair<String, () -> Unit>> =
 
 /** Read as one piece: one swipe instead of one for each text. Buttons inside stay on their own. */
 fun Modifier.asOneBlock(): Modifier = semantics(mergeDescendants = true) {}
+
+/** Read out as soon as it appears or changes, wherever the reader is at that moment: for errors and other short messages. */
+fun Modifier.announced(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
+
+/** Not there for screen readers, because something next to it says the same in one piece: single cells of a table, numbers on an axis. */
+fun Modifier.unspoken(): Modifier = clearAndSetSemantics {}
+
+/** A button of which there are several on the screen, such as „Restore“: says to what it belongs. */
+@Composable
+internal fun ButtonFor(label: String, what: String) = Text(label, Modifier.clearAndSetSemantics { contentDescription = "$label: $what" })
+
+/** Entry of a legend. Only the square has the colour: as text many of them would be too faint, and a screen reader would say „black square“. */
+@Composable
+internal fun LegendEntry(color: Color, label: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.labelMedium) =
+    Text(buildAnnotatedString { withStyle(SpanStyle(color = color)) { append("■ ") }; append(label) }, modifier.semantics { contentDescription = label }, style = style)
+
+/** Arrow of a change in words. */
+@StringRes
+internal fun arrowWord(z: Double): Int = if (kotlin.math.abs(z) < 0.3) R.string.a11y_level else if (z > 0) R.string.a11y_rising else R.string.a11y_falling
 
 /** Shape of a series of values, as somebody looking at the chart would sum it up. */
 internal object ChartCourse {

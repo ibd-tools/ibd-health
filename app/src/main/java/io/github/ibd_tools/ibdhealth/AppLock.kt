@@ -150,8 +150,8 @@ class LockActivity : ComponentActivity() {
             AppTheme {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.lock_title), Modifier.padding(bottom = 16.dp), style = MaterialTheme.typography.headlineSmall)
-                        error?.let { Text(it, Modifier.padding(bottom = 16.dp), color = MaterialTheme.colorScheme.error) }
+                        Text(stringResource(R.string.lock_title), Modifier.asHeading().padding(bottom = 16.dp), style = MaterialTheme.typography.headlineSmall)
+                        error?.let { Text(it, Modifier.announced().padding(bottom = 16.dp), color = MaterialTheme.colorScheme.error) }
                         Button(::ask) { Text(stringResource(R.string.lock_unlock)) }
                     }
                 }

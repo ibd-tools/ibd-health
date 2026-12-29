@@ -39,9 +39,19 @@
     <string name="a11y_reference_none">Kein Referenzbereich hinterlegt.</string>
     <string name="a11y_lowest_highest">Niedrigster Wert %1$s am %2$s, höchster Wert %3$s am %4$s.</string>
     <string name="a11y_outside_count">Außerhalb des Referenzbereichs: %1$d von %2$d Werten.</string>
+    <string name="a11y_usual">Median der Basis %1$s.</string>
+    <string name="a11y_usual_change">Median der Basis %1$s, Abweichung %2$s.</string>
+    <string name="a11y_row">%1$s: zuletzt %2$s am %3$s.</string>
+    <string name="a11y_week">Woche ab %1$s: %2$s</string>
+    <string name="a11y_weeks_unfavourable">Wochen ungünstig: %1$d von %2$d.</string>
+    <string name="a11y_open_week">Einzelheiten zeigen</string>
+    <string name="a11y_previous_week">Woche zurück</string>
+    <string name="a11y_next_week">Woche vor</string>
     <plurals name="chart_description">
         <item quantity="one">Diagramm %2$s: %1$d Wert im Zeitraum, zuletzt am %4$s: %3$s</item>
         <item quantity="other">Diagramm %2$s: %1$d Werte im Zeitraum, zuletzt am %4$s: %3$s</item>
     </plurals>
     <string name="screens_enter_value">Wert von Hand eintragen</string>
+    <plurals name="a11y_years"><item quantity="one">%d Jahr</item><item quantity="other">%d Jahre</item></plurals>
+    <plurals name="a11y_months"><item quantity="one">%d Monat</item><item quantity="other">%d Monate</item></plurals>
 </resources>

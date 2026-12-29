@@ -99,7 +99,7 @@ fun TherapyScreen(fromHealthConnect: List<Therapy>, onBack: (() -> Unit)?, onDos
     val given = remember { JustGiven() }
     fun say(e: UiText) { scope.launch { snack.showSnackbar(e.resolveNested(ctx), duration = SnackbarDuration.Long) } }
     Scaffold(
-        topBar = { if (onBack != null) TopAppBar(title = { Text(stringResource(R.string.therapy_title)) },
+        topBar = { if (onBack != null) TopAppBar(title = { Text(stringResource(R.string.therapy_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) },
         snackbarHost = { Column { JustGivenBar(given, ::say); SnackbarHost(snack) } },
         floatingActionButton = { ExtendedFloatingActionButton(onClick = { edit = new() }, icon = { Icon(Icons.Filled.Add, stringResource(R.string.therapy_add)) }, text = { Text(stringResource(R.string.therapy_add)) }) },

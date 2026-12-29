@@ -163,7 +163,7 @@ fun StatsCard(s: LabSeries, therapies: List<Therapy>) {
                     trendStabilityText(t))
         }
         if (st.therapies.size > 1) {
-            Text(stringResource(R.string.stats_by_therapy), Modifier.padding(start = 16.dp, top = 8.dp),
+            Text(stringResource(R.string.stats_by_therapy), Modifier.asHeading().padding(start = 16.dp, top = 8.dp),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             st.therapies.forEach { t ->
                 Row(Modifier.fillMaxWidth().asOneBlock().padding(horizontal = 16.dp, vertical = 2.dp)) {
@@ -210,7 +210,7 @@ fun LabAlertsCard(data: LabData?, analysis: Stats.Analysis?, onOpen: (LabSeries)
             val out = remember(data) { data.series.count(recentAbnormal(data, UserPrefs(ctx).recentDays.toLong())) }
             if (out > 0) Text(pluralStringResource(R.plurals.stats_alerts_out_of_range, out, out), style = MaterialTheme.typography.bodyMedium)
             if (jumps.isEmpty() && far.isEmpty()) {
-                Text(stringResource(if (nJ + nB == 0) R.string.stats_alerts_too_few else R.string.stats_alerts_none), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(if (nJ + nB == 0) R.string.stats_alerts_too_few else R.string.stats_alerts_none), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
                 if (nJ + nB > 0) Text(
                     pluralStringResource(R.plurals.stats_alerts_checked, nJ, nJ, nB),
                     style = MaterialTheme.typography.bodySmall,

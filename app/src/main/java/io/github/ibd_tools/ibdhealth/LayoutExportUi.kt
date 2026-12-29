@@ -81,7 +81,7 @@ fun LayoutExportScreen(sources: List<ReadSource>, onBack: () -> Unit) {
             .mapIndexed { i, t -> "Seite ${i + 1}: $t" }
     }
     val parts = LayoutExport.parts(head, lines.filter { (it.page to it.y) !in dropped })
-    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.layout_title)) },
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.layout_title), modifier = Modifier.asHeading()) },
         navigationIcon = { IconButton(back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.flare_back)) } }) }) { pad ->
         if (checking) {
             // The result as it is copied; what is changed here is what gets copied

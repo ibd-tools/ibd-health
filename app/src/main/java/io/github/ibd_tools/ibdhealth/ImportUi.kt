@@ -535,7 +535,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
     }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.import_title)) },
+        TopAppBar(title = { Text(stringResource(R.string.import_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.import_back)) } })
     }, bottomBar = {
         if (busy != null || problem != null || removed.isNotEmpty()) Surface(tonalElevation = 3.dp) {
@@ -547,7 +547,7 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
                         Spacer(Modifier.width(12.dp)); Text(it)
                     }
                 }
-                problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                problem?.let { Text(it, Modifier.announced(), color = MaterialTheme.colorScheme.error) }
                 removed.lastOrNull()?.let { (at, row) ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.import_row_removed, row.name.ifBlank { "–" }), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)

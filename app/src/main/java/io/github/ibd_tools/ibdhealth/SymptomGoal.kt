@@ -111,7 +111,7 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
                 null -> {}
             }
             if (kind != null) {
-                for (e in exams) Column(Modifier.fillMaxWidth()) {
+                for (e in exams) Column(Modifier.fillMaxWidth().asOneBlock()) {
                     Text(stringResource(R.string.exam_last, stringResource(e.category.labelRes), DATE_LONG.format(e.date)), style = MaterialTheme.typography.bodySmall)
                     Text(e.result.line(ctx) { judged && it.kind == kind }, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -125,7 +125,7 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
 }
 
 @Composable
-private fun GoalRow(@StringRes label: Int, value: String?, missed: Boolean) = Column(Modifier.fillMaxWidth()) {
+private fun GoalRow(@StringRes label: Int, value: String?, missed: Boolean) = Column(Modifier.fillMaxWidth().asOneBlock()) {
     Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
     Text(value ?: stringResource(R.string.trends_too_little_data), style = MaterialTheme.typography.bodyMedium,
         color = if (value == null) MaterialTheme.colorScheme.onSurfaceVariant else if (missed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)

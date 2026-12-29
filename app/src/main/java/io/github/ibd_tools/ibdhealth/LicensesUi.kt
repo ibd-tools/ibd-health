@@ -58,7 +58,7 @@ fun LicensesScreen(onBack: () -> Unit) {
     val file = open
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(file?.second ?: stringResource(R.string.licenses_title)) },
+            title = { Text(file?.second ?: stringResource(R.string.licenses_title), modifier = Modifier.asHeading()) },
             navigationIcon = {
                 IconButton({ if (file != null) open = null else onBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))

@@ -114,6 +114,14 @@ private fun scoreColor(s: Double): Color {
     return if (a <= 0.5f) lerp(OKC, light, a / 0.5f) else lerp(light, full, (a - 0.5f) / 0.5f)
 }
 
+/** A row of the table for screen readers. */
+@Composable
+private fun rowText(s: LabSeries): String {
+    val p = s.latest
+    val last = listOfNotNull("${p.shown} ${s.shownUnit}".trim(), outsideWord(p)?.let { stringResource(it) }).joinToString(", ")
+    return stringResource(R.string.a11y_row, displayName(s), last, p.date.format(DATE_LONG)) + " " + stringResource(R.string.a11y_outside_count, s.points.count { it.abnormal }, s.points.size)
+}
+
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun TimeHeatmapContent(
@@ -159,7 +167,7 @@ fun TimeHeatmapContent(
             with(density) { (widest.toDp() + 6.dp).coerceIn(40.dp, 96.dp * fontScale) }
         }
         val cellH = 34.dp * fontScale
-        val select = stringResource(R.string.a11y_select); val above = stringResource(R.string.a11y_above); val below = stringResource(R.string.a11y_below)
+        val select = stringResource(R.string.a11y_select)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = if (selected.isNotEmpty()) 80.dp else 0.dp)) {
             if (selected.isNotEmpty()) {
                 Row(
@@ -184,10 +192,11 @@ fun TimeHeatmapContent(
                 Column {
                     Box(Modifier.height(cellH))
                     series.forEach { s ->
+                        val said = rowText(s)
                         Box(Modifier.width(118.dp).height(cellH)
                             .background(if (s.key in selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                             .combinedClickable(onLongClickLabel = select, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) })
-                            .semantics { this.selected = s.key in selected }, contentAlignment = Alignment.CenterStart) {
+                            .semantics { contentDescription = said; if (selected.isNotEmpty()) this.selected = s.key in selected }, contentAlignment = Alignment.CenterStart) {
                             Text(displayName(s), maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.labelMedium)
                         }
@@ -197,7 +206,8 @@ fun TimeHeatmapContent(
                 BoxWithConstraints(Modifier.weight(1f)) {
                 // Whole columns only: at the newest dates no number is cut off at the left edge
                 val cellW = maxWidth / (maxWidth / minCellW).toInt().coerceAtLeast(1)
-                Column(Modifier.horizontalScroll(hScroll)) {
+                // Screen readers get each row in one piece from its name; the single values are on the page of the parameter
+                Column(Modifier.unspoken().horizontalScroll(hScroll)) {
                     Row {
                         dates.forEach { d ->
                             Box(Modifier.size(width = cellW, height = cellH), contentAlignment = Alignment.Center) {
@@ -208,7 +218,6 @@ fun TimeHeatmapContent(
                     }
                     series.forEach { s ->
                         val byDate = s.points.associateBy { it.date }
-                        val name = displayName(s)
                         val fb = s.latestRef
                         Row {
                             dates.forEach { d ->
@@ -220,8 +229,7 @@ fun TimeHeatmapContent(
                                     else -> scoreColor(sc)
                                 }
                                 Box(Modifier.size(width = cellW, height = cellH).padding(1.dp).background(bg)
-                                    .then(if (p == null) Modifier else Modifier.combinedClickable(onLongClickLabel = select, onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) })
-                                        .semantics { contentDescription = "$name, ${d.format(DATE_LONG)}: ${p.shown} ${s.shownUnit}" + (if (sc == null || kotlin.math.abs(sc) <= 0.5) "" else if (sc > 0) ", $above" else ", $below") }), contentAlignment = Alignment.Center) {
+                                    .then(if (p == null) Modifier else Modifier.combinedClickable(onClick = { if (selected.isNotEmpty()) toggle(s) else onOpen(s) }, onLongClick = { toggle(s) })), contentAlignment = Alignment.Center) {
                                     if (p != null) Text(heatCellText(p.shown, sc), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         color = when {
                                             sc == null -> MaterialTheme.colorScheme.onSurface

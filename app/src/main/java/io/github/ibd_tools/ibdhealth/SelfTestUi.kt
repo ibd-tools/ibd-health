@@ -236,7 +236,7 @@ fun SelfTestScreen(data: LabData, onBack: () -> Unit) {
     }
 
     Scaffold(topBar = {
-        TopAppBar(title = { Text(stringResource(R.string.selftest_title)) },
+        TopAppBar(title = { Text(stringResource(R.string.selftest_title), modifier = Modifier.asHeading()) },
             navigationIcon = { IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.selftest_back)) } })
     }) { pad ->
         Column(Modifier.padding(pad).padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -251,7 +251,7 @@ fun SelfTestScreen(data: LabData, onBack: () -> Unit) {
                     Spacer(Modifier.width(12.dp)); Text(it)
                 }
             }
-            problem?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            problem?.let { Text(it, Modifier.announced(), color = MaterialTheme.colorScheme.error) }
             if (sources.isNotEmpty()) {
                 val rowCount = sources.sumOf { s -> s.pages.sumOf { it.rows.size } }
                 Text(stringResource(R.string.selftest_read_summary, pluralStringResource(R.plurals.selftest_files_read, sources.size, sources.size), pluralStringResource(R.plurals.selftest_rows, rowCount, rowCount)))

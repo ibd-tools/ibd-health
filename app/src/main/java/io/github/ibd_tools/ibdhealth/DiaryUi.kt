@@ -41,20 +41,20 @@ internal fun DayMarkButtons(kind: String, today: LocalDate, marked: Set<LocalDat
     val ctx = LocalContext.current
     var error by remember { mutableStateOf<UiText?>(null) }
     Column(Modifier.padding(top = 12.dp)) {
-        Text(stringResource(DayMark.labelRes(kind)), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(DayMark.labelRes(kind)), Modifier.asHeading(), style = MaterialTheme.typography.titleSmall)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((day, label) in listOf(today to R.string.diary_today, today.minusDays(1) to R.string.diary_yesterday))
                 TickChip(day in marked, stringResource(label), day !in taken) { error = DayMark.set(ctx, day, kind, day !in marked) }
         }
         Text(stringResource(R.string.diary_marks_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        error?.let { Text(it.text(), Modifier.announced(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }
 }
 
 @Composable
 internal fun DayMarkRow(kind: String, onRemove: () -> Unit) = Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
     Text(stringResource(DayMark.labelRes(kind)), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-    TextButton(onRemove) { Text(stringResource(R.string.diary_remove)) }
+    TextButton(onRemove) { ButtonFor(stringResource(R.string.diary_remove), stringResource(DayMark.labelRes(kind))) }
 }
 
 /** The recorded additions as text, only those answered with yes. */

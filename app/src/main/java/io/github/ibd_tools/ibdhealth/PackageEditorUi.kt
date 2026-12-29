@@ -128,7 +128,7 @@ fun PackageEditorScreen(
 
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text(if (id == null) stringResource(R.string.package_editor_new_title) else stringResource(R.string.package_editor_edit_title)) },
+            title = { Text(if (id == null) stringResource(R.string.package_editor_new_title) else stringResource(R.string.package_editor_edit_title), modifier = Modifier.asHeading()) },
             navigationIcon = {
                 IconButton(onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.package_editor_back)) }
             },
@@ -213,7 +213,7 @@ fun PackageEditorScreen(
                             val already = it2.value in entries
                             Column(Modifier.fillMaxWidth()
                                 .clickable(enabled = !already) { entries.add(it2.value) }
-                                .padding(vertical = 8.dp)) {
+                                .tapHeight().padding(vertical = 8.dp)) {
                                 Text(if (already) stringResource(R.string.package_editor_already_included, it2.label) else it2.label,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = if (already) noteColor else normalColor)
