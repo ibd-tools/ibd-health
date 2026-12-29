@@ -38,6 +38,20 @@ Everything is processed on the device: no network permission, no Google Play Ser
 
 The screenshots use synthetic data.
 
+## Why this app exists
+
+I have IBD myself. For a long time I looked for an app to keep track of my lab results and symptoms, but something always
+put me off: how it handled my data, or a subscription. So I started to build my own. I made it public in case it is useful to
+other people with IBD.
+
+What matters most to me is the long view: seeing how my values develop over the years, even when I change doctors. I also find
+it much easier to take part in decisions about my treatment (shared decision making) when I have a good overview myself and
+can describe how my symptoms have been.
+
+This is very sensitive data. That is why the app has no internet access, and why there is no subscription: I believe patients
+should be able to document their own medical history without paying a monthly fee for it, or paying with their medical data,
+for example for personalised advertising.
+
 ## Features
 
 **Lab results**
