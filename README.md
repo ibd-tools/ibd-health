@@ -106,7 +106,7 @@ is hosted on GitHub Pages. You can switch between GitHub, Obtainium and the repo
 | [Troubleshooting](docs/troubleshooting.md) | When values are missing or a report is not read correctly |
 | [Security model](docs/security-model.md) | What protects your data and what does not |
 | [Privacy](PRIVACY.md) | What the app reads, writes and keeps (English and German) |
-| [Accessibility](ACCESSIBILITY.md) | What works with a screen reader and large text, and known limits |
+| [Accessibility](ACCESSIBILITY.md) | What works with a screen reader and large text, what is still open, and how it is checked |
 | [Changelog](CHANGELOG.md) | What changed in each release |
 | [Development](docs/development.md) | Building, tests, structure of the code, translating |
 

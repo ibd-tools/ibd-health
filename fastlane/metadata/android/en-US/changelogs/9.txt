@@ -1,0 +1,7 @@
+Easier to use with TalkBack:
+• Lab values are read as one sentence: name, value, date, reference range, trend
+• Tables row by row instead of cell by cell, e.g. 26 instead of 141 swipes in the weekly overview
+• Screen titles and more sections are headings to jump to
+• Buttons say what they act on, error messages are read out
+• Change the period of a lab chart with TalkBack actions
+• More lines of text are easy to tap

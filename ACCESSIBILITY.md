@@ -2,26 +2,47 @@
 
 IBD Health should be usable by everyone who needs it, including with a screen reader or large text. A barrier counts as a bug.
 
-This page describes the current state. The app has not been audited, and we do not claim conformance with a standard such as WCAG.
+This page describes version 1.8 (December 2026). The app has been checked by its developers, but not by an outside body, and nobody who uses a screen reader every day has tested it for us yet. We do not claim conformance with a standard such as WCAG.
 
-## What the app does
+## What we aim for
 
-- **Screen reader**: most charts are read out as a sentence, many with the period, the last, lowest and highest
-  value and the course (rising, falling, about level); charts of lab values also with the reference range. Up to five values are read out one by one.
-  Screen and section titles are marked as headings, so that you can jump between them.
-- **One swipe per statement**: a lab value is read with its name, value, date, reference range and trend in one go, and a table row by row instead of cell by cell.
-- **Buttons say what they act on**, for example “Restore: CRP”, and error messages are read out when they appear.
-- **No gesture needed**: many time charts can be moved and zoomed with TalkBack actions, and entries can be deleted with one.
-- **Not by colour alone**: for lab values outside the reference range, TalkBack also says so in words, and trend arrows are spoken as words.
+- **One stop per statement.** With a screen reader, every swipe moves to the next stop. What makes one statement, such as name, value, date and trend, is read in one go. A button with a function of its own stays a stop of its own, and long explanations are not packed into the same block.
+- **The important part first,** so that you can move on before the statistics are read.
+- **Nothing by colour, dragging or long press alone.** There is also a word or an action for it.
+- **Ways to jump:** titles are marked as headings.
+
+## What works
+
+- **Lab values**: name, value, date, reference range and trend are one sentence. Values outside the reference range are called that in words.
+- **Tables**: the lab matrix, the weekly overview and the heatmaps are read row by row instead of cell by cell.
+- **Charts**: most are read as a sentence, many with the period, the last, lowest and highest value and the course (rising, falling, about level).
+  Many time charts, and the period of a lab chart, can be moved and zoomed with TalkBack actions.
+- **Headings**: the titles of all screens and most sections.
+- **Buttons** that occur several times say what they act on, for example “Restore: CRP”.
+- **Error messages** in forms are read out when they appear.
+- **Entries** can be deleted with a TalkBack action instead of a long press.
 - **Large text**: text follows the font size set in Android.
-- **Touch areas**: tappable lines of text are being brought to a height of at least 48 dp.
 
-## Known limits
+## What is still open
 
-- Some screens were checked with TalkBack in an emulator; testing on a real phone is not finished. Other screen readers, Switch Access and Voice Access have not been tested.
-- Labels in charts and heatmaps are small, and long names are cut off in some places.
+- **Tests by people who rely on it.** Testing on a real phone is not finished. Other screen readers, Switch Access and Voice Access have not been tested.
+- Titles of dialogs are not marked as headings. Android knows only “heading” or “not a heading”, so there are no levels.
 - The scatter plot of the HRV measurement is only named, its content is not described.
+- Labels in charts and heatmaps are small, and long names are cut off in some places.
+- Not every tappable area measures 48 × 48 dp. The seven Bristol types stand in one row and are about 39 dp wide on a common phone, at full height.
 - With the colours of your wallpaper (Material You), contrast depends on the palette Android picks.
+
+## How it is checked
+
+| Check | What it covers | When |
+|:--|:--|:--|
+| `A11yGuardsTest` | Every title bar is a heading, icon buttons have a name | Every build, also in CI |
+| Android Lint | Android’s own rules, some of them on accessibility | Every build in CI |
+| Rules of Google’s Accessibility Scanner ([ATF](https://github.com/google/Accessibility-Test-Framework-for-Android)) | Names, touch areas, contrast, duplicate names | By hand for 1.8, on 22 screens in an emulator |
+| Count of the stops | How many swipes a screen takes. Weekly overview: 141 before, 26 now; lab matrix: 71 before, 23 now | By hand for 1.8, on the same screens |
+| TalkBack | What is really spoken | By hand for 1.8 in an emulator: parts of the lab list, the weekly overview, Body Energy and a form |
+
+The checks by hand use invented data. An automatic check finds missing names, but not whether a text makes sense.
 
 ## Reporting a barrier
 
@@ -37,4 +58,5 @@ Please do not send real health data, and check screenshots before you attach the
   if several look alike, name what they act on with `ButtonFor`. Error texts get `announced`.
 - Give tappable lines of text `tapHeight` (48 dp).
 - Whatever works only by long press, dragging or colour also needs an accessibility action or a word.
+- Pure decoration, or a drawing whose content is already in the text next to it, gets `unspoken`.
 - Check changes to the interface with TalkBack and with the largest font size.

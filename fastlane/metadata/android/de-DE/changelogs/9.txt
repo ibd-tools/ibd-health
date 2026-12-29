@@ -1,0 +1,7 @@
+Leichter mit TalkBack zu bedienen:
+• Laborwerte werden als ein Satz vorgelesen: Name, Wert, Datum, Referenzbereich, Trend
+• Tabellen zeilenweise statt Zelle für Zelle, z. B. Wochen 26 statt 141 Wischer
+• Seitentitel und mehr Abschnitte sind Überschriften zum Springen
+• Knöpfe nennen ihr Ziel, Fehlermeldungen werden vorgelesen
+• Zeitraum im Labordiagramm über TalkBack-Aktionen ändern
+• Mehr Textzeilen sind gut zu treffen

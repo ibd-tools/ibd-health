@@ -2,9 +2,9 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
-## [Unreleased]
+## [1.8] — 2026-12-29
 
-Less swiping with TalkBack: what belongs together is read in one go.
+The app is easier to use with a screen reader: what belongs together is read in one go, so it takes fewer swipes. Nothing changes in how the app looks, apart from small details.
 
 ### Changed
 
@@ -12,11 +12,12 @@ Less swiping with TalkBack: what belongs together is read in one go.
 - **Tables are read row by row.** In the lab matrix, the weekly overview and the heatmaps, every cell was a stop of its own.
 - **Lines that belong together are one stop,** for example in Body Energy, the HRV measurement, recently deleted items and the figures on bowel movements.
 - **Buttons say what they act on,** for example “Restore: CRP”. Before, several buttons had the same name.
+- **The legends of Body Energy and of the body charts use the normal text colour;** only the square keeps the colour of the line. Before, faint colours made some of them hard to read.
 - **The period of a lab chart can be moved, shortened and extended with TalkBack actions,** and is read as dates. Before, the slider announced a number of days.
 
 ### Fixed
 
-- **Titles of screens and sections are headings everywhere,** so that you can jump between them. Many were missing.
+- **Titles of all screens and most sections are headings,** so that you can jump between them. Many were missing.
 - **Error messages are read out when they appear.** Before, you had to find them.
 - **Arrows and marks in colour are spoken as words,** in the overview and in the lab list.
 - **More tappable lines are at least 48 dp high,** for example suggestions when entering a value.
@@ -158,6 +159,7 @@ Results of endoscopy, ultrasound, MRI and histology can be entered with a report
 
 First release.
 
+[1.8]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.8
 [1.7]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.7
 [1.6]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.6
 [1.5]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.5

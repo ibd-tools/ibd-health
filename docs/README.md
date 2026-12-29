@@ -6,7 +6,7 @@
 - [User guide](user-guide.md): what each tab does
 - [FAQ](faq.md): short answers to common questions
 - [Troubleshooting](troubleshooting.md): when values are missing or a report is not read correctly
-- [Accessibility](../ACCESSIBILITY.md): what works with a screen reader and large text, and known limits
+- [Accessibility](../ACCESSIBILITY.md): what works with a screen reader and large text, what is still open, and how it is checked
 
 **Your data**
 
