@@ -1,0 +1,7 @@
+Overview and sharing:
+• “Last checked”: last calprotectin, CRP and examinations with their age, and flares in 12 months
+• Shared files: store as a report or import lab values
+• Body Energy over time: bands show how much the days differ
+• Adding details: no Bristol type is preselected any more
+• Topics to tap for the next appointment
+• Settings stay open when the language changes

@@ -2,7 +2,9 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
-## [Unreleased]
+## [1.10] — 2026-12-30
+
+The overview now shows at a glance when something was last checked, and files shared from other apps can go straight to the lab import.
 
 ### Added
 
@@ -199,6 +201,7 @@ Results of endoscopy, ultrasound, MRI and histology can be entered with a report
 
 First release.
 
+[1.10]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.10
 [1.9]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.9
 [1.8]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.8
 [1.7]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.7
