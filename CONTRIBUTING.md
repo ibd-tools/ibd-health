@@ -16,7 +16,7 @@ the app version, the Android version, what you did and what happened.
 
 1. For larger changes, open an issue first so that we can agree on the approach.
 2. [Development](docs/development.md) explains how to build and where things are.
-3. Run `gradle testDebugUnitTest lintDebug assembleRelease`. CI runs the same.
+3. Run `./gradlew testDebugUnitTest lintDebug assembleRelease`. CI runs the same.
 4. Open a pull request that does one thing, and describe what changes for the user.
 
 Please keep to these rules:

@@ -2,11 +2,11 @@
 
 ## Building
 
-JDK 17, Android SDK 36 and Gradle 8.14.3 (there is no wrapper in the repository):
+JDK 17 and Android SDK 36. The Gradle wrapper downloads the right version of Gradle and checks it:
 
 ```bash
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties
-gradle testDebugUnitTest lintDebug assembleRelease
+./gradlew testDebugUnitTest lintDebug assembleRelease
 ```
 
 The release APK is unsigned. An update must be signed with the same key as the installed app; to switch to an APK with another

@@ -13,8 +13,10 @@ SLUG=ibd-tools/ibd-health
 OWNER=ibd-tools
 KEYSTORE="${KEYSTORE:-$HOME/keys/ibd-tools.jks}"
 TOKEN_FILE="${TOKEN_FILE:-$HOME/.config/ibd-health/github-token}"
-GRADLE="${GRADLE:-$HOME/.local/bin/gradle-8.14.3/bin/gradle}"
+GRADLE="${GRADLE:-./gradlew}"
 BUILD_TOOLS="${BUILD_TOOLS:-$HOME/Android/Sdk/build-tools/35.0.0}"
+# Not newer: signatures made with 35 or later cannot be copied to a rebuilt APK (https://f-droid.org/en/docs/Reproducible_Builds/)
+SIGN_TOOLS="${SIGN_TOOLS:-$HOME/Android/Sdk/build-tools/34.0.0}"
 export JAVA_HOME="${JAVA_HOME:-/usr/lib/jvm/temurin-17-jdk-amd64}"
 API="https://api.github.com/repos/$SLUG"
 
@@ -36,7 +38,7 @@ MAIL="$(git config user.email)"
 [ "$(git config user.name)" = "$OWNER" ] && [[ "$MAIL" == *"+$OWNER@users.noreply.github.com" ]] || die "Git identity is not $OWNER with the noreply address"
 [ "$(git branch --show-current)" = main ] || die "Not on main"
 git diff --quiet HEAD -- || die "There are uncommitted changes"
-NEW="$(git ls-files --others --exclude-standard -- app fastlane tools docs .github)"
+NEW="$(git ls-files --others --exclude-standard -- app fastlane tools docs gradle .github)"
 [ -z "$NEW" ] || die "Files that are not committed: $NEW"
 
 GRADLE_FILE=app/build.gradle.kts
@@ -74,6 +76,7 @@ done < <(git log --format='%h|%an|%ae|%cn|%ce|%aI|%cI' FETCH_HEAD..HEAD)
 if git log --format=%B FETCH_HEAD..HEAD | grep -qiE '^Co-Authored-By:|Generated with'; then die "A commit message has an attribution line"; fi
 
 step "Checking key and token"
+[ -x "$SIGN_TOOLS/apksigner" ] || die "Build tools for signing are missing. Run: ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager 'build-tools;34.0.0'"
 [ -f "$KEYSTORE" ] || die "$KEYSTORE is missing"
 [ -f "$TOKEN_FILE" ] || die "$TOKEN_FILE is missing"
 [ "$(stat -c %a "$TOKEN_FILE")" = 600 ] || die "Run: chmod 600 $TOKEN_FILE"
@@ -108,7 +111,7 @@ if grep -E 'INTERNET|ACCESS_NETWORK_STATE' "$TMP/perms"; then die "The APK has a
 
 step "Signing"
 APK="$OUT/ibd-health-$V.apk"
-"$BUILD_TOOLS/apksigner" sign --ks "$KEYSTORE" --out "$APK" "$UNSIGNED"
+"$SIGN_TOOLS/apksigner" sign --ks "$KEYSTORE" --out "$APK" "$UNSIGNED"
 cert() { "$BUILD_TOOLS/apksigner" verify --print-certs "$1" | sed -nE 's/^.*certificate SHA-256 digest: ([0-9a-f]+)$/\1/p' | sort -u; }
 CERT="$(cert "$APK")"
 [ -n "$CERT" ] || die "The signature is not valid"

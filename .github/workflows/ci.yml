@@ -30,10 +30,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
-        with:
-          gradle-version: "8.14.3"
       - name: Test and build
-        run: gradle --no-daemon testDebugUnitTest lintDebug assembleRelease
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease
       - name: No network permission in the APK
         run: |
           AAPT="$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)"
@@ -42,6 +40,6 @@ jobs:
           if grep -E "INTERNET|ACCESS_NETWORK_STATE" perms.txt; then echo "Network permission found"; exit 1; fi
       - name: No proprietary dependencies
         run: |
-          gradle --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
+          ./gradlew --no-daemon -q :app:dependencies --configuration releaseRuntimeClasspath > deps.txt
           test -s deps.txt
           if grep -E "com\.google\.(android\.gms|mlkit|firebase)" deps.txt; then echo "Proprietary dependency found"; exit 1; fi

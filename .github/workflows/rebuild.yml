@@ -1,0 +1,47 @@
+# Builds the tag of a release again and compares the result with the published APK. Only reads; nothing is published or changed.
+name: rebuild
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release, e.g. v1.10
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Tag has the expected form
+        run: '[[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: source
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: tools-now   # the script of the branch, so that older tags can be compared too
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build without any cache
+        working-directory: source
+        run: ../tools-now/gradlew -p . --no-daemon --no-build-cache assembleRelease
+      - name: Download the published APK
+        run: curl -sSfL -o published.apk "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ibd-health-${TAG#v}.apk"
+      - name: Compare the contents
+        run: python3 tools-now/tools/compare_apk.py published.apk source/app/build/outputs/apk/release/app-release-unsigned.apk
+      - name: Signature fits the rebuilt APK
+        run: |
+          echo "apksigcopier==1.1.1 --hash=sha256:0834bb7d6f3607bb0994cf8cd2e26b8f0c9d481e13b75872e0fa9cec052e519b" > requirements.txt
+          echo "click==8.1.8 --hash=sha256:63c132bbbed01578a06712a2d1f497bb62d9c1c0d329b7903a866228027263b2" >> requirements.txt
+          python3 -m venv venv && venv/bin/pip install -q --require-hashes --only-binary :all: -r requirements.txt
+          PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1):$PATH"
+          venv/bin/apksigcopier compare published.apk --unsigned source/app/build/outputs/apk/release/app-release-unsigned.apk
