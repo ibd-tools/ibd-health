@@ -40,4 +40,9 @@
     <string name="body_energy_day_curve">Tagesverlauf</string>
     <string name="body_energy_scrub_hint">Antippen oder ziehen zeigt Uhrzeit und Wert</string>
     <string name="body_energy_what_moved">Was hat es bewegt</string>
+    <string name="body_energy_over_time">Verlauf</string>
+    <string name="body_energy_note_day">Abgeschlossene Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_note_week">Wochenmittel der Tageswerte; Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_note_month">Monatsmittel der Tageswerte; Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_older_running">Ältere Tage werden noch berechnet.</string>
 </resources>

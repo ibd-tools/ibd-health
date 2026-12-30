@@ -2,7 +2,7 @@
 
 IBD Health should be usable by everyone who needs it, including with a screen reader or large text. A barrier counts as a bug.
 
-This page describes version 1.8 (December 2026). The app has been checked by its developers, but not by an outside body, and nobody who uses a screen reader every day has tested it for us yet. We do not claim conformance with a standard such as WCAG.
+This page describes version 1.9 (December 2026). The app has been checked by its developers, but not by an outside body, and nobody who uses a screen reader every day has tested it for us yet. We do not claim conformance with a standard such as WCAG.
 
 ## What we aim for
 
@@ -26,6 +26,7 @@ This page describes version 1.8 (December 2026). The app has been checked by its
 ## What is still open
 
 - **Tests by people who rely on it.** Testing on a real phone is not finished. Other screen readers, Switch Access and Voice Access have not been tested.
+- The chart “Over time” in Body Energy is new in 1.9 and has not been checked with TalkBack yet, only the text it is given.
 - Titles of dialogs are not marked as headings. Android knows only “heading” or “not a heading”, so there are no levels.
 - The scatter plot of the HRV measurement is only named, its content is not described.
 - Labels in charts and heatmaps are small, and long names are cut off in some places.
@@ -41,6 +42,7 @@ This page describes version 1.8 (December 2026). The app has been checked by its
 | Rules of Google’s Accessibility Scanner ([ATF](https://github.com/google/Accessibility-Test-Framework-for-Android)) | Names, touch areas, contrast, duplicate names | By hand for 1.8, on 22 screens in an emulator |
 | Count of the stops | How many swipes a screen takes. Weekly overview: 141 before, 26 now; lab matrix: 71 before, 23 now | By hand for 1.8, on the same screens |
 | TalkBack | What is really spoken | By hand for 1.8 in an emulator: parts of the lab list, the weekly overview, Body Energy and a form |
+| Largest font size | Whether text is cut off or squeezed | By hand for 1.9 in an emulator: Body Energy |
 
 The checks by hand use invented data. An automatic check finds missing names, but not whether a text makes sense.
 

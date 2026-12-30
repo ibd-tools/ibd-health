@@ -1,0 +1,6 @@
+Body Energy im Verlauf:
+• Neues Diagramm unter der Tageskurve: höchster und niedrigster Wert und verbrauchte Punkte je Tag, Woche oder Monat
+• Wird im Hintergrund berechnet; das erste Mal kann etwas dauern
+• Hoch- und Runterwischen über der Kurve bewegt jetzt die Seite
+• Kürzerer Hinweis unter den Beobachtungen in der Übersicht
+• Anrede „Du“ jetzt immer groß

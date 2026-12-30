@@ -5,10 +5,13 @@ import androidx.compose.ui.semantics.semantics
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +24,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +58,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import tech.mmarca.healthcalculations.insights.BodyEnergyConfidence
 import tech.mmarca.healthcalculations.insights.BodyEnergyPrimaryInfluence as PI
 import tech.mmarca.healthcalculations.insights.BodyEnergyReasonCode
@@ -432,9 +437,42 @@ fun BodyEnergyDetail(data: BodyData, granted: Set<String>, onBack: () -> Unit) {
                 is EnergyLoad.Empty -> Text(s.why)
                 is EnergyLoad.Ready -> EnergyContent(s.t, d)
             }
+            EnergyOverTime()
             Text(stringResource(R.string.body_energy_disclaimer),
                 style = MaterialTheme.typography.bodySmall)
             SourcesLink()
+        }
+    }
+}
+
+/** Highest, lowest and used points per day, week or month; comes from the background, see [EnergyHistory]. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun EnergyOverTime() {
+    val prefs = LocalContext.current.let { remember(it) { it.getSharedPreferences("ui", Context.MODE_PRIVATE) } }
+    // The same choice as for the other body data
+    var gran by rememberSaveable { mutableStateOf(Gran.values().firstOrNull { it.name == prefs.getString("body_gran", null) } ?: Gran.DAY) }
+    val h by EnergyHistory.state.collectAsState()
+    LifecycleResumeEffect(Unit) { EnergyHistory.resume(); onPauseOrDispose {} }
+    val names = listOf(stringResource(R.string.body_stats_series_max), stringResource(R.string.body_stats_series_min), stringResource(R.string.body_energy_drained))
+    val values = remember(h.days, gran) {
+        listOf<(EnergyDay) -> Int>({ it.max }, { it.min }, { it.used }).map { f -> regroup(h.days.map { DayVal(it.date, f(it).toDouble()) }, gran, Agg.MEAN) }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.body_energy_over_time), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (g in Gran.values()) FilterChip(selected = g == gran, onClick = { gran = g; prefs.edit().putString("body_gran", g.name).apply() }, label = { Text(stringResource(g.labelRes)) })
+            }
+            // Same height with and without values, so that nothing moves when they arrive
+            Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
+                if (h.days.isEmpty()) Text(stringResource(if (h.running) R.string.body_energy_calculating else R.string.body_too_few_values), Modifier.announced(), style = MaterialTheme.typography.bodySmall)
+                else BodyChart(names.zip(values), bar = false, decimals = 0, compact = false, unit = "", gran = gran, band = false,
+                    chartKey = "energy" + gran.name, modifier = Modifier.fillMaxWidth().height(240.dp))
+            }
+            Legend(names)
+            FinePrint(stringResource(when (gran) { Gran.DAY -> R.string.body_energy_note_day; Gran.WEEK -> R.string.body_energy_note_week; Gran.MONTH -> R.string.body_energy_note_month }, ENERGY_MIN_HOURS) +
+                if (h.running && h.days.isNotEmpty()) " " + stringResource(R.string.body_energy_older_running) else "")
         }
     }
 }
@@ -517,10 +555,11 @@ private fun EnergyCurve(points: List<BodyEnergyTimelinePoint>, date: LocalDate, 
             }
             .pointerInput(points) {
                 if (compact || points.isEmpty()) return@pointerInput
-                detectDragGestures { ch, _ ->
+                // Only sideways: up and down scrolls the page
+                detectHorizontalDragGestures { ch, _ ->
                     val left = LEFT_DP.dp.toPx()
                     val f = ((ch.position.x - left) / (size.width - left - 6.dp.toPx())).coerceIn(0f, 1f)
-                    val i = points.indices.minByOrNull { abs(frac(points[it]) - f) } ?: return@detectDragGestures
+                    val i = points.indices.minByOrNull { abs(frac(points[it]) - f) } ?: return@detectHorizontalDragGestures
                     sel = i; onScrub(points[i])
                 }
             },
@@ -585,15 +624,12 @@ private fun HourAxis() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Legend(points: List<BodyEnergyTimelinePoint>) {
     val present = PI.values().filter { i -> points.any { it.primaryInfluence == i } }
-    Column(Modifier.asOneBlock(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        present.chunked(3).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                for (i in row) LegendEntry(influenceColor(i), influenceLabel(i), style = MaterialTheme.typography.labelSmall)
-            }
-        }
+    FlowRow(Modifier.asOneBlock(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        for (i in present) LegendEntry(influenceColor(i), influenceLabel(i), style = MaterialTheme.typography.labelSmall)
     }
 }
 

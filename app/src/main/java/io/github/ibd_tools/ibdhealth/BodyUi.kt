@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -213,9 +215,10 @@ fun BodyDetail(c: BodyCard, onBack: () -> Unit) {
 
 private val PALETTE = listOf(Color(0xFF1E88E5), Color(0xFFEF6C00), Color(0xFF2E9E4F), Color(0xFF8E24AA))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(names: List<String>) {
-    Row(Modifier.asOneBlock(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+internal fun Legend(names: List<String>) {
+    FlowRow(Modifier.asOneBlock(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         names.forEachIndexed { i, n -> LegendEntry(PALETTE[i % PALETTE.size], n) }
     }
 }

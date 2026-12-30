@@ -2,12 +2,23 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
-## [Unreleased]
+## [1.9] — 2026-12-30
+
+Body Energy can now be followed over weeks and months, not only one day at a time.
+
+### Added
+
+- **Body Energy over time.** Below the curve of a day, a chart now shows the highest and lowest value and the points used per day, week or month. Before, you could only look at one day at a time. The app calculates the days in the background and keeps the result; after that only new or changed days are calculated.
 
 ### Changed
 
 - **The note under the observations in the overview is shorter:** numerical observations, not a diagnosis; the assessment is up to your healthcare providers.
 - **German texts now write the form of address with a capital letter** (“Du”, “Dein”).
+
+### Fixed
+
+- **Swiping up or down over the curve of Body Energy scrolls the page.** Before, it moved the marker in the curve and the page stood still.
+- **The legends of Body Energy and of the body charts move to the next line with large text.** Before, a long entry was squeezed into one letter per line.
 
 ## [1.8] — 2026-12-29
 
@@ -166,6 +177,7 @@ Results of endoscopy, ultrasound, MRI and histology can be entered with a report
 
 First release.
 
+[1.9]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.9
 [1.8]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.8
 [1.7]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.7
 [1.6]: https://github.com/ibd-tools/ibd-health/releases/tag/v1.6

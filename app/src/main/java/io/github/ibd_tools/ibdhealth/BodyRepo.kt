@@ -209,6 +209,7 @@ class BodyRepo(private val context: Context) {
      */
     suspend fun energyRaw(from: LocalDate, to: LocalDate, baselineFrom: LocalDate, granted: Set<String>): EnergyRaw {
         val zone = ZoneId.systemDefault()
+        var complete = true
         fun inst(d: LocalDate) = d.atStartOfDay(zone).toInstant()
         val range = TimeRangeFilter.between(inst(from), inst(to.plusDays(1)))
         val wide = TimeRangeFilter.between(inst(baselineFrom.minusDays(1)), inst(to.plusDays(1)))
@@ -222,7 +223,7 @@ class BodyRepo(private val context: Context) {
                     hr += tech.mmarca.healthcalculations.model.HeartRateSample(s.time, s.beatsPerMinute, rec.metadata.dataOrigin.packageName)
                 token = resp.pageToken?.takeIf { it.isNotEmpty() }
             } while (token != null && resp.records.isNotEmpty())
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; complete = false }
         val sleeps = ArrayList<tech.mmarca.healthcalculations.model.SleepData>()
         if (has(SleepSessionRecord::class)) runCatching {
             for (r in readAll<SleepSessionRecord>(wide)) sleeps += tech.mmarca.healthcalculations.model.SleepData(
@@ -231,12 +232,12 @@ class BodyRepo(private val context: Context) {
                 source = r.metadata.dataOrigin.packageName,
                 stages = r.stages.map { tech.mmarca.healthcalculations.model.SleepStage(it.startTime, it.endTime, it.stage) },
             )
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; complete = false }
         val hrv = ArrayList<tech.mmarca.healthcalculations.model.HrvSample>()
         if (has(HeartRateVariabilityRmssdRecord::class)) runCatching {
             for (r in readAll<HeartRateVariabilityRmssdRecord>(wide)) hrv += tech.mmarca.healthcalculations.model.HrvSample(
                 r.time, r.heartRateVariabilityMillis, r.metadata.dataOrigin.packageName, r.metadata.id)
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; complete = false }
         val activity = ArrayList<tech.mmarca.healthcalculations.model.ActivityProgressPoint>()
         if (has(StepsRecord::class)) runCatching {
             val slices = client.aggregateGroupByDuration(
@@ -250,8 +251,8 @@ class BodyRepo(private val context: Context) {
                 cum += s.result[StepsRecord.COUNT_TOTAL] ?: 0L
                 activity += tech.mmarca.healthcalculations.model.ActivityProgressPoint(s.endTime, cum, null, null)
             }
-        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
-        return EnergyRaw(hr.sortedBy { it.time }, sleeps.sortedBy { it.startTime }, hrv.sortedBy { it.time }, activity)
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; complete = false }
+        return EnergyRaw(hr.sortedBy { it.time }, sleeps.sortedBy { it.startTime }, hrv.sortedBy { it.time }, activity, complete)
     }
 
     private fun stageOf(t: Int): SleepStage = when (t) {

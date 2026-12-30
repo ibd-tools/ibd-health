@@ -84,7 +84,7 @@ object BodyCache {
     suspend fun clear(ctx: Context) {
         mem = null
         BodyEnergyCache.clear()
-        withContext(Dispatchers.IO) { runCatching { File(ctx.filesDir, FILE).delete() } }
+        withContext(Dispatchers.IO) { runCatching { File(ctx.filesDir, FILE).delete() }; EnergyHistory.clear(ctx) }
     }
 
     fun revoked(stored: Set<String>, granted: Set<String>): Boolean = !granted.containsAll(stored)
@@ -148,6 +148,7 @@ object BodyCache {
             val age = SystemClock.elapsedRealtime() - cached.refreshedAtMs
             if (age in 0..FRESH_MS && cached.loadedTo == today) {
                 if (cached.data.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, cached.data, perms)
+                EnergyHistory.start(ctx, cached.data, perms)
                 onState(BodyState.Ready(cached.data, missing))
                 return
             }
@@ -160,6 +161,7 @@ object BodyCache {
             val merged = trimBody(mergeBody(cached.data, r.data, from), oldest)
             if (r.failed.isEmpty()) store(ctx, BodyCached(merged, today, perms, SystemClock.elapsedRealtime(), cached.fullOn))
             if (merged.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, merged, perms)
+            if (r.failed.isEmpty()) EnergyHistory.start(ctx, merged, perms)
             Log.i("BodyLoad", "incremental from $from: $ms ms failed=${r.failed}")
             onState(BodyState.Ready(merged, missing, problem(r.failed)))
             if (r.failed.isEmpty() && fullReadDue(cached.fullOn, today)) {
@@ -204,6 +206,7 @@ object BodyCache {
         if (failed.isEmpty()) store(ctx, BodyCached(full, today, perms, SystemClock.elapsedRealtime(), today))
         else if (quiet) return
         if (full.hasEnergyInputs()) BodyEnergyCache.prefetchToday(ctx, full, perms)
+        if (failed.isEmpty()) EnergyHistory.start(ctx, full, perms)
         onState(BodyState.Ready(full, missing, problem(failed)))
     }
 }

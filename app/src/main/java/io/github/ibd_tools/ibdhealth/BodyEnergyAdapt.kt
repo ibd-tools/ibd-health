@@ -23,6 +23,8 @@ class EnergyRaw(
     val sleeps: List<SleepData>,
     val hrv: List<HrvSample>,
     val activity: List<ActivityProgressPoint>,
+    /** False if a permitted type could not be read. */
+    val complete: Boolean = true,
 )
 
 /** Time window after waking in which a morning measurement counts as night HRV, see [withMorningHrv]. */
@@ -59,6 +61,61 @@ private fun medianL(l: List<Double>): Long? {
     return (if (s.size % 2 == 1) s[s.size / 2] else (s[s.size / 2 - 1] + s[s.size / 2]) / 2).roundToLong()
 }
 
+/** Calculates single days from [raw]; what all days share is worked out once. */
+internal class EnergyModel(
+    raw: EnergyRaw, private val zone: ZoneId, private val now: Instant, private val profile: BodyProfile,
+    private val rhrDaily: List<DayVal>, morning: List<HrvSample>,
+) {
+    private val hrv = withMorningHrv(raw.sleeps, raw.hrv, morning)
+    private val nights = nightRmssdByDate(raw.sleeps, hrv, zone)
+    private val sleeps = raw.sleeps
+    private val activity = raw.activity
+    private val hrByDay = raw.hr.groupBy { it.time.atZone(zone).toLocalDate() }
+
+    private fun start(d: LocalDate): Instant = d.atStartOfDay(zone).toInstant()
+
+    /** Hours of the day with at least one heart rate value or some sleep. */
+    fun hoursWithData(d: LocalDate): Int {
+        val from = start(d); val to = start(d.plusDays(1))
+        val hours = hrByDay[d].orEmpty().mapTo(HashSet()) { Duration.between(from, it.time).toHours() }
+        for (s in sleeps) {
+            val a = maxOf(s.startTime, from); val b = minOf(s.endTime, to)
+            if (a < b) for (h in Duration.between(from, a).toHours()..Duration.between(from, b.minusMillis(1)).toHours()) hours += h
+        }
+        return hours.size
+    }
+
+    /** One day that starts with [prev], the end value of the day before (null = 50). */
+    fun day(d: LocalDate, prev: Int?, seed: BodyEnergySeedSource): BodyEnergyTimeline {
+        val dayStart = start(d)
+        val dayEnd = start(d.plusDays(1))
+        val baseline = HrvBaseline.of(nights.filterKeys { it < d && it >= d.minusDays(28) }.values)
+        val resting = rhrDaily.filter { it.date == d }.map { it.v }.takeIf { it.isNotEmpty() }?.average()?.roundToLong()
+            ?: profile.restingHeartRateBpm?.toLong()
+        val base = medianL(rhrDaily.filter { it.date < d && it.date >= d.minusDays(30) }.map { it.v })
+        val near = sleeps.filter { it.endTime > dayStart.minus(Duration.ofHours(12)) && it.startTime < dayEnd }
+        val nearFrom = near.minOfOrNull { it.startTime }; val nearTo = near.maxOfOrNull { it.endTime }
+        return calculateBodyEnergyTimeline(
+            BodyEnergyTimelineInputs(
+                date = d,
+                heartRateSamples = hrByDay[d].orEmpty(),
+                // Only read during sleep
+                hrvSamples = if (nearFrom == null || nearTo == null) emptyList() else hrv.filter { it.time >= nearFrom && it.time <= nearTo },
+                sleepSessions = near,
+                activityProgress = activity.filter { it.time > dayStart && it.time <= dayEnd },
+                restingHeartRateBpm = resting,
+                baselineRestingHeartRateBpm = base,
+                hrvBaseline = baseline,
+                previousEndScore = prev,
+                seedSource = seed,
+                bodyProfile = profile,
+                now = now,
+                zone = zone,
+            ),
+        )
+    }
+}
+
 /**
  * Body Energy of the days [date]−[warmupDays] to [date]; each day starts with the previous day's end value (the
  * first with 50). Returns the timeline of day [date].
@@ -71,41 +128,10 @@ fun bodyEnergyForDay(
     profile: BodyProfile,
     rhrDaily: List<DayVal>,
     morning: List<HrvSample> = emptyList(),
-    warmupDays: Int = 3,
+    warmupDays: Int = ENERGY_WARMUP,
 ): BodyEnergyTimeline {
-    val hrv = withMorningHrv(raw.sleeps, raw.hrv, morning)
-    val nights = nightRmssdByDate(raw.sleeps, hrv, zone)
-    var prev: Int? = null
-    var seed = BodyEnergySeedSource.NEUTRAL
-    var last: BodyEnergyTimeline? = null
-    for (k in warmupDays downTo 0) {
-        val d = date.minusDays(k.toLong())
-        val dayStart = d.atStartOfDay(zone).toInstant()
-        val dayEnd = d.plusDays(1).atStartOfDay(zone).toInstant()
-        val baseline = HrvBaseline.of(nights.filterKeys { it < d && it >= d.minusDays(28) }.values)
-        val resting = rhrDaily.filter { it.date == d }.map { it.v }.takeIf { it.isNotEmpty() }?.average()?.roundToLong()
-            ?: profile.restingHeartRateBpm?.toLong()
-        val base = medianL(rhrDaily.filter { it.date < d && it.date >= d.minusDays(30) }.map { it.v })
-        val t = calculateBodyEnergyTimeline(
-            BodyEnergyTimelineInputs(
-                date = d,
-                heartRateSamples = raw.hr.filter { it.time >= dayStart && it.time < dayEnd },
-                hrvSamples = hrv,
-                sleepSessions = raw.sleeps.filter { it.endTime > dayStart.minus(Duration.ofHours(12)) && it.startTime < dayEnd },
-                activityProgress = raw.activity.filter { it.time > dayStart && it.time <= dayEnd },
-                restingHeartRateBpm = resting,
-                baselineRestingHeartRateBpm = base,
-                hrvBaseline = baseline,
-                previousEndScore = prev,
-                seedSource = seed,
-                bodyProfile = profile,
-                now = now,
-                zone = zone,
-            ),
-        )
-        prev = t.currentScore
-        seed = BodyEnergySeedSource.CARRIED_OVER
-        last = t
-    }
-    return last!!
+    val model = EnergyModel(raw, zone, now, profile, rhrDaily, morning)
+    var last = model.day(date.minusDays(warmupDays.toLong()), null, BodyEnergySeedSource.NEUTRAL)
+    for (k in warmupDays - 1 downTo 0) last = model.day(date.minusDays(k.toLong()), last.currentScore, BodyEnergySeedSource.CARRIED_OVER)
+    return last
 }

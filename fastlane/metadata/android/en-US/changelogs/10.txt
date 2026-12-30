@@ -1,0 +1,5 @@
+Body Energy over time:
+• New chart below the curve of a day: highest and lowest value and points used per day, week or month
+• Calculated in the background; the first time can take a while
+• Swiping up or down over the curve now scrolls the page
+• Shorter note under the observations in the overview

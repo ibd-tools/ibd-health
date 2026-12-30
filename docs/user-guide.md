@@ -43,7 +43,8 @@ date without the year, enter the date yourself.
 ## Body
 
 Heart rate, resting heart rate, HRV, oxygen saturation, steps, distance, calories, sleep and, if switched on in the settings, weight
-from Health Connect. **Body Energy** is an estimated curve over the day, not a measurement.
+from Health Connect. **Body Energy** is an estimated curve over the day, not a measurement. Below it, **Over time** shows the highest
+and lowest value and the points used per day, week or month. The first calculation runs in the background and can take a while.
 
 **HRV measurement** needs a Polar H10 chest strap. Put it on, sit or lie still and start the measurement. Only morning measurements
 count towards the statistics.
