@@ -471,6 +471,7 @@ private fun EnergyOverTime() {
                     chartKey = "energy" + gran.name, modifier = Modifier.fillMaxWidth().height(240.dp))
             }
             Legend(names)
+            MarksLegend()
             FinePrint(stringResource(when (gran) { Gran.DAY -> R.string.body_energy_note_day; Gran.WEEK -> R.string.body_energy_note_week; Gran.MONTH -> R.string.body_energy_note_month }, ENERGY_MIN_HOURS) +
                 if (h.running && h.days.isNotEmpty()) " " + stringResource(R.string.body_energy_older_running) else "")
         }
