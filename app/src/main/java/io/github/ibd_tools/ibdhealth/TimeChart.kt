@@ -141,6 +141,8 @@ fun TimeChart(
     layers: List<ChartLayer>,
     yRange: YRange = YRange.Auto(),
     yLabel: ((Double) -> String)? = null,
+    /** Own ticks for the visible range (lo, hi, at most n), e.g. for a logarithmic axis. */
+    ticks: ((Double, Double, Int) -> List<Double>)? = null,
     compact: Boolean = false,
     onWindowChange: ((TimeWindow) -> Unit)? = null,
     interactive: Boolean = true,
@@ -192,7 +194,8 @@ fun TimeChart(
     val degenerate = autoRange.second - autoRange.first < 1e-12
     val yLo: Double = if (degenerate) autoRange.first - 1.0 else autoRange.first
     val yHi: Double = if (degenerate) autoRange.second + 1.0 else autoRange.second
-    val (yTicks, yStep) = TimeAxis.niceTicks(yLo, yHi, if (compact) 3 else 5)
+    val (evenTicks, yStep) = TimeAxis.niceTicks(yLo, yHi, if (compact) 3 else 5)
+    val yTicks = ticks?.invoke(yLo, yHi, if (compact) 4 else 6) ?: evenTicks
     val fmtY: (Double) -> String = yLabel ?: { v -> TimeAxis.tickLabel(v, yStep) }
     val hasData = layers.any { l ->
         when (l) {

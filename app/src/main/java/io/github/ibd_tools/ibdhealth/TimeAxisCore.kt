@@ -8,6 +8,8 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
+import kotlin.math.ln
+import kotlin.math.exp
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
@@ -99,6 +101,21 @@ object TimeAxis {
             t += step
         }
         return ticks to step
+    }
+
+    /**
+     * Ticks for an axis of natural logarithms: round values (1, 2 or 5 × 10^k, at most about [n]) instead of powers of e.
+     * [lo], [hi] and the result are logarithms; [smallest] is the smallest value the labels can show.
+     */
+    fun logTicks(lo: Double, hi: Double, n: Int, smallest: Double = 0.0): List<Double> {
+        for (mantissas in listOf(listOf(1.0, 2.0, 5.0), listOf(1.0, 3.0), listOf(1.0))) {
+            val out = (floor(lo / ln(10.0)).toInt()..ceil(hi / ln(10.0)).toInt()).flatMap { k -> mantissas.map { it * 10.0.pow(k) } }
+                .filter { it >= smallest }.map { ln(it) }.filter { it in lo..hi }
+            if (out.size in 2..n) return out
+            if (out.size < 2) break
+        }
+        // Narrow range: evenly spaced values, still round
+        return niceTicks(exp(lo), exp(hi), n).first.filter { it > 0 && it >= smallest }.map { ln(it) }
     }
 
     fun tickLabel(v: Double, step: Double): String {

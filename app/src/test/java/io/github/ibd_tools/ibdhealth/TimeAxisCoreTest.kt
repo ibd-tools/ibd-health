@@ -180,4 +180,13 @@ class TimeAxisCoreTest {
         assertTrue(neg.first < -5.0)
         assertNotNull(TimeAxis.nearestX(listOf(1.0, 4.0), 3.0)); assertEquals(4.0, TimeAxis.nearestX(listOf(1.0, 4.0), 3.0)!!, 0.0)
     }
+
+    @Test fun logAxisHasRoundValues() {
+        fun ticks(lo: Double, hi: Double, smallest: Double = 0.0) = TimeAxis.logTicks(kotlin.math.ln(lo), kotlin.math.ln(hi), 4, smallest).map { Math.round(kotlin.math.exp(it) * 1000) / 1000.0 }
+        assertEquals(listOf(30.0, 100.0, 300.0), ticks(20.0, 900.0))
+        assertEquals(listOf(50.0, 100.0, 200.0), ticks(40.0, 300.0))
+        assertEquals(listOf(1.0, 10.0, 100.0, 1000.0), ticks(0.8, 2000.0))
+        assertTrue(ticks(41.0, 47.0).size >= 2)                       // narrow range: evenly spaced
+        assertTrue(ticks(0.2, 900.0, smallest = 1.0).all { it >= 1 })   // never a label that would read 0
+    }
 }

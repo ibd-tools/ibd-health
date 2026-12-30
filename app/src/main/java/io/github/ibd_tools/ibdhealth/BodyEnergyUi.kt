@@ -445,6 +445,13 @@ fun BodyEnergyDetail(data: BodyData, granted: Set<String>, onBack: () -> Unit) {
     }
 }
 
+private val ENERGY_SERIES = listOf<(EnergyDay) -> Int>({ it.max }, { it.min }, { it.used })
+
+/** Mean ± SD of the daily values per week or month for highest, lowest and used points; none by day. The score ends at 0 and 100, used points only at 0. */
+internal fun energyBands(days: List<EnergyDay>, gran: Gran): List<List<DayBand>> = ENERGY_SERIES.mapIndexed { i, f ->
+    regroupSd(days.map { DayVal(it.date, f(it).toDouble()) }, gran).map { if (i == 2) it.within(0.0) else it.within(0.0, 100.0) }
+}
+
 /** Highest, lowest and used points per day, week or month; comes from the background, see [EnergyHistory]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -456,8 +463,9 @@ private fun EnergyOverTime() {
     LifecycleResumeEffect(Unit) { EnergyHistory.resume(); onPauseOrDispose {} }
     val names = listOf(stringResource(R.string.body_stats_series_max), stringResource(R.string.body_stats_series_min), stringResource(R.string.body_energy_drained))
     val values = remember(h.days, gran) {
-        listOf<(EnergyDay) -> Int>({ it.max }, { it.min }, { it.used }).map { f -> regroup(h.days.map { DayVal(it.date, f(it).toDouble()) }, gran, Agg.MEAN) }
+        ENERGY_SERIES.map { f -> regroup(h.days.map { DayVal(it.date, f(it).toDouble()) }, gran, Agg.MEAN) }
     }
+    val bands = remember(h.days, gran) { energyBands(h.days, gran) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.body_energy_over_time), Modifier.asHeading(), style = MaterialTheme.typography.titleMedium)
@@ -468,11 +476,14 @@ private fun EnergyOverTime() {
             Box(Modifier.fillMaxWidth().height(240.dp), contentAlignment = Alignment.Center) {
                 if (h.days.isEmpty()) Text(stringResource(if (h.running) R.string.body_energy_calculating else R.string.body_too_few_values), Modifier.announced(), style = MaterialTheme.typography.bodySmall)
                 else BodyChart(names.zip(values), bar = false, decimals = 0, compact = false, unit = "", gran = gran, band = false,
-                    chartKey = "energy" + gran.name, modifier = Modifier.fillMaxWidth().height(240.dp))
+                    chartKey = "energy" + gran.name, modifier = Modifier.fillMaxWidth().height(240.dp), sd = bands)
             }
             Legend(names)
             MarksLegend()
+            // The bands in words, for everyone who cannot tell them apart
+            val spread = names.zip(bands).mapNotNull { (n, b) -> typicalSd(b)?.let { n + " ± " + Math.round(it) } }.joinToString(", ")
             FinePrint(stringResource(when (gran) { Gran.DAY -> R.string.body_energy_note_day; Gran.WEEK -> R.string.body_energy_note_week; Gran.MONTH -> R.string.body_energy_note_month }, ENERGY_MIN_HOURS) +
+                (if (spread.isEmpty()) "" else " " + stringResource(R.string.body_energy_spread, spread)) +
                 if (h.running && h.days.isNotEmpty()) " " + stringResource(R.string.body_energy_older_running) else "")
         }
     }

@@ -26,6 +26,10 @@ object LabSpecs {
         listOf("transferrinsättigung", "transferrin-sättigung", "transferrinsaettigung", "transferrin saturation", "eisensättigung", "iron saturation", "tsat"), COMMON, "%")
 }
 
+/** 1 µg/g = 1 mg/kg: the unit as the lab wrote it, if the number is the same in both; otherwise null. */
+fun calproUnitAsWritten(series: List<LabSeries>): String? =
+    series.filter { matchesSpec(it.name, it.loinc, LabSpecs.CALPRO) }.maxByOrNull { it.latest.date }?.shownUnit?.takeIf { it == "mg/kg" || it == "µg/g" }
+
 /** Does the series match the specification? LOINC takes precedence; otherwise name prefix (lowercased) without exclusion words. */
 fun matchesSpec(name: String, loinc: String?, spec: LabSpec): Boolean {
     if (loinc != null && loinc in spec.loincs) return true

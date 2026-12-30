@@ -69,6 +69,7 @@
     <string name="dose_given_on">Given on %1$s</string>
     <string name="dose_given_all">All %1$d doses so far as planned</string>
     <string name="dose_given_only">Only %1$s</string>
+    <string name="dose_extra_beside">outside the plan</string>
     <string name="dose_extra">Outside the plan</string>
     <string name="dose_appointment">Next appointment: %1$s</string>
     <string name="dose_appointment_set">Set appointment</string>

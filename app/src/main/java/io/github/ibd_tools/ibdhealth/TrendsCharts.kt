@@ -261,6 +261,7 @@ private fun Track(
                 layers = layers,
                 yRange = YRange.Fixed(yLo, yHi),
                 yLabel = { v -> yLabel(v) },
+                ticks = if (data.lab && data.log && !data.zMode) ({ lo, hi, n -> TimeAxis.logTicks(lo, hi, n, Math.pow(10.0, -dec.toDouble())) }) else null,
                 compact = true,
                 onWindowChange = onWindowChange,
                 minSpanDays = 14.0,

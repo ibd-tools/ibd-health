@@ -82,4 +82,16 @@ class EnergyHistoryTest {
         assertEquals(m, EnergyHistory.fromJson(EnergyHistory.toJson(m)))
         assertNull(EnergyHistory.fromJson("broken"))
     }
+
+    @Test fun `bands for all three series, only by week and month and never outside the scale`() {
+        val monday = LocalDate.of(2026, 3, 2)
+        val days = listOf(100, 90, 95).mapIndexed { i, m -> EnergyDay(monday.plusDays(i.toLong()), if (i == 0) 9 else 0, m, 50, 120 + 10 * i) }
+        assertTrue(energyBands(days, Gran.DAY).all { it.isEmpty() })
+        val (max, min, used) = energyBands(days, Gran.WEEK).map { it.single() }
+        assertEquals(95.0, max.mean, 1e-9); assertEquals(5.0, max.sd, 1e-9); assertEquals(90.0, max.lo, 1e-9); assertEquals(100.0, max.hi, 1e-9)
+        assertEquals(3.0, min.mean, 1e-9); assertEquals(0.0, min.lo, 1e-9); assertTrue(min.hi > 8)
+        assertEquals(140.0, used.hi, 1e-9)
+        assertEquals(1, energyBands(days, Gran.MONTH)[2].size)
+        assertTrue(energyBands(days.take(1), Gran.WEEK).all { it.isEmpty() })
+    }
 }

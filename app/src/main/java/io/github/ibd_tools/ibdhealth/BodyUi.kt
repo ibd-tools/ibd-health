@@ -192,13 +192,13 @@ fun BodyDetail(c: BodyCard, onBack: () -> Unit) {
             BodyChart(lines, c.bar, c.decimals, compact = false, unit = c.unit, gran = gran, band = c.band,
                 chartKey = c.id + gran.name, modifier = Modifier.fillMaxWidth().height(280.dp),
                 daily = if (gran != Gran.DAY) c.series[0].days else emptyList(),
-                sd = sdBands)
+                sd = listOf(sdBands))
             if (lines.size > 1) Legend(lines.map { it.first })
             MarksLegend()
             for ((i, s) in c.series.withIndex()) {
                 val sum = summarize(shown[i]) ?: continue
                 val spread = if (i == 0 && sdBands.isNotEmpty()) {
-                    val medSd = fmt(sdBands.map { it.sd }.sorted()[sdBands.size / 2], c.decimals)
+                    val medSd = fmt(typicalSd(sdBands) ?: 0.0, c.decimals)
                     val spreadRes = when (gran) { Gran.DAY -> R.string.body_spread_day; Gran.WEEK -> R.string.body_spread_week; Gran.MONTH -> R.string.body_spread_month }
                     stringResource(spreadRes, medSd)
                 } else ""
@@ -240,8 +240,8 @@ fun BodyChart(
     modifier: Modifier = Modifier,
     /** Individual daily values as lighter points behind weekly/monthly means (empty = none). */
     daily: List<DayVal> = emptyList(),
-    /** Mean ± SD per week/month as a band behind the first series (empty = none). */
-    sd: List<DayBand> = emptyList(),
+    /** Mean ± SD per week/month as a band behind each series, in the order of [lines] (empty = none). */
+    sd: List<List<DayBand>> = emptyList(),
 ) {
     val all = lines.flatMap { it.second }
     if (all.size < 2 && compact) return
@@ -255,9 +255,9 @@ fun BodyChart(
 
     fun toPts(p: List<DayVal>) = p.map { TimePt(it.date.toEpochDay().toDouble(), it.v) }
     val layers = ArrayList<ChartLayer>()
-    if (!compact && sd.isNotEmpty()) layers += ChartLayer.Band(
-        sd.map { BandPt(it.date.toEpochDay().toDouble(), it.mean - it.sd, it.mean + it.sd) }, PALETTE[0], 0.18f, BRIDGE_DAYS,
-    )
+    if (!compact) sd.forEachIndexed { i, b ->
+        if (b.isNotEmpty()) layers += ChartLayer.Band(b.map { BandPt(it.date.toEpochDay().toDouble(), it.lo, it.hi) }, PALETTE[i % PALETTE.size], 0.18f, BRIDGE_DAYS)
+    }
     if (!compact && daily.isNotEmpty()) layers += ChartLayer.Points(toPts(daily), PALETTE[0].copy(alpha = 0.55f), 2.5.dp)
     if (bar) {
         val widthDays = when (gran) { Gran.DAY -> 0.7; Gran.WEEK -> 5.0; Gran.MONTH -> 20.0 }

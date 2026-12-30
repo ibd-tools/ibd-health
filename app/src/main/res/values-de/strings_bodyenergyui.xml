@@ -42,7 +42,8 @@
     <string name="body_energy_what_moved">Was hat es bewegt</string>
     <string name="body_energy_over_time">Verlauf</string>
     <string name="body_energy_note_day">Abgeschlossene Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
-    <string name="body_energy_note_week">Wochenmittel der Tageswerte; Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
-    <string name="body_energy_note_month">Monatsmittel der Tageswerte; Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_note_week">Wochenmittel; die Bänder zeigen ± 1 Standardabweichung der Tageswerte. Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_note_month">Monatsmittel; die Bänder zeigen ± 1 Standardabweichung der Tageswerte. Tage mit Puls oder Schlaf in mindestens %1$d Stunden.</string>
+    <string name="body_energy_spread">Typische Streuung: %1$s.</string>
     <string name="body_energy_older_running">Ältere Tage werden noch berechnet.</string>
 </resources>

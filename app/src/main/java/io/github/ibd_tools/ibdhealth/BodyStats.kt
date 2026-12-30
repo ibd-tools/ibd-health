@@ -245,7 +245,10 @@ data class BodyData(
 )
 
 /** Mean ± standard deviation per week/month (sample SD, only groups with ≥ 2 days). */
-data class DayBand(val date: LocalDate, val mean: Double, val sd: Double)
+data class DayBand(val date: LocalDate, val mean: Double, val sd: Double, val lo: Double = mean - sd, val hi: Double = mean + sd) {
+    /** Drawn only where values are possible, e.g. never below 0; mean and SD stay as calculated. */
+    fun within(min: Double, max: Double = Double.MAX_VALUE) = copy(lo = lo.coerceIn(min, max), hi = hi.coerceIn(min, max))
+}
 
 /** Builds [DayBand] entries for the day view from daily means and an optional daily SD. */
 fun dailySdBands(means: List<DayVal>, sds: List<DayVal>): List<DayBand> {
@@ -253,6 +256,9 @@ fun dailySdBands(means: List<DayVal>, sds: List<DayVal>): List<DayBand> {
     val byDate = sds.associate { it.date to it.v }
     return means.sortedBy { it.date }.mapNotNull { m -> byDate[m.date]?.let { DayBand(m.date, m.v, it) } }
 }
+
+/** Median SD per week or month, "typical spread"; null without bands. */
+fun typicalSd(bands: List<DayBand>): Double? = bands.map { it.sd }.sorted().let { it.getOrNull(it.size / 2) }
 
 fun regroupSd(days: List<DayVal>, g: Gran): List<DayBand> {
     if (g == Gran.DAY) return emptyList()

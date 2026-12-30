@@ -2,6 +2,24 @@
 
 The section of a version is also the text of its release. The format follows [Keep a Changelog](https://keepachangelog.com/1.1.0/), and versions follow the tags in this repository.
 
+## [Unreleased]
+
+### Added
+
+- **Bands in the chart of Body Energy over time.** By week and month, a band behind each of the three lines shows ± 1 standard deviation of the daily values, and the typical spread is also given in words. Before, only the means were shown.
+- **Topics to tap for the next appointment.** A new question can start from a list of common topics, such as urgency, side effects or vaccinations. Before, there was only an empty field.
+
+### Changed
+
+- **Round values on the logarithmic axes in “History”.** The axis now shows values such as 30, 100 and 300. Before, it showed 55, 148 and 403.
+- **Calprotectin in “Current status” has the unit of the lab report.** Before, it was always given in µg/g, even if the lab wrote mg/kg. The number is the same in both.
+
+### Fixed
+
+- **No trend arrow beside a value that is far off in the other direction.** Before, an arrow pointing down could stand beside a sudden rise, because it describes the last twelve months.
+- **The settings and other pages stay open when the language or font size changes.** Before, the app went back to the start page.
+- **The last recorded dose says if it was outside the plan.** Before, it could seem to contradict the planned date below it.
+
 ## [1.9] — 2026-12-30
 
 Body Energy can now be followed over weeks and months, not only one day at a time.

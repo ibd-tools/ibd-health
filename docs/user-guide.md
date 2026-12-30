@@ -44,7 +44,7 @@ date without the year, enter the date yourself.
 
 Heart rate, resting heart rate, HRV, oxygen saturation, steps, distance, calories, sleep and, if switched on in the settings, weight
 from Health Connect. **Body Energy** is an estimated curve over the day, not a measurement. Below it, **Over time** shows the highest
-and lowest value and the points used per day, week or month. The first calculation runs in the background and can take a while.
+and lowest value and the points used per day, week or month; by week and month, a band behind each line shows how much the days differ. The first calculation runs in the background and can take a while.
 
 **HRV measurement** needs a Polar H10 chest strap. Put it on, sit or lie still and start the measurement. Only morning measurements
 count towards the statistics.
@@ -100,7 +100,7 @@ These are numerical observations by fixed rules of thumb, not a diagnosis, and n
 - You can also share a PDF or photo from another app, such as your mail, with this app.
 - **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
   save it to a folder: the app does not keep it.
-- **Questions for the next appointment**, a **profile** of the illness and **reminders** are here as well.
+- **Questions for the next appointment** (common topics can be tapped), a **profile** of the illness and **reminders** are here as well.
 - The **profile** also takes your date of birth, so that it is not suggested as the date of a report, and your **medical history**:
   operations such as resection, colectomy, pouch or stoma, and complications such as fistulas, strictures or acute severe colitis.
 

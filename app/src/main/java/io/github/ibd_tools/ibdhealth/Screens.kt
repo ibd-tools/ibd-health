@@ -157,7 +157,7 @@ private sealed interface Screen {
     class Report(val id: String) : Screen
 }
 
-/** Keeps the way to a page with a form when Android ends the app in the background; other pages end the saved way. */
+/** Keeps the open page when Android ends the app in the background or a new language or font size restarts it. */
 private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, ArrayList<ArrayList<String>>>(
     save = { l ->
         ArrayList(l.drop(1).map { s ->
@@ -168,7 +168,18 @@ private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, 
                 Screen.Therapies -> arrayListOf("therapies")
                 Screen.Reminders -> arrayListOf("reminders")
                 Screen.Profile -> arrayListOf("profile")
-                else -> null
+                is Screen.Settings -> arrayListOf("settings", s.backup.toString())
+                is Screen.PackageEditor -> ArrayList(listOf("package") + listOfNotNull(s.id))
+                is Screen.Report -> arrayListOf("report", s.id)
+                Screen.Packages -> arrayListOf("packages")
+                Screen.Correlations -> arrayListOf("correlations")
+                Screen.Deleted -> arrayListOf("deleted")
+                Screen.LoincReconcile -> arrayListOf("loinc")
+                Screen.SelfTest -> arrayListOf("selftest")
+                Screen.Licenses -> arrayListOf("licenses")
+                Screen.Privacy -> arrayListOf("privacy")
+                // Its medication may not be read yet after a restart; the tab with the medications stays open
+                is Screen.Doses, Screen.List -> null
             }
         }.takeWhile { it != null }.filterNotNull())
     },
@@ -180,6 +191,16 @@ private val ScreenSaver = androidx.compose.runtime.saveable.Saver<List<Screen>, 
                 "import" -> Screen.Import
                 "therapies" -> Screen.Therapies
                 "profile" -> Screen.Profile
+                "settings" -> Screen.Settings(s[1].toBoolean())
+                "package" -> Screen.PackageEditor(s.getOrNull(1))
+                "report" -> Screen.Report(s[1])
+                "packages" -> Screen.Packages
+                "correlations" -> Screen.Correlations
+                "deleted" -> Screen.Deleted
+                "loinc" -> Screen.LoincReconcile
+                "selftest" -> Screen.SelfTest
+                "licenses" -> Screen.Licenses
+                "privacy" -> Screen.Privacy
                 else -> Screen.Reminders
             }
         }
@@ -824,7 +845,7 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, selecting: Boolean, onCli
     val selectLabel = stringResource(if (selected) R.string.a11y_unselect else R.string.a11y_select)
     val statsOpts = LocalStatsOpts.current
     val ind = remember(s, therapies, statsOpts) { Stats.indicator(s, therapies, statsOpts) }
-    val trend = ind?.let { trendWord(it) }
+    val trend = ind?.takeUnless { it.newestAgainstTrend }?.let { trendWord(it) }
     val said = seriesText(s, ind, trend)
     ListItem(
         modifier = Modifier.clickable(onClickLabel = if (selecting) selectLabel else null, onClick = onClick).semantics {
@@ -870,7 +891,8 @@ private fun SeriesRow(s: LabSeries, selected: Boolean, selecting: Boolean, onCli
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
                         // Angle = Theil-Sen slope; faded if the trend is not reliable (Mann-Kendall p ≥ 0.2)
-                        ind?.takeIf { it.trendP != null }?.let {
+                        // Not beside a newest value far off in the other direction: there it would look like the all-clear
+                        ind?.takeIf { it.trendP != null && !it.newestAgainstTrend }?.let {
                             TrendArrow(it.angle, if (it.trendP!! < 0.2) col else col.copy(alpha = 0.35f), Modifier.fillMaxSize())
                         }
                     }

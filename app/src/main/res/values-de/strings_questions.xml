@@ -5,6 +5,18 @@
     <string name="questions_add">Frage hinzufügen</string>
     <string name="questions_edit">Frage bearbeiten</string>
     <string name="questions_field">Frage</string>
+    <string name="questions_topics">Themen zum Antippen</string>
+    <string-array name="questions_topics">
+        <item>Stuhldrang unterwegs</item>
+        <item>Fatigue</item>
+        <item>Schmerzen</item>
+        <item>Nebenwirkungen der Medikamente</item>
+        <item>Nächste Kontrolluntersuchung</item>
+        <item>Impfungen</item>
+        <item>Ernährung und Gewicht</item>
+        <item>Arbeit und Reisen</item>
+        <item>Sexualität und Kinderwunsch</item>
+    </string-array>
     <string name="questions_done_label">Erledigt: %1$s</string>
     <string name="questions_show_done">Erledigte anzeigen (%1$d)</string>
     <string name="questions_hide_done">Erledigte ausblenden (%1$d)</string>

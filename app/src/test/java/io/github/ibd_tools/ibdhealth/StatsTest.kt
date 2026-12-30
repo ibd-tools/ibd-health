@@ -398,4 +398,13 @@ class StatsTest {
         assertTrue(status(one("Ferritin", "pmol/L", 60.0, 60.0, 900.0)).isEmpty())
         assertTrue(status(one("sTFR/log(Ferritin)", "", 1.0, null, null)).isEmpty())
     }
+
+    @Test fun arrowIsLeftOutBesideANewestValueFarOffTheOtherWay() {
+        fun ind(z: Double, angle: Float, far: Boolean) = Stats.Indicator("↘", null, z, false, angle = angle, trendP = 0.05, far = far)
+        assertTrue(ind(9.0, 40f, true).newestAgainstTrend)       // falling over the year, newest far above
+        assertTrue(ind(-9.0, -40f, true).newestAgainstTrend)
+        assertFalse(ind(9.0, -40f, true).newestAgainstTrend)     // same direction
+        assertFalse(ind(1.0, 40f, false).newestAgainstTrend)     // nothing unusual
+        assertFalse(ind(9.0, 0f, true).newestAgainstTrend)       // no direction
+    }
 }

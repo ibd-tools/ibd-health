@@ -650,7 +650,10 @@ object Stats {
                          val trendP: Double? = null,      // Mann-Kendall p of the trend (≥ 0,2: arrow faded)
                          val median: Double? = null,      // baseline median in original unit
                          val sigmaAbs: Double? = null,    // σ in original unit (on log scale ≈ median·σ)
-                         val far: Boolean = false)        // same rule as [Baseline.far], so that list and details agree
+                         val far: Boolean = false) {      // same rule as [Baseline.far], so that list and details agree
+        /** The newest value is far from the usual ones, and the trend over the year points the other way. */
+        val newestAgainstTrend get() = far && (z ?: pct ?: 0.0).let { if (it > 0) 1 else if (it < 0) -1 else 0 } * trendDirection(angle) < 0
+    }
 
     fun indicator(s: LabSeries, therapies: List<Therapy> = emptyList(), opts: Opts = Opts()): Indicator? {
         val pp = comparable(s.points.filter { statValue(it) != null }, optsFor(s, opts))

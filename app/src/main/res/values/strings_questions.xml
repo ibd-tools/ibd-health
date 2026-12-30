@@ -5,6 +5,18 @@
     <string name="questions_add">Add question</string>
     <string name="questions_edit">Edit question</string>
     <string name="questions_field">Question</string>
+    <string name="questions_topics">Topics to tap</string>
+    <string-array name="questions_topics">
+        <item>Urgency when out and about</item>
+        <item>Fatigue</item>
+        <item>Pain</item>
+        <item>Side effects of the medication</item>
+        <item>Next check-up</item>
+        <item>Vaccinations</item>
+        <item>Diet and weight</item>
+        <item>Work and travel</item>
+        <item>Sexuality and having children</item>
+    </string-array>
     <string name="questions_done_label">Done: %1$s</string>
     <string name="questions_show_done">Show done (%1$d)</string>
     <string name="questions_hide_done">Hide done (%1$d)</string>

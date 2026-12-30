@@ -42,7 +42,8 @@
     <string name="body_energy_what_moved">What moved it</string>
     <string name="body_energy_over_time">Over time</string>
     <string name="body_energy_note_day">Completed days with heart rate or sleep in at least %1$d hours.</string>
-    <string name="body_energy_note_week">Weekly means of the daily values; days with heart rate or sleep in at least %1$d hours.</string>
-    <string name="body_energy_note_month">Monthly means of the daily values; days with heart rate or sleep in at least %1$d hours.</string>
+    <string name="body_energy_note_week">Weekly means; the bands show ± 1 standard deviation of the daily values. Days with heart rate or sleep in at least %1$d hours.</string>
+    <string name="body_energy_note_month">Monthly means; the bands show ± 1 standard deviation of the daily values. Days with heart rate or sleep in at least %1$d hours.</string>
+    <string name="body_energy_spread">Typical spread: %1$s.</string>
     <string name="body_energy_older_running">Older days are still being calculated.</string>
 </resources>

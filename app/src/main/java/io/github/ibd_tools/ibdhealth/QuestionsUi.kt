@@ -1,6 +1,9 @@
 package io.github.ibd_tools.ibdhealth
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,6 +15,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -24,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -74,6 +79,7 @@ private fun deleteQuestion(ctx: android.content.Context, q: Question, snack: Sna
 }
 
 /** Add, change or delete one question. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun QuestionDialog(q: Question, snack: SnackbarHostState, scope: CoroutineScope, onClose: () -> Unit) {
     val ctx = LocalContext.current
@@ -86,6 +92,13 @@ fun QuestionDialog(q: Question, snack: SnackbarHostState, scope: CoroutineScope,
         text = {
             LeaveColumn(leave) {
                 OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.questions_field)) })
+                if (new) {
+                    Text(stringResource(R.string.questions_topics), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.labelMedium)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // Taken over into the field, so that it can be put in one's own words; anything already typed stays
+                        for (t in stringArrayResource(R.array.questions_topics)) SuggestionChip({ text = if (text.isBlank()) t else text.trim() + ", " + t }, { Text(t) })
+                    }
+                }
                 if (!new) TextButton({
                     deleteQuestion(ctx, q, snack, scope); onClose()
                 }) { Text(stringResource(R.string.flare_delete), color = MaterialTheme.colorScheme.error) }

@@ -163,7 +163,7 @@ private fun RhythmText(p: DosePlan, style: TextStyle = MaterialTheme.typography.
 @Composable
 private fun DoseDates(log: DoseCore.Log, med: Med) {
     val end = med.end
-    log.last?.let { Text(stringResource(R.string.dose_last, DATE_LONG.format(it)), style = MaterialTheme.typography.bodyMedium) }
+    log.doses.firstOrNull()?.let { Text(stringResource(R.string.dose_last, DATE_LONG.format(it.date) + if (it.extra) " (" + stringResource(R.string.dose_extra_beside) + ")" else ""), style = MaterialTheme.typography.bodyMedium) }
     val p = log.plan ?: return; val today = LocalDate.now()
     DoseCore.nextWeekday(p, log.doses, today, med.start, end)?.let { Text(stringResource(R.string.dose_next, DATE_LONG.format(it)), style = MaterialTheme.typography.bodyMedium) }
     // With a daily rhythm „next“ would only say tomorrow, or count days on which nothing had to be recorded
