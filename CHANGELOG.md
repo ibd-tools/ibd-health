@@ -7,12 +7,16 @@ The section of a version is also the text of its release. The format follows [Ke
 ### Added
 
 - **Bands in the chart of Body Energy over time.** By week and month, a band behind each of the three lines shows ± 1 standard deviation of the daily values, and the typical spread is also given in words. Before, only the means were shown.
+- **“Last checked” in the overview.** One card shows the last calprotectin and CRP with date and age, the last examination of each kind even if no result was entered, and the number of flares in the last 12 months. Tap a line to open the value or report. Before, this was spread over two cards, and reports without a result were missing.
+- **Choose where a shared file goes.** A PDF or photo shared from another app can be stored as a report or go straight to the lab import. Before, it always went to the reports.
+- **A button to Tracking on the page about access to Health Connect.** Before, the page only said in words that tracking works without it.
 - **Topics to tap for the next appointment.** A new question can start from a list of common topics, such as urgency, side effects or vaccinations. Before, there was only an empty field.
 
 ### Changed
 
 - **Round values on the logarithmic axes in “History”.** The axis now shows values such as 30, 100 and 300. Before, it showed 55, 148 and 403.
-- **Calprotectin in “Current status” has the unit of the lab report.** Before, it was always given in µg/g, even if the lab wrote mg/kg. The number is the same in both.
+- **No Bristol type is preselected when adding details.** Before, type 4 was already chosen and could be saved by mistake. The quick entry stays one tap.
+- **Calprotectin in the overview has the unit of the lab report.** Before, it was always given in µg/g, even if the lab wrote mg/kg. The number is the same in both.
 
 ### Fixed
 

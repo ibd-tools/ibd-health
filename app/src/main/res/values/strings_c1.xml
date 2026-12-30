@@ -54,4 +54,5 @@
     <string name="screens_enter_value">Enter a value by hand</string>
     <plurals name="a11y_years"><item quantity="one">%d year</item><item quantity="other">%d years</item></plurals>
     <plurals name="a11y_months"><item quantity="one">%d month</item><item quantity="other">%d months</item></plurals>
+    <string name="screens_to_tracking">Go to Tracking</string>
 </resources>

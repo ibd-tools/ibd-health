@@ -117,6 +117,11 @@ data class ExamResult(val assessment: String? = null, val scores: Map<String, St
             l.filter { !it.deleted && it.category == c && !it.result.blank && !it.date.isAfter(to) }.maxWithOrNull(compareBy({ it.date }, { it.modified }))
         }
 
+        /** The newest report for each kind of examination, with or without a result. */
+        fun lastDone(l: List<DocEntry>, to: LocalDate): List<DocEntry> = CATEGORIES.mapNotNull { c ->
+            l.filter { !it.deleted && it.category == c && !it.date.isAfter(to) }.maxWithOrNull(compareBy({ it.date }, { it.modified }))
+        }
+
         /** Reports with a result in the period, newest first; for a kind without any, the last one before. */
         fun inPeriod(l: List<DocEntry>, from: LocalDate, to: LocalDate): List<DocEntry> =
             (l.filter { !it.deleted && it.category in CATEGORIES && !it.result.blank && !it.date.isBefore(from) && !it.date.isAfter(to) } + latest(l, to))

@@ -75,4 +75,5 @@
     <string name="bristol_type_6">Mushy, with frayed borders</string>
     <string name="bristol_type_7">All liquid, nothing solid</string>
     <string name="bristol_help_note">1–2 is hard, 3–5 formed, 6–7 mushy to liquid. The form is related to how long the stool took to pass through the bowel: the harder, the longer. Drawings and descriptions are the app’s own. Scale:</string>
+    <string name="stool_ui_bristol_needed">Tap a type to be able to save.</string>
 </resources>

@@ -112,7 +112,8 @@ class NewDoc(val category: DocCategory?) {
 
 /** Tab “Reports”: stored documents by category, and the PDF summary for a doctor's visit. */
 @Composable
-fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {}, onDeleted: () -> Unit = {}, shared: List<Uri> = emptyList(), onSharedTaken: () -> Unit = {}) {
+fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {}, onDeleted: () -> Unit = {}, shared: List<Uri> = emptyList(), onSharedTaken: () -> Unit = {},
+            onLabs: ((List<Uri>) -> Unit)? = null) {
     val ctx = LocalContext.current
     val core = remember { DocRepo.core(ctx) }
     val scope = rememberCoroutineScope(); val snack = remember { SnackbarHostState() }
@@ -156,9 +157,9 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
         }
     }
     /** Checks picked files before the form opens: whoever has filled it in should not learn only then that a file is damaged. */
-    suspend fun receive(uris: List<Uri>) {
+    suspend fun receive(uris: List<Uri>, then: (List<Uri>) -> Unit = { incoming = it }) {
         receiving = true
-        try { incoming = withContext(Dispatchers.IO) { DocIntake.receive(ctx, uris).also { if (!isActive) CaptureCache.delete(ctx, it) } } }
+        try { then(withContext(Dispatchers.IO) { DocIntake.receive(ctx, uris).also { if (!isActive) CaptureCache.delete(ctx, it) } }) }
         catch (x: CancellationException) { throw x }
         catch (x: DocIntake.Refused) { say(x.say(ctx)) }
         catch (x: Exception) { say(ctx.getString(R.string.import_save_failed, x.message ?: x.javaClass.simpleName)) }
@@ -166,9 +167,9 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { if (it.isNotEmpty()) scope.launch { receive(it) } }
 
-    // Shared documents open the same form as picked ones, as soon as nothing else is open
+    // Shared documents open the same form as picked ones, as soon as nothing else is open; if lab values can be imported, [SharedDialog] asks first
     val free = incoming.isEmpty() && !scanning && !adding && !busy && !summary && edit == null && question == null
-    LaunchedEffect(shared, free) { if (shared.isNotEmpty() && free) { receive(shared); onSharedTaken() } }
+    LaunchedEffect(shared, free) { if (shared.isNotEmpty() && free && onLabs == null) { receive(shared); onSharedTaken() } }
 
     /** Saves the entry together with its new files. */
     fun save(e: DocEntry, uris: List<Uri>) {
@@ -303,8 +304,24 @@ fun DocsTab(data: LabData, onSettings: () -> Unit, onReminders: () -> Unit = {},
             remove(e.id); edit = null
         }) { n -> changed(core.put(n.copy(text = DocRepo.entries.firstOrNull { it.id == n.id }?.text))); edit = null }   // the text may have been read meanwhile
     }
+    if (shared.isNotEmpty() && free && !receiving && onLabs != null) SharedDialog(shared.size, onCancel = onSharedTaken,
+        onReport = { val l = shared; onSharedTaken(); scope.launch { receive(l) } }, onLabs = { val l = shared; onSharedTaken(); scope.launch { receive(l, onLabs) } })
     if (summary) SummaryDialog(data, busy, onDismiss = { summary = false }) { createSummary(it) }
 }
+
+/** Where shared files go: one tap, then the usual form. */
+@Composable
+private fun SharedDialog(files: Int, onCancel: () -> Unit, onReport: () -> Unit, onLabs: () -> Unit) = AlertDialog(
+    onDismissRequest = onCancel, properties = androidx.compose.ui.window.DialogProperties(dismissOnClickOutside = false),
+    title = { Text(pluralStringResource(R.plurals.doc_shared_title, files, files)) },
+    text = {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onReport, Modifier.fillMaxWidth()) { Text(stringResource(R.string.doc_shared_report)) }
+            OutlinedButton(onLabs, Modifier.fillMaxWidth()) { Text(stringResource(R.string.doc_shared_labs)) }
+        }
+    },
+    confirmButton = { TextButton(onCancel) { Text(stringResource(R.string.flare_cancel)) } },
+)
 
 /** What was read from new files so far; [full] is there once all pages are done, but not if they could not be read. */
 private class DocReading(val found: DocSuggest.Found, val full: String?, val done: Boolean)

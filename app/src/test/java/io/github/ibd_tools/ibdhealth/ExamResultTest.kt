@@ -56,5 +56,7 @@ class ExamResultTest {
             doc("gone", "2030-05-01", DocCategory.ULTRASOUND).copy(deleted = true))
         assertEquals(listOf("mri2", "mri1", "before"), ExamResult.inPeriod(l, d("2030-01-01"), d("2030-06-01")).map { it.id })
         assertEquals(listOf("before", "mri2"), ExamResult.latest(l, d("2030-06-01")).map { it.id })
+        // Also without a result: that the examination was done is known
+        assertEquals(listOf("none", "mri2"), ExamResult.lastDone(l, d("2030-06-01")).map { it.id })
     }
 }

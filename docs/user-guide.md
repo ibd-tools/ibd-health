@@ -53,7 +53,7 @@ count towards the statistics.
 
 Four pages, swipe sideways:
 
-- **Bowel movements**: one tap on the Bristol type saves the entry. Days without a bowel movement can be marked, so that they do not
+- **Bowel movements**: one tap on the Bristol type saves the entry. If you add details, choose the type first; nothing is preselected. Days without a bowel movement can be marked, so that they do not
   count as “not recorded”.
 - **Symptoms** with an intensity from 1 to 3. You can add your own categories in the settings. Blood and mucus can be recorded here
   without a bowel movement, or ticked on the bowel movement. Both count the same, once per day.
@@ -78,7 +78,8 @@ Two **widgets** log a bowel movement from the home screen.
   **Intended** or **Unintended**; the answer is saved and appears in the PDF summary. Choose Crohn’s
   disease or ulcerative colitis to see your symptoms of the last 7 days next to the treatment target, or **Unclear**.
   With **Unclear**, after removal of part of the bowel, or with a stoma or pouch, the numbers are shown without a judgement.
-  Below them are the last results you entered with your reports.
+- **Last checked** in the overview lists the last calprotectin and CRP, the last endoscopy, histology, ultrasound and MRI among your reports, and the
+  flares of the last 12 months, including those that began earlier. It shows only what is stored and does not judge it. Tap a line to open the value or report.
 - **Longer-term changes** compares weekly values and names lasting, temporary and gradual changes. Changes that are small or only a few
   weeks old are often missed.
 - **History**: lab, body and diary series on one time axis, including weight and what you ticked on bowel movements.
@@ -97,7 +98,8 @@ These are numerical observations by fixed rules of thumb, not a diagnosis, and n
 - If the app recognises a score in the text, it offers it as a **suggestion** with the passage beside it. **Accept** enters it, **Reject**
   hides it for good. Compare it with the report first: words and numbers can be misread. If the app is not sure, for example with several
   values or an earlier finding, it suggests nothing, and you can enter the score yourself.
-- You can also share a PDF or photo from another app, such as your mail, with this app.
+- You can also share a PDF or photo from another app, such as your mail, with this app. It asks whether to store the file as a report or to import lab values from it.
+  Without access to Health Connect it goes to the reports.
 - **Create summary for a visit** makes a PDF with the lab values, medications, flares and symptoms you choose. Share it or
   save it to a folder: the app does not keep it.
 - **Questions for the next appointment** (common topics can be tapped), a **profile** of the illness and **reminders** are here as well.

@@ -111,4 +111,13 @@
         <item quantity="other">%1$s (vor %2$d Tagen)</item>
     </plurals>
     <string name="trends_observation_note">Rechnerische Beobachtungen, keine Diagnose. Die Beurteilung liegt bei Deinem Behandlungsteam.</string>
+    <string name="last_checked_title">Zuletzt geprüft</string>
+    <string name="last_checked_no_value">Kein Wert gespeichert</string>
+    <string name="last_checked_result">Ergebnis vom %1$s: %2$s</string>
+    <string name="last_checked_flares">Schübe in den letzten 12 Monaten</string>
+    <string name="last_checked_no_flares">keine eingetragen</string>
+    <plurals name="trends_months_ago">
+        <item quantity="one">%1$s (vor %2$d Monat)</item>
+        <item quantity="other">%1$s (vor %2$d Monaten)</item>
+    </plurals>
 </resources>

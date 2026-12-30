@@ -85,9 +85,14 @@
     <string name="exam_mayo">Mayo (endoskopisch)</string>
     <string name="exam_wall">Darmwanddicke</string>
     <string name="exam_target">(Ziel %1$s)</string>
-    <string name="exam_last">Letztes Ergebnis: %1$s, %2$s</string>
     <string name="exam_bad">Dieser Wert passt nicht zum Score.</string>
     <string name="exam_bad_rutgeerts">i0 bis i4, auch i2a oder i2b</string>
     <string name="pdf_exams">Untersuchungen</string>
     <string name="pdf_exams_note">Ergebnisse, wie aus den Berichten eingetragen. Gab es von einer Art keine in diesem Zeitraum, steht hier die letzte davor.</string>
+    <plurals name="doc_shared_title">
+        <item quantity="one">Geteilte Datei</item>
+        <item quantity="other">%1$d geteilte Dateien</item>
+    </plurals>
+    <string name="doc_shared_report">Als Bericht ablegen</string>
+    <string name="doc_shared_labs">Laborwerte einlesen</string>
 </resources>

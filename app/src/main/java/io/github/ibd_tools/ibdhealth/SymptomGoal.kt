@@ -86,7 +86,6 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
     // The limits were not made for a stoma, a pouch or after removal of a part of the bowel: show the figures without a judgement
     val special = PastEvent.changesStools(PastEvent.LIST.entries(ctx))
     val judged = !special && kind != IbdKind.UNCLEAR
-    val exams = remember { DocRepo.core(ctx); DocRepo }.entries.let { l -> remember(l, today) { ExamResult.latest(l, today) } }
     val f = remember(stools, symptoms, marks, today) { SymptomGoal.of(stools, symptoms, marks, today) }
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -111,10 +110,6 @@ internal fun GoalCard(stools: List<StoolEntry>, symptoms: List<SymptomEntry>, ma
                 null -> {}
             }
             if (kind != null) {
-                for (e in exams) Column(Modifier.fillMaxWidth().asOneBlock()) {
-                    Text(stringResource(R.string.exam_last, stringResource(e.category.labelRes), DATE_LONG.format(e.date)), style = MaterialTheme.typography.bodySmall)
-                    Text(e.result.line(ctx) { judged && it.kind == kind }, style = MaterialTheme.typography.bodyMedium)
-                }
                 if (special) Text(stringResource(R.string.goal_special), style = MaterialTheme.typography.bodyMedium)
                 else if (!judged) Text(stringResource(R.string.goal_unclear_note), style = MaterialTheme.typography.bodyMedium)
                 FinePrint(stringResource(R.string.goal_note))

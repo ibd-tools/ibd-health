@@ -232,7 +232,7 @@ fun App(state: UiState, reloading: Boolean, onRequestPermissions: () -> Unit, on
 
 /** Shown in the lab areas while lab values cannot be read; scrolls so large fonts keep all buttons reachable. */
 @Composable
-private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit, onBackup: () -> Unit) {
+private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSettings: () -> Unit, onRefresh: () -> Unit, onTracking: () -> Unit, onBackup: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
@@ -268,6 +268,7 @@ private fun LabNotice(state: UiState, onRequestPermissions: () -> Unit, onOpenSe
         }
         Text(stringResource(R.string.screens_lab_only_hint), Modifier.padding(top = 16.dp),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton(onTracking, Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.screens_to_tracking)) }
         TextButton(onBackup) { Text(stringResource(R.string.screens_restore_backup)) }
     }
 }
@@ -327,10 +328,12 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
     val startTab = remember { StartTab.load(startCtx) }
     var tab by rememberSaveable { mutableStateOf(startTab) }
     LaunchedEffect(shared) { if (shared.isNotEmpty()) tab = MainTab.BERICHTE }
+    // Shared files on their way to the lab import, already checked and copied
+    var toImport by remember { mutableStateOf<List<android.net.Uri>>(emptyList()) }
     var insightPage by rememberSaveable { mutableStateOf(0) }
     var trackPage by rememberSaveable { mutableStateOf(0) }
     val labNotice: (@Composable () -> Unit)? =
-        if (ready != null) null else ({ LabNotice(state, onRequestPermissions, onOpenSettings, onRefresh) { push(Screen.Settings(backup = true)) } })
+        if (ready != null) null else ({ LabNotice(state, onRequestPermissions, onOpenSettings, onRefresh, onTracking = { tab = MainTab.STUHLGANG }) { push(Screen.Settings(backup = true)) } })
     remember(context) { FlareRepo.core(context); DocRepo.core(context) }
     val flares = FlareRepo.periods; val reports = DocRepo.entries; val today = rememberToday().value
     val marks = remember(flares, reports, today, ChartMarks.on(context)) {
@@ -344,7 +347,9 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
             home = startTab,
             onSettings = { push(Screen.Settings()) },
             reports = { DocsTab(data, onSettings = { push(Screen.Settings()) }, onReminders = { push(Screen.Reminders) }, onDeleted = { push(Screen.Deleted) },
-                shared = shared, onSharedTaken = onSharedTaken) },
+                shared = shared, onSharedTaken = onSharedTaken,
+                // Without access to Health Connect there is no lab import to choose
+                onLabs = if (ready == null) null else ({ toImport = it; push(Screen.Import) })) },
             tracking = { TrackingTab(trackPage, { trackPage = it }, lab.therapies, onDoses = { push(Screen.Doses(it)) }, onSettings = { push(Screen.Settings()) }) },
             insights = {
                 InsightsTab(
@@ -355,6 +360,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
                     page = insightPage,
                     onPageChange = { insightPage = it },
                     onOpen = { push(Screen.Detail(it.key)) },
+                    onReport = { push(Screen.Report(it)) },
                     onMulti = { title, keys -> push(Screen.Multi(title, keys)) },
                     onSettings = { push(Screen.Settings()) },
                     labNotice = labNotice,
@@ -386,7 +392,7 @@ private fun Navigator(state: UiState, onRefresh: () -> Unit, onRequestPermission
         is Screen.Multi -> MultiScreen(s.title, s.keys.mapNotNull { byKey[it] }, data.therapies,
             onOpen = { push(Screen.Detail(it.key)) }, onBack = ::pop, allSeries = rawData.series, onRefresh = onRefresh)
         Screen.Correlations -> CorrelationsScreen(data, analysis, minN = prefs.heatmapMinN, onMulti = { title, keys -> push(Screen.Multi(title, keys)) }, onBack = ::pop, packages = packageStore.packages)
-        Screen.Import -> ImportScreen(data, onRefresh = onRefresh, onBack = ::pop, onSelfTest = { push(Screen.SelfTest) })
+        Screen.Import -> ImportScreen(data, onRefresh = onRefresh, onBack = ::pop, onSelfTest = { push(Screen.SelfTest) }, given = toImport, onGivenTaken = { toImport = emptyList() })
         Screen.SelfTest -> SelfTestScreen(data, onBack = ::pop)
         is Screen.Settings -> SettingsScreen(prefs, rawData.series, onBack = ::pop, atBackup = s.backup,
             loincCounts = loincCounts, onLoinc = { push(Screen.LoincReconcile) },

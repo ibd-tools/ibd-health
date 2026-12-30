@@ -85,9 +85,14 @@
     <string name="exam_mayo">Mayo (endoscopic)</string>
     <string name="exam_wall">Bowel wall thickness</string>
     <string name="exam_target">(target %1$s)</string>
-    <string name="exam_last">Last result: %1$s, %2$s</string>
     <string name="exam_bad">This value does not fit the score.</string>
     <string name="exam_bad_rutgeerts">i0 to i4, also i2a or i2b</string>
     <string name="pdf_exams">Examinations</string>
     <string name="pdf_exams_note">Results as entered from the reports. If there was none of a type in this period, the last earlier one is listed.</string>
+    <plurals name="doc_shared_title">
+        <item quantity="one">Shared file</item>
+        <item quantity="other">%1$d shared files</item>
+    </plurals>
+    <string name="doc_shared_report">Store as a report</string>
+    <string name="doc_shared_labs">Import lab values</string>
 </resources>

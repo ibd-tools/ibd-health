@@ -165,6 +165,7 @@ fun InsightsTab(
     page: Int = 0,
     onPageChange: (Int) -> Unit = {},
     onOpen: (LabSeries) -> Unit = {},
+    onReport: (String) -> Unit = {},
     onMulti: (String, List<String>) -> Unit = { _, _ -> },
     onCorrelations: () -> Unit = {},
     onSettings: () -> Unit,
@@ -261,6 +262,7 @@ fun InsightsTab(
                 initialPage = page,
                 onPageChange = onPageChange,
                 onOpen = onOpen,
+                onReport = onReport,
                 onMulti = onMulti,
                 stools = stools, symptoms = symptoms, marks = marks,
                 cfg = cfg,
@@ -285,6 +287,7 @@ private fun InsightsContent(
     initialPage: Int,
     onPageChange: (Int) -> Unit,
     onOpen: (LabSeries) -> Unit,
+    onReport: (String) -> Unit,
     onMulti: (String, List<String>) -> Unit,
     onCorrelations: () -> Unit,
     stools: List<StoolEntry>, symptoms: List<SymptomEntry>, marks: DayMarks,
@@ -376,8 +379,9 @@ private fun InsightsContent(
                             item { Text(stringResource(R.string.trends_empty_overview)) }
                         } else {
                             item { GoalCard(stools, symptoms, marks, model.today) }
-                            item { StatusCard(model, cfg.calproHigh) }
+                            item { StatusCard(model) }
                         }
+                        item { LastCheckedCard(model, data, waiting = labNotice == null && (data != null || loading), onOpen = onOpen, onReport = onReport) }
                         item {
                             Column {
                                 for (note in notes) Text(note, style = MaterialTheme.typography.bodySmall)
@@ -618,7 +622,7 @@ private fun ChangePatternsCard(changes: List<TrendChange>, today: LocalDate, onJ
 }
 
 @Composable
-private fun StatusCard(model: TrendModel, calproHigh: Double) {
+private fun StatusCard(model: TrendModel) {
     val weightNotes = WeightNote.LIST.entries(LocalContext.current)
     Card(Modifier.fillMaxWidth()) {
         val noticeable = stringResource(R.string.a11y_noticeable)
@@ -667,17 +671,6 @@ private fun StatusCard(model: TrendModel, calproHigh: Double) {
                     } else if (last != null) {
                         Text("${fmtNum(last.value, c.decimals)} ${prettyUnit(c.unit)} · ${last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}", fontSize = 12.sp, color = col)
                     } else Text(stringResource(R.string.trends_too_little_data), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            val calproUnit = remember(model) { calproUnitAsWritten(LabCache.data?.series.orEmpty()) }
-            for (l in model.labStatuses) {
-                Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(l.metric.labelRes), Modifier.weight(1f), fontSize = 13.sp)
-                    Text(
-                        "${l.last.comparator.orEmpty()}${fmtNum(l.last.value, l.metric.decimals)} ${(if (l.metric == TrendMetric.CALPRO) calproUnit else null) ?: resOr(l.metric.unitRes, l.metric.unit)} · ${l.last.date.format(LocalContext.current.dateFormatter(R.string.time_chart_date_short_year))}" +
-                            if (!l.last.high) "" else " · " + if (l.metric == TrendMetric.CALPRO) stringResource(R.string.trends_above_limit, fmtNum(calproHigh, 0)) else stringResource(R.string.trends_above_reference),
-                        fontSize = 12.sp, color = if (l.last.high) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    )
                 }
             }
         }

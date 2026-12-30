@@ -111,4 +111,13 @@
         <item quantity="other">%1$s (%2$d days ago)</item>
     </plurals>
     <string name="trends_observation_note">Numerical observations, not a diagnosis. The assessment is up to your healthcare providers.</string>
+    <string name="last_checked_title">Last checked</string>
+    <string name="last_checked_no_value">No value stored</string>
+    <string name="last_checked_result">Result of %1$s: %2$s</string>
+    <string name="last_checked_flares">Flares in the last 12 months</string>
+    <string name="last_checked_no_flares">none recorded</string>
+    <plurals name="trends_months_ago">
+        <item quantity="one">%1$s (%2$d month ago)</item>
+        <item quantity="other">%1$s (%2$d months ago)</item>
+    </plurals>
 </resources>

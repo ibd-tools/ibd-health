@@ -54,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.pluralStringResource
@@ -441,7 +442,7 @@ private fun StoolEntryDialog(
     val origTime = LocalTime.of(start.hour, start.minute)
     var date by rememberSaveable { mutableStateOf(origDate) }
     var time by rememberSaveable { mutableStateOf(origTime) }
-    var bristol by rememberSaveable { mutableStateOf(initial?.bristol ?: 4) }
+    var bristol by rememberSaveable { mutableStateOf(initial?.bristol) }   // nothing preselected: a type nobody chose must not be saved
     var blood by rememberSaveable { mutableStateOf(initial?.blood ?: false) }
     var mucus by rememberSaveable { mutableStateOf(initial?.mucus ?: false) }
     var extras by rememberSaveable { mutableStateOf(initial?.extras ?: StoolExtras()) }
@@ -459,6 +460,9 @@ private fun StoolEntryDialog(
                     BristolHelpLink()
                 }
                 stringResource(R.string.stool_ui_bristol_type).let { name -> StepRow(StoolDefaults.BRISTOL_RANGE.toList(), bristol, { "$name $it" }) { bristol = it } }
+                // Keeps its line once a type is chosen, so that nothing moves under the finger
+                Text(stringResource(R.string.stool_ui_bristol_needed), if (bristol == null) Modifier else Modifier.alpha(0f).unspoken(), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 CheckRow(blood, stringResource(R.string.stool_ui_blood), style = MaterialTheme.typography.bodyLarge) { blood = it }
                 CheckRow(mucus, stringResource(R.string.stool_ui_mucus), style = MaterialTheme.typography.bodyLarge) { mucus = it }
                 StoolExtrasFields(extras) { extras = it }
@@ -466,7 +470,7 @@ private fun StoolEntryDialog(
             }
         },
         confirmButton = {
-            TextButton({ onSave(pickedMillis(initial?.time, zone, date, time, origDate, origTime), zoneId, bristol, blood, mucus, extras, note.trim()) }) { Text(stringResource(R.string.stool_ui_save)) }
+            TextButton({ bristol?.let { onSave(pickedMillis(initial?.time, zone, date, time, origDate, origTime), zoneId, it, blood, mucus, extras, note.trim()) } }, enabled = bristol != null) { Text(stringResource(R.string.stool_ui_save)) }
         },
         dismissButton = {
             Row {

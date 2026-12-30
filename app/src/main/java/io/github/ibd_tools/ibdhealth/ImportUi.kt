@@ -103,7 +103,7 @@ private fun uniqueName(dir: DocumentFile, base: String, ext: String): String {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSelfTest: () -> Unit = {}) {
+fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSelfTest: () -> Unit = {}, given: List<Uri> = emptyList(), onGivenTaken: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { ctx.getSharedPreferences("import", Context.MODE_PRIVATE) }
@@ -216,6 +216,10 @@ fun ImportScreen(data: LabData, onRefresh: () -> Unit, onBack: () -> Unit, onSel
 
     // A second file while rows are still being checked: ask instead of dropping them
     var askAppend by remember { mutableStateOf<List<Uri>>(emptyList()) }
+    // Files shared by another app: only once an unfinished import is back, so that its rows are not replaced
+    androidx.compose.runtime.LaunchedEffect(given, draftReady) {
+        if (given.isNotEmpty() && draftReady) { onGivenTaken(); if (rows.isEmpty()) process(given) else askAppend = given }
+    }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isNotEmpty()) { if (rows.isEmpty()) process(uris) else askAppend = uris }
     }

@@ -75,4 +75,5 @@
     <string name="bristol_type_6">Breiig, Ränder zerfasert</string>
     <string name="bristol_type_7">Ganz flüssig, nichts Festes</string>
     <string name="bristol_help_note">1–2 ist hart, 3–5 geformt, 6–7 breiig bis flüssig. Die Form hängt damit zusammen, wie lange der Stuhl im Darm unterwegs war: je härter, desto länger. Zeichnungen und Beschreibungen stammen von dieser App. Skala:</string>
+    <string name="stool_ui_bristol_needed">Zum Speichern einen Typ antippen.</string>
 </resources>

@@ -54,4 +54,5 @@
     <string name="screens_enter_value">Wert von Hand eintragen</string>
     <plurals name="a11y_years"><item quantity="one">%d Jahr</item><item quantity="other">%d Jahre</item></plurals>
     <plurals name="a11y_months"><item quantity="one">%d Monat</item><item quantity="other">%d Monate</item></plurals>
+    <string name="screens_to_tracking">Zum Tracking</string>
 </resources>
